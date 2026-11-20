@@ -1,0 +1,7 @@
+name = "trainexplorer-router"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+routes = [
+  { pattern = "williamw.ca/trainexplorer*", zone_name = "williamw.ca" },
+]
