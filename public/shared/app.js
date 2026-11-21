@@ -40,13 +40,27 @@
     ORIENT = orient;
     if (MC.type === "fit") {
       const flat = (lat, lon) => [lon * KX, -lat]; // x east, y south, in degrees of latitude
+      // LINE.map.even (0..1): schematic spacing. Each segment keeps its direction but its length moves
+      // toward the average, so dense city-centre stretches open up and long rural gaps shrink.
+      let F = S.map((s) => flat(s.lat, s.lon));
+      if (MC.even) {
+        const seg = F.slice(1).map((f, i) => [f[0] - F[i][0], f[1] - F[i][1]]);
+        const len = seg.map(([x, y]) => Math.hypot(x, y) || 1e-9);
+        const avg = len.reduce((a, b) => a + b, 0) / len.length;
+        const E = [F[0]];
+        seg.forEach(([x, y], i) => {
+          const L = len[i] * (1 - MC.even) + avg * MC.even;
+          E.push([E[i][0] + x / len[i] * L, E[i][1] + y / len[i] * L]);
+        });
+        F = E;
+      }
       if (orient === "v") {
-        const a = flat(S[0].lat, S[0].lon), b = flat(S[N - 1].lat, S[N - 1].lon);
+        const a = F[0], b = F[N - 1];
         ROT = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; // turn so first→last points down
       } else ROT = 0;
       const c = Math.cos(-ROT), sn = Math.sin(-ROT);
       const turn = ([x, y]) => [x * c - y * sn, x * sn + y * c];
-      const T = S.map((s) => turn(flat(s.lat, s.lon)));
+      const T = F.map(turn);
       const xs = T.map((t) => t[0]), ys = T.map((t) => t[1]);
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
       let padL, padT;
@@ -62,12 +76,13 @@
         H = Math.round((maxY - minY) * K + lab * 2 + 26);
       }
       proj = (lat, lon) => { const [x, y] = turn(flat(lat, lon)); return [padL + (x - minX) * K, padT + (y - minY) * K]; };
+      P = T.map(([x, y]) => [padL + (x - minX) * K, padT + (y - minY) * K]);
     } else {
       K = MC.K || 6000; W = MC.W || 600; H = MC.H || 826;
       const LON0 = MC.lon0, LAT1 = MC.lat1, PADL = MC.padL || 0, PADT = MC.padT || 0;
       proj = (lat, lon) => [PADL + (lon - LON0) * KX * K, PADT + (LAT1 - lat) * K];
     }
-    P = S.map((s) => proj(s.lat, s.lon));
+    if (MC.type !== "fit") P = S.map((s) => proj(s.lat, s.lon));
     KM = K / 111.19;
   }
 
@@ -115,10 +130,20 @@
     const cx = P.reduce((t, p) => t + p[0], 0) / N, cy = P.reduce((t, p) => t + p[1], 0) / N;
     const defSide = LOOP ? null : (MC.side || "r");
     const gl = el("g", {}, map), gd = el("g", {}, map);
+    // LINE.map.hGap: on the wide (phone) layout, only label stations at least this far apart, picking
+    // the ones with the most transfers first; the others show their name only while they're current.
+    let shown = null, upOf = (i) => i % 2 === 0;
+    if (ORIENT === "h" && MC.hGap) {
+      const rank = S.map((s, i) => i).sort((a, b) => (b === 0 || b === N - 1) - (a === 0 || a === N - 1) || S[b].tr.length - S[a].tr.length || a - b);
+      shown = new Set();
+      for (const i of rank) if ([...shown].every((j) => Math.abs(P[j][0] - P[i][0]) >= MC.hGap)) shown.add(i);
+      const order = [...shown].sort((a, b) => a - b);
+      upOf = (i) => shown.has(i) ? order.indexOf(i) % 2 === 0 : i % 2 === 0;
+    }
     P.forEach(([x, y], i) => {
       if (ORIENT === "h") { // slanted labels, alternating above and below the line
-        const up = i % 2 === 0, t = el("text", {
-          class: "lb", x: x + (up ? 6 : -6), y: y + (up ? -12 : 22), "text-anchor": up ? "start" : "end",
+        const up = upOf(i), t = el("text", {
+          class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + (up ? 6 : -6), y: y + (up ? -12 : 22), "text-anchor": up ? "start" : "end",
           transform: `rotate(-45 ${x + (up ? 6 : -6)} ${y + (up ? -12 : 22)})`
         }, gl);
         t.textContent = S[i].ja; labels.push(t);
@@ -144,6 +169,7 @@
 
     // scale + north
     const sc = el("g", { class: "scale" }, map);
+    if (MC.even) sc.style.display = "none"; // distances are schematic
     el("line", { x1: 24, y1: H - 22, x2: 24 + KM, y2: H - 22 }, sc);
     el("text", { x: 32 + KM, y: H - 18 }, sc).textContent = "1km";
     const no = el("g", { class: "north" }, map);

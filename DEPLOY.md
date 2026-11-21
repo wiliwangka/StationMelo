@@ -11,6 +11,7 @@ public/
     melodies/         <- every departure melody, once (stations on any line share them)
   yamanote-line/      <- index.html, line.js (settings + stations), train announcement/
   chuo-line/          <- same shape
+  chuo-sobu-line/     <- same shape (JB, Mitaka–Chiba)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
@@ -39,5 +40,9 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
    ◀ / ▶ direction labels, then replace the `<style>` theme with the output of `python3 tools/theme.py <hue>`.
 5. Add the line to `public/index.html`, `public/sitemap.xml`, and give it `page: "../<line-name>/"` in
    `shared/lines.js` so other lines' transfer chips link to it.
+
+Map options for long lines (`LINE.map`): `even: 0..1` spreads stations more evenly (schematic, hides the km scale);
+`hGap` hides phone labels closer than that many units, keeping the stations with most transfers; a station's
+`side: "l" | "r" | "t" | "b"` moves its desktop label.
 
 Limits: 25 MiB per file, 20,000 files per deploy.

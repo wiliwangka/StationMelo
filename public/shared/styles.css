@@ -192,6 +192,8 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .lb { fill: var(--muted); font-size: 17px; font-weight: 700; pointer-events: none; transition: fill .25s; }
 .lb.v { fill: var(--t-cfe9b6); }
 .lb.cur { fill: #fff; }
+.lb.minor { display: none; }
+.lb.minor.cur { display: inline; }
 .hit { fill: transparent; cursor: pointer; }
 .marker { pointer-events: none; transition: transform .55s cubic-bezier(.3, .8, .3, 1); }
 .marker rect { fill: var(--t-eaffd0); stroke: var(--g); stroke-width: 3; filter: drop-shadow(0 0 8px rgba(var(--g-rgb), 1)); }

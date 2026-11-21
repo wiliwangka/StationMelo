@@ -4,7 +4,7 @@
 window.LINES = {
   SK: { kind: "sk",   code: "",   color: "#1b5fae", ja: "新幹線",             en: "Shinkansen" },
   JC: { kind: "jr",   code: "JC", color: "#f15a22", ja: "中央線",             en: "Chūō Line", page: "../chuo-line/" },
-  JB: { kind: "jr",   code: "JB", color: "#ffd400", ja: "中央・総武線",       en: "Chūō-Sōbu Line" },
+  JB: { kind: "jr",   code: "JB", color: "#ffd400", ja: "中央・総武線",       en: "Chūō-Sōbu Line", page: "../chuo-sobu-line/" },
   JK: { kind: "jr",   code: "JK", color: "#00b2e5", ja: "京浜東北線",         en: "Keihin-Tōhoku Line" },
   JT: { kind: "jr",   code: "JT", color: "#f68b1e", ja: "東海道線",           en: "Tōkaidō Line" },
   JO: { kind: "jr",   code: "JO", color: "#0067c0", ja: "横須賀・総武快速線", en: "Yokosuka / Sōbu Rapid Line" },
@@ -58,4 +58,13 @@ Object.assign(window.LINES, {
   SW:  { kind: "fill", code: "SW", color: "#2c78bf", ja: "西武多摩川線",   en: "Seibu Tamagawa Line" },
   SKO: { kind: "fill", code: "SK", color: "#2c78bf", ja: "西武国分寺線",   en: "Seibu Kokubunji Line" },
   ST:  { kind: "fill", code: "ST", color: "#2c78bf", ja: "西武多摩湖線",   en: "Seibu Tamako Line" }
+});
+
+// Lines added for the 中央・総武線各駅停車 page.
+Object.assign(window.LINES, {
+  TS: { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武亀戸線",           en: "Tōbu Kameido Line" },
+  TD: { kind: "fill", code: "TD", color: "#0099cc", ja: "東武アーバンパークライン", en: "Tōbu Urban Park Line" },
+  TR: { kind: "fill", code: "TR", color: "#00a65c", ja: "東葉高速線",           en: "Tōyō Rapid Railway" },
+  UC: { kind: "jr",   code: "",   color: "#a8a39d", ja: "内房・外房・成田線",    en: "Uchibō / Sotobō / Narita Lines" },
+  CM: { kind: "fill", code: "CM", color: "#1662b8", ja: "千葉都市モノレール",   en: "Chiba Urban Monorail" }
 });
