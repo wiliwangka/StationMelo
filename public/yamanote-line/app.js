@@ -184,14 +184,14 @@
       segs[i].classList.toggle("v", v && visited.has((i + 1) % N));
       rows[i].li.classList.toggle("v", v);
       rows[i].li.classList.toggle("cur", c);
-      rows[i].st.setAttribute("aria-label", `${S[i].ja}${v ? "（制覇済み）" : ""}`);
+      rows[i].st.setAttribute("aria-label", `${S[i].ja}${v ? "（訪問済み）" : ""}`);
       cells[i].className = (v ? "v " : "") + (c ? "cur" : "");
     }
     marker.style.transform = `translate(${P[cur][0]}px, ${P[cur][1]}px)`;
     const n = visited.size, pct = Math.round(n / N * 100);
     $("count").textContent = n;
     $("meter").style.width = pct + "%";
-    $("pct").textContent = n === N ? "山手線 一周制覇！ 🎉" : `山手線 ${pct}% 制覇`;
+    $("pct").textContent = n === N ? "山手線 一周！ 🎉" : `山手線 ${pct}%`;
     store.set("ym.visited", [...visited]);
     store.set("ym.cur", cur);
   }
@@ -376,7 +376,7 @@
     renderFast(); applyRate();
   });
   $("reset").addEventListener("click", () => {
-    if (visited.size && !confirm("制覇の記録をリセットしますか？\nReset all visited stations?")) return;
+    if (visited.size && !confirm("訪問の記録をリセットしますか？\nReset all visited stations?")) return;
     visited.clear(); visited.add(cur); renderState();
   });
   document.addEventListener("keydown", (e) => {
