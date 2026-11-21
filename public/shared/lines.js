@@ -5,27 +5,27 @@ window.LINES = {
   SK: { kind: "sk",   code: "",   color: "#1b5fae", ja: "新幹線",             en: "Shinkansen" },
   JC: { kind: "jr",   code: "JC", color: "#f15a22", ja: "中央線",             en: "Chūō Line", page: "../chuo-line/" },
   JB: { kind: "jr",   code: "JB", color: "#ffd400", ja: "中央・総武線",       en: "Chūō-Sōbu Line", page: "../chuo-sobu-line/" },
-  JK: { kind: "jr",   code: "JK", color: "#00b2e5", ja: "京浜東北線",         en: "Keihin-Tōhoku Line" },
+  JK: { kind: "jr",   code: "JK", color: "#00b2e5", ja: "京浜東北線",         en: "Keihin-Tōhoku Line", page: "../keihin-tohoku-line/" },
   JT: { kind: "jr",   code: "JT", color: "#f68b1e", ja: "東海道線",           en: "Tōkaidō Line" },
-  JO: { kind: "jr",   code: "JO", color: "#0067c0", ja: "横須賀・総武快速線", en: "Yokosuka / Sōbu Rapid Line" },
-  JE: { kind: "jr",   code: "JE", color: "#c9242f", ja: "京葉線",             en: "Keiyō Line" },
+  JO: { kind: "jr",   code: "JO", color: "#0067c0", ja: "横須賀・総武快速線", en: "Yokosuka / Sōbu Rapid Line", page: "../yokosuka-sobu-line/" },
+  JE: { kind: "jr",   code: "JE", color: "#c9242f", ja: "京葉線",             en: "Keiyō Line", page: "../keiyo-line/" },
   JU: { kind: "jr",   code: "JU", color: "#f68b1e", ja: "宇都宮・高崎線",     en: "Utsunomiya / Takasaki Line" },
   JJ: { kind: "jr",   code: "JJ", color: "#00b261", ja: "常磐線",             en: "Jōban Line" },
   JA: { kind: "jr",   code: "JA", color: "#00ac9a", ja: "埼京線",             en: "Saikyō Line" },
   JS: { kind: "jr",   code: "JS", color: "#e21f26", ja: "湘南新宿ライン",     en: "Shōnan-Shinjuku Line" },
-  G:  { kind: "ring", code: "G",  color: "#ff9500", ja: "銀座線",             en: "Ginza Line" },
+  G:  { kind: "ring", code: "G",  color: "#ff9500", ja: "銀座線",             en: "Ginza Line", page: "../ginza-line/" },
   M:  { kind: "ring", code: "M",  color: "#f62e36", ja: "丸ノ内線",           en: "Marunouchi Line" },
-  H:  { kind: "ring", code: "H",  color: "#b5b5ac", ja: "日比谷線",           en: "Hibiya Line" },
+  H:  { kind: "ring", code: "H",  color: "#b5b5ac", ja: "日比谷線",           en: "Hibiya Line", page: "../hibiya-line/" },
   T:  { kind: "ring", code: "T",  color: "#009bbf", ja: "東西線",             en: "Tōzai Line" },
-  C:  { kind: "ring", code: "C",  color: "#00bb85", ja: "千代田線",           en: "Chiyoda Line" },
-  Y:  { kind: "ring", code: "Y",  color: "#c1a470", ja: "有楽町線",           en: "Yūrakuchō Line" },
-  Z:  { kind: "ring", code: "Z",  color: "#8f76d6", ja: "半蔵門線",           en: "Hanzōmon Line" },
+  C:  { kind: "ring", code: "C",  color: "#00bb85", ja: "千代田線",           en: "Chiyoda Line", page: "../chiyoda-line/" },
+  Y:  { kind: "ring", code: "Y",  color: "#c1a470", ja: "有楽町線",           en: "Yūrakuchō Line", page: "../yurakucho-line/" },
+  Z:  { kind: "ring", code: "Z",  color: "#8f76d6", ja: "半蔵門線",           en: "Hanzōmon Line", page: "../hanzomon-line/" },
   N:  { kind: "ring", code: "N",  color: "#00ac9b", ja: "南北線",             en: "Namboku Line", page: "../namboku-line/" },
   F:  { kind: "ring", code: "F",  color: "#9c5e31", ja: "副都心線",           en: "Fukutoshin Line" },
-  A:  { kind: "ring", code: "A",  color: "#ec6e65", ja: "都営浅草線",         en: "Toei Asakusa Line" },
-  I:  { kind: "ring", code: "I",  color: "#0079c2", ja: "都営三田線",         en: "Toei Mita Line" },
-  S:  { kind: "ring", code: "S",  color: "#6cbb5a", ja: "都営新宿線",         en: "Toei Shinjuku Line" },
-  E:  { kind: "ring", code: "E",  color: "#b6007a", ja: "都営大江戸線",       en: "Toei Ōedo Line" },
+  A:  { kind: "ring", code: "A",  color: "#ec6e65", ja: "都営浅草線",         en: "Toei Asakusa Line", page: "../asakusa-line/" },
+  I:  { kind: "ring", code: "I",  color: "#0079c2", ja: "都営三田線",         en: "Toei Mita Line", page: "../mita-line/" },
+  S:  { kind: "ring", code: "S",  color: "#6cbb5a", ja: "都営新宿線",         en: "Toei Shinjuku Line", page: "../toei-shinjuku-line/" },
+  E:  { kind: "ring", code: "E",  color: "#b6007a", ja: "都営大江戸線",       en: "Toei Ōedo Line", page: "../oedo-line/" },
   SA: { kind: "ring", code: "SA", color: "#e85298", ja: "都電荒川線",         en: "Toden Arakawa Line" },
   NT: { kind: "fill", code: "NT", color: "#d6337e", ja: "日暮里・舎人ライナー", en: "Nippori-Toneri Liner" },
   TY: { kind: "fill", code: "TY", color: "#da0442", ja: "東急東横線",         en: "Tōkyū Tōyoko Line" },
@@ -68,3 +68,40 @@ Object.assign(window.LINES, {
   UC: { kind: "jr",   code: "",   color: "#a8a39d", ja: "内房・外房・成田線",    en: "Uchibō / Sotobō / Narita Lines" },
   CM: { kind: "fill", code: "CM", color: "#1662b8", ja: "千葉都市モノレール",   en: "Chiba Urban Monorail" }
 });
+
+// Lines added for the 東海道線 page.
+window.LINES.JT.page = "../tokaido-line/";
+Object.assign(window.LINES, {
+  MM:  { kind: "fill", code: "MM", color: "#09357f", ja: "みなとみらい線",     en: "Minatomirai Line" },
+  SO:  { kind: "fill", code: "SO", color: "#0a3d8f", ja: "相鉄線",             en: "Sōtetsu Line" },
+  YB:  { kind: "ring", code: "B",  color: "#0070c0", ja: "横浜市営地下鉄ブルーライン", en: "Yokohama Subway Blue Line" },
+  SMR: { kind: "fill", code: "",   color: "#e5171f", ja: "湘南モノレール",     en: "Shōnan Monorail" },
+  OE:  { kind: "fill", code: "OE", color: "#2288cc", ja: "小田急江ノ島線",     en: "Odakyū Enoshima Line" },
+  EN:  { kind: "fill", code: "EN", color: "#009a3e", ja: "江ノ島電鉄",         en: "Enoshima Electric Railway" },
+  SG:  { kind: "jr",   code: "",   color: "#009793", ja: "相模線",             en: "Sagami Line" },
+  CB:  { kind: "jr",   code: "CB", color: "#f08300", ja: "御殿場線",           en: "Gotemba Line" },
+  HT:  { kind: "fill", code: "OH", color: "#c8102e", ja: "箱根登山鉄道",       en: "Hakone Tozan Railway" },
+  ID:  { kind: "fill", code: "ID", color: "#0068b7", ja: "伊豆箱根大雄山線",   en: "Izuhakone Daiyūzan Line" },
+  IT:  { kind: "jr",   code: "",   color: "#009fe8", ja: "伊東線",             en: "Itō Line" },
+  CA:  { kind: "jr",   code: "CA", color: "#f08300", ja: "東海道線 (JR東海)",  en: "Tōkaidō Line (JR Central)" }
+});
+
+// Lines added for the 京葉線 page.
+Object.assign(window.LINES, {
+  DRL: { kind: "fill", code: "", color: "#00a0e9", ja: "ディズニーリゾートライン", en: "Disney Resort Line" }
+});
+
+// Lines added for the 京浜東北線 page. Added only where missing, so another page's block
+// (e.g. the 東海道線 one, which also defines MM / SO / YB / SMR) can define the same keys.
+for (const [k, v] of Object.entries({
+  JI:  { kind: "jr",   code: "JI", color: "#ffd400", ja: "鶴見線",               en: "Tsurumi Line" },
+  YB:  { kind: "ring", code: "B",  color: "#0070c0", ja: "横浜市営地下鉄ブルーライン", en: "Yokohama Subway Blue Line" },
+  MM:  { kind: "fill", code: "MM", color: "#09357f", ja: "みなとみらい線",       en: "Minatomirai Line" },
+  SO:  { kind: "fill", code: "SO", color: "#1b4d9b", ja: "相鉄線",               en: "Sōtetsu Line" },
+  SMR: { kind: "fill", code: "SMR", color: "#e95504", ja: "湘南モノレール",      en: "Shōnan Monorail" },
+  TM:  { kind: "fill", code: "TM", color: "#ae0378", ja: "東急多摩川線",         en: "Tōkyū Tamagawa Line" },
+  OMT: { kind: "fill", code: "OM", color: "#f18c43", ja: "東急大井町線",         en: "Tōkyū Ōimachi Line" },
+  TD:  { kind: "fill", code: "TD", color: "#1ca9e2", ja: "東武アーバンパークライン", en: "Tōbu Urban Park Line" },
+  NS:  { kind: "fill", code: "NS", color: "#00a29a", ja: "ニューシャトル",       en: "New Shuttle" },
+  KSL: { kind: "fill", code: "SL", color: "#00a4c9", ja: "金沢シーサイドライン", en: "Kanazawa Seaside Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
