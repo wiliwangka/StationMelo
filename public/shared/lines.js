@@ -22,7 +22,7 @@ window.LINES = {
   Z:  { kind: "ring", code: "Z",  color: "#8f76d6", ja: "半蔵門線",           en: "Hanzōmon Line" },
   N:  { kind: "ring", code: "N",  color: "#00ac9b", ja: "南北線",             en: "Namboku Line" },
   F:  { kind: "ring", code: "F",  color: "#9c5e31", ja: "副都心線",           en: "Fukutoshin Line" },
-  A:  { kind: "ring", code: "A",  color: "#ec6e65", ja: "都営浅草線",         en: "Toei Asakusa Line" },
+  A:  { kind: "ring", code: "A",  color: "#ec6e65", ja: "都営浅草線",         en: "Toei Asakusa Line", page: "../asakusa-line/" },
   I:  { kind: "ring", code: "I",  color: "#0079c2", ja: "都営三田線",         en: "Toei Mita Line" },
   S:  { kind: "ring", code: "S",  color: "#6cbb5a", ja: "都営新宿線",         en: "Toei Shinjuku Line" },
   E:  { kind: "ring", code: "E",  color: "#b6007a", ja: "都営大江戸線",       en: "Toei Ōedo Line" },
