@@ -151,9 +151,13 @@
     }
     P.forEach(([x, y], i) => {
       if (ORIENT === "h") { // slanted labels, alternating above and below the line
-        const up = upOf(i), t = el("text", {
-          class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + (up ? 6 : -6), y: y + (up ? -12 : 22), "text-anchor": up ? "start" : "end",
-          transform: `rotate(-45 ${x + (up ? 6 : -6)} ${y + (up ? -12 : 22)})`
+        // LINE.map.hAngle: 45 slants labels down-right instead of up-right (for lines that run NE to SW,
+        // so the labels cross the line instead of lying along it).
+        const up = upOf(i), dn = MC.hAngle === 45;
+        const lx = x + (dn ? (up ? -7 : 7) : (up ? 6 : -6)), ly = y + (dn ? (up ? -7 : 13) : (up ? -12 : 22));
+        const t = el("text", {
+          class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: lx, y: ly, "text-anchor": up === !dn ? "start" : "end",
+          transform: `rotate(${dn ? 45 : -45} ${lx} ${ly})`
         }, gl);
         t.textContent = S[i].ja; labels.push(t);
         dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
