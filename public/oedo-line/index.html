@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070404">
+<title>Toei Ōedo Line Departure Melodies &amp; Announcements · 都営大江戸線 発車メロディ | Train Explorer</title>
+<meta name="description" content="Ride the Toei Ōedo Line from Hikarigaoka round the loop via Tochōmae: play each station's departure melody (発車メロディ) and onboard announcement, on an interactive map of all 38 stations.">
+<meta name="keywords" content="Oedo Line, Ōedo Line, Toei Subway, train melody, departure melody, hassha melody, 発車メロディ, 都営大江戸線, 都営地下鉄, Tokyo subway announcements, train explorer">
+<link rel="canonical" href="https://train-melody-explorer.pages.dev/oedo-line/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Train Explorer">
+<meta property="og:title" content="Toei Ōedo Line Departure Melodies · 都営大江戸線 発車メロディ">
+<meta property="og:description" content="Play the departure melody and announcement for all 38 Toei Ōedo Line stations, Hikarigaoka to Tochōmae and round the loop.">
+<meta property="og:url" content="https://train-melody-explorer.pages.dev/oedo-line/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/styles.css?v=39">
+<style>
+/* 大江戸線 magenta: generated with  python3 tools/theme.py 322 */
+:root {
+  --bg: #070404;
+  --panel: #110a0c;
+  --g: #e04aa7;
+  --g2: #bf2e7b;
+  --g-dim: #441b2d;
+  --g-deep: #260f18;
+  --text: #f7eef4;
+  --muted: #947d86;
+  --t-0a1007: #10070b;
+  --t-0a1405: #14050b;
+  --t-0e160b: #160b0f;
+  --t-15220f: #220f17;
+  --t-16260f: #260f18;
+  --t-1b1f1a: #1f1a1b;
+  --t-1c2a16: #2a161e;
+  --t-1c3314: #33141f;
+  --t-1d3113: #31131f;
+  --t-22331a: #331a24;
+  --t-2c4520: #45202f;
+  --t-2c4a12: #4a1231;
+  --t-36502a: #502a39;
+  --t-3c4a36: #4a363e;
+  --t-3c5a2c: #5a2c40;
+  --t-5d8c38: #8c3864;
+  --t-5f7056: #705661;
+  --t-6b7d62: #7d626d;
+  --t-6f8a62: #8a6272;
+  --t-a9bb9f: #bb9fab;
+  --t-aab8a2: #b8a2ac;
+  --t-b9d79c: #d79cbe;
+  --t-cfe9b6: #e9b6d3;
+  --t-d7ee5a: #ee5ae3;
+  --t-d8f7ae: #f7aede;
+  --t-dfe8d8: #e8d8e0;
+  --t-e4ecdc: #ecdce5;
+  --t-eaffd0: #ffd0ee;
+  --g-rgb: 224, 74, 167;
+  --g2-rgb: 191, 46, 123;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- phone: page 1 = station + map, page 2 = progress + list (desktop ignores these wrappers) -->
+  <div class="page p1 active" id="page1">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="tag">E</span>
+        <h1>都営大江戸線</h1>
+      </div>
+      <p class="sub">Toei Ōedo Line Explorer · 38駅 · 40.7km</p>
+    </div>
+    <button id="sound" class="pill" type="button" aria-pressed="true">♪ 音 ON</button>
+  </header>
+
+  <section class="sign" id="sign" aria-live="polite">
+    <div class="badge">
+      <span class="code" id="code"></span>
+      <div class="num"><b>E</b><strong id="num">01</strong></div>
+    </div>
+    <div class="bar"></div>
+    <div class="name">
+      <div class="ja" id="ja"></div>
+      <div class="en" id="en"></div>
+    </div>
+  </section>
+  <div class="glowline"></div>
+
+  <section class="audio" aria-label="音声">
+    <button id="pMel" type="button"><i>♪</i><span><b>発車メロディ</b><small id="melName"></small></span></button>
+    <button id="pAnn" type="button"><i>🔊</i><span><b>車内放送</b><small id="annName"></small></span></button>
+  </section>
+  
+  <section class="transfer">
+    <div class="transfer-head"><span class="label">乗 換</span><span class="transfer-sub">のりかえ案内 Transfer</span><span class="transfer-count" id="lineCount"></span></div>
+    <div class="lines" id="lines"></div>
+  </section>
+
+  <section class="mapwrap" aria-label="都営大江戸線 路線図">
+    <svg id="map" role="img" aria-label="Toei Ōedo Line map"></svg>
+  </section>
+
+  </div>
+
+  <div class="page p2" id="page2">
+
+    <section class="stat">
+      <div class="stat-head">
+        <h2>訪 問 <small>VISITED</small></h2>
+        <div class="stat-actions">
+          <button id="fast" class="ghost" type="button" aria-pressed="false" title="自動運転を2倍速に / 2x speed in auto mode">▸▸ 2x</button>
+          <button id="reset" class="ghost" type="button">↺ リセット</button>
+        </div>
+      </div>
+      <div class="count"><span id="count">0</span><em>/ 38</em></div>
+      <div class="progress">
+        <div class="meter"><i id="meter"></i></div>
+        <p class="pct" id="pct">都営大江戸線 0%</p>
+      </div>
+    </section>
+
+    <div class="segs" id="segs" aria-hidden="true"></div>
+
+    <section class="listwrap">
+      <h2>全 38 駅 <small>STATIONS</small></h2>
+      <ul class="list" id="list"></ul>
+    </section>
+
+  <footer class="foot">
+    駅の位置はおおよそです。 Station positions are approximate.
+  </footer>
+
+  </div>
+
+    <nav class="controls" aria-label="駅の移動">
+      <button id="prev" type="button"><span>◀ 光が丘</span><small>PREV</small></button>
+      <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
+      <button id="next" type="button"><span>新宿 ▶</span><small>NEXT</small></button>
+    </nav>
+</div>
+
+<script src="../shared/lines.js?v=39"></script>
+<script src="line.js?v=39"></script>
+<script src="../shared/app.js?v=39"></script>
+</body>
+</html>
