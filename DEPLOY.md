@@ -47,5 +47,7 @@ Map options for long lines (`LINE.map`): `even: 0..1` spreads stations more even
 
 Per station: `old: "<file>"` adds a former melody. The page defaults to whichever of `mel` / `old` is more unique
 (used by fewer stations on the line), and a ⇄ 別メロ button in the header plays the other one, and `ann: false` marks a station with no announcement recording.
+Where `mel` / `old` are two directions rather than current / former (Tokyo Metro lines), set
+`LINE.melTags: ["<mel tag> ", "<old tag> "]` so the melody label reads e.g. "▶ " / "◀ " (Tōzai) instead of "現行 " / "旧 ".
 
 Limits: 25 MiB per file, 20,000 files per deploy.

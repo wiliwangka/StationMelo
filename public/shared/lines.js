@@ -16,7 +16,7 @@ window.LINES = {
   G:  { kind: "ring", code: "G",  color: "#ff9500", ja: "銀座線",             en: "Ginza Line" },
   M:  { kind: "ring", code: "M",  color: "#f62e36", ja: "丸ノ内線",           en: "Marunouchi Line" },
   H:  { kind: "ring", code: "H",  color: "#b5b5ac", ja: "日比谷線",           en: "Hibiya Line" },
-  T:  { kind: "ring", code: "T",  color: "#009bbf", ja: "東西線",             en: "Tōzai Line" },
+  T:  { kind: "ring", code: "T",  color: "#009bbf", ja: "東西線",             en: "Tōzai Line", page: "../tozai-line/" },
   C:  { kind: "ring", code: "C",  color: "#00bb85", ja: "千代田線",           en: "Chiyoda Line" },
   Y:  { kind: "ring", code: "Y",  color: "#c1a470", ja: "有楽町線",           en: "Yūrakuchō Line" },
   Z:  { kind: "ring", code: "Z",  color: "#8f76d6", ja: "半蔵門線",           en: "Hanzōmon Line" },

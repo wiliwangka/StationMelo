@@ -32,7 +32,7 @@
   const defOld = (s) => !!s.old && (!s.mel || uses[s.old] < uses[s.mel]);
   const isOld = (s) => !!s.old && defOld(s) !== swap;
   const melOf = (s) => (isOld(s) ? s.old : s.mel);
-  const melLabel = (s) => { const m = melOf(s); return m ? (s.old ? (isOld(s) ? "旧 " : "現行 ") : "") + (window.MELODIES[m] || m) : "—"; };
+  const melLabel = (s) => { const m = melOf(s); const t = LINE.melTags || ["現行 ", "旧 "]; return m ? (s.old ? t[isOld(s) ? 1 : 0] : "") + (window.MELODIES[m] || m) : "—"; };
   let autoTimer = null;
 
   // ── map ───────────────────────────────────
