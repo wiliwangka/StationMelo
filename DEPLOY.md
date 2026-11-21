@@ -12,6 +12,7 @@ public/
   yamanote-line/      <- index.html, line.js (settings + stations), train announcement/
   chuo-line/          <- same shape
   chuo-sobu-line/     <- same shape (JB, Mitaka–Chiba)
+  oedo-line/          <- same shape (E, Hikarigaoka–Tochōmae + loop, uses LINE.loopTo)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
@@ -44,5 +45,9 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
 Map options for long lines (`LINE.map`): `even: 0..1` spreads stations more evenly (schematic, hides the km scale);
 `hGap` hides phone labels closer than that many units, keeping the stations with most transfers; a station's
 `side: "l" | "r" | "t" | "b"` moves its desktop label.
+
+"6"-shaped lines (opt-in, used by 大江戸線): list the stations in riding order and set `LINE.loopTo` to the index of the
+junction station; the last station is then also joined back to it (新宿 → 都庁前). Loop labels point away from the
+loop; `LINE.map.rot` fixes the desktop turn in degrees, and a station's `hSide` moves its phone label.
 
 Limits: 25 MiB per file, 20,000 files per deploy.

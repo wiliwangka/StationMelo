@@ -25,7 +25,7 @@ window.LINES = {
   A:  { kind: "ring", code: "A",  color: "#ec6e65", ja: "都営浅草線",         en: "Toei Asakusa Line" },
   I:  { kind: "ring", code: "I",  color: "#0079c2", ja: "都営三田線",         en: "Toei Mita Line" },
   S:  { kind: "ring", code: "S",  color: "#6cbb5a", ja: "都営新宿線",         en: "Toei Shinjuku Line" },
-  E:  { kind: "ring", code: "E",  color: "#b6007a", ja: "都営大江戸線",       en: "Toei Ōedo Line" },
+  E:  { kind: "ring", code: "E",  color: "#b6007a", ja: "都営大江戸線",       en: "Toei Ōedo Line", page: "../oedo-line/" },
   SA: { kind: "ring", code: "SA", color: "#e85298", ja: "都電荒川線",         en: "Toden Arakawa Line" },
   NT: { kind: "fill", code: "NT", color: "#d6337e", ja: "日暮里・舎人ライナー", en: "Nippori-Toneri Liner" },
   TY: { kind: "fill", code: "TY", color: "#da0442", ja: "東急東横線",         en: "Tōkyū Tōyoko Line" },
