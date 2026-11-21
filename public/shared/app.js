@@ -5,6 +5,10 @@
   // Per-line settings live in each line folder's line.js (window.LINE).
   const LINE = Object.assign({ code: "", ja: "", loop: false, key: "line", map: {} }, window.LINE || {});
   const LOOP = !!LINE.loop;
+  // LINE.loopTo (opt-in): index of a station the last one also connects back to, for "6"-shaped lines
+  // such as 大江戸線 (…→ 都庁前 → loop → 新宿 → 都庁前). The ride still stops at both ends.
+  const TO = !LOOP && Number.isInteger(LINE.loopTo) ? LINE.loopTo : null;
+  const nextOf = (i) => i === N - 1 && TO != null ? TO : (i + 1) % N;
   const K_ = (k) => `${LINE.key}.${k}`;
   const $ = (id) => document.getElementById(id);
   const SVG = "http://www.w3.org/2000/svg";
@@ -31,7 +35,9 @@
   for (const s of S) for (const m of [s.mel, s.old]) if (m) uses[m] = (uses[m] || 0) + 1;
   const defOld = (s) => !!s.old && (!s.mel || uses[s.old] < uses[s.mel]);
   const isOld = (s) => !!s.old && defOld(s) !== swap;
-  const melOf = (s) => (isOld(s) ? s.old : s.mel);
+  // `back` (opt-in): the melody played when riding in the ◀ direction (lines with one tune per direction).
+  let dir = 1;
+  const melOf = (s) => (dir < 0 && s.back ? s.back : isOld(s) ? s.old : s.mel);
   const melLabel = (s) => { const m = melOf(s); return m ? (s.old ? (isOld(s) ? "旧 " : "現行 ") : "") + (window.MELODIES[m] || m) : "—"; };
   let autoTimer = null;
 
@@ -61,11 +67,18 @@
           const L = len[i] * (1 - MC.even) + avg * MC.even;
           E.push([E[i][0] + x / len[i] * L, E[i][1] + y / len[i] * L]);
         });
+        if (TO != null) { // "6" shape: space the closing segment too, and spread the gap it leaves along the loop
+          const [x, y] = [F[TO][0] - F[N - 1][0], F[TO][1] - F[N - 1][1]], l = Math.hypot(x, y) || 1e-9;
+          const L = l * (1 - MC.even) + avg * MC.even;
+          const err = [E[TO][0] - (E[N - 1][0] + x / l * L), E[TO][1] - (E[N - 1][1] + y / l * L)];
+          for (let i = TO + 1; i < N; i++) { const f = (i - TO) / (N - 1 - TO); E[i] = [E[i][0] + err[0] * f, E[i][1] + err[1] * f]; }
+        }
         F = E;
       }
       if (orient === "v") {
         const a = F[0], b = F[N - 1];
-        ROT = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; // turn so first→last points down
+        ROT = MC.rot != null ? MC.rot * Math.PI / 180 // LINE.map.rot: fixed turn in degrees (opt-in)
+          : Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; // turn so first→last points down
       } else ROT = 0;
       const c = Math.cos(-ROT), sn = Math.sin(-ROT);
       const turn = ([x, y]) => [x * c - y * sn, x * sn + y * c];
@@ -128,15 +141,17 @@
     }
 
     // track
-    const pts = P.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+    const pts = (TO != null ? [...P, P[TO]] : P).map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
     el(LOOP ? "polygon" : "polyline", { class: "track", points: pts }, map);
-    for (let i = 0; i < (LOOP ? N : N - 1); i++) {
-      const a = P[i], b = P[(i + 1) % N];
+    for (let i = 0; i < (LOOP || TO != null ? N : N - 1); i++) {
+      const a = P[i], b = P[nextOf(i)];
       segs.push(el("line", { class: "seg", x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, map));
     }
 
     // labels point away from the centre of the loop; on a line they go to the side in LINE.map.side ("r" default)
-    const cx = P.reduce((t, p) => t + p[0], 0) / N, cy = P.reduce((t, p) => t + p[1], 0) / N;
+    // with loopTo, stations on the loop part point away from the loop's own centre
+    const LP = TO != null ? P.slice(TO) : P;
+    const cx = LP.reduce((t, p) => t + p[0], 0) / LP.length, cy = LP.reduce((t, p) => t + p[1], 0) / LP.length;
     const defSide = LOOP ? null : (MC.side || "r");
     const gl = el("g", {}, map), gd = el("g", {}, map);
     // LINE.map.hGap: on the wide (phone) layout, only label stations at least this far apart, picking
@@ -145,26 +160,34 @@
     if (ORIENT === "h" && MC.hGap) {
       const rank = S.map((s, i) => i).sort((a, b) => (b === 0 || b === N - 1) - (a === 0 || a === N - 1) || S[b].tr.length - S[a].tr.length || a - b);
       shown = new Set();
-      for (const i of rank) if ([...shown].every((j) => Math.abs(P[j][0] - P[i][0]) >= MC.hGap)) shown.add(i);
+      // ("6"-shaped lines: straight-line distance, since stations above and below the loop share an x)
+      const far = (i, j) => (TO != null ? Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]) : Math.abs(P[j][0] - P[i][0])) >= MC.hGap;
+      for (const i of rank) if ([...shown].every((j) => far(i, j))) shown.add(i);
       const order = [...shown].sort((a, b) => a - b);
       upOf = (i) => shown.has(i) ? order.indexOf(i) % 2 === 0 : i % 2 === 0;
     }
     P.forEach(([x, y], i) => {
-      if (ORIENT === "h") { // slanted labels, alternating above and below the line
-        const up = upOf(i), t = el("text", {
-          class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + (up ? 6 : -6), y: y + (up ? -12 : 22), "text-anchor": up ? "start" : "end",
-          transform: `rotate(-45 ${x + (up ? 6 : -6)} ${y + (up ? -12 : 22)})`
+      if (ORIENT === "h" && TO == null) { // slanted labels, alternating above and below the line
+        // LINE.map.hAngle: 45 slants labels down-right instead of up-right (for lines that run NE to SW,
+        // so the labels cross the line instead of lying along it).
+        const up = upOf(i), dn = MC.hAngle === 45;
+        const lx = x + (dn ? (up ? -7 : 7) : (up ? 6 : -6)), ly = y + (dn ? (up ? -7 : 13) : (up ? -12 : 22));
+        const t = el("text", {
+          class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: lx, y: ly, "text-anchor": up === !dn ? "start" : "end",
+          transform: `rotate(${dn ? 45 : -45} ${lx} ${ly})`
         }, gl);
         t.textContent = S[i].ja; labels.push(t);
         dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
         return;
       }
       const dx = x - cx, dy = y - cy, len = Math.hypot(dx, dy);
-      const side = S[i].side || defSide;
+      // "6"-shaped lines: loop labels point away from the loop's centre unless a station sets `side`
+      // (desktop) or `hSide` (phones); the tail uses LINE.map.side on desktop and the right side on phones.
+      const side = ORIENT === "h" ? S[i].hSide || (i < TO ? "r" : null) : S[i].side || (TO != null && i >= TO ? null : defSide);
       const SIDES = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
       const [ux, uy] = side ? SIDES[side] : [dx / len, dy / len];
       const t = el("text", {
-        class: "lb", x: x + ux * 15, y: y + uy * 15 + 6 + uy * 6,
+        class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + ux * 15, y: y + uy * 15 + 6 + uy * 6,
         "text-anchor": ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle"
       }, gl);
       t.textContent = S[i].ja;
@@ -182,7 +205,7 @@
     el("line", { x1: 24, y1: H - 22, x2: 24 + KM, y2: H - 22 }, sc);
     el("text", { x: 32 + KM, y: H - 18 }, sc).textContent = "1km";
     const no = el("g", { class: "north" }, map);
-    if (ORIENT === "h") no.setAttribute("transform", `translate(${60 - W} 0)`); // top-left, away from the first station
+    if (ORIENT === "h" && TO == null) no.setAttribute("transform", `translate(${60 - W} 0)`); // top-left, away from the first station
     if (ROT) no.setAttribute("transform", `rotate(${(-ROT * 180 / Math.PI).toFixed(2)} ${W - 30} 36)`);
     el("path", { d: `M${W - 30},30 l7,18 l-7,-5 l-7,5 z` }, no);
     el("text", { x: W - 30, y: 22, "text-anchor": "middle" }, no).textContent = "N";
@@ -290,7 +313,7 @@
       dots[i].classList.toggle("v", v);
       labels[i].classList.toggle("v", v);
       labels[i].classList.toggle("cur", c);
-      if (segs[i]) segs[i].classList.toggle("v", v && visited.has((i + 1) % N));
+      if (segs[i]) segs[i].classList.toggle("v", v && visited.has(nextOf(i)));
       rows[i].li.classList.toggle("v", v);
       rows[i].li.classList.toggle("cur", c);
       rows[i].st.setAttribute("aria-label", `${S[i].ja}${v ? "（訪問済み）" : ""}`);
@@ -430,7 +453,6 @@
     if (soundOn && !audioLocked) playSeq(() => { autoTimer = setTimeout(autoStep, 700 / speed()); });
     else { stopAudio(); autoTimer = setTimeout(autoStep, 3200 / speed()); }
   }
-  let dir = 1;
   function autoStep() {
     if (!autoOn) return;
     if (!LOOP && (cur + dir < 0 || cur + dir > N - 1)) dir = -dir; // turn back at the terminus
