@@ -43,7 +43,8 @@
   // `back` (opt-in): the melody played when riding in the ◀ direction (lines with one tune per direction).
   let dir = 1;
   const melOf = (s) => (dir < 0 && s.back ? s.back : isOld(s) ? s.old : s.mel);
-  const melLabel = (s) => { const m = melOf(s); return m ? (s.old ? (isOld(s) ? "旧 " : "現行 ") : "") + (window.MELODIES[m] || m) : "—"; };
+  // LINE.melTags (opt-in): labels for `mel` / `old` when they are two directions rather than current / former.
+  const melLabel = (s) => { const m = melOf(s); const t = LINE.melTags || ["現行 ", "旧 "]; return m ? (s.old ? t[isOld(s) ? 1 : 0] : "") + (window.MELODIES[m] || m) : "—"; };
   let autoTimer = null;
 
   // ── map ───────────────────────────────────

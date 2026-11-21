@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060605">
+<title>Fukutoshin Line Train Melodies &amp; Announcements · 副都心線 発車メロディ | Train Explorer</title>
+<meta name="description" content="Ride the Tokyo Metro Fukutoshin Line from Wakōshi to Shibuya: play each station's departure melody (発車メロディ) and onboard announcement, on an interactive map of all 16 stations.">
+<meta name="keywords" content="Fukutoshin Line, Tokyo Metro, train melody, departure melody, hassha melody, 発車メロディ, 副都心線, 東京メトロ, Tokyo subway announcements, train explorer">
+<link rel="canonical" href="https://train-melody-explorer.pages.dev/fukutoshin-line/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Train Explorer">
+<meta property="og:title" content="Fukutoshin Line Train Melodies · 副都心線 発車メロディ">
+<meta property="og:description" content="Play the departure melody and announcement for all 16 Tokyo Metro Fukutoshin Line stations, Wakōshi to Shibuya.">
+<meta property="og:url" content="https://train-melody-explorer.pages.dev/fukutoshin-line/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/styles.css?v=47">
+<style>
+/* 副都心線 brown: python3 tools/theme.py 26, then saturation x0.55 and mid lightness x0.92 (plain 26 reads as 中央線 orange) */
+:root {
+  --bg: #060605;
+  --panel: #0f0f0c;
+  --g: #b7845b;
+  --g2: #927048;
+  --g-dim: #3b3224;
+  --g-deep: #211d14;
+  --text: #f5f2f0;
+  --muted: #848077;
+  --t-0a1007: #0e0c09;
+  --t-0a1405: #110e08;
+  --t-0e160b: #14120d;
+  --t-15220f: #1e1a13;
+  --t-16260f: #211d14;
+  --t-1b1f1a: #1e1d1b;
+  --t-1c2a16: #26221a;
+  --t-1c3314: #2c271b;
+  --t-1d3113: #2a241a;
+  --t-22331a: #2d2920;
+  --t-2c4520: #3d3628;
+  --t-2c4a12: #3d2f1f;
+  --t-36502a: #474133;
+  --t-3c4a36: #46423b;
+  --t-3c5a2c: #504636;
+  --t-5d8c38: #6f5c45;
+  --t-5f7056: #625d55;
+  --t-6b7d62: #6d6960;
+  --t-6f8a62: #777062;
+  --t-a9bb9f: #a8a196;
+  --t-aab8a2: #a6a198;
+  --t-b9d79c: #beaa97;
+  --t-cfe9b6: #d2bfac;
+  --t-d7ee5a: #c57568;
+  --t-d8f7ae: #ddbda6;
+  --t-dfe8d8: #d5cfc7;
+  --t-e4ecdc: #d9d2ca;
+  --t-eaffd0: #f4e6db;
+  --g-rgb: 183, 132, 91;
+  --g2-rgb: 146, 112, 72;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- phone: page 1 = station + map, page 2 = progress + list (desktop ignores these wrappers) -->
+  <div class="page p1 active" id="page1">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="tag">F</span>
+        <h1>副都心線</h1>
+      </div>
+      <p class="sub">Fukutoshin Line Explorer · 東京メトロ · 16駅 · 20.2km</p>
+    </div>
+    <div class="pills">
+      <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
+      <button id="sound" class="pill" type="button" aria-pressed="true">♪ 音 ON</button>
+    </div>
+  </header>
+
+  <section class="sign" id="sign" aria-live="polite">
+    <div class="badge">
+      <span class="code" id="code"></span>
+      <div class="num"><b>F</b><strong id="num">01</strong></div>
+    </div>
+    <div class="bar"></div>
+    <div class="name">
+      <div class="ja" id="ja"></div>
+      <div class="en" id="en"></div>
+    </div>
+  </section>
+  <div class="glowline"></div>
+
+  <section class="audio" aria-label="音声">
+    <button id="pMel" type="button"><i>♪</i><span><b>発車メロディ</b><small id="melName"></small></span></button>
+    <button id="pAnn" type="button"><i>🔊</i><span><b>車内放送</b><small id="annName"></small></span></button>
+  </section>
+  
+  <section class="transfer">
+    <div class="transfer-head"><span class="label">乗 換</span><span class="transfer-sub">のりかえ案内 Transfer</span><span class="transfer-count" id="lineCount"></span></div>
+    <div class="lines" id="lines"></div>
+  </section>
+
+  <section class="mapwrap" aria-label="副都心線 路線図">
+    <svg id="map" role="img" aria-label="Fukutoshin Line map"></svg>
+  </section>
+
+  </div>
+
+  <div class="page p2" id="page2">
+
+    <section class="stat">
+      <div class="stat-head">
+        <h2>訪 問 <small>VISITED</small></h2>
+        <div class="stat-actions">
+          <button id="fast" class="ghost" type="button" aria-pressed="false" title="自動運転を2倍速に / 2x speed in auto mode">▸▸ 2x</button>
+          <button id="reset" class="ghost" type="button">↺ リセット</button>
+        </div>
+      </div>
+      <div class="count"><span id="count">0</span><em>/ 16</em></div>
+      <div class="progress">
+        <div class="meter"><i id="meter"></i></div>
+        <p class="pct" id="pct">副都心線 0%</p>
+      </div>
+    </section>
+
+    <div class="segs" id="segs" aria-hidden="true"></div>
+
+    <section class="listwrap">
+      <h2>全 16 駅 <small>STATIONS</small></h2>
+      <ul class="list" id="list"></ul>
+    </section>
+
+  <footer class="foot">
+    駅の位置はおおよそです。 Station positions are approximate.
+  </footer>
+
+  </div>
+
+    <nav class="controls" aria-label="駅の移動">
+      <button id="prev" type="button"><span>◀ 和光市</span><small>PREV</small></button>
+      <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
+      <button id="next" type="button"><span>渋谷 ▶</span><small>NEXT</small></button>
+    </nav>
+</div>
+
+<script src="../shared/lines.js?v=47"></script>
+<script src="line.js?v=47"></script>
+<script src="../shared/app.js?v=47"></script>
+</body>
+</html>
