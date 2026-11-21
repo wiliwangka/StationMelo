@@ -16,23 +16,24 @@ Object.assign(window.LINES, {
 });
 
 // Display names for the departure-melody files in ../shared/melodies/.
-window.MELODIES = {};
+window.MELODIES = { gotadelvient: "Gota del Vient" };
 
 // `mel` = file in ../shared/melodies/ (without .mp3), or null while we don't know / don't have the recording.
+// Gota del Vient is the stations' former melody (per pixiv dic). When old and current differ, the more unique one is the default.
 // The announcement file is "train announcement/NN - <en>.mp3" (NN = JO number).
 window.STATIONS = [
-  { n: 1,  ja: "久里浜",     en: "Kurihama",        code: "",    lat: 35.2316, lon: 139.7020, side: "t", mel: null, tr: ["KK"] },
-  { n: 2,  ja: "衣笠",       en: "Kinugasa",        code: "",    lat: 35.2617, lon: 139.6795, side: "t", mel: null, tr: [] },
+  { n: 1,  ja: "久里浜",     en: "Kurihama",        code: "",    lat: 35.2316, lon: 139.7020, side: "t", mel: "gotadelvient", tr: ["KK"] },
+  { n: 2,  ja: "衣笠",       en: "Kinugasa",        code: "",    lat: 35.2617, lon: 139.6795, side: "t", mel: "gotadelvient", tr: [] },
   { n: 3,  ja: "横須賀",     en: "Yokosuka",        code: "",    lat: 35.2838, lon: 139.6624, side: "t", mel: null, tr: [] },
   { n: 4,  ja: "田浦",       en: "Taura",           code: "",    lat: 35.3075, lon: 139.6284, side: "t", mel: null, tr: [] },
-  { n: 5,  ja: "東逗子",     en: "Higashi-Zushi",   code: "",    lat: 35.3027, lon: 139.6012, side: "t", mel: null, tr: [] },
-  { n: 6,  ja: "逗子",       en: "Zushi",           code: "",    lat: 35.2967, lon: 139.5784, side: "t", mel: null, tr: [] },
+  { n: 5,  ja: "東逗子",     en: "Higashi-Zushi",   code: "",    lat: 35.3027, lon: 139.6012, side: "t", mel: "gotadelvient", tr: [] },
+  { n: 6,  ja: "逗子",       en: "Zushi",           code: "",    lat: 35.2967, lon: 139.5784, side: "t", mel: "gotadelvient", tr: [] },
   { n: 7,  ja: "鎌倉",       en: "Kamakura",        code: "",    lat: 35.3190, lon: 139.5505, side: "t", mel: null, tr: ["EN"] },
-  { n: 8,  ja: "北鎌倉",     en: "Kita-Kamakura",   code: "",    lat: 35.3371, lon: 139.5462, side: "t", mel: null, tr: [] },
-  { n: 9,  ja: "大船",       en: "Ofuna",           code: "OFN", lat: 35.3540, lon: 139.5310, mel: null, tr: ["JT", "JK", "JS", "SMR"] },
+  { n: 8,  ja: "北鎌倉",     en: "Kita-Kamakura",   code: "",    lat: 35.3371, lon: 139.5462, side: "t", mel: "gotadelvient", tr: [] },
+  { n: 9,  ja: "大船",       en: "Ofuna",           code: "OFN", lat: 35.3540, lon: 139.5310, mel: "gotadelvient", tr: ["JT", "JK", "JS", "SMR"] },
   { n: 10, ja: "戸塚",       en: "Totsuka",         code: "",    lat: 35.4010, lon: 139.5340, mel: null, tr: ["JT", "JS", "B"] },
-  { n: 11, ja: "東戸塚",     en: "Higashi-Totsuka", code: "",    lat: 35.4245, lon: 139.5598, mel: null, tr: ["JS"] },
-  { n: 12, ja: "保土ケ谷",   en: "Hodogaya",        code: "",    lat: 35.4469, lon: 139.5975, mel: null, tr: ["JS"] },
+  { n: 11, ja: "東戸塚",     en: "Higashi-Totsuka", code: "",    lat: 35.4245, lon: 139.5598, mel: "gotadelvient", tr: ["JS"] },
+  { n: 12, ja: "保土ケ谷",   en: "Hodogaya",        code: "",    lat: 35.4469, lon: 139.5975, mel: "gotadelvient", tr: ["JS"] },
   { n: 13, ja: "横浜",       en: "Yokohama",        code: "YHM", lat: 35.4660, lon: 139.6223, mel: null, tr: ["JT", "JK", "JH", "JS", "TY", "KK", "SO", "MM", "B"] },
   { n: 14, ja: "新川崎",     en: "Shin-Kawasaki",   code: "",    lat: 35.5455, lon: 139.6685, mel: null, tr: ["JS"] },
   { n: 15, ja: "武蔵小杉",   en: "Musashi-Kosugi",  code: "",    lat: 35.5763, lon: 139.6610, mel: null, tr: ["JN", "JS", "TY", "MG"] },
