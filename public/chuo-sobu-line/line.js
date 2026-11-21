@@ -19,7 +19,8 @@ window.MELODIES = {
   kofukunoginrail: "幸福の銀レール", jupitere: "ジュピターE", happygirl: "ハッピーガール", asanodebussy: "朝のドヴィッシー"
 };
 
-// `mel` = current melody toward 千葉 (eastbound platform), `old` = the one it played before (the 旧メロ button).
+// `mel` = current melody toward 千葉 (eastbound platform), `old` = the one it played before. Each station defaults
+// to whichever of the two is more unique on the line (William's rule); the ⇄ 別メロ button plays the other.
 // Both from William's recordings of the 2026 Edition melody video and his station list. Westbound / other platforms:
 // Mitaka P2 めだかの学校D, Asagaya W たなばたさま A, Koenji W 阿波踊り C, Ichigaya W / Akihabara W swap 春 New / 教会,
 // Suidobashi W 闘魂こめて B, Nishi-Funabashi P3 017-01, Makuhari P3 003-05, general W 003-01 (files are in shared/melodies).
