@@ -21,7 +21,7 @@ window.LINES = {
   Y:  { kind: "ring", code: "Y",  color: "#c1a470", ja: "有楽町線",           en: "Yūrakuchō Line", page: "../yurakucho-line/" },
   Z:  { kind: "ring", code: "Z",  color: "#8f76d6", ja: "半蔵門線",           en: "Hanzōmon Line", page: "../hanzomon-line/" },
   N:  { kind: "ring", code: "N",  color: "#00ac9b", ja: "南北線",             en: "Namboku Line", page: "../namboku-line/" },
-  F:  { kind: "ring", code: "F",  color: "#9c5e31", ja: "副都心線",           en: "Fukutoshin Line" },
+  F:  { kind: "ring", code: "F",  color: "#9c5e31", ja: "副都心線",           en: "Fukutoshin Line", page: "../fukutoshin-line/" },
   A:  { kind: "ring", code: "A",  color: "#ec6e65", ja: "都営浅草線",         en: "Toei Asakusa Line", page: "../asakusa-line/" },
   I:  { kind: "ring", code: "I",  color: "#0079c2", ja: "都営三田線",         en: "Toei Mita Line", page: "../mita-line/" },
   S:  { kind: "ring", code: "S",  color: "#6cbb5a", ja: "都営新宿線",         en: "Toei Shinjuku Line", page: "../toei-shinjuku-line/" },
@@ -105,3 +105,44 @@ for (const [k, v] of Object.entries({
   NS:  { kind: "fill", code: "NS", color: "#00a29a", ja: "ニューシャトル",       en: "New Shuttle" },
   KSL: { kind: "fill", code: "SL", color: "#00a4c9", ja: "金沢シーサイドライン", en: "Kanazawa Seaside Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
+
+// ── Opening another line's page at the same station ──
+// A transfer link carries the station's name and position (…/chuo-line/#at=東京&lat=…&lon=…), and the
+// page it opens looks the station up with findStation(): same name first (ignoring 〈…〉 / （…） notes and
+// ヶ / ケ spellings), then a station joined to it under another name (STATION_GROUPS), then the nearest
+// station within 1 km. Returns the index into `stations`, or -1.
+window.STATION_GROUPS = [
+  ["御徒町", "上野広小路", "仲御徒町", "上野御徒町"],
+  ["有楽町", "日比谷"],
+  ["銀座", "銀座一丁目"],
+  ["浜松町", "大門"],
+  ["田町", "三田"],
+  ["原宿", "明治神宮前"],
+  ["新宿", "新宿西口"],
+  ["新橋", "汐留"],
+  ["東京", "大手町"],
+  ["秋葉原", "岩本町"],
+  ["御茶ノ水", "新御茶ノ水", "淡路町", "小川町"],
+  ["新日本橋", "三越前"],
+  ["馬喰町", "馬喰横山", "東日本橋"],
+  ["大久保", "新大久保"],
+  ["千駄ケ谷", "国立競技場"],
+  ["国会議事堂前", "溜池山王"],
+  ["赤坂見附", "永田町"],
+  ["虎ノ門", "虎ノ門ヒルズ"],
+  ["後楽園", "春日"]
+];
+window.findStation = (stations, name, lat, lon) => {
+  const norm = (s) => String(s || "").replace(/[〈（(].*?[〉）)]/g, "").replace(/[ヶヵ]/g, "ケ").replace(/\s/g, "");
+  const km = (s) => isFinite(lat) && isFinite(lon)
+    ? Math.hypot((s.lat - lat) * 111, (s.lon - lon) * 111 * Math.cos(lat * Math.PI / 180)) : 0;
+  const nearest = (idx) => idx.reduce((b, i) => (b < 0 || km(stations[i]) < km(stations[b]) ? i : b), -1);
+  const all = stations.map((s, i) => i), n = norm(name);
+  const same = all.filter((i) => norm(stations[i].ja) === n);
+  if (same.length) return nearest(same);
+  const group = window.STATION_GROUPS.find((g) => g.includes(n));
+  const joined = group ? all.filter((i) => group.includes(norm(stations[i].ja))) : [];
+  if (joined.length) return nearest(joined);
+  const near = nearest(all);
+  return near >= 0 && isFinite(lat) && km(stations[near]) <= 1 ? near : -1;
+};

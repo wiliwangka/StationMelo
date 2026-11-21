@@ -47,6 +47,9 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
    ◀ / ▶ direction labels, then replace the `<style>` theme with the output of `python3 tools/theme.py <hue>`.
 5. Add the line to `public/index.html`, `public/sitemap.xml`, and give it `page: "../<line-name>/"` in
    `shared/lines.js` so other lines' transfer chips link to it.
+   Transfer links open the other page at the same station, matched by name (`findStation` in `shared/lines.js`).
+   If a transfer station has a different name on the new line (e.g. 浜松町 / 大門), add both names to
+   `STATION_GROUPS` there.
 
 Map options for long lines (`LINE.map`): `even: 0..1` spreads stations more evenly (schematic, hides the km scale);
 `hGap` hides phone labels closer than that many units, keeping the stations with most transfers; a station's
