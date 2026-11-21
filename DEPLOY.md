@@ -14,6 +14,7 @@ public/
   chuo-sobu-line/     <- same shape (JB, Mitaka–Chiba)
   tokaido-line/       <- same shape
   oedo-line/          <- same shape (E, Hikarigaoka–Tochōmae + loop, uses LINE.loopTo)
+  fukutoshin-line/    <- same shape (F, Wakōshi–Shibuya)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
