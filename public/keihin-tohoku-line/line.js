@@ -12,7 +12,7 @@ window.MELODIES = {
   sh1: "JR-SH1-1", sh51: "JR-SH5-1", sh41: "JR-SH4-1", sf3: "教会の見える駅 (SF-3)", harutrem: "春 トレモロVer",
   mellowtime: "Mellow Time", beyondtheline: "線路の彼方", bellb: "ベル", springbox: "スプリングボックス",
   flowershop: "フラワーショップ", railroadsongb: "鉄道唱歌 (旧)", watercrown: "Water Crown",
-  kibounomachi: "希望のまち09", keeponrising: "KEEP ON RISING", jupiterb: "ジュピター B", vivaldiharu: "四季「春」第一楽章",
+  kibounomachi: "希望のまち09", keeponrising: "KEEP ON RISING", jupiterb: "ジュピター B", vivaldiharujk: "四季「春」第一楽章",
   kamata: "蒲田行進曲", senrohatsuzuku: "線路は続くよどこまでも", atsukihoshi: "熱き星たちよ"
 };
 
@@ -49,7 +49,7 @@ window.STATIONS = [
   { n: 22, ja: "田町",             en: "Tamachi",            code: "",    lat: 35.6457, lon: 139.7476, mel: "springbox",     tr: ["JY", "A", "I"] },
   { n: 21, ja: "高輪ゲートウェイ", en: "Takanawa Gateway",   code: "TGW", lat: 35.6355, lon: 139.7407, mel: "flowershop",    tr: ["JY"] },
   { n: 20, ja: "品川",             en: "Shinagawa",          code: "SGW", lat: 35.6285, lon: 139.7388, mel: "railroadsongb", tr: ["SK", "JY", "JT", "JO", "KK"] },
-  { n: 19, ja: "大井町",           en: "Oimachi",            code: "",    lat: 35.6065, lon: 139.7349, mel: "vivaldiharu",            tr: ["OMT", "R"] },
+  { n: 19, ja: "大井町",           en: "Oimachi",            code: "",    lat: 35.6065, lon: 139.7349, mel: "vivaldiharujk",          tr: ["OMT", "R"] },
   { n: 18, ja: "大森",             en: "Omori",              code: "",    lat: 35.5884, lon: 139.7280, mel: "harutrem",      tr: [] },
   { n: 17, ja: "蒲田",             en: "Kamata",             code: "",    lat: 35.5626, lon: 139.7160, mel: "kamata",            tr: ["IK", "TM"] },
   { n: 16, ja: "川崎",             en: "Kawasaki",           code: "KWS", lat: 35.5313, lon: 139.6969, mel: "harutrem",      tr: ["JT", "JN", "KK"] },
