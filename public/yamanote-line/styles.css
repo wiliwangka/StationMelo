@@ -425,21 +425,16 @@ li.cur .nm { color: var(--g); }
   /* page 1 layout: the audio buttons sit beside the station sign; the map always spans the full width
      at its own 600:826 ratio, and the page grows (scrolls) on short screens instead of shrinking the map */
   .p1 {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; align-items: center;
-    grid-template-areas: "brand audio pill" "sign sign sign" "glow glow glow" "transfer transfer transfer" "map map map";
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start;
+    grid-template-areas: "top top" "sign audio" "glow glow" "transfer transfer" "map map";
     height: auto; min-height: 100vh; min-height: max(100dvh, 600px);
   }
-  .top { display: contents; }
-  .brand { grid-area: brand; }
-  #sound { grid-area: pill; }
+  .top { grid-area: top; }
   .sign { grid-area: sign; min-width: 0; }
   .glowline { grid-area: glow; }
   .transfer { grid-area: transfer; }
-  .audio { grid-area: audio; grid-template-columns: 1fr 1fr; gap: 5px; min-width: 0; }
-  .audio button { min-height: 32px; padding: 2px 6px; gap: 4px; border-radius: 8px; }
-  .audio button i { font-size: 12px; width: 12px; }
-  .audio button b { font-size: 10.5px; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .audio button small { font-size: 8.5px; }
+  .audio { grid-area: audio; display: flex; flex-direction: column; gap: 5px; width: 128px; }
+  .audio button { flex: 1; min-height: 0; padding: 2px 8px; }
   .mapwrap { position: relative; width: 100%; aspect-ratio: 600 / 826; min-height: 0; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
 
@@ -467,16 +462,4 @@ li.cur .nm { color: var(--g); }
 }
 @media not all and (min-width: 900px) and (orientation: landscape) and (min-height: 540px) and (prefers-reduced-motion: reduce) {
   .page > * { transition: opacity .2s; transform: none !important; }
-}
-
-/* very narrow phones (iPhone SE 1st gen etc.): keep the title-row audio buttons readable */
-@media (max-width: 360px) {
-  .p1 { column-gap: 6px; }
-  h1 { font-size: 15px; }
-  .tag { display: none; }
-  .audio button i { display: none; }
-  .audio button { padding: 2px 5px; justify-content: center; }
-  .audio button b { font-size: 10px; letter-spacing: -.04em; }
-  .audio button small { display: none; }
-  #sound { padding: 3px 6px; font-size: 10.5px; }
 }
