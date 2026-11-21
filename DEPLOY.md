@@ -40,7 +40,9 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
    (`n, ja, en, code, lat, lon, mel, tr`), and display names for any new melodies in `window.MELODIES`.
    For a line that runs NE to SW, set `map.hAngle: 45` so the slanted phone labels cross the line (see tokaido-line).
 3. Put new melody mp3s in `public/shared/melodies/` and announcements in
-   `public/<line-name>/train announcement/NN - <en>.mp3`.
+   `public/<line-name>/train announcement/NN - <en>.mp3`. Bump the `?v=NN` asset version in every page
+   whenever audio is added, renamed or renumbered: app.js adds the same `?v=` to audio URLs, so browsers that cached
+   an old copy (mp3s are cached for 7 days) fetch the new file. Missing files get `404.html` with a real 404 status.
 4. In `index.html`: update the title, description, canonical URL, header texts, station counts and the
    ◀ / ▶ direction labels, then replace the `<style>` theme with the output of `python3 tools/theme.py <hue>`.
 5. Add the line to `public/index.html`, `public/sitemap.xml`, and give it `page: "../<line-name>/"` in

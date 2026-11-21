@@ -1,5 +1,9 @@
 (() => {
   "use strict";
+  // Asset version from this script's own "?v=NN". Audio URLs carry it too, so a browser that cached the
+  // old "not found" page at an audio address (before the file existed) fetches the real file after a bump.
+  const AV = (() => { try { return new URL(document.currentScript.src).searchParams.get("v") || ""; } catch (e) { return ""; } })();
+  const withV = (u) => AV ? `${u}?v=${AV}` : u;
   const S = window.STATIONS;
   const N = S.length;
   // Per-line settings live in each line folder's line.js (window.LINE).
@@ -369,9 +373,9 @@
   document.addEventListener("pointerdown", unlock, true);
   document.addEventListener("keydown", unlock, true);
   // Melodies are shared by every line (many stations use the same tune): ../shared/melodies/<mel>.mp3
-  const melUrl = (s) => melOf(s) ? encodeURI(`../shared/melodies/${melOf(s)}.mp3`) : "";
+  const melUrl = (s) => melOf(s) ? withV(encodeURI(`../shared/melodies/${melOf(s)}.mp3`)) : "";
   // Announcement file: "train announcement/NN - <en>.mp3"; LINE.annNo can renumber (Yamanote's Tokyo is 31).
-  const annUrl = (s) => s.ann === false ? "" : encodeURI(`train announcement/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`);
+  const annUrl = (s) => s.ann === false ? "" : withV(encodeURI(`train announcement/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`));
 
   // Each audio button fills from left to right as its clip plays.
   let progRaf = 0;
