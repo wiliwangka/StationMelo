@@ -12,6 +12,7 @@ public/
   yamanote-line/      <- index.html, line.js (settings + stations), train announcement/
   chuo-line/          <- same shape
   chuo-sobu-line/     <- same shape (JB, Mitaka–Chiba)
+  tokaido-line/       <- same shape
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
@@ -34,6 +35,7 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
 1. Copy `public/chuo-line/` to `public/<line-name>/`.
 2. In `line.js`: set `window.LINE` (code, name, `loop: true` only for loops, a unique `key`), the stations
    (`n, ja, en, code, lat, lon, mel, tr`), and display names for any new melodies in `window.MELODIES`.
+   For a line that runs NE to SW, set `map.hAngle: 45` so the slanted phone labels cross the line (see tokaido-line).
 3. Put new melody mp3s in `public/shared/melodies/` and announcements in
    `public/<line-name>/train announcement/NN - <en>.mp3`.
 4. In `index.html`: update the title, description, canonical URL, header texts, station counts and the
