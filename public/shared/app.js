@@ -47,6 +47,11 @@
     return { auto: h.get("auto") === "1" };
   })();
   let soundOn = store.get(K_("sound"), true);
+  // What each station plays: "both" (melody, then announcement), "mel" (melody only) or "ann"
+  // (announcement only). A listening preference, so it is shared by every line page.
+  const SND_MODES = ["both", "mel", "ann"];
+  let sndMode = store.get("sndMode", "both");
+  if (!SND_MODES.includes(sndMode)) sndMode = "both";
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
   // A station with both `mel` (current) and `old` (former) defaults to whichever is more unique on this
   // line, i.e. used by fewer stations; the #era button swaps every such station to the other one.
@@ -451,10 +456,14 @@
     player.pause();
     setPart(null);
   }
-  function playSeq(done) {
+  // Plays this station's audio as the sound mode says. `melFirst` (the melody button) always starts
+  // with the melody, and goes on to the announcement only in "both" mode.
+  function playSeq(done, melFirst) {
     stopAudio();
     if (!soundOn) return;
-    chain = true; onDone = done || null;
+    onDone = done || null;
+    if (sndMode === "ann" && !melFirst) { startPart("ann"); return; }
+    chain = sndMode === "both";
     startPart("mel");
   }
   function playAnnOnly() {
@@ -567,6 +576,36 @@
     if (autoOn) autoWait();
   }
   $("sound").addEventListener("click", () => setSound(!soundOn));
+  // Sound mode button, built here so every line page gets it next to ♪ 音.
+  const SND_LABEL = { both: "♫ メロ+放送", mel: "♪ メロのみ", ann: "◉ 放送のみ" };
+  const SND_TITLE = {
+    both: "発車メロディと車内放送を両方再生  Plays melody + announcement (tap to change)",
+    mel: "発車メロディのみ再生  Plays melody only (tap to change)",
+    ann: "車内放送のみ再生  Plays announcement only (tap to change)"
+  };
+  const sndBtn = document.createElement("button");
+  sndBtn.id = "sndMode"; sndBtn.className = "pill"; sndBtn.type = "button";
+  {
+    const sb = $("sound");
+    let box = sb.parentElement;
+    if (!box.classList.contains("pills")) {
+      box = document.createElement("div"); box.className = "pills";
+      sb.replaceWith(box); box.appendChild(sb);
+    }
+    box.insertBefore(sndBtn, sb);
+  }
+  function renderSndMode() {
+    sndBtn.textContent = SND_LABEL[sndMode];
+    sndBtn.title = SND_TITLE[sndMode];
+    sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
+  }
+  renderSndMode();
+  sndBtn.addEventListener("click", () => {
+    sndMode = SND_MODES[(SND_MODES.indexOf(sndMode) + 1) % SND_MODES.length];
+    store.set("sndMode", sndMode); renderSndMode();
+    // A melody still playing goes on to the announcement only in "both" mode.
+    if (part === "mel") chain = sndMode === "both";
+  });
   const era = $("era");
   if (era && S.some((s) => s.old)) {
     era.hidden = false;
@@ -581,7 +620,7 @@
   $("pMel").addEventListener("click", () => {
     if (firstStart()) return;
     if (part === "mel") { stopAuto(); stopAudio(); return; }
-    stopAuto(); if (!soundOn) setSound(true); playSeq();
+    stopAuto(); if (!soundOn) setSound(true); playSeq(null, true);
   });
   $("pAnn").addEventListener("click", () => {
     if (firstStart()) return;
