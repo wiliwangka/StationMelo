@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://train-melody-explorer.pages.dev/sitemap.xml
