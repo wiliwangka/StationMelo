@@ -35,6 +35,17 @@
   };
   const visited = new Set(store.get(K_("visited"), []).filter((i) => i >= 0 && i < N));
   let cur = Math.min(N - 1, Math.max(0, store.get(K_("cur"), 0) | 0));
+  // Opened from another line's transfer panel (#at=<station>&lat=…&lon=…[&auto=1]): start at the same
+  // station on this line (matched by name, see findStation in lines.js), and keep riding if that page was.
+  const arrival = (() => {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has("at")) return null;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
+    const i = window.findStation ? window.findStation(S, h.get("at"), parseFloat(h.get("lat")), parseFloat(h.get("lon"))) : -1;
+    if (i < 0) return null;
+    cur = i; visited.add(i);
+    return { auto: h.get("auto") === "1" };
+  })();
   let soundOn = store.get(K_("sound"), true);
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
   // A station with both `mel` (current) and `old` (former) defaults to whichever is more unique on this
@@ -259,6 +270,7 @@
   // ── rendering ─────────────────────────────
   const spans = (text) => [...text].map((c) => c === " " || c === "-" ? '<span class="gap"></span>' : `<span>${c}</span>`).join("");
 
+  const hereHash = (s) => new URLSearchParams({ at: s.ja, lat: s.lat, lon: s.lon }).toString();
   function linesHTML(s) {
     if (!s.tr.length) return '<span class="none">乗換なし · No transfers</span>';
     return s.tr.map((k) => {
@@ -268,7 +280,8 @@
         : `<span class="ic ${l.kind}" style="--c:${l.color}">${l.code}</span>`;
       const inner = `${ic}<span class="tx"><b${[...l.ja].length > 6 ? ' class="long"' : ""}>${l.ja}</b><small>${l.en}</small></span>`;
       // lines that have their own page on this site link to it
-      return l.page ? `<a class="line link" href="${l.page}" title="${l.ja}のページへ">${inner}</a>` : `<div class="line">${inner}</div>`;
+      // (opening at this same station there: see `arrival`)
+      return l.page ? `<a class="line link" href="${l.page}#${hereHash(s)}" title="${l.ja}の${s.ja}駅へ">${inner}</a>` : `<div class="line">${inner}</div>`;
     }).join("");
   }
 
@@ -361,15 +374,22 @@
 
   // ── audio: departure melody, then the train announcement ──
   const player = new Audio();
-  let tok = 0, part = null, chain = false, onDone = null, audioLocked = false;
+  let tok = 0, part = null, chain = false, onDone = null, audioLocked = false, arrivedAuto = false;
   // Browsers block sound until the first tap: end this station quietly after a pause instead.
   function blocked(my) {
     if (my !== tok) return;
+    // Arrived from another line while it was riding, but this page may not play sound before a tap:
+    // wait at the station with 出発進行 showing (the first tap rides on from here) rather than ride silently.
+    if (arrivedAuto) {
+      arrivedAuto = false; autoOn = false; started = false;
+      clearTimeout(autoTimer); autoTimer = null; stopAudio(); renderMode();
+      return;
+    }
     const d = onDone;
     onDone = null; chain = false; tok++; setPart(null);
     if (d) autoTimer = setTimeout(d, 3200);
   }
-  const unlock = () => { audioLocked = false; };
+  const unlock = () => { audioLocked = false; arrivedAuto = false; };
   document.addEventListener("pointerdown", unlock, true);
   document.addEventListener("keydown", unlock, true);
   // Melodies are shared by every line (many stations use the same tune): ../shared/melodies/<mel>.mp3
@@ -422,6 +442,7 @@
     onDone = null; tok++; setPart(null);
     if (d) d();
   }
+  player.addEventListener("playing", () => { arrivedAuto = false; });
   player.addEventListener("ended", () => finishPart(tok));
   player.addEventListener("error", () => finishPart(tok));
 
@@ -605,6 +626,11 @@
     if (w !== linesW) { linesW = w; lastLinesW = 0; renderLines(); }
   }).observe($("lines"));
   phoneMQ.addEventListener("change", renderLines);
+  // Leaving through a transfer link while riding: the next line's page picks the ride up at this station.
+  $("lines").addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a.link");
+    if (a && autoOn) a.href = a.getAttribute("href").replace(/&auto=1$/, "") + "&auto=1";
+  });
   calmMQ.addEventListener("change", renderLines);
   if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); });
   renderState();
@@ -621,4 +647,5 @@
 
   renderFast();
   renderMode();
+  if (arrival && arrival.auto) { arrivedAuto = true; startAuto(); }
 })();
