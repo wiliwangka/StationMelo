@@ -1,0 +1,51 @@
+// 東京メトロ千代田線 (C01 代々木上原 → C19 綾瀬 → C20 北綾瀬), 綾瀬方面 order. Read by ../shared/app.js.
+// 北綾瀬 (C20) sits on the short 綾瀬–北綾瀬 branch; it is shown as the last stop after 綾瀬.
+// Coordinates are approximate. Transfers follow Tokyo Metro's station pages.
+window.LINE = {
+  code: "C", ja: "千代田線", key: "chiyoda", loop: false, done: "全駅！",
+  map: { type: "fit", even: 0.85, H: 1000, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 40, hLabel: 80, hGap: 30 }
+};
+
+// Transfer lines not in ../shared/lines.js yet (kept here so parallel line pages don't clash).
+window.LINES.TSK = window.LINES.TSK || { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武スカイツリーライン", en: "Tōbu Skytree Line" };
+
+// Display names for the departure-melody files in ../shared/melodies/.
+window.MELODIES = {
+  eidanbuzzer: "営団ブザー", wakabanosanpomichi: "若葉の散歩道", cattleya: "カトレアの花束", mittsunonegai: "三つの願い",
+  kiminonahakibo: "君の名は希望 サビVer.", kittomataaeru: "きっと、また会える", peppermint: "ペパーミント",
+  odayakanagogo: "穏やかな午後を", sneaker: "スニーカー", mizunowaltz: "水のワルツ", anatatoisshonara: "あなたと一緒なら",
+  subarashikideai: "すばらしき出会い", midorinoskip: "緑のスキップ", hottohitoiki: "ほっと一息",
+  furukiotazunete: "古きをたずねて", kaerimichi: "帰り道", natsukodachi: "夏木立", amegaagattayo: "雨が上がったよ",
+  chitosemidori: "千歳緑"
+};
+
+// `mel` = melody on the 綾瀬方面 (B線) platform. Melodies replaced the 営団ブザー in 2018 (乃木坂 in 2016), so no
+// station has an older melody to fall back to; 代々木上原 (Odakyū-run) and 北千住 still use the buzzer.
+// 代々木上原方面 (A線) platforms, for reference: 代々木公園 常磐木, 明治神宮前 月夜のカーニバル, 表参道 ハイヒールパレード,
+// 乃木坂 君の名は希望 イントロVer., 赤坂 ペリドット, 国会議事堂前 希望を乗せて, 霞ケ関 memoir, 日比谷 ショウが始まるよ,
+// 二重橋前 橋を渡れば, 大手町 光のカテナリー, 新御茶ノ水 モザイク, 湯島 古今, 根津 花便り, 千駄木 Retro Urban,
+// 西日暮里 ソーダ水, 町屋 気分はスイング, 綾瀬 閃緑 / 市松模様 (0番 茜, 4番 プリティ・タウン). 北綾瀬 has only 千歳緑.
+// Announcement for a station = the 綾瀬・北綾瀬方面 recording arriving there ("次は…"); 代々木上原 = the departure announcement there.
+// The file is "train announcement/NN - <en>.mp3".
+window.STATIONS = [
+  { n: 1,  ja: "代々木上原", en: "Yoyogi-Uehara",       code: "",    lat: 35.6690, lon: 139.6797, mel: "eidanbuzzer", tr: ["OH"] },
+  { n: 2,  ja: "代々木公園",   en: "Yoyogi-Koen",          code: "",    lat: 35.6693, lon: 139.6900, mel: "wakabanosanpomichi", tr: [] },
+  { n: 3,  ja: "明治神宮前",   en: "Meiji-Jingumae",       code: "",    lat: 35.6686, lon: 139.7056, mel: "cattleya", tr: ["F", "JY"] },
+  { n: 4,  ja: "表参道",       en: "Omote-Sando", side: "l",        code: "",    lat: 35.6652, lon: 139.7123, mel: "mittsunonegai", tr: ["G", "Z"] },
+  { n: 5,  ja: "乃木坂",       en: "Nogizaka",             code: "",    lat: 35.6664, lon: 139.7264, mel: "kiminonahakibo", tr: [] },
+  { n: 6,  ja: "赤坂",         en: "Akasaka",              code: "",    lat: 35.6720, lon: 139.7365, mel: "kittomataaeru", tr: [] },
+  { n: 7,  ja: "国会議事堂前", en: "Kokkai-Gijidomae",     code: "",    lat: 35.6740, lon: 139.7450, mel: "peppermint", tr: ["M", "G", "N"] },
+  { n: 8,  ja: "霞ケ関",       en: "Kasumigaseki",         code: "",    lat: 35.6733, lon: 139.7509, mel: "odayakanagogo", tr: ["M", "H"] },
+  { n: 9,  ja: "日比谷",       en: "Hibiya",               code: "",    lat: 35.6741, lon: 139.7597, mel: "sneaker", tr: ["H", "I", "Y", "JY", "JK"] },
+  { n: 10, ja: "二重橋前",     en: "Nijubashimae",         code: "",    lat: 35.6805, lon: 139.7616, mel: "mizunowaltz", tr: [] },
+  { n: 11, ja: "大手町",       en: "Otemachi",             code: "",    lat: 35.6862, lon: 139.7638, mel: "anatatoisshonara", tr: ["M", "T", "Z", "I"] },
+  { n: 12, ja: "新御茶ノ水",   en: "Shin-Ochanomizu",      code: "",    lat: 35.6967, lon: 139.7656, mel: "subarashikideai", tr: ["M", "S", "JC", "JB"] },
+  { n: 13, ja: "湯島",         en: "Yushima",              code: "",    lat: 35.7079, lon: 139.7708, mel: "midorinoskip", tr: [] },
+  { n: 14, ja: "根津",         en: "Nezu",                 code: "",    lat: 35.7176, lon: 139.7660, mel: "hottohitoiki", tr: [] },
+  { n: 15, ja: "千駄木",       en: "Sendagi",              code: "",    lat: 35.7253, lon: 139.7630, mel: "furukiotazunete", tr: [] },
+  { n: 16, ja: "西日暮里",     en: "Nishi-Nippori",        code: "",    lat: 35.7320, lon: 139.7668, mel: "kaerimichi", tr: ["JY", "JK", "NT"] },
+  { n: 17, ja: "町屋",         en: "Machiya",              code: "",    lat: 35.7425, lon: 139.7807, mel: "natsukodachi", tr: ["KS", "SA"] },
+  { n: 18, ja: "北千住",       en: "Kita-Senju",           code: "",    lat: 35.7497, lon: 139.8053, mel: "eidanbuzzer", tr: ["JJ", "H", "TSK", "TX"] },
+  { n: 19, ja: "綾瀬",         en: "Ayase",                code: "",    lat: 35.7622, lon: 139.8250, mel: "amegaagattayo", tr: ["JJ"] },
+  { n: 20, ja: "北綾瀬",       en: "Kita-Ayase",           code: "",    lat: 35.7773, lon: 139.8317, mel: "chitosemidori", tr: [] }
+];
