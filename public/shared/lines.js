@@ -14,7 +14,7 @@ window.LINES = {
   JA: { kind: "jr",   code: "JA", color: "#00ac9a", ja: "埼京線",             en: "Saikyō Line" },
   JS: { kind: "jr",   code: "JS", color: "#e21f26", ja: "湘南新宿ライン",     en: "Shōnan-Shinjuku Line" },
   G:  { kind: "ring", code: "G",  color: "#ff9500", ja: "銀座線",             en: "Ginza Line" },
-  M:  { kind: "ring", code: "M",  color: "#f62e36", ja: "丸ノ内線",           en: "Marunouchi Line" },
+  M:  { kind: "ring", code: "M",  color: "#f62e36", ja: "丸ノ内線",           en: "Marunouchi Line", page: "../marunouchi-line/" },
   H:  { kind: "ring", code: "H",  color: "#b5b5ac", ja: "日比谷線",           en: "Hibiya Line" },
   T:  { kind: "ring", code: "T",  color: "#009bbf", ja: "東西線",             en: "Tōzai Line" },
   C:  { kind: "ring", code: "C",  color: "#00bb85", ja: "千代田線",           en: "Chiyoda Line" },

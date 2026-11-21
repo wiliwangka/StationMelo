@@ -5,6 +5,11 @@
   // Per-line settings live in each line folder's line.js (window.LINE).
   const LINE = Object.assign({ code: "", ja: "", loop: false, key: "line", map: {} }, window.LINE || {});
   const LOOP = !!LINE.loop;
+  // Branches (opt-in, used by 丸ノ内線): a station with `from: <index>` starts a branch off that station, and
+  // the stations after it continue the branch. back(i) is the station the track reaches i from.
+  const isBr = (i) => i > 0 && i < N && Number.isInteger(S[i].from);
+  const BR = !LOOP && S.some((s, i) => isBr(i));
+  const back = (i) => isBr(i) ? S[i].from : i - 1;
   const K_ = (k) => `${LINE.key}.${k}`;
   const $ = (id) => document.getElementById(id);
   const SVG = "http://www.w3.org/2000/svg";
@@ -53,19 +58,21 @@
       // toward the average, so dense city-centre stretches open up and long rural gaps shrink.
       let F = S.map((s) => flat(s.lat, s.lon));
       if (MC.even) {
-        const seg = F.slice(1).map((f, i) => [f[0] - F[i][0], f[1] - F[i][1]]);
+        const seg = F.slice(1).map((f, i) => [f[0] - F[back(i + 1)][0], f[1] - F[back(i + 1)][1]]);
         const len = seg.map(([x, y]) => Math.hypot(x, y) || 1e-9);
         const avg = len.reduce((a, b) => a + b, 0) / len.length;
         const E = [F[0]];
         seg.forEach(([x, y], i) => {
           const L = len[i] * (1 - MC.even) + avg * MC.even;
-          E.push([E[i][0] + x / len[i] * L, E[i][1] + y / len[i] * L]);
+          const o = E[back(i + 1)];
+          E.push([o[0] + x / len[i] * L, o[1] + y / len[i] * L]);
         });
         F = E;
       }
       if (orient === "v") {
         const a = F[0], b = F[N - 1];
-        ROT = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; // turn so first→last points down
+        ROT = MC.rot != null ? MC.rot * Math.PI / 180 // LINE.map.rot: fixed turn in degrees (opt-in)
+          : Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; // turn so first→last points down
       } else ROT = 0;
       const c = Math.cos(-ROT), sn = Math.sin(-ROT);
       const turn = ([x, y]) => [x * c - y * sn, x * sn + y * c];
@@ -128,10 +135,15 @@
     }
 
     // track
-    const pts = P.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
-    el(LOOP ? "polygon" : "polyline", { class: "track", points: pts }, map);
+    const xy = (p) => p.map((v) => v.toFixed(1)).join(",");
+    if (BR) { // one polyline per run; a branch run starts at its junction
+      let run = [P[0]];
+      const flush = () => { if (run.length > 1) el("polyline", { class: "track", points: run.map(xy).join(" ") }, map); };
+      for (let i = 1; i < N; i++) { if (isBr(i)) { flush(); run = [P[S[i].from]]; } run.push(P[i]); }
+      flush();
+    } else el(LOOP ? "polygon" : "polyline", { class: "track", points: P.map(xy).join(" ") }, map);
     for (let i = 0; i < (LOOP ? N : N - 1); i++) {
-      const a = P[i], b = P[(i + 1) % N];
+      const a = P[LOOP ? i : back(i + 1)], b = P[(i + 1) % N];
       segs.push(el("line", { class: "seg", x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, map));
     }
 
@@ -145,10 +157,15 @@
     if (ORIENT === "h" && MC.hGap) {
       const rank = S.map((s, i) => i).sort((a, b) => (b === 0 || b === N - 1) - (a === 0 || a === N - 1) || S[b].tr.length - S[a].tr.length || a - b);
       shown = new Set();
-      for (const i of rank) if ([...shown].every((j) => Math.abs(P[j][0] - P[i][0]) >= MC.hGap)) shown.add(i);
+      // (branched lines: straight-line distance, since stations on different legs can share an x)
+      // a station's `hSide: "t" | "b"` (opt-in) fixes its phone label above / below; labels on opposite sides never clash
+      const far = (i, j) => (S[i].hSide && S[j].hSide && S[i].hSide !== S[j].hSide) ||
+        (BR ? Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]) : Math.abs(P[j][0] - P[i][0])) >= MC.hGap;
+      for (const i of rank) if ([...shown].every((j) => far(i, j))) shown.add(i);
       const order = [...shown].sort((a, b) => a - b);
       upOf = (i) => shown.has(i) ? order.indexOf(i) % 2 === 0 : i % 2 === 0;
     }
+    if (ORIENT === "h" && S.some((s) => s.hSide)) { const alt = upOf; upOf = (i) => S[i].hSide ? S[i].hSide === "t" : alt(i); }
     P.forEach(([x, y], i) => {
       if (ORIENT === "h") { // slanted labels, alternating above and below the line
         const up = upOf(i), t = el("text", {
@@ -205,7 +222,7 @@
       const li = document.createElement("li");
       const st = document.createElement("button");
       st.type = "button"; st.className = "st";
-      st.innerHTML = `<span class="chk" aria-hidden="true"></span><span class="nm${[...s.ja].length > 5 ? " long" : ""}">${s.ja}</span><span class="no">${LINE.code}${String(s.n).padStart(2, "0")}</span>`;
+      st.innerHTML = `<span class="chk" aria-hidden="true"></span><span class="nm${[...s.ja].length > 5 ? " long" : ""}">${s.ja}</span><span class="no">${s.pre || LINE.code}${String(s.n).padStart(2, "0")}</span>`;
       st.addEventListener("click", () => goManual(i));
       li.append(st);
       listEl.appendChild(li);
@@ -270,6 +287,7 @@
     const s = S[cur];
     $("code").textContent = s.code;
     $("num").textContent = String(s.n).padStart(2, "0");
+    if (BR) $("num").previousElementSibling.textContent = s.pre || LINE.code; // e.g. "Mb" on 丸ノ内線's branch
     const ja = $("ja");
     ja.style.setProperty("--n", Math.max(2, [...s.ja].length));
     ja.innerHTML = spans(s.ja);
@@ -290,7 +308,7 @@
       dots[i].classList.toggle("v", v);
       labels[i].classList.toggle("v", v);
       labels[i].classList.toggle("cur", c);
-      if (segs[i]) segs[i].classList.toggle("v", v && visited.has((i + 1) % N));
+      if (segs[i]) segs[i].classList.toggle("v", LOOP ? v && visited.has((i + 1) % N) : visited.has(back(i + 1)) && visited.has(i + 1));
       rows[i].li.classList.toggle("v", v);
       rows[i].li.classList.toggle("cur", c);
       rows[i].st.setAttribute("aria-label", `${S[i].ja}${v ? "（訪問済み）" : ""}`);
@@ -431,8 +449,38 @@
     else { stopAudio(); autoTimer = setTimeout(autoStep, 3200 / speed()); }
   }
   let dir = 1;
+  // Branched lines ride along the track: ▶ goes on toward the end of the current leg, ◀ goes back
+  // (from a branch's first station to its junction). Auto mode follows TOUR: out along the main line,
+  // back to the junction, out along the branch, back to the junction and home again.
+  const stepTo = (i, d) => d > 0 ? (i + 1 < N && !isBr(i + 1) ? i + 1 : i) : (i > 0 ? back(i) : i);
+  let TOUR = null, tourAt = 0;
+  if (BR) {
+    const ends = [], legs = [];
+    for (let i = 0; i < N; i++) if (i === N - 1 || isBr(i + 1)) ends.push(i);
+    let start = 0;
+    for (const e of ends) { legs.push([start, e]); start = e + 1; }
+    TOUR = [];
+    for (let k = 0; k <= legs[0][1]; k++) TOUR.push(k); // main line out
+    for (let k = legs[0][1] - 1; k >= 0; k--) TOUR.push(k); // and back, branching off at each junction on the way
+    for (let L = legs.length - 1; L >= 1; L--) {
+      const [a, b] = legs[L], j = S[a].from, at = TOUR.lastIndexOf(j);
+      const side = [];
+      for (let k = a; k <= b; k++) side.push(k);
+      for (let k = b - 1; k >= a; k--) side.push(k);
+      side.push(j);
+      TOUR.splice(at + 1, 0, ...side);
+    }
+    TOUR.pop(); // the tour ends at station 0 and starts again from it
+  }
   function autoStep() {
     if (!autoOn) return;
+    if (TOUR) {
+      if (TOUR[tourAt] !== cur) tourAt = Math.max(0, TOUR.indexOf(cur));
+      tourAt = (tourAt + 1) % TOUR.length;
+      select(TOUR[tourAt], false);
+      autoWait();
+      return;
+    }
     if (!LOOP && (cur + dir < 0 || cur + dir > N - 1)) dir = -dir; // turn back at the terminus
     select(cur + dir, false);
     autoWait();
@@ -494,8 +542,9 @@
     if (part === "ann") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playAnnOnly();
   });
-  $("prev").addEventListener("click", () => { dir = -1; goManual(cur - 1); });
-  $("next").addEventListener("click", () => { dir = 1; goManual(cur + 1); });
+  const go = (d) => { dir = d; goManual(BR ? stepTo(cur, d) : cur + d); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
   $("mode").addEventListener("click", () => {
     if (autoOn) { stopAuto(); stopAudio(); } else startAuto();
   });
@@ -509,8 +558,8 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
-    if (e.key === "ArrowRight") goManual(cur + 1);
-    else if (e.key === "ArrowLeft") goManual(cur - 1);
+    if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
     else if (e.key === " ") { e.preventDefault(); $("mode").click(); }
   });
 
