@@ -12,6 +12,7 @@ public/
   yamanote-line/      <- index.html, line.js (settings + stations), train announcement/
   chuo-line/          <- same shape
   chuo-sobu-line/     <- same shape (JB, Mitaka–Chiba)
+  fukutoshin-line/    <- same shape (F, Wakōshi–Shibuya)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
