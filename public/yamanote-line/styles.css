@@ -422,20 +422,7 @@ li.cur .nm { color: var(--g); }
   .line .tx small { font-size: 9px; }
 
   /* page 1: the map takes whatever height is left */
-  /* page 1 layout: the audio buttons sit beside the station sign; the map always spans the full width
-     at its own 600:826 ratio, and the page grows (scrolls) on short screens instead of shrinking the map */
-  .p1 {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start;
-    grid-template-areas: "top top" "sign audio" "glow glow" "transfer transfer" "map map";
-    height: auto; min-height: 100vh; min-height: max(100dvh, 600px);
-  }
-  .top { grid-area: top; }
-  .sign { grid-area: sign; min-width: 0; }
-  .glowline { grid-area: glow; }
-  .transfer { grid-area: transfer; }
-  .audio { grid-area: audio; display: flex; flex-direction: column; gap: 5px; width: 128px; }
-  .audio button { flex: 1; min-height: 0; padding: 2px 8px; }
-  .mapwrap { position: relative; width: 100%; aspect-ratio: 600 / 826; min-height: 0; }
+  .mapwrap { position: relative; flex: 1; min-height: 160px; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
 
   /* page 2: the station list fills the rest, top to bottom then the second column */
