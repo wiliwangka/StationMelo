@@ -489,6 +489,8 @@ a.line.link { color: inherit; text-decoration: none; }
 a.line.link .tx b::after { content: " ›"; color: var(--g); }
 a.line.link:hover { border-color: var(--g); }
 
-/* header buttons (former-melody toggle + sound) */
-.pills { display: flex; gap: 8px; flex: none; }
+/* header buttons (former-melody toggle + sound mode + sound). On narrow screens they wrap onto
+   a second row rather than squeezing the line name. */
+.brand-row h1 { white-space: nowrap; }
+.pills { display: flex; gap: 8px; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
 .pills [hidden] { display: none; }
