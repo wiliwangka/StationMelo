@@ -1,4 +1,4 @@
-// 東京メトロ有楽町線 (Y01 和光市 → Y24 新木場), 新木場方面 order. Read by ../shared/app.js.
+// 東京メトロ有楽町線, ridden 和光市方面: Y24 新木場 → Y01 和光市 (the direction William recorded). Read by ../shared/app.js.
 // Coordinates are approximate. Transfers follow Wikipedia's station table (walking transfers included
 // where Tokyo Metro announces them, e.g. 永田町–赤坂見附, 有楽町–日比谷, 銀座一丁目–銀座).
 window.LINE = {
@@ -28,41 +28,46 @@ window.MELODIES = {
   swtantonton: "たんとんとん", swflowertrain: "フラワートレイン", swskip: "スキップ車両", swkakekomi: "駆け込み禁止",
   swashitawakitto: "明日はきっと", swkiramekuhome: "きらめくホーム"
 };
+// Display names for the other melody files cut from William's 東京メトロ 全発車メロディ集 recording (both directions).
+Object.assign(window.MELODIES, {
+  swekistretch: "駅ストレッチ", swmukyu: "無休", swstardensha: "スター車両", swkazewamidorino: "風はみどりの"
+});
 
-// `mel` = the 新木場方面 (A-line) melody. Tokyo Metro gives each platform its own tune, and no station has a
-// current + former pair (all replaced the 営団ブザー), so there is no ⇄ 別メロ here. 和光市方面 melodies, for
-// reference: 成増 はらり, 赤塚 始まるよ, 平和台 こおろぎ, 氷川台 ワクワク電車, 小竹向原 キャロット, 千川 さわやかステーション,
+
+// `mel` = the 和光市方面 (B線) melody, from William's 全発車メロディ集 recording (the 新木場方面 files are in ../shared/melodies/ too). Tokyo Metro gives each platform its own tune, and no station has a
+// current + former pair (all replaced the 営団ブザー), so there is no ⇄ 別メロ here. 和光市方面 melodies (now `mel`): 成増 はらり, 赤塚 始まるよ, 平和台 こおろぎ, 氷川台 ワクワク電車, 小竹向原 キャロット, 千川 さわやかステーション,
 // 要町 電車へステップ, 池袋 OK!, 東池袋 時のスパイラル, 護国寺 かざぐるま, 江戸川橋 風香る駅, 飯田橋 星のゆくえ,
 // 市ケ谷 電車でウキウキ, 麹町 きらめき電車, 永田町 パピヨン, 桜田門 地下鉄が好き, 有楽町 アンブレラ・ワルツ,
-// 銀座一丁目 Rolling, 新富町 目覚めの電車, 月島 旅の前日, 豊洲 フラワートレイン, 辰巳 駆け込み禁止.
+// 銀座一丁目 Rolling, 新富町 目覚めの電車, 月島 旅の前日, 豊洲 風はみどりの (the video's title; older lists say フラワートレイン), 辰巳 駆け込み禁止.
 // 和光市 is a Tōbu station (TOA chimes, the 2012 きらめくホーム trial was withdrawn), so it has none.
 // 新木場 is the terminus: its only melody, 明日はきっと, is for trains leaving toward 和光市.
 // Sources: hassya.net (2015), takumick.com (2020); melodies may have changed since.
-// Announcement for a station = William's 新木場方面 recording arriving there ("次は…"); 和光市 has none.
+// Announcement for a station = William's 新木場→和光市 recording arriving there ("次は…"); 新木場 has none of its own
+// (its departure announcement is at the start of 23 - Tatsumi).
 // The file is "train announcement/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "和光市",   en: "Wakoshi",            code: "", lat: 35.7880, lon: 139.6127, mel: null, tr: ["F", "TJ"] },
-  { n: 2,  ja: "地下鉄成増",   en: "Chikatetsu-Narimasu", code: "", lat: 35.7765, lon: 139.6315, mel: "swdenshalight", tr: ["F", "TJ"] },
-  { n: 3,  ja: "地下鉄赤塚",   en: "Chikatetsu-Akatsuka", code: "", lat: 35.7699, lon: 139.6443, mel: "swletstrain", tr: ["F", "TJ"] },
-  { n: 4,  ja: "平和台",       en: "Heiwadai",           code: "", lat: 35.7578, lon: 139.6541, mel: "swwaninatte", tr: ["F"] },
-  { n: 5,  ja: "氷川台",       en: "Hikawadai",          code: "", lat: 35.7496, lon: 139.6655, mel: "swmoukimasu", tr: ["F"] },
-  { n: 6,  ja: "小竹向原",     en: "Kotake-Mukaihara",   code: "", lat: 35.7433, lon: 139.6799, mel: "swoverflow", tr: ["F", "SY"] },
-  { n: 7,  ja: "千川",         en: "Senkawa",            code: "", lat: 35.7384, lon: 139.6893, mel: "swstardensha", tr: ["F"] },
-  { n: 8,  ja: "要町",         en: "Kanamecho",          code: "", lat: 35.7333, lon: 139.6984, mel: "swyasuminagara", tr: ["F"] },
-  { n: 9,  ja: "池袋",         en: "Ikebukuro", code: "", lat: 35.7295, lon: 139.7109, mel: "swbright", tr: ["JY", "JA", "JS", "M", "F", "TJ", "SI"] },
-  { n: 10, ja: "東池袋",       en: "Higashi-Ikebukuro",  code: "", lat: 35.7256, lon: 139.7194, mel: "swmild", tr: ["SA"] },
-  { n: 11, ja: "護国寺",       en: "Gokokuji",           code: "", lat: 35.7191, lon: 139.7275, mel: "swboken", tr: [] },
-  { n: 12, ja: "江戸川橋",     en: "Edogawabashi",       code: "", lat: 35.7097, lon: 139.7336, mel: "swhoshinobutokai", tr: [] },
-  { n: 13, ja: "飯田橋",       en: "Iidabashi",          code: "", lat: 35.7021, lon: 139.7450, mel: "swlovely", tr: ["JB", "T", "N", "E"] },
-  { n: 14, ja: "市ケ谷",       en: "Ichigaya", side: "l", code: "", lat: 35.6918, lon: 139.7358, mel: "swcommon", tr: ["JB", "N", "S"] },
-  { n: 15, ja: "麹町",         en: "Kojimachi", side: "l", code: "", lat: 35.6838, lon: 139.7372, mel: "swcutie", tr: [] },
-  { n: 16, ja: "永田町",       en: "Nagatacho", side: "l", code: "", lat: 35.6786, lon: 139.7400, mel: "swsamurai", tr: ["Z", "N", "G", "M"] },
-  { n: 17, ja: "桜田門",       en: "Sakuradamon", side: "l", code: "", lat: 35.6774, lon: 139.7516, mel: "swyukigeshiki", tr: [] },
-  { n: 18, ja: "有楽町",       en: "Yurakucho", code: "", lat: 35.6749, lon: 139.7633, mel: "swissho", tr: ["JY", "JK", "H", "C", "I"] },
-  { n: 19, ja: "銀座一丁目",   en: "Ginza-itchome", side: "l", code: "", lat: 35.6745, lon: 139.7671, mel: "swhanadokei", tr: ["G", "M", "H"] },
-  { n: 20, ja: "新富町",       en: "Shintomicho",        code: "", lat: 35.6707, lon: 139.7735, mel: "swamegaagareba", tr: [] },
-  { n: 21, ja: "月島",         en: "Tsukishima",         code: "", lat: 35.6648, lon: 139.7845, mel: "swedonomachi", tr: ["E"] },
-  { n: 22, ja: "豊洲",         en: "Toyosu",             code: "", lat: 35.6547, lon: 139.7965, mel: "swtantonton", tr: ["U"] },
-  { n: 23, ja: "辰巳",         en: "Tatsumi",            code: "", lat: 35.6456, lon: 139.8107, mel: "swskip", tr: [] },
-  { n: 24, ja: "新木場",       en: "Shin-Kiba",          code: "", lat: 35.6459, lon: 139.8270, mel: "swashitawakitto", tr: ["JE", "R"] }
+  { n: 24, ann: false, ja: "新木場",       en: "Shin-Kiba",          code: "", lat: 35.6459, lon: 139.8270, mel: "swashitawakitto", tr: ["JE", "R"] },
+  { n: 23, ja: "辰巳",         en: "Tatsumi",            code: "", lat: 35.6456, lon: 139.8107, mel: "swkakekomi", tr: [] },
+  { n: 22, ja: "豊洲",         en: "Toyosu",             code: "", lat: 35.6547, lon: 139.7965, mel: "swkazewamidorino", tr: ["U"] },
+  { n: 21, ja: "月島",         en: "Tsukishima",         code: "", lat: 35.6648, lon: 139.7845, mel: "swtabinozenjitsu", tr: ["E"] },
+  { n: 20, ja: "新富町",       en: "Shintomicho",        code: "", lat: 35.6707, lon: 139.7735, mel: "swmezame", tr: [] },
+  { n: 19, ja: "銀座一丁目",   en: "Ginza-itchome", side: "l", code: "", lat: 35.6745, lon: 139.7671, mel: "swrolling", tr: ["G", "M", "H"] },
+  { n: 18, ja: "有楽町",       en: "Yurakucho", code: "", lat: 35.6749, lon: 139.7633, mel: "swumbrella", tr: ["JY", "JK", "H", "C", "I"] },
+  { n: 17, ja: "桜田門",       en: "Sakuradamon", side: "l", code: "", lat: 35.6774, lon: 139.7516, mel: "swchikatetsugasuki", tr: [] },
+  { n: 16, ja: "永田町",       en: "Nagatacho", side: "l", code: "", lat: 35.6786, lon: 139.7400, mel: "swpapillon", tr: ["Z", "N", "G", "M"] },
+  { n: 15, ja: "麹町",         en: "Kojimachi", side: "l", code: "", lat: 35.6838, lon: 139.7372, mel: "swkirameki", tr: [] },
+  { n: 14, ja: "市ケ谷",       en: "Ichigaya", side: "l", code: "", lat: 35.6918, lon: 139.7358, mel: "swukiuki", tr: ["JB", "N", "S"] },
+  { n: 13, ja: "飯田橋",       en: "Iidabashi",          code: "", lat: 35.7021, lon: 139.7450, mel: "swhoshinoyukue", tr: ["JB", "T", "N", "E"] },
+  { n: 12, ja: "江戸川橋",     en: "Edogawabashi",       code: "", lat: 35.7097, lon: 139.7336, mel: "swkazekaoru", tr: [] },
+  { n: 11, ja: "護国寺",       en: "Gokokuji",           code: "", lat: 35.7191, lon: 139.7275, mel: "swkazaguruma", tr: [] },
+  { n: 10, ja: "東池袋",       en: "Higashi-Ikebukuro",  code: "", lat: 35.7256, lon: 139.7194, mel: "swtokinospiral", tr: ["SA"] },
+  { n: 9,  ja: "池袋",         en: "Ikebukuro", code: "", lat: 35.7295, lon: 139.7109, mel: "swok", tr: ["JY", "JA", "JS", "M", "F", "TJ", "SI"] },
+  { n: 8,  ja: "要町",         en: "Kanamecho",          code: "", lat: 35.7333, lon: 139.6984, mel: "swdenshaestep", tr: ["F"] },
+  { n: 7,  ja: "千川",         en: "Senkawa",            code: "", lat: 35.7384, lon: 139.6893, mel: "swsawayaka", tr: ["F"] },
+  { n: 6,  ja: "小竹向原",     en: "Kotake-Mukaihara",   code: "", lat: 35.7433, lon: 139.6799, mel: "swcarrot", tr: ["F", "SY"] },
+  { n: 5,  ja: "氷川台",       en: "Hikawadai",          code: "", lat: 35.7496, lon: 139.6655, mel: "swwakuwaku", tr: ["F"] },
+  { n: 4,  ja: "平和台",       en: "Heiwadai",           code: "", lat: 35.7578, lon: 139.6541, mel: "swkoorogi", tr: ["F"] },
+  { n: 3,  ja: "地下鉄赤塚",   en: "Chikatetsu-Akatsuka", code: "", lat: 35.7699, lon: 139.6443, mel: "swhajimaruyo", tr: ["F", "TJ"] },
+  { n: 2,  ja: "地下鉄成増",   en: "Chikatetsu-Narimasu", code: "", lat: 35.7765, lon: 139.6315, mel: "swharari", tr: ["F", "TJ"] },
+  { n: 1,  ja: "和光市",   en: "Wakoshi",            code: "", lat: 35.7880, lon: 139.6127, mel: null, tr: ["F", "TJ"] }
 ];
