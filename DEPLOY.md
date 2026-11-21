@@ -47,4 +47,7 @@ Map options for long lines (`LINE.map`): `even: 0..1` spreads stations more even
 `hGap` hides phone labels closer than that many units, keeping the stations with most transfers; a station's
 `side: "l" | "r" | "t" | "b"` moves its desktop label.
 
+Per station: `old: "<file>"` adds a former melody. The page defaults to whichever of `mel` / `old` is more unique
+(used by fewer stations on the line), and a ⇄ 別メロ button in the header plays the other one, and `ann: false` marks a station with no announcement recording.
+
 Limits: 25 MiB per file, 20,000 files per deploy.
