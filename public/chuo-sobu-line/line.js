@@ -9,7 +9,7 @@ window.LINE = {
 window.MELODIES = {
   springbox: "スプリングボックス", sf3: "教会の見える駅（SF-3）", sh23: "JR-SH2-3", gotadelvient: "Gota del Vient",
   melody: "メロディー", bella: "ベル", sh5: "JR-SH5", fightingspirita: "闘魂こめて", sh6: "JR-SH6",
-  harunew: "春 New Ver."
+  harunew: "春 New Ver.", medakaa: "めだかの学校", tanabatac: "たなばたさま", furuiorgel: "古いオルゴール"
 };
 
 // `mel` = file in ../shared/melodies/ (without .mp3), or null while we don't have the recording yet.
@@ -18,17 +18,17 @@ window.MELODIES = {
 // those stay null until we know the new tune. 千葉 has no melody (bell + announcement only).
 // The announcement file is "train announcement/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 1,  ja: "三鷹",       en: "Mitaka",           code: "MTK", lat: 35.7027, lon: 139.5607, mel: null, tr: ["JC"] },
+  { n: 1,  ja: "三鷹",       en: "Mitaka",           code: "MTK", lat: 35.7027, lon: 139.5607, mel: "medakaa", tr: ["JC"] },
   { n: 2,  ja: "吉祥寺",     en: "Kichijoji",        code: "KCJ", lat: 35.7031, lon: 139.5798, mel: "springbox", tr: ["JC", "IN"] },
   { n: 3,  ja: "西荻窪",     en: "Nishi-Ogikubo",    code: "",    lat: 35.7037, lon: 139.5993, mel: "sf3", tr: ["JC"] },
   { n: 4,  ja: "荻窪",       en: "Ogikubo",          code: "OGK", lat: 35.7046, lon: 139.6200, mel: "sh23", tr: ["JC", "M"] },
-  { n: 5,  ja: "阿佐ケ谷",   en: "Asagaya",          code: "",    lat: 35.7049, lon: 139.6359, mel: null, tr: ["JC"] },
+  { n: 5,  ja: "阿佐ケ谷",   en: "Asagaya",          code: "",    lat: 35.7049, lon: 139.6359, mel: "tanabatac", tr: ["JC"] },
   { n: 6,  ja: "高円寺",     en: "Koenji",           code: "",    lat: 35.7054, lon: 139.6496, mel: null, tr: ["JC"] },
   { n: 7,  ja: "中野",       en: "Nakano",           code: "NKN", lat: 35.7056, lon: 139.6657, mel: "gotadelvient", tr: ["JC", "T"] },
   { n: 8,  ja: "東中野",     en: "Higashi-Nakano",   code: "",    lat: 35.7064, lon: 139.6828, mel: "sf3", tr: ["E"] },
   { n: 9,  ja: "大久保",     en: "Okubo",            code: "",    lat: 35.7008, lon: 139.6973, mel: "sf3", tr: ["JY"] },
   { n: 10, ja: "新宿",       en: "Shinjuku", side: "t",         code: "SJK", lat: 35.6896, lon: 139.7006, mel: "melody", tr: ["JC", "JY", "JA", "JS", "M", "S", "E", "KO", "OH", "SS"] },
-  { n: 11, ja: "代々木",     en: "Yoyogi", side: "l",           code: "YYG", lat: 35.6831, lon: 139.7020, mel: null, tr: ["JY", "E"] },
+  { n: 11, ja: "代々木",     en: "Yoyogi", side: "l",           code: "YYG", lat: 35.6831, lon: 139.7020, mel: "furuiorgel", tr: ["JY", "E"] },
   { n: 12, ja: "千駄ケ谷",   en: "Sendagaya", side: "l",        code: "",    lat: 35.6812, lon: 139.7113, mel: "bella", tr: ["E"] },
   { n: 13, ja: "信濃町",     en: "Shinanomachi", side: "l",     code: "",    lat: 35.6800, lon: 139.7203, mel: "sh5", tr: [] },
   { n: 14, ja: "四ツ谷",     en: "Yotsuya", side: "b",        code: "YTY", lat: 35.6860, lon: 139.7302, mel: "sf3", tr: ["JC", "M", "N"] },
