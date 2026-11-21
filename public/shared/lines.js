@@ -68,3 +68,20 @@ Object.assign(window.LINES, {
   UC: { kind: "jr",   code: "",   color: "#a8a39d", ja: "内房・外房・成田線",    en: "Uchibō / Sotobō / Narita Lines" },
   CM: { kind: "fill", code: "CM", color: "#1662b8", ja: "千葉都市モノレール",   en: "Chiba Urban Monorail" }
 });
+
+// Lines added for the 東海道線 page.
+window.LINES.JT.page = "../tokaido-line/";
+Object.assign(window.LINES, {
+  MM:  { kind: "fill", code: "MM", color: "#09357f", ja: "みなとみらい線",     en: "Minatomirai Line" },
+  SO:  { kind: "fill", code: "SO", color: "#0a3d8f", ja: "相鉄線",             en: "Sōtetsu Line" },
+  YB:  { kind: "ring", code: "B",  color: "#0070c0", ja: "横浜市営地下鉄ブルーライン", en: "Yokohama Subway Blue Line" },
+  SMR: { kind: "fill", code: "",   color: "#e5171f", ja: "湘南モノレール",     en: "Shōnan Monorail" },
+  OE:  { kind: "fill", code: "OE", color: "#2288cc", ja: "小田急江ノ島線",     en: "Odakyū Enoshima Line" },
+  EN:  { kind: "fill", code: "EN", color: "#009a3e", ja: "江ノ島電鉄",         en: "Enoshima Electric Railway" },
+  SG:  { kind: "jr",   code: "",   color: "#009793", ja: "相模線",             en: "Sagami Line" },
+  CB:  { kind: "jr",   code: "CB", color: "#f08300", ja: "御殿場線",           en: "Gotemba Line" },
+  HT:  { kind: "fill", code: "OH", color: "#c8102e", ja: "箱根登山鉄道",       en: "Hakone Tozan Railway" },
+  ID:  { kind: "fill", code: "ID", color: "#0068b7", ja: "伊豆箱根大雄山線",   en: "Izuhakone Daiyūzan Line" },
+  IT:  { kind: "jr",   code: "",   color: "#009fe8", ja: "伊東線",             en: "Itō Line" },
+  CA:  { kind: "jr",   code: "CA", color: "#f08300", ja: "東海道線 (JR東海)",  en: "Tōkaidō Line (JR Central)" }
+});
