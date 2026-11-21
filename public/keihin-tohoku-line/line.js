@@ -11,11 +11,12 @@ window.LINE = {
 window.MELODIES = {
   sh1: "JR-SH1-1", sh5: "JR-SH5", sf3: "教会の見える駅 (SF-3)", harutrem: "春 トレモロVer",
   mellowtime: "Mellow Time", beyondtheline: "線路の彼方", bellb: "ベル", springbox: "スプリングボックス",
-  flowershop: "フラワーショップ", chime: "SF10-60", watercrown: "Water Crown"
+  flowershop: "フラワーショップ", railroadsongb: "鉄道唱歌 (旧)", watercrown: "Water Crown"
 };
 
 // `mel` = file in ../shared/melodies/ (without .mp3), or null while we don't have the recording yet.
 // One melody per station for now, from ekimero.com (京浜東北・根岸線) checked against takumick.com/keihintohoku-melody.
+// Where a station had an older, more distinctive tune we use that one (品川: 鉄道唱歌, replaced 2018-06).
 // Each station has a different tune per direction; see keihin-tohoku-line-audio-checklist.csv for both.
 window.STATIONS = [
   { n: 47, ja: "大宮",             en: "Omiya",              code: "OMY", lat: 35.9063, lon: 139.6237, mel: null,            tr: ["SK", "JU", "JA", "JS", "TD", "NS"] },
@@ -45,7 +46,7 @@ window.STATIONS = [
   { n: 23, ja: "浜松町",           en: "Hamamatsucho",       code: "HMC", lat: 35.6554, lon: 139.7570, mel: "springbox",     tr: ["JY", "MO", "A", "E"] },
   { n: 22, ja: "田町",             en: "Tamachi",            code: "",    lat: 35.6457, lon: 139.7476, mel: "springbox",     tr: ["JY", "A", "I"] },
   { n: 21, ja: "高輪ゲートウェイ", en: "Takanawa Gateway",   code: "TGW", lat: 35.6355, lon: 139.7407, mel: "flowershop",    tr: ["JY"] },
-  { n: 20, ja: "品川",             en: "Shinagawa",          code: "SGW", lat: 35.6285, lon: 139.7388, mel: "chime",         tr: ["SK", "JY", "JT", "JO", "KK"] },
+  { n: 20, ja: "品川",             en: "Shinagawa",          code: "SGW", lat: 35.6285, lon: 139.7388, mel: "railroadsongb", tr: ["SK", "JY", "JT", "JO", "KK"] },
   { n: 19, ja: "大井町",           en: "Oimachi",            code: "",    lat: 35.6065, lon: 139.7349, mel: null,            tr: ["OMT", "R"] },
   { n: 18, ja: "大森",             en: "Omori",              code: "",    lat: 35.5884, lon: 139.7280, mel: "harutrem",      tr: [] },
   { n: 17, ja: "蒲田",             en: "Kamata",             code: "",    lat: 35.5626, lon: 139.7160, mel: null,            tr: ["IK", "TM"] },
