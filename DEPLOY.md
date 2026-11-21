@@ -12,6 +12,8 @@ public/
   yamanote-line/      <- index.html, line.js (settings + stations), train announcement/
   chuo-line/          <- same shape
   chuo-sobu-line/     <- same shape (JB, Mitaka–Chiba)
+  tokaido-line/       <- same shape
+  oedo-line/          <- same shape (E, Hikarigaoka–Tochōmae + loop, uses LINE.loopTo)
   marunouchi-line/    <- same shape (M, Ogikubo–Ikebukuro + Hōnanchō branch, uses station `from`)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
@@ -35,6 +37,7 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
 1. Copy `public/chuo-line/` to `public/<line-name>/`.
 2. In `line.js`: set `window.LINE` (code, name, `loop: true` only for loops, a unique `key`), the stations
    (`n, ja, en, code, lat, lon, mel, tr`), and display names for any new melodies in `window.MELODIES`.
+   For a line that runs NE to SW, set `map.hAngle: 45` so the slanted phone labels cross the line (see tokaido-line).
 3. Put new melody mp3s in `public/shared/melodies/` and announcements in
    `public/<line-name>/train announcement/NN - <en>.mp3`.
 4. In `index.html`: update the title, description, canonical URL, header texts, station counts and the
@@ -49,9 +52,14 @@ Map options for long lines (`LINE.map`): `even: 0..1` spreads stations more even
 Per station: `old: "<file>"` adds a former melody. The page defaults to whichever of `mel` / `old` is more unique
 (used by fewer stations on the line), and a ⇄ 別メロ button in the header plays the other one, and `ann: false` marks a station with no announcement recording.
 
+"6"-shaped lines (opt-in, used by 大江戸線): list the stations in riding order and set `LINE.loopTo` to the index of the
+junction station; the last station is then also joined back to it (新宿 → 都庁前). Loop labels point away from the
+loop; `LINE.map.rot` fixes the desktop turn in degrees, and a station's `hSide` moves its phone label.
+A station's `back: "<file>"` is the melody for the ◀ direction (Toei lines play one tune per direction).
+
 Branches (opt-in, used by 丸ノ内線): list the main line first, then each branch in riding order; the branch's first
 station gets `from: <index of its junction>`. The map draws a "Y", ◀ / ▶ follow the track, and auto mode rides out
-to each end and back. A station's `pre` replaces the line code on its number (Mb03), `LINE.map.rot` fixes the desktop
-turn in degrees, and `hSide: "t" | "b"` pins a phone label above / below the line.
+to each end and back. A station's `pre` replaces the line code on its number (Mb03), and on ordinary (non-loop)
+lines `hSide: "t" | "b"` pins a slanted phone label above / below the line.
 
 Limits: 25 MiB per file, 20,000 files per deploy.
