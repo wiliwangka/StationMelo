@@ -24,6 +24,8 @@
   let cur = Math.min(N - 1, Math.max(0, store.get(K_("cur"), 0) | 0));
   let soundOn = store.get(K_("sound"), true);
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
+  let old = store.get(K_("old"), false); // play stations' former melodies (`old`) instead of the current ones
+  const melOf = (s) => (old && s.old) || s.mel;
   let autoTimer = null;
 
   // ── map ───────────────────────────────────
@@ -267,8 +269,9 @@
     $("en").innerHTML = spans(s.en.toUpperCase());
     renderLines();
     $("lineCount").textContent = s.tr.length > 1 ? `${s.tr.length}路線` : "";
-    $("melName").textContent = s.mel ? (window.MELODIES[s.mel] || s.mel) : "—";
-    $("annName").textContent = s.en;
+    const m = melOf(s);
+    $("melName").textContent = m ? (old && s.old ? "旧 " : "") + (window.MELODIES[m] || m) : "—";
+    $("annName").textContent = s.ann === false ? "—" : s.en;
     if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       $("sign").animate([{ opacity: 0.2, transform: "translateX(14px)" }, { opacity: 1, transform: "none" }],
         { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
@@ -321,9 +324,11 @@
   document.addEventListener("pointerdown", unlock, true);
   document.addEventListener("keydown", unlock, true);
   // Melodies are shared by every line (many stations use the same tune): ../shared/melodies/<mel>.mp3
-  const melUrl = (s) => s.mel ? encodeURI(`../shared/melodies/${s.mel}.mp3`) : "";
+  // A station may also have `old`: the melody it used before. The #era button (shown only when some
+  // station has one) switches every station between the current and the former melodies.
+  const melUrl = (s) => melOf(s) ? encodeURI(`../shared/melodies/${melOf(s)}.mp3`) : "";
   // Announcement file: "train announcement/NN - <en>.mp3"; LINE.annNo can renumber (Yamanote's Tokyo is 31).
-  const annUrl = (s) => encodeURI(`train announcement/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`);
+  const annUrl = (s) => s.ann === false ? "" : encodeURI(`train announcement/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`);
 
   // Each audio button fills from left to right as its clip plays.
   let progRaf = 0;
@@ -464,6 +469,18 @@
     if (autoOn) autoWait();
   }
   $("sound").addEventListener("click", () => setSound(!soundOn));
+  const era = $("era");
+  if (era && S.some((s) => s.old)) {
+    era.hidden = false;
+    const renderEra = () => { era.setAttribute("aria-pressed", old); era.textContent = old ? "旧メロ" : "現行メロ"; };
+    renderEra();
+    era.addEventListener("click", () => {
+      old = !old; store.set(K_("old"), old); renderEra();
+      const m = melOf(S[cur]);
+      $("melName").textContent = m ? (old && S[cur].old ? "旧 " : "") + (window.MELODIES[m] || m) : "—";
+      if (part === "mel") { stopAudio(); }
+    });
+  }
   $("pMel").addEventListener("click", () => {
     if (firstStart()) return;
     if (part === "mel") { stopAuto(); stopAudio(); return; }
