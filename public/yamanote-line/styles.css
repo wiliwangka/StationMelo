@@ -367,6 +367,37 @@ li.cur .nm { color: var(--g); }
   .p1 { height: 100vh; height: max(100dvh, 600px); }
   .p2 { height: 100vh; height: max(100dvh, 620px); }
 
+  /* page 1: compact everything above the map so the map gets more room */
+  .p1 { gap: 8px; }
+  h1 { font-size: 19px; }
+  .tag { font-size: 11px; padding: 1px 6px; }
+  .sub { font-size: 10.5px; margin-top: 2px; }
+  .pill { padding: 5px 10px; font-size: 12px; }
+  .sign { gap: 10px; }
+  .badge { width: 56px; padding: 4px 5px 6px; border-radius: 10px; gap: 2px; }
+  .code { font-size: 11px; }
+  .num { border-width: 3px; border-radius: 6px; }
+  .num b { font-size: 11px; }
+  .num strong { font-size: 20px; margin-top: 0; }
+  .bar { width: 10px; }
+  .name { gap: 2px; padding: 0; }
+  .ja { font-size: min(52px, calc(100cqw / (var(--n) * 1.14))); line-height: 1.05; }
+  .en { font-size: 11px; }
+  .glowline { height: 3px; }
+  .audio { gap: 6px; }
+  .audio button { min-height: 40px; padding: 4px 10px; gap: 8px; }
+  .audio button i { font-size: 16px; width: 20px; }
+  .audio button b { font-size: 13px; }
+  .audio button small { font-size: 10px; }
+  .label { font-size: 13px; padding: 5px 22px 5px 12px; }
+  .transfer-sub, .transfer-count { font-size: 11px; }
+  .lines { padding: 7px 0; min-height: 0; }
+  .lines .line { padding: 4px 10px 4px 6px; border-radius: 8px; }
+  .line .tx b { font-size: 13px; }
+  .line .tx b.long { font-size: 11.5px; }
+  .line .tx small { font-size: 9.5px; }
+  .lines .none { line-height: 36px; font-size: 13px; }
+
   /* page 1: the map takes whatever height is left */
   .mapwrap { position: relative; flex: 1; min-height: 160px; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
