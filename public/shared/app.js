@@ -2,6 +2,10 @@
   "use strict";
   const S = window.STATIONS;
   const N = S.length;
+  // Per-line settings live in each line folder's line.js (window.LINE).
+  const LINE = Object.assign({ code: "", ja: "", loop: false, key: "line", map: {} }, window.LINE || {});
+  const LOOP = !!LINE.loop;
+  const K_ = (k) => `${LINE.key}.${k}`;
   const $ = (id) => document.getElementById(id);
   const SVG = "http://www.w3.org/2000/svg";
   const el = (name, attrs, parent) => {
@@ -16,51 +20,149 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }
   };
-  const visited = new Set(store.get("ym.visited", []).filter((i) => i >= 0 && i < N));
-  let cur = Math.min(N - 1, Math.max(0, store.get("ym.cur", 0) | 0));
-  let soundOn = store.get("ym.sound", true);
-  let fast = store.get("ym.fast", false); // 2x speed in auto mode
+  const visited = new Set(store.get(K_("visited"), []).filter((i) => i >= 0 && i < N));
+  let cur = Math.min(N - 1, Math.max(0, store.get(K_("cur"), 0) | 0));
+  let soundOn = store.get(K_("sound"), true);
+  let fast = store.get(K_("fast"), false); // 2x speed in auto mode
+  // A station with both `mel` (current) and `old` (former) defaults to whichever is more unique on this
+  // line, i.e. used by fewer stations; the #era button swaps every such station to the other one.
+  let swap = store.get(K_("swap"), false);
+  const uses = {};
+  for (const s of S) for (const m of [s.mel, s.old]) if (m) uses[m] = (uses[m] || 0) + 1;
+  const defOld = (s) => !!s.old && (!s.mel || uses[s.old] < uses[s.mel]);
+  const isOld = (s) => !!s.old && defOld(s) !== swap;
+  const melOf = (s) => (isOld(s) ? s.old : s.mel);
+  const melLabel = (s) => { const m = melOf(s); return m ? (s.old ? (isOld(s) ? "旧 " : "現行 ") : "") + (window.MELODIES[m] || m) : "—"; };
   let autoTimer = null;
 
   // ── map ───────────────────────────────────
-  const K = 6000, KX = Math.cos(35.68 * Math.PI / 180);
-  const LON0 = 139.7002, LAT1 = 35.7381, PADL = 122, PADT = 52, W = 600, H = 826;
-  const proj = (lat, lon) => [PADL + (lon - LON0) * KX * K, PADT + (LAT1 - lat) * K];
-  const P = S.map((s) => proj(s.lat, s.lon));
-  const KM = K / 111.19;
+  // Two map styles:
+  //  "geo" (default): north up, fixed scale and offsets given in LINE.map (the Yamanote loop).
+  //  "fit": for long lines. When the map box is taller than wide (desktop) the line is turned to run
+  //         from the first station (top) to the last (bottom) with labels beside it; when the box is
+  //         wider than tall (phones) it stays north-up, fills the width, and labels slant above/below.
+  const MC = LINE.map;
+  const KX = Math.cos(35.68 * Math.PI / 180);
+  let K, W, H, ROT = 0, proj, P, KM, ORIENT = "geo";
+
+  function layout(orient) {
+    ORIENT = orient;
+    if (MC.type === "fit") {
+      const flat = (lat, lon) => [lon * KX, -lat]; // x east, y south, in degrees of latitude
+      // LINE.map.even (0..1): schematic spacing. Each segment keeps its direction but its length moves
+      // toward the average, so dense city-centre stretches open up and long rural gaps shrink.
+      let F = S.map((s) => flat(s.lat, s.lon));
+      if (MC.even) {
+        const seg = F.slice(1).map((f, i) => [f[0] - F[i][0], f[1] - F[i][1]]);
+        const len = seg.map(([x, y]) => Math.hypot(x, y) || 1e-9);
+        const avg = len.reduce((a, b) => a + b, 0) / len.length;
+        const E = [F[0]];
+        seg.forEach(([x, y], i) => {
+          const L = len[i] * (1 - MC.even) + avg * MC.even;
+          E.push([E[i][0] + x / len[i] * L, E[i][1] + y / len[i] * L]);
+        });
+        F = E;
+      }
+      if (orient === "v") {
+        const a = F[0], b = F[N - 1];
+        ROT = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; // turn so first→last points down
+      } else ROT = 0;
+      const c = Math.cos(-ROT), sn = Math.sin(-ROT);
+      const turn = ([x, y]) => [x * c - y * sn, x * sn + y * c];
+      const T = F.map(turn);
+      const xs = T.map((t) => t[0]), ys = T.map((t) => t[1]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      let padL, padT;
+      if (orient === "v") {
+        H = MC.H || 826; padT = MC.padT || 40; padL = MC.padX || 150;
+        K = (H - padT - (MC.padB || 56)) / (maxY - minY);
+        W = Math.round((maxX - minX) * K + padL * 2);
+      } else {
+        W = MC.hW || 600; padL = MC.hPadX || 26;
+        K = (W - padL * 2) / (maxX - minX);
+        const lab = MC.hLabel || 92; // room for the slanted labels above and below
+        padT = lab;
+        H = Math.round((maxY - minY) * K + lab * 2 + 26);
+      }
+      proj = (lat, lon) => { const [x, y] = turn(flat(lat, lon)); return [padL + (x - minX) * K, padT + (y - minY) * K]; };
+      P = T.map(([x, y]) => [padL + (x - minX) * K, padT + (y - minY) * K]);
+    } else {
+      K = MC.K || 6000; W = MC.W || 600; H = MC.H || 826;
+      const LON0 = MC.lon0, LAT1 = MC.lat1, PADL = MC.padL || 0, PADT = MC.padT || 0;
+      proj = (lat, lon) => [PADL + (lon - LON0) * KX * K, PADT + (LAT1 - lat) * K];
+    }
+    if (MC.type !== "fit") P = S.map((s) => proj(s.lat, s.lon));
+    KM = K / 111.19;
+  }
 
   const map = $("map");
-  map.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const dots = [], labels = [], segs = [];
+  let dots = [], labels = [], segs = [];
   let marker;
 
-  function buildMap() {
+  function buildMap(orient) {
+    layout(orient);
+    map.replaceChildren();
+    dots = []; labels = []; segs = [];
+    map.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    // 1 km grid (turned with the map)
     const grid = el("g", { class: "grid" }, map);
-    for (let x = PADL % KM; x < W; x += KM) el("line", { x1: x, y1: 0, x2: x, y2: H }, grid);
-    for (let y = PADT % KM; y < H; y += KM) el("line", { x1: 0, y1: y, x2: W, y2: y }, grid);
+    const [ox, oy] = MC.type === "fit" ? P[0] : [MC.padL || 0, MC.padT || 0], R2 = Math.hypot(W, H) * 1.5;
+    if (ROT) grid.setAttribute("transform", `rotate(${(-ROT * 180 / Math.PI).toFixed(2)} ${ox} ${oy})`);
+    for (let x = ox - Math.ceil(R2 / KM) * KM; x < ox + R2; x += KM) el("line", { x1: x, y1: oy - R2, x2: x, y2: oy + R2 }, grid);
+    for (let y = oy - Math.ceil(R2 / KM) * KM; y < oy + R2; y += KM) el("line", { x1: ox - R2, y1: y, x2: ox + R2, y2: y }, grid);
 
-    // landmarks for orientation
-    const [px, py] = proj(35.6852, 139.7528);
-    el("circle", { class: "palace", cx: px, cy: py, r: 30 }, map);
-    el("text", { class: "palace-t", x: px, y: py + 5, "text-anchor": "middle" }, map).textContent = "皇居";
-    const chuo = [[35.6896, 139.7006], [35.6812, 139.7113], [35.6800, 139.7203], [35.6860, 139.7302], [35.6910, 139.7357],
-      [35.7021, 139.7450], [35.7020, 139.7535], [35.6996, 139.7652], [35.6918, 139.7709]].map((c) => proj(c[0], c[1]));
-    el("path", { class: "chuo", d: "M" + chuo.map((p) => p.map((v) => v.toFixed(1)).join(",")).join("L") }, map);
-    el("text", { class: "chuo-t", x: chuo[4][0] - 8, y: chuo[4][1] - 22, "text-anchor": "end" }, map).textContent = "中央線";
+    // landmarks for orientation (LINE.map.extras): circles with a label, and dashed paths
+    for (const x of MC.extras || []) {
+      if (x.type === "circle") {
+        const [px, py] = proj(x.lat, x.lon);
+        el("circle", { class: x.cls || "palace", cx: px, cy: py, r: x.r || 30 }, map);
+        el("text", { class: (x.cls || "palace") + "-t", x: px, y: py + 5, "text-anchor": "middle" }, map).textContent = x.label || "";
+      } else if (x.type === "path") {
+        const pts = x.coords.map((c) => proj(c[0], c[1]));
+        el("path", { class: x.cls || "chuo", d: "M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join("L") }, map);
+        if (x.label) {
+          const at = pts[x.labelAt || 0];
+          el("text", { class: (x.cls || "chuo") + "-t", x: at[0] + (x.dx || 0), y: at[1] + (x.dy || 0), "text-anchor": x.anchor || "middle" }, map).textContent = x.label;
+        }
+      }
+    }
 
     // track
-    el("polygon", { class: "track", points: P.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ") }, map);
-    for (let i = 0; i < N; i++) {
+    const pts = P.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+    el(LOOP ? "polygon" : "polyline", { class: "track", points: pts }, map);
+    for (let i = 0; i < (LOOP ? N : N - 1); i++) {
       const a = P[i], b = P[(i + 1) % N];
       segs.push(el("line", { class: "seg", x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, map));
     }
 
-    // labels point away from the centre of the loop
+    // labels point away from the centre of the loop; on a line they go to the side in LINE.map.side ("r" default)
     const cx = P.reduce((t, p) => t + p[0], 0) / N, cy = P.reduce((t, p) => t + p[1], 0) / N;
+    const defSide = LOOP ? null : (MC.side || "r");
     const gl = el("g", {}, map), gd = el("g", {}, map);
+    // LINE.map.hGap: on the wide (phone) layout, only label stations at least this far apart, picking
+    // the ones with the most transfers first; the others show their name only while they're current.
+    let shown = null, upOf = (i) => i % 2 === 0;
+    if (ORIENT === "h" && MC.hGap) {
+      const rank = S.map((s, i) => i).sort((a, b) => (b === 0 || b === N - 1) - (a === 0 || a === N - 1) || S[b].tr.length - S[a].tr.length || a - b);
+      shown = new Set();
+      for (const i of rank) if ([...shown].every((j) => Math.abs(P[j][0] - P[i][0]) >= MC.hGap)) shown.add(i);
+      const order = [...shown].sort((a, b) => a - b);
+      upOf = (i) => shown.has(i) ? order.indexOf(i) % 2 === 0 : i % 2 === 0;
+    }
     P.forEach(([x, y], i) => {
+      if (ORIENT === "h") { // slanted labels, alternating above and below the line
+        const up = upOf(i), t = el("text", {
+          class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + (up ? 6 : -6), y: y + (up ? -12 : 22), "text-anchor": up ? "start" : "end",
+          transform: `rotate(-45 ${x + (up ? 6 : -6)} ${y + (up ? -12 : 22)})`
+        }, gl);
+        t.textContent = S[i].ja; labels.push(t);
+        dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
+        return;
+      }
       const dx = x - cx, dy = y - cy, len = Math.hypot(dx, dy);
-      const side = S[i].side, ux = side ? (side === "r" ? 1 : -1) : dx / len, uy = side ? 0 : dy / len;
+      const side = S[i].side || defSide;
+      const SIDES = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
+      const [ux, uy] = side ? SIDES[side] : [dx / len, dy / len];
       const t = el("text", {
         class: "lb", x: x + ux * 15, y: y + uy * 15 + 6 + uy * 6,
         "text-anchor": ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle"
@@ -76,9 +178,12 @@
 
     // scale + north
     const sc = el("g", { class: "scale" }, map);
+    if (MC.even) sc.style.display = "none"; // distances are schematic
     el("line", { x1: 24, y1: H - 22, x2: 24 + KM, y2: H - 22 }, sc);
     el("text", { x: 32 + KM, y: H - 18 }, sc).textContent = "1km";
     const no = el("g", { class: "north" }, map);
+    if (ORIENT === "h") no.setAttribute("transform", `translate(${60 - W} 0)`); // top-left, away from the first station
+    if (ROT) no.setAttribute("transform", `rotate(${(-ROT * 180 / Math.PI).toFixed(2)} ${W - 30} 36)`);
     el("path", { d: `M${W - 30},30 l7,18 l-7,-5 l-7,5 z` }, no);
     el("text", { x: W - 30, y: 22, "text-anchor": "middle" }, no).textContent = "N";
 
@@ -94,11 +199,13 @@
   const listEl = $("list"), segBar = $("segs");
   const rows = [], cells = [];
   function buildList() {
+    segBar.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+    listEl.style.setProperty("--rows", Math.ceil(N / 2));
     S.forEach((s, i) => {
       const li = document.createElement("li");
       const st = document.createElement("button");
       st.type = "button"; st.className = "st";
-      st.innerHTML = `<span class="chk" aria-hidden="true"></span><span class="nm${[...s.ja].length > 5 ? " long" : ""}">${s.ja}</span><span class="no">JY${String(s.n).padStart(2, "0")}</span>`;
+      st.innerHTML = `<span class="chk" aria-hidden="true"></span><span class="nm${[...s.ja].length > 5 ? " long" : ""}">${s.ja}</span><span class="no">${LINE.code}${String(s.n).padStart(2, "0")}</span>`;
       st.addEventListener("click", () => goManual(i));
       li.append(st);
       listEl.appendChild(li);
@@ -117,7 +224,9 @@
       const ic = l.kind === "sk"
         ? `<span class="ic sk" style="--c:${l.color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c0-5 5-9 12-9h6v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm9-6.5c-2.6.4-4.6 1.6-5.8 3.5H12zm2 0V12h5V8.5z"/></svg></span>`
         : `<span class="ic ${l.kind}" style="--c:${l.color}">${l.code}</span>`;
-      return `<div class="line">${ic}<span class="tx"><b${[...l.ja].length > 6 ? ' class="long"' : ""}>${l.ja}</b><small>${l.en}</small></span></div>`;
+      const inner = `${ic}<span class="tx"><b${[...l.ja].length > 6 ? ' class="long"' : ""}>${l.ja}</b><small>${l.en}</small></span>`;
+      // lines that have their own page on this site link to it
+      return l.page ? `<a class="line link" href="${l.page}" title="${l.ja}のページへ">${inner}</a>` : `<div class="line">${inner}</div>`;
     }).join("");
   }
 
@@ -167,8 +276,8 @@
     $("en").innerHTML = spans(s.en.toUpperCase());
     renderLines();
     $("lineCount").textContent = s.tr.length > 1 ? `${s.tr.length}路線` : "";
-    $("melName").textContent = window.MELODIES[s.mel] || s.mel;
-    $("annName").textContent = s.en;
+    $("melName").textContent = melLabel(s);
+    $("annName").textContent = s.ann === false ? "—" : s.en;
     if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       $("sign").animate([{ opacity: 0.2, transform: "translateX(14px)" }, { opacity: 1, transform: "none" }],
         { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
@@ -181,7 +290,7 @@
       dots[i].classList.toggle("v", v);
       labels[i].classList.toggle("v", v);
       labels[i].classList.toggle("cur", c);
-      segs[i].classList.toggle("v", v && visited.has((i + 1) % N));
+      if (segs[i]) segs[i].classList.toggle("v", v && visited.has((i + 1) % N));
       rows[i].li.classList.toggle("v", v);
       rows[i].li.classList.toggle("cur", c);
       rows[i].st.setAttribute("aria-label", `${S[i].ja}${v ? "（訪問済み）" : ""}`);
@@ -191,14 +300,16 @@
     const n = visited.size, pct = Math.round(n / N * 100);
     $("count").textContent = n;
     $("meter").style.width = pct + "%";
-    $("pct").textContent = n === N ? "山手線 一周！ 🎉" : `山手線 ${pct}%`;
-    store.set("ym.visited", [...visited]);
-    store.set("ym.cur", cur);
+    $("pct").textContent = n === N ? `${LINE.ja} ${LINE.done || "全駅！"} 🎉` : `${LINE.ja} ${pct}%`;
+    store.set(K_("visited"), [...visited]);
+    store.set(K_("cur"), cur);
   }
 
   // Arriving at a station (by tap, arrow or auto ride) marks it visited.
+  // Loops wrap around; lines stop at the two ends.
+  const fix = (i) => LOOP ? (i + N) % N : Math.min(N - 1, Math.max(0, i));
   function select(i, play) {
-    cur = (i + N) % N;
+    cur = fix(i);
     visited.add(cur);
     renderSign(true);
     renderState();
@@ -218,8 +329,10 @@
   const unlock = () => { audioLocked = false; };
   document.addEventListener("pointerdown", unlock, true);
   document.addEventListener("keydown", unlock, true);
-  const melUrl = (s) => encodeURI(`train station audio/${s.mel}.mp3`);
-  const annUrl = (s) => encodeURI(`train announcement/${String(s.n === 1 ? 31 : s.n).padStart(2, "0")} - ${s.en}.mp3`);
+  // Melodies are shared by every line (many stations use the same tune): ../shared/melodies/<mel>.mp3
+  const melUrl = (s) => melOf(s) ? encodeURI(`../shared/melodies/${melOf(s)}.mp3`) : "";
+  // Announcement file: "train announcement/NN - <en>.mp3"; LINE.annNo can renumber (Yamanote's Tokyo is 31).
+  const annUrl = (s) => s.ann === false ? "" : encodeURI(`train announcement/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`);
 
   // Each audio button fills from left to right as its clip plays.
   let progRaf = 0;
@@ -248,7 +361,9 @@
   function startPart(p) {
     const my = ++tok, s = S[cur];
     setPart(p);
-    player.src = p === "mel" ? melUrl(s) : annUrl(s);
+    const src = p === "mel" ? melUrl(s) : annUrl(s);
+    if (!src) { setTimeout(() => finishPart(my), 0); return; } // no recording for this station
+    player.src = src;
     applyRate();
     const pr = player.play();
     if (pr) pr.catch((e) => {
@@ -284,7 +399,7 @@
     startPart("ann");
   }
 
-  // ── auto ride: goes round the loop forever, waiting for each station's audio ──
+  // ── auto ride: goes round the loop forever (or back and forth along a line), waiting for each station's audio ──
   // Nothing plays on page load. The first tap on a station, ◀ / ▶, a play button or the
   // mode button starts auto mode (that tap also lets the browser play sound).
   let autoOn = false, started = false;
@@ -315,9 +430,11 @@
     if (soundOn && !audioLocked) playSeq(() => { autoTimer = setTimeout(autoStep, 700 / speed()); });
     else { stopAudio(); autoTimer = setTimeout(autoStep, 3200 / speed()); }
   }
+  let dir = 1;
   function autoStep() {
     if (!autoOn) return;
-    select(cur + 1, false);
+    if (!LOOP && (cur + dir < 0 || cur + dir > N - 1)) dir = -dir; // turn back at the terminus
+    select(cur + dir, false);
     autoWait();
   }
   function startAuto() {
@@ -351,11 +468,22 @@
     b.textContent = soundOn ? "♪ 音 ON" : "♪ 音 OFF";
   }
   function setSound(on) {
-    soundOn = on; store.set("ym.sound", soundOn); renderSound();
+    soundOn = on; store.set(K_("sound"), soundOn); renderSound();
     if (!on) stopAudio();
     if (autoOn) autoWait();
   }
   $("sound").addEventListener("click", () => setSound(!soundOn));
+  const era = $("era");
+  if (era && S.some((s) => s.old)) {
+    era.hidden = false;
+    const renderEra = () => { era.setAttribute("aria-pressed", swap); era.textContent = swap ? "⇄ 別メロ ON" : "⇄ 別メロ"; };
+    renderEra();
+    era.addEventListener("click", () => {
+      swap = !swap; store.set(K_("swap"), swap); renderEra();
+      $("melName").textContent = melLabel(S[cur]);
+      if (part === "mel") { stopAudio(); }
+    });
+  }
   $("pMel").addEventListener("click", () => {
     if (firstStart()) return;
     if (part === "mel") { stopAuto(); stopAudio(); return; }
@@ -366,13 +494,13 @@
     if (part === "ann") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playAnnOnly();
   });
-  $("prev").addEventListener("click", () => goManual(cur - 1));
-  $("next").addEventListener("click", () => goManual(cur + 1));
+  $("prev").addEventListener("click", () => { dir = -1; goManual(cur - 1); });
+  $("next").addEventListener("click", () => { dir = 1; goManual(cur + 1); });
   $("mode").addEventListener("click", () => {
     if (autoOn) { stopAuto(); stopAudio(); } else startAuto();
   });
   $("fast").addEventListener("click", () => {
-    fast = !fast; store.set("ym.fast", fast);
+    fast = !fast; store.set(K_("fast"), fast);
     renderFast(); applyRate();
   });
   $("reset").addEventListener("click", () => {
@@ -386,7 +514,14 @@
     else if (e.key === " ") { e.preventDefault(); $("mode").click(); }
   });
 
-  buildMap();
+  // "fit" maps pick their orientation from the shape of the box they sit in.
+  const wrap = map.parentElement;
+  const wantOrient = () => MC.type !== "fit" ? "geo" : (wrap.clientWidth > wrap.clientHeight * 1.05 ? "h" : "v");
+  buildMap(wantOrient());
+  if (MC.type === "fit") new ResizeObserver(() => {
+    const o = wantOrient();
+    if (o !== ORIENT) { buildMap(o); renderState(); }
+  }).observe(wrap);
   buildList();
   renderSound();
   renderSign(false);

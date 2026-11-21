@@ -1,0 +1,70 @@
+// Shared transfer-line dictionary used by every line page (keys go in each station's `tr`).
+// Transfer lines. kind: "jr" (white square, coloured border), "ring" (subway circle),
+// "fill" (private railway, coloured square), "sk" (Shinkansen).
+window.LINES = {
+  SK: { kind: "sk",   code: "",   color: "#1b5fae", ja: "新幹線",             en: "Shinkansen" },
+  JC: { kind: "jr",   code: "JC", color: "#f15a22", ja: "中央線",             en: "Chūō Line", page: "../chuo-line/" },
+  JB: { kind: "jr",   code: "JB", color: "#ffd400", ja: "中央・総武線",       en: "Chūō-Sōbu Line", page: "../chuo-sobu-line/" },
+  JK: { kind: "jr",   code: "JK", color: "#00b2e5", ja: "京浜東北線",         en: "Keihin-Tōhoku Line" },
+  JT: { kind: "jr",   code: "JT", color: "#f68b1e", ja: "東海道線",           en: "Tōkaidō Line" },
+  JO: { kind: "jr",   code: "JO", color: "#0067c0", ja: "横須賀・総武快速線", en: "Yokosuka / Sōbu Rapid Line" },
+  JE: { kind: "jr",   code: "JE", color: "#c9242f", ja: "京葉線",             en: "Keiyō Line" },
+  JU: { kind: "jr",   code: "JU", color: "#f68b1e", ja: "宇都宮・高崎線",     en: "Utsunomiya / Takasaki Line" },
+  JJ: { kind: "jr",   code: "JJ", color: "#00b261", ja: "常磐線",             en: "Jōban Line" },
+  JA: { kind: "jr",   code: "JA", color: "#00ac9a", ja: "埼京線",             en: "Saikyō Line" },
+  JS: { kind: "jr",   code: "JS", color: "#e21f26", ja: "湘南新宿ライン",     en: "Shōnan-Shinjuku Line" },
+  G:  { kind: "ring", code: "G",  color: "#ff9500", ja: "銀座線",             en: "Ginza Line" },
+  M:  { kind: "ring", code: "M",  color: "#f62e36", ja: "丸ノ内線",           en: "Marunouchi Line" },
+  H:  { kind: "ring", code: "H",  color: "#b5b5ac", ja: "日比谷線",           en: "Hibiya Line" },
+  T:  { kind: "ring", code: "T",  color: "#009bbf", ja: "東西線",             en: "Tōzai Line" },
+  C:  { kind: "ring", code: "C",  color: "#00bb85", ja: "千代田線",           en: "Chiyoda Line" },
+  Y:  { kind: "ring", code: "Y",  color: "#c1a470", ja: "有楽町線",           en: "Yūrakuchō Line" },
+  Z:  { kind: "ring", code: "Z",  color: "#8f76d6", ja: "半蔵門線",           en: "Hanzōmon Line" },
+  N:  { kind: "ring", code: "N",  color: "#00ac9b", ja: "南北線",             en: "Namboku Line" },
+  F:  { kind: "ring", code: "F",  color: "#9c5e31", ja: "副都心線",           en: "Fukutoshin Line" },
+  A:  { kind: "ring", code: "A",  color: "#ec6e65", ja: "都営浅草線",         en: "Toei Asakusa Line" },
+  I:  { kind: "ring", code: "I",  color: "#0079c2", ja: "都営三田線",         en: "Toei Mita Line" },
+  S:  { kind: "ring", code: "S",  color: "#6cbb5a", ja: "都営新宿線",         en: "Toei Shinjuku Line" },
+  E:  { kind: "ring", code: "E",  color: "#b6007a", ja: "都営大江戸線",       en: "Toei Ōedo Line" },
+  SA: { kind: "ring", code: "SA", color: "#e85298", ja: "都電荒川線",         en: "Toden Arakawa Line" },
+  NT: { kind: "fill", code: "NT", color: "#d6337e", ja: "日暮里・舎人ライナー", en: "Nippori-Toneri Liner" },
+  TY: { kind: "fill", code: "TY", color: "#da0442", ja: "東急東横線",         en: "Tōkyū Tōyoko Line" },
+  DT: { kind: "fill", code: "DT", color: "#20a288", ja: "東急田園都市線",     en: "Tōkyū Den-en-toshi Line" },
+  MG: { kind: "fill", code: "MG", color: "#009cd2", ja: "東急目黒線",         en: "Tōkyū Meguro Line" },
+  IK: { kind: "fill", code: "IK", color: "#ee86a7", ja: "東急池上線",         en: "Tōkyū Ikegami Line" },
+  IN: { kind: "fill", code: "IN", color: "#1d2a8a", ja: "京王井の頭線",       en: "Keiō Inokashira Line" },
+  KO: { kind: "fill", code: "KO", color: "#dd0077", ja: "京王線",             en: "Keiō Line" },
+  OH: { kind: "fill", code: "OH", color: "#2288cc", ja: "小田急線",           en: "Odakyū Line" },
+  TJ: { kind: "fill", code: "TJ", color: "#004098", ja: "東武東上線",         en: "Tōbu Tōjō Line" },
+  SI: { kind: "fill", code: "SI", color: "#ef810f", ja: "西武池袋線",         en: "Seibu Ikebukuro Line" },
+  SS: { kind: "fill", code: "SS", color: "#00a6bf", ja: "西武新宿線",         en: "Seibu Shinjuku Line" },
+  KK: { kind: "fill", code: "KK", color: "#00a3d9", ja: "京急線",             en: "Keikyū Line" },
+  KS: { kind: "fill", code: "KS", color: "#005aaa", ja: "京成線",             en: "Keisei Line" },
+  TX: { kind: "fill", code: "TX", color: "#2e3192", ja: "つくばエクスプレス", en: "Tsukuba Express" },
+  R:  { kind: "fill", code: "R",  color: "#00418e", ja: "りんかい線",         en: "Rinkai Line" },
+  U:  { kind: "fill", code: "U",  color: "#1662b8", ja: "ゆりかもめ",         en: "Yurikamome" },
+  MO: { kind: "fill", code: "MO", color: "#003686", ja: "東京モノレール",     en: "Tokyo Monorail" }
+};
+
+// Lines added for the 中央線快速 page (and any page that transfers to them).
+Object.assign(window.LINES, {
+  JY:  { kind: "jr",   code: "JY", color: "#80c241", ja: "山手線",         en: "Yamanote Line", page: "../yamanote-line/" },
+  JM:  { kind: "jr",   code: "JM", color: "#eb5f27", ja: "武蔵野線",       en: "Musashino Line" },
+  JN:  { kind: "jr",   code: "JN", color: "#ffd400", ja: "南武線",         en: "Nambu Line" },
+  JH:  { kind: "jr",   code: "JH", color: "#7fc342", ja: "横浜線",         en: "Yokohama Line" },
+  HC:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "八高線",         en: "Hachikō Line" },
+  OM:  { kind: "jr",   code: "JC", color: "#f15a22", ja: "青梅線",         en: "Ōme Line" },
+  TT:  { kind: "fill", code: "TT", color: "#e9701c", ja: "多摩モノレール", en: "Tama Monorail" },
+  SW:  { kind: "fill", code: "SW", color: "#2c78bf", ja: "西武多摩川線",   en: "Seibu Tamagawa Line" },
+  SKO: { kind: "fill", code: "SK", color: "#2c78bf", ja: "西武国分寺線",   en: "Seibu Kokubunji Line" },
+  ST:  { kind: "fill", code: "ST", color: "#2c78bf", ja: "西武多摩湖線",   en: "Seibu Tamako Line" }
+});
+
+// Lines added for the 中央・総武線各駅停車 page.
+Object.assign(window.LINES, {
+  TS: { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武亀戸線",           en: "Tōbu Kameido Line" },
+  TD: { kind: "fill", code: "TD", color: "#0099cc", ja: "東武アーバンパークライン", en: "Tōbu Urban Park Line" },
+  TR: { kind: "fill", code: "TR", color: "#00a65c", ja: "東葉高速線",           en: "Tōyō Rapid Railway" },
+  UC: { kind: "jr",   code: "",   color: "#a8a39d", ja: "内房・外房・成田線",    en: "Uchibō / Sotobō / Narita Lines" },
+  CM: { kind: "fill", code: "CM", color: "#1662b8", ja: "千葉都市モノレール",   en: "Chiba Urban Monorail" }
+});
