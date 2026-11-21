@@ -28,6 +28,17 @@
   let cur = Math.min(N - 1, Math.max(0, store.get(K_("cur"), 0) | 0));
   let soundOn = store.get(K_("sound"), true);
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
+  // A station with both `mel` (current) and `old` (former) defaults to whichever is more unique on this
+  // line, i.e. used by fewer stations; the #era button swaps every such station to the other one.
+  let swap = store.get(K_("swap"), false);
+  const uses = {};
+  for (const s of S) for (const m of [s.mel, s.old]) if (m) uses[m] = (uses[m] || 0) + 1;
+  const defOld = (s) => !!s.old && (!s.mel || uses[s.old] < uses[s.mel]);
+  const isOld = (s) => !!s.old && defOld(s) !== swap;
+  // `back` (opt-in): the melody played when riding in the ◀ direction (lines with one tune per direction).
+  let dir = 1;
+  const melOf = (s) => (dir < 0 && s.back ? s.back : isOld(s) ? s.old : s.mel);
+  const melLabel = (s) => { const m = melOf(s); return m ? (s.old ? (isOld(s) ? "旧 " : "現行 ") : "") + (window.MELODIES[m] || m) : "—"; };
   let autoTimer = null;
 
   // ── map ───────────────────────────────────
@@ -157,9 +168,13 @@
     }
     P.forEach(([x, y], i) => {
       if (ORIENT === "h" && TO == null) { // slanted labels, alternating above and below the line
-        const up = upOf(i), t = el("text", {
-          class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + (up ? 6 : -6), y: y + (up ? -12 : 22), "text-anchor": up ? "start" : "end",
-          transform: `rotate(-45 ${x + (up ? 6 : -6)} ${y + (up ? -12 : 22)})`
+        // LINE.map.hAngle: 45 slants labels down-right instead of up-right (for lines that run NE to SW,
+        // so the labels cross the line instead of lying along it).
+        const up = upOf(i), dn = MC.hAngle === 45;
+        const lx = x + (dn ? (up ? -7 : 7) : (up ? 6 : -6)), ly = y + (dn ? (up ? -7 : 13) : (up ? -12 : 22));
+        const t = el("text", {
+          class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: lx, y: ly, "text-anchor": up === !dn ? "start" : "end",
+          transform: `rotate(${dn ? 45 : -45} ${lx} ${ly})`
         }, gl);
         t.textContent = S[i].ja; labels.push(t);
         dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
@@ -284,8 +299,8 @@
     $("en").innerHTML = spans(s.en.toUpperCase());
     renderLines();
     $("lineCount").textContent = s.tr.length > 1 ? `${s.tr.length}路線` : "";
-    $("melName").textContent = s.mel ? (window.MELODIES[s.mel] || s.mel) : "—";
-    $("annName").textContent = s.en;
+    $("melName").textContent = melLabel(s);
+    $("annName").textContent = s.ann === false ? "—" : s.en;
     if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       $("sign").animate([{ opacity: 0.2, transform: "translateX(14px)" }, { opacity: 1, transform: "none" }],
         { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
@@ -338,9 +353,9 @@
   document.addEventListener("pointerdown", unlock, true);
   document.addEventListener("keydown", unlock, true);
   // Melodies are shared by every line (many stations use the same tune): ../shared/melodies/<mel>.mp3
-  const melUrl = (s) => s.mel ? encodeURI(`../shared/melodies/${s.mel}.mp3`) : "";
+  const melUrl = (s) => melOf(s) ? encodeURI(`../shared/melodies/${melOf(s)}.mp3`) : "";
   // Announcement file: "train announcement/NN - <en>.mp3"; LINE.annNo can renumber (Yamanote's Tokyo is 31).
-  const annUrl = (s) => encodeURI(`train announcement/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`);
+  const annUrl = (s) => s.ann === false ? "" : encodeURI(`train announcement/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`);
 
   // Each audio button fills from left to right as its clip plays.
   let progRaf = 0;
@@ -438,7 +453,6 @@
     if (soundOn && !audioLocked) playSeq(() => { autoTimer = setTimeout(autoStep, 700 / speed()); });
     else { stopAudio(); autoTimer = setTimeout(autoStep, 3200 / speed()); }
   }
-  let dir = 1;
   function autoStep() {
     if (!autoOn) return;
     if (!LOOP && (cur + dir < 0 || cur + dir > N - 1)) dir = -dir; // turn back at the terminus
@@ -481,6 +495,17 @@
     if (autoOn) autoWait();
   }
   $("sound").addEventListener("click", () => setSound(!soundOn));
+  const era = $("era");
+  if (era && S.some((s) => s.old)) {
+    era.hidden = false;
+    const renderEra = () => { era.setAttribute("aria-pressed", swap); era.textContent = swap ? "⇄ 別メロ ON" : "⇄ 別メロ"; };
+    renderEra();
+    era.addEventListener("click", () => {
+      swap = !swap; store.set(K_("swap"), swap); renderEra();
+      $("melName").textContent = melLabel(S[cur]);
+      if (part === "mel") { stopAudio(); }
+    });
+  }
   $("pMel").addEventListener("click", () => {
     if (firstStart()) return;
     if (part === "mel") { stopAuto(); stopAudio(); return; }
