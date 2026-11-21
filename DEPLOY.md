@@ -51,6 +51,8 @@ Map options for long lines (`LINE.map`): `even: 0..1` spreads stations more even
 
 Per station: `old: "<file>"` adds a former melody. The page defaults to whichever of `mel` / `old` is more unique
 (used by fewer stations on the line), and a ⇄ 別メロ button in the header plays the other one, and `ann: false` marks a station with no announcement recording.
+Where `mel` / `old` are two directions rather than current / former (Tokyo Metro lines), set
+`LINE.melTags: ["<mel tag> ", "<old tag> "]` so the melody label reads e.g. "▶ " / "◀ " (Tōzai) instead of "現行 " / "旧 ".
 
 "6"-shaped lines (opt-in, used by 大江戸線): list the stations in riding order and set `LINE.loopTo` to the index of the
 junction station; the last station is then also joined back to it (新宿 → 都庁前). Loop labels point away from the
