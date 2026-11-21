@@ -398,6 +398,29 @@ li.cur .nm { color: var(--g); }
   .line .tx small { font-size: 9.5px; }
   .lines .none { line-height: 36px; font-size: 13px; }
 
+  /* even more compact */
+  .p1 { gap: 6px; }
+  .sub { display: none; }
+  h1 { font-size: 17px; }
+  .pill { padding: 3px 9px; font-size: 11px; }
+  .badge { width: 46px; padding: 3px 4px 4px; }
+  .code { font-size: 10px; }
+  .num b { font-size: 9px; }
+  .num strong { font-size: 17px; }
+  .bar { width: 8px; }
+  .ja { font-size: min(40px, calc(100cqw / (var(--n) * 1.14))); }
+  .en { font-size: 10px; }
+  .audio button { min-height: 34px; padding: 3px 9px; }
+  .audio button i { font-size: 14px; width: 16px; }
+  .audio button b { font-size: 12px; }
+  .audio button small { font-size: 9.5px; }
+  .transfer-sub { display: none; }
+  .label { font-size: 12px; padding: 3px 18px 3px 10px; }
+  .lines { padding: 5px 0; }
+  .lines .line { padding: 3px 8px 3px 5px; }
+  .line .tx b { font-size: 12px; }
+  .line .tx small { font-size: 9px; }
+
   /* page 1: the map takes whatever height is left */
   .mapwrap { position: relative; flex: 1; min-height: 160px; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; }
