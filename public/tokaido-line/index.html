@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070704">
+<title>Tōkaidō Line Train Melodies &amp; Announcements · 東海道線 発車メロディ | Train Explorer</title>
+<meta name="description" content="Ride the JR Tōkaidō Line from Tokyo to Atami: play each station's departure melody (発車メロディ) and onboard announcement, on an interactive map of all 21 stations.">
+<meta name="keywords" content="Tokaido Line, Tōkaidō Line, train melody, departure melody, hassha melody, 発車メロディ, 東海道線, JR East, Tokyo train announcements, train explorer">
+<link rel="canonical" href="https://train-melody-explorer.pages.dev/tokaido-line/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Train Explorer">
+<meta property="og:title" content="Tōkaidō Line Train Melodies · 東海道線 発車メロディ">
+<meta property="og:description" content="Play the departure melody and announcement for all 21 Tōkaidō Line stations, Tokyo to Atami.">
+<meta property="og:url" content="https://train-melody-explorer.pages.dev/tokaido-line/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/styles.css?v=41">
+<style>
+/* 東海道線 orange: generated with  python3 tools/theme.py 31 */
+:root {
+  --bg: #070704;
+  --panel: #11100a;
+  --g: #e0994a;
+  --g2: #bf882e;
+  --g-dim: #44381b;
+  --g-deep: #26210f;
+  --text: #f7f3ee;
+  --muted: #948f7d;
+  --t-0a1007: #100e07;
+  --t-0a1405: #141005;
+  --t-0e160b: #16140b;
+  --t-15220f: #221d0f;
+  --t-16260f: #26210f;
+  --t-1b1f1a: #1f1e1a;
+  --t-1c2a16: #2a2516;
+  --t-1c3314: #332d14;
+  --t-1d3113: #312913;
+  --t-22331a: #332d1a;
+  --t-2c4520: #453b20;
+  --t-2c4a12: #4a3412;
+  --t-36502a: #50472a;
+  --t-3c4a36: #4a4536;
+  --t-3c5a2c: #5a4d2c;
+  --t-5d8c38: #8c6d38;
+  --t-5f7056: #706956;
+  --t-6b7d62: #7d7662;
+  --t-6f8a62: #8a8062;
+  --t-a9bb9f: #bbb39f;
+  --t-aab8a2: #b8b1a2;
+  --t-b9d79c: #d7be9c;
+  --t-cfe9b6: #e9d3b6;
+  --t-d7ee5a: #ee7b5a;
+  --t-d8f7ae: #f7d2ae;
+  --t-dfe8d8: #e8e2d8;
+  --t-e4ecdc: #ece5dc;
+  --t-eaffd0: #ffe8d0;
+  --g-rgb: 224, 153, 74;
+  --g2-rgb: 191, 136, 46;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- phone: page 1 = station + map, page 2 = progress + list (desktop ignores these wrappers) -->
+  <div class="page p1 active" id="page1">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="tag">JT</span>
+        <h1>東海道線</h1>
+      </div>
+      <p class="sub">Tōkaidō Line Explorer · 21駅 · 104.6km</p>
+    </div>
+    <div class="pills">
+      <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
+      <button id="sound" class="pill" type="button" aria-pressed="true">♪ 音 ON</button>
+    </div>
+  </header>
+
+  <section class="sign" id="sign" aria-live="polite">
+    <div class="badge">
+      <span class="code" id="code"></span>
+      <div class="num"><b>JT</b><strong id="num">01</strong></div>
+    </div>
+    <div class="bar"></div>
+    <div class="name">
+      <div class="ja" id="ja"></div>
+      <div class="en" id="en"></div>
+    </div>
+  </section>
+  <div class="glowline"></div>
+
+  <section class="audio" aria-label="音声">
+    <button id="pMel" type="button"><i>♪</i><span><b>発車メロディ</b><small id="melName"></small></span></button>
+    <button id="pAnn" type="button"><i>🔊</i><span><b>車内放送</b><small id="annName"></small></span></button>
+  </section>
+  
+  <section class="transfer">
+    <div class="transfer-head"><span class="label">乗 換</span><span class="transfer-sub">のりかえ案内 Transfer</span><span class="transfer-count" id="lineCount"></span></div>
+    <div class="lines" id="lines"></div>
+  </section>
+
+  <section class="mapwrap" aria-label="東海道線 路線図">
+    <svg id="map" role="img" aria-label="Tōkaidō Line map"></svg>
+  </section>
+
+  </div>
+
+  <div class="page p2" id="page2">
+
+    <section class="stat">
+      <div class="stat-head">
+        <h2>訪 問 <small>VISITED</small></h2>
+        <div class="stat-actions">
+          <button id="fast" class="ghost" type="button" aria-pressed="false" title="自動運転を2倍速に / 2x speed in auto mode">▸▸ 2x</button>
+          <button id="reset" class="ghost" type="button">↺ リセット</button>
+        </div>
+      </div>
+      <div class="count"><span id="count">0</span><em>/ 21</em></div>
+      <div class="progress">
+        <div class="meter"><i id="meter"></i></div>
+        <p class="pct" id="pct">東海道線 0%</p>
+      </div>
+    </section>
+
+    <div class="segs" id="segs" aria-hidden="true"></div>
+
+    <section class="listwrap">
+      <h2>全 21 駅 <small>STATIONS</small></h2>
+      <ul class="list" id="list"></ul>
+    </section>
+
+  <footer class="foot">
+    駅の位置はおおよそです。 Station positions are approximate.
+  </footer>
+
+  </div>
+
+    <nav class="controls" aria-label="駅の移動">
+      <button id="prev" type="button"><span>◀ 上り</span><small>PREV</small></button>
+      <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
+      <button id="next" type="button"><span>下り ▶</span><small>NEXT</small></button>
+    </nav>
+</div>
+
+<script src="../shared/lines.js?v=41"></script>
+<script src="line.js?v=41"></script>
+<script src="../shared/app.js?v=41"></script>
+</body>
+</html>
