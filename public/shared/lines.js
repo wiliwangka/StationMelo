@@ -8,7 +8,7 @@ window.LINES = {
   JK: { kind: "jr",   code: "JK", color: "#00b2e5", ja: "京浜東北線",         en: "Keihin-Tōhoku Line" },
   JT: { kind: "jr",   code: "JT", color: "#f68b1e", ja: "東海道線",           en: "Tōkaidō Line" },
   JO: { kind: "jr",   code: "JO", color: "#0067c0", ja: "横須賀・総武快速線", en: "Yokosuka / Sōbu Rapid Line" },
-  JE: { kind: "jr",   code: "JE", color: "#c9242f", ja: "京葉線",             en: "Keiyō Line" },
+  JE: { kind: "jr",   code: "JE", color: "#c9242f", ja: "京葉線",             en: "Keiyō Line", page: "../keiyo-line/" },
   JU: { kind: "jr",   code: "JU", color: "#f68b1e", ja: "宇都宮・高崎線",     en: "Utsunomiya / Takasaki Line" },
   JJ: { kind: "jr",   code: "JJ", color: "#00b261", ja: "常磐線",             en: "Jōban Line" },
   JA: { kind: "jr",   code: "JA", color: "#00ac9a", ja: "埼京線",             en: "Saikyō Line" },
@@ -84,4 +84,9 @@ Object.assign(window.LINES, {
   ID:  { kind: "fill", code: "ID", color: "#0068b7", ja: "伊豆箱根大雄山線",   en: "Izuhakone Daiyūzan Line" },
   IT:  { kind: "jr",   code: "",   color: "#009fe8", ja: "伊東線",             en: "Itō Line" },
   CA:  { kind: "jr",   code: "CA", color: "#f08300", ja: "東海道線 (JR東海)",  en: "Tōkaidō Line (JR Central)" }
+});
+
+// Lines added for the 京葉線 page.
+Object.assign(window.LINES, {
+  DRL: { kind: "fill", code: "", color: "#00a0e9", ja: "ディズニーリゾートライン", en: "Disney Resort Line" }
 });
