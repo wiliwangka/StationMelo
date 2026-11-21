@@ -15,6 +15,7 @@ public/
   tokaido-line/       <- same shape
   oedo-line/          <- same shape (E, Hikarigaoka–Tochōmae + loop, uses LINE.loopTo)
   fukutoshin-line/    <- same shape (F, Wakōshi–Shibuya)
+  marunouchi-line/    <- same shape (M, Ogikubo–Ikebukuro + Hōnanchō branch, uses station `from`)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
@@ -58,5 +59,10 @@ Where `mel` / `old` are two directions rather than current / former (Tokyo Metro
 junction station; the last station is then also joined back to it (新宿 → 都庁前). Loop labels point away from the
 loop; `LINE.map.rot` fixes the desktop turn in degrees, and a station's `hSide` moves its phone label.
 A station's `back: "<file>"` is the melody for the ◀ direction (Toei lines play one tune per direction).
+
+Branches (opt-in, used by 丸ノ内線): list the main line first, then each branch in riding order; the branch's first
+station gets `from: <index of its junction>`. The map draws a "Y", ◀ / ▶ follow the track, and auto mode rides out
+to each end and back. A station's `pre` replaces the line code on its number (Mb03), and on ordinary (non-loop)
+lines `hSide: "t" | "b"` pins a slanted phone label above / below the line.
 
 Limits: 25 MiB per file, 20,000 files per deploy.
