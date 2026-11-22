@@ -37,7 +37,7 @@ window.STATIONS = [
   { n: 14, ja: "新川崎",     en: "Shin-Kawasaki",   code: "",    lat: 35.5455, lon: 139.6685, mel: "susukinokogen", tr: ["JS"] },
   { n: 15, ja: "武蔵小杉",   en: "Musashi-Kosugi",  code: "",    lat: 35.5763, lon: 139.6610, mel: "sf1043", tr: ["JN", "JS", "TY", "MG"] },
   { n: 16, ja: "西大井",     en: "Nishi-Oi",        code: "",    lat: 35.6018, lon: 139.7217, mel: "seseragikane", tr: ["JS"] },
-  { n: 17, ja: "品川",       en: "Shinagawa",       code: "SGW", lat: 35.6285, lon: 139.7387, mel: "ml24", tr: ["SK", "JY", "JK", "JT", "JJ", "KK"] },
+  { n: 17, ja: "品川",       en: "Shinagawa",       code: "SGW", lat: 35.6285, lon: 139.7387, mel: "ml24", tr: ["SKT", "JY", "JK", "JT", "JJ", "KK"] },
   { n: 18, ja: "新橋",       en: "Shimbashi",       code: "SMB", lat: 35.6663, lon: 139.7583, mel: "hidamariv1", tr: ["JY", "JK", "JT", "JJ", "G", "A", "U"] },
   { n: 19, ja: "東京",       en: "Tokyo",           code: "TYO", lat: 35.6812, lon: 139.7671, mel: "twilight", tr: ["SK", "JY", "JK", "JT", "JC", "JU", "JJ", "JE", "M"] },
   { n: 20, ja: "新日本橋",   en: "Shin-Nihombashi", code: "",    lat: 35.6890, lon: 139.7735, mel: "bellb", tr: ["G", "Z"] },

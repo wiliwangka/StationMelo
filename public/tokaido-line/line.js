@@ -22,7 +22,7 @@ window.MELODIES = {
 window.STATIONS = [
   { n: 1,  ja: "東京",   en: "Tokyo",      code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "dreampark",            tr: ["SK", "JY", "JK", "JC", "JO", "JE", "JU", "M"] },
   { n: 2,  ja: "新橋",   en: "Shimbashi",  code: "SMB", lat: 35.6663, lon: 139.7583, mel: "harukaze",            tr: ["JY", "JK", "JO", "G", "A", "U"] },
-  { n: 3,  ja: "品川",   en: "Shinagawa",  code: "SGW", lat: 35.6285, lon: 139.7387, mel: "tetsudoshoka", tr: ["SK", "JY", "JK", "JO", "KK"] },
+  { n: 3,  ja: "品川",   en: "Shinagawa",  code: "SGW", lat: 35.6285, lon: 139.7387, mel: "tetsudoshoka", tr: ["SKT", "JY", "JK", "JO", "KK"] },
   { n: 4,  ja: "川崎",   en: "Kawasaki",   code: "KWS", lat: 35.5311, lon: 139.6970, mel: "uewomuite1",            tr: ["JK", "JN", "KK"] },
   { n: 5,  ja: "横浜",   en: "Yokohama",   code: "YHM", lat: 35.4658, lon: 139.6223, mel: "sh23",          tr: ["JK", "JO", "JH", "JS", "TY", "MM", "KK", "SO", "YB"] },
   { n: 6,  ja: "戸塚",   en: "Totsuka",    code: "TTK", lat: 35.4011, lon: 139.5343, mel: "cieloestrellado",  tr: ["JO", "JS", "YB"] },
@@ -35,10 +35,10 @@ window.STATIONS = [
   { n: 13, ja: "二宮",   en: "Ninomiya",   code: "",    lat: 35.2993, lon: 139.2556, mel: "oborozukiyoa",            tr: ["JS"] },
   { n: 14, ja: "国府津", en: "Kozu",       code: "",    lat: 35.2777, lon: 139.2131, mel: null, old: "cieloestrellado",            tr: ["JS", "CB"] },
   { n: 15, ja: "鴨宮",   en: "Kamonomiya", code: "",    lat: 35.2696, lon: 139.1786, side: "l", mel: "watercrown",    tr: ["JS"] },
-  { n: 16, ja: "小田原", en: "Odawara",    code: "ODW", lat: 35.2564, lon: 139.1551, mel: "osarunokagoya1",            tr: ["SK", "JS", "OH", "HT", "ID"] },
+  { n: 16, ja: "小田原", en: "Odawara",    code: "ODW", lat: 35.2564, lon: 139.1551, mel: "osarunokagoya1",            tr: ["SKT", "JS", "OH", "HT", "ID"] },
   { n: 17, ja: "早川",   en: "Hayakawa",   code: "",    lat: 35.2370, lon: 139.1427, mel: "gotadelvient",  tr: [] },
   { n: 18, ja: "根府川", en: "Nebukawa",   code: "",    lat: 35.1990, lon: 139.1376, mel: "watercrown",    tr: [] },
   { n: 19, ja: "真鶴",   en: "Manazuru",   code: "",    lat: 35.1574, lon: 139.1333, mel: "watercrown",    tr: [] },
   { n: 20, ja: "湯河原", en: "Yugawara",   code: "",    lat: 35.1460, lon: 139.1083, side: "l", mel: "watercrown",    tr: [] },
-  { n: 21, ja: "熱海",   en: "Atami",      code: "ATM", lat: 35.1037, lon: 139.0778, mel: "sh53", ann: false,           tr: ["SK", "IT", "CA"] }
+  { n: 21, ja: "熱海",   en: "Atami",      code: "ATM", lat: 35.1037, lon: 139.0778, mel: "sh53", ann: false,           tr: ["SKT", "IT", "CA"] }
 ];
