@@ -379,3 +379,8 @@ window.STATION_GROUPS.push(
 window.LINES.YB.page = "../yokohama-blue-line/";
 window.LINES.YG = window.LINES.YG || { kind: "ring", code: "G", color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" };
 window.LINES.YG.page = "../yokohama-green-line/";
+
+// Pages for the 仙台市地下鉄: 南北線 (SDN) and 東西線 (SDT), both defined by the 東北・北海道新幹線 block above
+// (different lines from the 東京メトロ南北線 "N" / 東西線 "T"). 仙台 joins them and links to the 東北新幹線 page.
+window.LINES.SDN.page = "../sendai-namboku-line/";
+window.LINES.SDT.page = "../sendai-tozai-line/";

@@ -31,6 +31,8 @@ public/
   kobe-kaigan-line/   <- same shape (神戸市営地下鉄海岸線 K01 三宮・花時計前 – K10 新長田)
   yokohama-blue-line/ <- same shape (横浜市営地下鉄ブルーライン B01 湘南台 – B32 あざみ野)
   yokohama-green-line/ <- same shape (横浜市営地下鉄グリーンライン G01 中山 – G10 日吉)
+  sendai-namboku-line/ <- same shape (仙台市地下鉄南北線 N01 泉中央 – N17 富沢; not the Tokyo namboku-line/)
+  sendai-tozai-line/  <- same shape (仙台市地下鉄東西線 T01 八木山動物公園 – T13 荒井)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
