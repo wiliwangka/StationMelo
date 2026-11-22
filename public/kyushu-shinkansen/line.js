@@ -47,7 +47,7 @@ window.STATIONS = [
   { n: 10, ja: "出水",       en: "Izumi",            code: "",    lat: 32.0846, lon: 130.3567, mel: "ky-izumi",
     tr: ["HSO"] },
   { n: 11, ja: "川内",       en: "Sendai",           code: "",    lat: 31.8157, lon: 130.3135, mel: "ky-sendai",
-    tr: ["KGS", "HSO"] },
+    tr: ["KGSS", "HSO"] },
   { n: 12, ja: "鹿児島中央", en: "Kagoshima-Chuo",   code: "KGC", lat: 31.5838, lon: 130.5413, side: "l", mel: "ky-kagoshimachuo",
-    tr: ["KGS", "NPO", "IBS", "KGT"] }
+    tr: ["KGSS", "NPO", "IBS", "KGT"] }
 ];

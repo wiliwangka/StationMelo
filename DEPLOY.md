@@ -48,6 +48,12 @@ public/
   keihan-main-line/   <- same shape (京阪本線 KH01 淀屋橋 – KH40 三条 + 鴨東線 to KH42 出町柳)
   kintetsu-nara-line/ <- same shape (近鉄難波線 + 奈良線 A01 大阪難波 – A28 近鉄奈良)
   nankai-main-line/   <- same shape (南海本線 NK01 難波 – NK45 和歌山市; gaps are 高野線-only and 空港線 stations)
+  sapporo-namboku-line/ sapporo-tozai-line/ sapporo-toho-line/
+                      <- same shape (札幌市営地下鉄 南北線 N01 麻生 – N16 真駒内, 東西線 T01 宮の沢 – T19 新さっぽろ,
+                       東豊線 H01 栄町 – H14 福住; not the Tokyo / Sendai / Kyoto 南北線・東西線)
+  kagoshima-line/     <- same shape (JR九州 鹿児島本線 JA31 門司港 – JA00 博多 – JB28 荒尾 – 熊本 – 八代, 82 stations;
+                         stations south of 荒尾 have no number: `n: null`)
+  kagoshima-line-south/ <- same shape (鹿児島本線 southern section 川内 – 鹿児島中央 – 鹿児島, unnumbered)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```

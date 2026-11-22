@@ -536,3 +536,28 @@ window.STATION_GROUPS.push(
   ["守口市", "守口"],
   ["岸里玉出", "岸里"]
 );
+// Pages for the 札幌市営地下鉄 (Sapporo Municipal Subway): 南北線 SPN, 東西線 SPT and 東豊線 SPH (different lines from
+// the Tokyo / Sendai / Kyoto 南北線 and 東西線), with the 市電 and the JR Hokkaidō lines at 札幌 / 新札幌.
+// さっぽろ joins 南北線 / 東豊線 and JR 札幌, 大通 all three lines and the 市電 西4丁目. Added only where missing.
+for (const [k, v] of Object.entries({
+  SPN: { kind: "ring", code: "N", color: "#00a650", ja: "札幌市営地下鉄南北線", en: "Sapporo Subway Namboku Line", page: "../sapporo-namboku-line/" },
+  SPT: { kind: "ring", code: "T", color: "#f39800", ja: "札幌市営地下鉄東西線", en: "Sapporo Subway Tōzai Line", page: "../sapporo-tozai-line/" },
+  SPH: { kind: "ring", code: "H", color: "#0091d7", ja: "札幌市営地下鉄東豊線", en: "Sapporo Subway Tōhō Line", page: "../sapporo-toho-line/" },
+  SPS: { kind: "fill", code: "SC", color: "#3c9a3c", ja: "札幌市電",             en: "Sapporo Streetcar" },
+  CTL: { kind: "jr",   code: "H", color: "#a8a39d", ja: "千歳線",               en: "Chitose Line" },
+  GKT: { kind: "jr",   code: "G", color: "#a8a39d", ja: "学園都市線 (札沼線)",  en: "Gakuentoshi Line (Sasshō Line)" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+window.STATION_GROUPS.push(
+  ["さっぽろ", "札幌"],
+  ["新さっぽろ", "新札幌"],
+  ["大通", "西4丁目"],
+  ["すすきの", "豊水すすきの"],
+  ["西11丁目", "中央区役所前"]
+);
+
+// Pages for the JR九州 鹿児島本線: 門司港–博多–熊本–八代 (KGS, defined by the 東海道・山陽新幹線 block above, so the
+// 小倉 / 博多 / 九州新幹線 chips now link to it) and the southern section 川内–鹿児島 (KGSS; 八代–川内 is the
+// 肥薩おれんじ鉄道). The 九州新幹線 page's 川内 and 鹿児島中央 use KGSS.
+window.LINES.KGS.page = "../kagoshima-line/";
+window.LINES.KGSS = window.LINES.KGSS || { kind: "jr", code: "", color: "#e60012", ja: "鹿児島本線 (川内–鹿児島)", en: "Kagoshima Main Line (Sendai–Kagoshima)" };
+window.LINES.KGSS.page = "../kagoshima-line-south/";
