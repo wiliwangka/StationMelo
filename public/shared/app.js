@@ -794,15 +794,21 @@
   if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); });
   renderState();
 
-  // Phone pages: mark the page that fills the screen as active (drives the transition),
-  // and stagger its pieces so they arrive one after another.
+  // Phone pages: the swipe between the two pages drives --t (0 = page 1, 1 = page 2) on every scroll frame,
+  // and each page's pieces carry their order in --i so they move one after another.
   document.querySelectorAll(".page").forEach((pg) => {
     [...pg.children].forEach((el, k) => el.style.setProperty("--i", k));
   });
-  const pageIO = new IntersectionObserver((entries) => {
-    entries.forEach((e) => e.target.classList.toggle("active", e.intersectionRatio >= 0.5));
-  }, { threshold: [0, 0.5, 1] });
-  document.querySelectorAll(".page").forEach((pg) => pageIO.observe(pg));
+  const p1 = document.querySelector(".p1"), root = document.documentElement;
+  let tFrame = 0;
+  const setT = () => {
+    tFrame = 0;
+    const h = p1 && p1.offsetHeight;
+    root.style.setProperty("--t", h ? Math.min(1, Math.max(0, scrollY / h)).toFixed(3) : 0);
+  };
+  addEventListener("scroll", () => { if (!tFrame) tFrame = requestAnimationFrame(setT); }, { passive: true });
+  addEventListener("resize", setT);
+  setT();
 
   renderFast();
   renderMode();

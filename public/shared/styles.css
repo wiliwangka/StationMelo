@@ -477,17 +477,20 @@ li.cur .nm { color: var(--g); }
   .count span { font-size: clamp(46px, calc(18vh - 60px), 92px); }
   .foot { font-size: 10px; text-align: center; }
 
-  /* page transition: the page you land on rises into place, the one you leave sinks and fades */
-  .page > * {
-    transition: opacity .45s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
-    transition-delay: calc(var(--i, 0) * 45ms);
+  /* page transition, tied to the scroll position (--t: 0 on page 1 → 1 on page 2, set by app.js), so it
+     follows the finger and never leaves a blank screen mid-swipe: page 1 lifts and dims, page 2 rises into
+     place, its pieces one after another. */
+  .p1 > * {
+    --k: clamp(0, var(--t, 0) * 1.2 - var(--i, 0) * .03, 1);
+    opacity: calc(1 - var(--k) * .75); transform: translateY(calc(var(--k) * -30px)) scale(calc(1 - var(--k) * .03));
   }
-  .page:not(.active) > * { opacity: 0; transition-delay: 0s; }
-  .p1:not(.active) > * { transform: translateY(-36px) scale(.97); }
-  .p2:not(.active) > * { transform: translateY(48px); }
+  .p2 > * {
+    --k: clamp(0, var(--t, 0) * 1.35 - var(--i, 0) * .07, 1);
+    opacity: calc(.25 + var(--k) * .75); transform: translateY(calc((1 - var(--k)) * 44px));
+  }
 }
 @media not all and (min-width: 900px) and (orientation: landscape) and (min-height: 540px) and (prefers-reduced-motion: reduce) {
-  .page > * { transition: opacity .2s; transform: none !important; }
+  .page > * { transform: none !important; }
 }
 
 /* transfer chips that open another line's page */
