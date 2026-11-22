@@ -21,7 +21,7 @@ window.MELODIES = {
 // Where a station had an older, more distinctive tune we use that one (品川: 鉄道唱歌, replaced 2018-06).
 // Each station has a different tune per direction; see keihin-tohoku-line-audio-checklist.csv for both.
 window.STATIONS = [
-  { n: 47, ja: "大宮",             en: "Omiya",              code: "OMY", lat: 35.9063, lon: 139.6237, mel: "kibounomachi",            tr: ["SK", "JU", "JA", "JS", "TD", "NS"] },
+  { n: 47, ja: "大宮",             en: "Omiya",              code: "OMY", lat: 35.9063, lon: 139.6237, mel: "kibounomachi",            tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JU", "JA", "JS", "TD", "NS"] },
   { n: 46, ja: "さいたま新都心",   en: "Saitama-Shintoshin", code: "",    lat: 35.8936, lon: 139.6330, mel: "kibounomachi",            tr: ["JU"] },
   { n: 45, ja: "与野",             en: "Yono",               code: "",    lat: 35.8848, lon: 139.6389, mel: "kibounomachi",            tr: [] },
   { n: 44, ja: "北浦和",           en: "Kita-Urawa",         code: "",    lat: 35.8720, lon: 139.6455, mel: "kibounomachi",            tr: [] },
@@ -38,11 +38,11 @@ window.STATIONS = [
   { n: 33, ja: "西日暮里",         en: "Nishi-Nippori",      code: "", side: "l",    lat: 35.7320, lon: 139.7668, mel: "sf3",           tr: ["JY", "C", "NT"] },
   { n: 32, ja: "日暮里",           en: "Nippori",            code: "NPR", lat: 35.7281, lon: 139.7707, mel: "sf3",           tr: ["JY", "JJ", "KS", "NT"] },
   { n: 31, ja: "鶯谷",             en: "Uguisudani",         code: "", side: "l",    lat: 35.7215, lon: 139.7780, mel: "sf3",           tr: ["JY"] },
-  { n: 30, ja: "上野",             en: "Ueno",               code: "UEN", lat: 35.7138, lon: 139.7773, mel: "bellb",         tr: ["SK", "JY", "JU", "JJ", "G", "H", "KS"] },
+  { n: 30, ja: "上野",             en: "Ueno",               code: "UEN", lat: 35.7138, lon: 139.7773, mel: "bellb",         tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JU", "JJ", "G", "H", "KS"] },
   { n: 29, ja: "御徒町",           en: "Okachimachi",        code: "",    lat: 35.7075, lon: 139.7748, mel: "sf3",           tr: ["JY", "G", "H", "E"] },
   { n: 28, ja: "秋葉原",           en: "Akihabara",          code: "AKB", lat: 35.6984, lon: 139.7731, mel: "beyondtheline", tr: ["JY", "JB", "H", "TX"] },
   { n: 27, ja: "神田",             en: "Kanda",              code: "KND", lat: 35.6918, lon: 139.7709, mel: "sf3",           tr: ["JY", "JC", "G"] },
-  { n: 26, ja: "東京",             en: "Tokyo",              code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh51",           tr: ["SK", "JY", "JC", "JT", "JO", "JE", "M", "JU", "JJ"] },
+  { n: 26, ja: "東京",             en: "Tokyo",              code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh51",           tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JC", "JT", "JO", "JE", "M", "JU", "JJ"] },
   { n: 25, ja: "有楽町",           en: "Yurakucho",          code: "",    lat: 35.6751, lon: 139.7630, mel: "sh51",           tr: ["JY", "Y", "H", "C"] },
   { n: 24, ja: "新橋",             en: "Shimbashi",          code: "SMB", lat: 35.6664, lon: 139.7583, mel: "sh1",           tr: ["JY", "JT", "JO", "G", "A", "U", "JJ"] },
   { n: 23, ja: "浜松町",           en: "Hamamatsucho",       code: "HMC", lat: 35.6554, lon: 139.7570, mel: "springbox",     tr: ["JY", "MO", "A", "E"] },

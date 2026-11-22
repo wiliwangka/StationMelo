@@ -27,7 +27,7 @@ window.STATIONS = [
   { n: 2,  ja: "上野",   en: "Ueno",       code: "UEN", lat: 35.7138, lon: 139.7773, mel: "skbell",
     tr: ["SKH", "SKJ", "SKR", "SKY", "JY", "JK", "JU", "JJ", "G", "H", "KS"] },
   { n: 3,  ja: "大宮",   en: "Omiya",      code: "OMY", lat: 35.9064, lon: 139.6237, mel: "skbell",
-    tr: ["SKH", "SKJ", "SKR", "SKY", "JK", "JU", "JA", "JS", "TD", "NS"] },
+    tr: ["SKH", "SKJ", "SKR", "SKY", "JK", "JU", "JA", "KWG", "JS", "TD", "NS"] },
   { n: 4,  ja: "仙台",   en: "Sendai",     code: "SDI", lat: 38.2601, lon: 140.8822, mel: "aobajokoiuta",
     tr: ["SKH", "JTH", "JSS", "JSZ", "SAL", "SDN", "SDT"] },
   { n: 5,  ja: "盛岡",   en: "Morioka",    code: "MOR", lat: 39.7016, lon: 141.1365, mel: "daijoubu",

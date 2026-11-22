@@ -28,9 +28,9 @@ window.MELODIES = {
 // Announcements: "train announcement/NN - <en>.mp3", NN = n (ガーラ湯沢 is 13).
 // ガーラ湯沢 is a branch off 越後湯沢 (index 7), drawn as a short spur.
 window.STATIONS = [
-  { n: 1,  ja: "東京",       en: "Tokyo",         code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: null, tr: ["SKH", "SKR", "SKY", "SKA", "SKT", "JY", "JK", "JC", "JT", "M", "JU", "JJ"] },
+  { n: 1,  ja: "東京",       en: "Tokyo",         code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: null, tr: ["SKH", "SKR", "SKY", "SKA", "SKT", "JY", "JK", "JC", "JT", "JE", "JO", "M", "JU", "JJ"] },
   { n: 2,  ja: "上野",       en: "Ueno",          code: "UEN", lat: 35.7138, lon: 139.7773, mel: null, tr: ["SKH", "SKR", "SKY", "SKA", "JY", "JK", "JU", "G", "H", "KS", "JJ"] },
-  { n: 3,  ja: "大宮",       en: "Omiya",         code: "OMY", lat: 35.9064, lon: 139.6237, mel: null, tr: ["SKH", "SKR", "SKY", "SKA", "JK", "JU", "JA", "JS", "NS", "TD"] },
+  { n: 3,  ja: "大宮",       en: "Omiya",         code: "OMY", lat: 35.9064, lon: 139.6237, mel: null, tr: ["SKH", "SKR", "SKY", "SKA", "JK", "JU", "JA", "KWG", "JS", "NS", "TD"] },
   { n: 4,  ja: "熊谷",       en: "Kumagaya",      code: "",    lat: 36.1393, lon: 139.3898, mel: null, tr: ["SKR", "JU", "CHC"] },
   { n: 5,  ja: "本庄早稲田", en: "Honjo-Waseda",  code: "",    lat: 36.2190, lon: 139.1787, mel: null, tr: ["SKR"] },
   { n: 6,  ja: "高崎",       en: "Takasaki",      code: "TKS", lat: 36.3229, lon: 139.0127, mel: null, tr: ["SKR", "JU", "JOL", "SNE", "RYM", "HC", "JSD"] },
