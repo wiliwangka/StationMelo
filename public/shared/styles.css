@@ -394,8 +394,13 @@ li.cur .nm { color: var(--g); }
    The controls bar stays fixed at the bottom across both pages. */
 @media not all and (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
   :root { --ctl: calc(74px + env(safe-area-inset-bottom)); }
-  html { scroll-snap-type: y mandatory; }
-  .app { padding: 0; }
+  /* The pages scroll inside .app, not the document: Safari's toolbar then never collapses mid-swipe, so the
+     page height (and the snap points) stay put and the snap doesn't stall and jump. */
+  html, body { height: 100%; overflow: hidden; }
+  .app {
+    padding: 0; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+    scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch;
+  }
   .main { display: contents; }
   .page {
     position: relative; display: flex; flex-direction: column; gap: 12px;
@@ -403,8 +408,8 @@ li.cur .nm { color: var(--g); }
     padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(var(--ctl) + 14px) max(16px, env(safe-area-inset-left));
   }
   .page > * { margin: 0; }
-  .p1 { height: 100vh; height: max(100dvh, 600px); }
-  .p2 { height: 100vh; height: max(100dvh, 620px); }
+  .p1 { height: max(100%, 600px); flex-shrink: 0; }
+  .p2 { height: max(100%, 620px); flex-shrink: 0; }
 
   /* page 1: compact everything above the map so the map gets more room */
   .p1 { gap: 8px; }

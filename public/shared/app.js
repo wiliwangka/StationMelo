@@ -799,14 +799,16 @@
   document.querySelectorAll(".page").forEach((pg) => {
     [...pg.children].forEach((el, k) => el.style.setProperty("--i", k));
   });
-  const p1 = document.querySelector(".p1"), root = document.documentElement;
+  const p1 = document.querySelector(".p1"), root = document.documentElement, scroller = document.querySelector(".app");
   let tFrame = 0;
   const setT = () => {
     tFrame = 0;
     const h = p1 && p1.offsetHeight;
-    root.style.setProperty("--t", h ? Math.min(1, Math.max(0, scrollY / h)).toFixed(3) : 0);
+    root.style.setProperty("--t", h ? Math.min(1, Math.max(0, (scroller.scrollTop || scrollY) / h)).toFixed(3) : 0);
   };
-  addEventListener("scroll", () => { if (!tFrame) tFrame = requestAnimationFrame(setT); }, { passive: true });
+  const onScroll = () => { if (!tFrame) tFrame = requestAnimationFrame(setT); };
+  addEventListener("scroll", onScroll, { passive: true });
+  scroller.addEventListener("scroll", onScroll, { passive: true }); // phones: the pages scroll inside .app
   addEventListener("resize", setT);
   setT();
 
