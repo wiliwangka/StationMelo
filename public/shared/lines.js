@@ -186,10 +186,11 @@ for (const [k, v] of Object.entries({
   OBM: { kind: "jr",   code: "",   color: "#2ca9e1", ja: "小浜線",             en: "Obama Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// Pages added for the lines from 山手線 to 横浜: 東急東横線 + みなとみらい線 (one through page) and 京急本線.
+// Pages added for the lines from 山手線 to 横浜: 東急東横線 + みなとみらい線 (one through page), 京急本線, and 江ノ電.
 window.LINES.TY.page = "../toyoko-line/";
 window.LINES.MM.page = "../toyoko-line/";
 window.LINES.KK.page = "../keikyu-line/";
+window.LINES.EN.page = "../enoden/";
 
 // ── Opening another line's page at the same station ──
 // A transfer link carries the station's name and position (…/chuo-line/#at=東京&lat=…&lon=…), and the
