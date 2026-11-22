@@ -29,6 +29,8 @@ public/
   kyoto-tozai-line/   <- same shape (京都市営地下鉄東西線 T01 六地蔵 – T17 太秦天神川; not the Tokyo tozai-line/)
   kobe-seishin-yamate-line/ <- same shape (神戸市営地下鉄 北神線 + 西神・山手線 through page, S01 谷上 – S17 西神中央)
   kobe-kaigan-line/   <- same shape (神戸市営地下鉄海岸線 K01 三宮・花時計前 – K10 新長田)
+  yokohama-blue-line/ <- same shape (横浜市営地下鉄ブルーライン B01 湘南台 – B32 あざみ野)
+  yokohama-green-line/ <- same shape (横浜市営地下鉄グリーンライン G01 中山 – G10 日吉)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```

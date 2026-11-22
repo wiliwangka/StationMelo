@@ -373,3 +373,9 @@ window.STATION_GROUPS.push(
   ["旧居留地・大丸前", "元町"],
   ["ハーバーランド", "神戸", "高速神戸"]
 );
+
+// Pages for the 横浜市営地下鉄: ブルーライン (YB, defined by the 東海道線 block above) and グリーンライン (YG, first
+// defined by the 東横線 page; defined here too so every page's chip links). センター南 / センター北 join them.
+window.LINES.YB.page = "../yokohama-blue-line/";
+window.LINES.YG = window.LINES.YG || { kind: "ring", code: "G", color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" };
+window.LINES.YG.page = "../yokohama-green-line/";
