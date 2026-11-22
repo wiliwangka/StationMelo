@@ -27,6 +27,8 @@ public/
   keisei-line/        <- same shape (京成本線 京成上野–成田空港 + 押上線 branch from 青砥, uses station `from`)
   kyoto-karasuma-line/ <- same shape (京都市営地下鉄烏丸線 K01 国際会館 – K15 竹田)
   kyoto-tozai-line/   <- same shape (京都市営地下鉄東西線 T01 六地蔵 – T17 太秦天神川; not the Tokyo tozai-line/)
+  yokohama-blue-line/ <- same shape (横浜市営地下鉄ブルーライン B01 湘南台 – B32 あざみ野)
+  yokohama-green-line/ <- same shape (横浜市営地下鉄グリーンライン G01 中山 – G10 日吉)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```

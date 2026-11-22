@@ -361,3 +361,9 @@ window.LINES.SKK.page = "../kyushu-shinkansen/";
 // different line from the 東京メトロ東西線 "T"). 烏丸御池 joins them; the 烏丸線 京都 station links to the Shinkansen page.
 window.LINES.KMK.page = "../kyoto-karasuma-line/";
 window.LINES.KTZ = window.LINES.KTZ || { kind: "ring", code: "T", color: "#ee5a24", ja: "京都市営地下鉄東西線", en: "Kyoto Subway Tōzai Line", page: "../kyoto-tozai-line/" };
+
+// Pages for the 横浜市営地下鉄: ブルーライン (YB, defined by the 東海道線 block above) and グリーンライン (YG, first
+// defined by the 東横線 page; defined here too so every page's chip links). センター南 / センター北 join them.
+window.LINES.YB.page = "../yokohama-blue-line/";
+window.LINES.YG = window.LINES.YG || { kind: "ring", code: "G", color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" };
+window.LINES.YG.page = "../yokohama-green-line/";
