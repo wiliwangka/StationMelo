@@ -384,3 +384,11 @@ window.LINES.YG.page = "../yokohama-green-line/";
 // (different lines from the 東京メトロ南北線 "N" / 東西線 "T"). 仙台 joins them and links to the 東北新幹線 page.
 window.LINES.SDN.page = "../sendai-namboku-line/";
 window.LINES.SDT.page = "../sendai-tozai-line/";
+
+// Pages for the 福岡市地下鉄: 空港線 (FKK) and 七隈線 (FKN), both defined by the 東海道・山陽新幹線 block above, and
+// 箱崎線 (FKH). 中洲川端 joins 空港線 and 箱崎線, 博多 joins 空港線, 七隈線 and the 山陽 / 九州新幹線 pages, and
+// 空港線 天神 ↔ 七隈線 天神南 is an official walking transfer under a different name.
+window.LINES.FKK.page = "../fukuoka-kuko-line/";
+window.LINES.FKN.page = "../fukuoka-nanakuma-line/";
+window.LINES.FKH = window.LINES.FKH || { kind: "ring", code: "H", color: "#1d63b8", ja: "福岡市地下鉄箱崎線", en: "Fukuoka Subway Hakozaki Line", page: "../fukuoka-hakozaki-line/" };
+window.STATION_GROUPS.push(["天神", "天神南"]);
