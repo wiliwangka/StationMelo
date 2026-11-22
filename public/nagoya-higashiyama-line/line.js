@@ -15,13 +15,13 @@ window.MELODIES = {};
 // Announcements: "train announcement/NN - <en>.mp3", NN = H number (高畑 01 … 藤が丘 22).
 window.STATIONS = [
   { n: 1,  ann: false, ja: "高畑",      en: "Takabata",         code: "", lat: 35.1386, lon: 136.8540, side: "l", mel: null, tr: [] },
-  { n: 2,  ann: false, ja: "八田",      en: "Hatta",            code: "", lat: 35.1497, lon: 136.8531, side: "t", mel: null, tr: ["KSC", "KIN"] },
+  { n: 2,  ann: false, ja: "八田",      en: "Hatta",            code: "", lat: 35.1497, lon: 136.8531, side: "t", mel: null, tr: ["KSC", "KNG"] },
   { n: 3,  ann: false, ja: "岩塚",      en: "Iwatsuka",         code: "", lat: 35.1593, lon: 136.8540, mel: null, tr: [] },
   { n: 4,  ann: false, ja: "中村公園",  en: "Nakamura Koen",    code: "", lat: 35.1684, lon: 136.8572, mel: null, tr: [] },
   { n: 5,  ann: false, ja: "中村日赤",  en: "Nakamura Nisseki", code: "", lat: 35.1691, lon: 136.8648, mel: null, tr: [] },
   { n: 6,  ann: false, ja: "本陣",      en: "Honjin",           code: "", lat: 35.1722, lon: 136.8714, mel: null, tr: [] },
   { n: 7,  ann: false, ja: "亀島",      en: "Kamejima",         code: "", lat: 35.1753, lon: 136.8780, mel: null, tr: [] },
-  { n: 8,  ann: false, ja: "名古屋",    en: "Nagoya",           code: "", lat: 35.1707, lon: 136.8838, side: "l", mel: null, tr: ["NSD", "SKT", "CA", "CFC", "KSC", "MEI", "KIN", "AON"] },
+  { n: 8,  ann: false, ja: "名古屋",    en: "Nagoya",           code: "", lat: 35.1707, lon: 136.8838, side: "l", mel: null, tr: ["NSD", "SKT", "CA", "CFC", "KSC", "MNH", "KNG", "AON"] },
   { n: 9,  ann: false, ja: "伏見",      en: "Fushimi",          code: "", lat: 35.1689, lon: 136.8977, mel: null, tr: ["NTM"] },
   { n: 10, ann: false, ja: "栄",        en: "Sakae",            code: "", lat: 35.1704, lon: 136.9087, mel: null, tr: ["NMJ", "MST"] },
   { n: 11, ann: false, ja: "新栄町",    en: "Shin-Sakaemachi",  code: "", lat: 35.1706, lon: 136.9190, mel: null, tr: [] },

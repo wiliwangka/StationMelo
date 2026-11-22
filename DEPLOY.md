@@ -61,6 +61,15 @@ public/
   kagoshima-line/     <- same shape (JR九州 鹿児島本線 JA31 門司港 – JA00 博多 – JB28 荒尾 – 熊本 – 八代, 82 stations;
                          stations south of 荒尾 have no number: `n: null`)
   kagoshima-line-south/ <- same shape (鹿児島本線 southern section 川内 – 鹿児島中央 – 鹿児島, unnumbered)
+  meitetsu-nagoya-line/ <- same shape (名鉄名古屋本線 NH01 豊橋 – NH36 名鉄名古屋 – NH60 名鉄岐阜)
+  kintetsu-nagoya-line/ <- same shape (近鉄名古屋線 E01 近鉄名古屋 – E43 桃園 – E61 伊勢中川; 伊勢中川 is 61 on every line)
+  chuo-main-line-nagoya/ <- same shape (JR東海 中央本線 CF00 名古屋 – CF19 中津川; not the Tokyo chuo-line/)
+  hakodate-line/      <- same shape (JR北海道 函館本線 S15 小樽 – 01 札幌 – A28 旭川; 札幌 uses `pre: ""` for its bare "01")
+  sanyo-line-okayama-hiroshima/ <- same shape (JR西日本 山陽本線 W01 岡山 – W14 福山 – X18 尾道 – G17 糸崎 – G01 広島,
+                       per-station `pre`, announcements in ride order)
+  hiroden-miyajima-line/ <- same shape (広島電鉄 2号線: 本線 M01 広島駅 (駅前大橋ルート, 2025) – M18 広電西広島 + 宮島線 – M38 広電宮島口)
+  sapporo-streetcar/  <- same shape (札幌市電 SC01 西4丁目 – SC24 狸小路, a loop with a geo map like yamanote-line)
+  yui-rail/           <- same shape (沖縄都市モノレール ゆいレール 1 那覇空港 – 19 てだこ浦西; no letter, so LINE.code is "")
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```

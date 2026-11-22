@@ -15,7 +15,7 @@ window.MELODIES = {};
 // Announcements: "train announcement/NN - <en>.mp3", NN = S number (太閤通 01 … 徳重 21).
 window.STATIONS = [
   { n: 1,  ann: false, ja: "太閤通",        en: "Taiko-dori",          code: "", lat: 35.1673, lon: 136.8748, mel: null, tr: [] },
-  { n: 2,  ann: false, ja: "名古屋",        en: "Nagoya",              code: "", lat: 35.1704, lon: 136.8830, mel: null, tr: ["NHG", "SKT", "CA", "CFC", "KSC", "MEI", "KIN", "AON"] },
+  { n: 2,  ann: false, ja: "名古屋",        en: "Nagoya",              code: "", lat: 35.1704, lon: 136.8830, mel: null, tr: ["NHG", "SKT", "CA", "CFC", "KSC", "MNH", "KNG", "AON"] },
   { n: 3,  ann: false, ja: "国際センター",  en: "Kokusai Center",      code: "", lat: 35.1735, lon: 136.8902, mel: null, tr: [] },
   { n: 4,  ann: false, ja: "丸の内",        en: "Marunouchi",          code: "", lat: 35.1749, lon: 136.8975, mel: null, tr: ["NTM"] },
   { n: 5,  ann: false, ja: "久屋大通",      en: "Hisaya-odori",        code: "", lat: 35.1739, lon: 136.9086, mel: null, tr: ["NMJ"] },

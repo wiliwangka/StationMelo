@@ -596,3 +596,69 @@ window.STATION_GROUPS.push(
 window.LINES.KGS.page = "../kagoshima-line/";
 window.LINES.KGSS = window.LINES.KGSS || { kind: "jr", code: "", color: "#e60012", ja: "鹿児島本線 (川内–鹿児島)", en: "Kagoshima Main Line (Sendai–Kagoshima)" };
 window.LINES.KGSS.page = "../kagoshima-line-south/";
+
+// Pages for regional lines outside Tokyo / Kansai: 名鉄名古屋本線 (MNH), 近鉄名古屋線 (KNG), JR東海 中央本線 名古屋–中津川
+// (CFC, defined by the 東海道・山陽新幹線 block), JR北海道 函館本線 小樽–旭川 (HKDL; HKL stays the whole line, used at
+// 新函館北斗), JR西日本 山陽本線 岡山–広島 (SYW; SYO stays the rest of the line), 広島電鉄 2号線 (HDN), 札幌市電 (SPS, a
+// loop) and ゆいレール (YUI). 名古屋 / 金山 / 豊橋 / 広島 chips on the Nagoya subway and Shinkansen pages now use these keys.
+// The other lines are the ones these pages transfer to. Added only where missing, like the other blocks.
+for (const [k, v] of Object.entries({
+  MNH:  { kind: "fill", code: "NH", color: "#e2001b", ja: "名鉄名古屋本線",       en: "Meitetsu Nagoya Main Line" },
+  KNG:  { kind: "fill", code: "E",  color: "#d7003a", ja: "近鉄名古屋線",         en: "Kintetsu Nagoya Line" },
+  HKDL: { kind: "jr",   code: "A",  color: "#3fa535", ja: "函館本線 (小樽–旭川)", en: "Hakodate Main Line (Otaru–Asahikawa)" },
+  SYW:  { kind: "jr",   code: "W",  color: "#0072bc", ja: "山陽本線 (岡山–広島)", en: "San'yō Main Line (Okayama–Hiroshima)" },
+  YUI:  { kind: "fill", code: "",   color: "#00a0a0", ja: "ゆいレール",           en: "Yui Rail (Okinawa Monorail)" },
+  MTK:  { kind: "fill", code: "TK", color: "#e2001b", ja: "名鉄豊川線",           en: "Meitetsu Toyokawa Line" },
+  MNS:  { kind: "fill", code: "GN", color: "#e2001b", ja: "名鉄西尾線",           en: "Meitetsu Nishio Line" },
+  MMK:  { kind: "fill", code: "MU", color: "#e2001b", ja: "名鉄三河線",           en: "Meitetsu Mikawa Line" },
+  MTN:  { kind: "fill", code: "TA", color: "#e2001b", ja: "名鉄常滑線・空港線",   en: "Meitetsu Tokoname / Airport Line" },
+  MTS:  { kind: "fill", code: "TB", color: "#e2001b", ja: "名鉄津島線",           en: "Meitetsu Tsushima Line" },
+  MBS:  { kind: "fill", code: "BS", color: "#e2001b", ja: "名鉄尾西線",           en: "Meitetsu Bisai Line" },
+  MTH:  { kind: "fill", code: "TH", color: "#e2001b", ja: "名鉄竹鼻線",           en: "Meitetsu Takehana Line" },
+  MKG:  { kind: "fill", code: "KG", color: "#e2001b", ja: "名鉄各務原線",         en: "Meitetsu Kakamigahara Line" },
+  TKY:  { kind: "jr",   code: "CG", color: "#f08300", ja: "高山本線",             en: "Takayama Line" },
+  AKT:  { kind: "fill", code: "",   color: "#00873c", ja: "愛知環状鉄道",         en: "Aichi Loop Railway" },
+  JHK:  { kind: "fill", code: "",   color: "#0099cc", ja: "城北線 (東海交通事業)", en: "Jōhoku Line" },
+  TAI:  { kind: "jr",   code: "CI", color: "#f08300", ja: "太多線",               en: "Taita Line" },
+  AKR:  { kind: "fill", code: "",   color: "#c8102e", ja: "明知鉄道",             en: "Akechi Railway" },
+  YRO:  { kind: "fill", code: "",   color: "#00a497", ja: "養老鉄道",             en: "Yōrō Railway" },
+  SGH:  { kind: "fill", code: "",   color: "#f39800", ja: "三岐鉄道北勢線 (西桑名)", en: "Sangi Railway Hokusei Line" },
+  SGS:  { kind: "fill", code: "",   color: "#f39800", ja: "三岐鉄道三岐線",       en: "Sangi Railway Sangi Line" },
+  KYN:  { kind: "fill", code: "K",  color: "#d7003a", ja: "近鉄湯の山線",         en: "Kintetsu Yunoyama Line" },
+  YAS:  { kind: "fill", code: "",   color: "#4bb2e6", ja: "四日市あすなろう鉄道", en: "Yokkaichi Asunarou Railway" },
+  KSZ:  { kind: "fill", code: "L",  color: "#d7003a", ja: "近鉄鈴鹿線",           en: "Kintetsu Suzuka Line" },
+  KSE:  { kind: "jr",   code: "",   color: "#f08300", ja: "紀勢本線",             en: "Kisei Main Line" },
+  ISR:  { kind: "fill", code: "",   color: "#0068b7", ja: "伊勢鉄道",             en: "Ise Railway" },
+  KYM:  { kind: "fill", code: "M",  color: "#d7003a", ja: "近鉄山田線",           en: "Kintetsu Yamada Line" },
+  MRN:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "室蘭本線",             en: "Muroran Main Line" },
+  NMR:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "根室本線",             en: "Nemuro Main Line" },
+  SOY:  { kind: "jr",   code: "W",  color: "#a8a39d", ja: "宗谷本線",             en: "Sōya Main Line" },
+  SEK:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "石北本線",             en: "Sekihoku Main Line" },
+  FRN:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "富良野線",             en: "Furano Line" },
+  MZS:  { kind: "fill", code: "",   color: "#00a0e9", ja: "水島臨海鉄道",         en: "Mizushima Rinkai Railway" },
+  KAB:  { kind: "jr",   code: "B",  color: "#a8a39d", ja: "可部線",               en: "Kabe Line" },
+  ASR:  { kind: "fill", code: "",   color: "#d9006c", ja: "アストラムライン (県庁前)", en: "Astram Line" },
+  HDU:  { kind: "fill", code: "U",  color: "#00a040", ja: "広電 宇品線",          en: "Hiroden Ujina Line" },
+  HDW:  { kind: "fill", code: "W",  color: "#00a040", ja: "広電 白島線",          en: "Hiroden Hakushima Line" },
+  HDY:  { kind: "fill", code: "Y",  color: "#00a040", ja: "広電 横川線",          en: "Hiroden Yokogawa Line" },
+  HDE:  { kind: "fill", code: "E",  color: "#00a040", ja: "広電 江波線",          en: "Hiroden Eba Line" },
+  MJF:  { kind: "fill", code: "",   color: "#1b5fae", ja: "宮島航路 (フェリー)",   en: "Miyajima ferry" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+window.LINES.MNH.page = "../meitetsu-nagoya-line/";
+window.LINES.KNG.page = "../kintetsu-nagoya-line/";
+window.LINES.CFC.page = "../chuo-main-line-nagoya/";
+window.LINES.HKDL.page = "../hakodate-line/";
+window.LINES.SYW.page = "../sanyo-line-okayama-hiroshima/";
+window.LINES.HDN.page = "../hiroden-miyajima-line/";
+window.LINES.SPS.page = "../sapporo-streetcar/";
+window.LINES.YUI.page = "../yui-rail/";
+window.STATION_GROUPS.push(
+  ["名古屋", "名鉄名古屋", "近鉄名古屋"],
+  ["八田", "近鉄八田"],
+  ["岐阜", "名鉄岐阜"],
+  ["尾張一宮", "名鉄一宮"],
+  ["広島", "広島駅"],
+  ["西15丁目", "西18丁目"],
+  ["静修学園前", "幌平橋"],
+  ["山鼻9条", "中島公園"]
+);
