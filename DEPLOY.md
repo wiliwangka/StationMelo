@@ -86,6 +86,14 @@ public/
   hiroden-miyajima-line/ <- same shape (広島電鉄 2号線: 本線 M01 広島駅 (駅前大橋ルート, 2025) – M18 広電西広島 + 宮島線 – M38 広電宮島口)
   sapporo-streetcar/  <- same shape (札幌市電 SC01 西4丁目 – SC24 狸小路, a loop with a geo map like yamanote-line)
   yui-rail/           <- same shape (沖縄都市モノレール ゆいレール 1 那覇空港 – 19 てだこ浦西; no letter, so LINE.code is "")
+  kinokuni-line/      <- same shape (JR西日本 紀勢本線 きのくに線 和歌山–白浜–串本–紀伊勝浦–新宮, the 特急くろしお coast; unnumbered)
+  sanin-line-kyoto/   <- same shape (JR 嵯峨野線 E01 京都 – E16 園部, then 山陰本線 (unnumbered) via 福知山 to 城崎温泉)
+  kyoto-tango-railway/ <- same shape (京都丹後鉄道: 宮福線 福知山–宮津 + 宮豊線 天橋立–豊岡, 宮舞線 to 西舞鶴 as a `from` branch)
+  randen/             <- same shape (嵐電 嵐山本線 A1 四条大宮 – A13 嵐山 + 北野線 B1–B9 from 帷子ノ辻, `pre: "B"`)
+  eizan-line/         <- same shape (叡山電車 E01 出町柳 – E06 宝ケ池 – 鞍馬線 E17 鞍馬 + E07–E08 八瀬比叡山口 branch)
+  sagano-scenic-railway/ <- same shape (嵯峨野観光鉄道 トロッコ列車, トロッコ嵯峨 – トロッコ亀岡, 4 stations)
+  hankyu-arashiyama-line/ <- same shape (阪急嵐山線 HK81 桂 – HK98 嵐山)
+  nankai-koya-line/   <- same shape (南海高野線 NK01 なんば – NK06 岸里玉出 – NK51 帝塚山 … NK86 極楽橋)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```

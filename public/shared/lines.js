@@ -704,3 +704,43 @@ window.STATION_GROUPS.push(
   ["静修学園前", "幌平橋"],
   ["山鼻9条", "中島公園"]
 );
+
+// Pages for scenic / tourist lines around Kansai: JR 紀勢本線 きのくに線 和歌山–新宮 (JWK, the くろしお coast), JR 嵯峨野線 +
+// 山陰本線 京都–城崎温泉 (JWE), 京都丹後鉄道 (KTR, 天橋立), 嵐電 (RDN 嵐山本線 + RDK 北野線), 叡山電車 (EIZ), 嵯峨野観光鉄道
+// (SGK, the トロッコ), 阪急嵐山線 (HKAR) and 南海高野線 (NANK). HKA was already 北陸鉄道浅野川線 (金沢), so the 阪急嵐山線
+// chip at 桂 on the 阪急京都線 page now uses HKAR. The other lines are the ones these pages transfer to (added only where missing).
+for (const [k, v] of Object.entries({
+  JWK:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "紀勢本線",               en: "Kisei Main Line" },
+  KTR:  { kind: "fill", code: "",   color: "#1d5fa8", ja: "京都丹後鉄道",           en: "Kyoto Tango Railway" },
+  RDK:  { kind: "fill", code: "B",  color: "#7b2d6b", ja: "嵐電 北野線",            en: "Randen Kitano Line" },
+  SGK:  { kind: "fill", code: "",   color: "#b8452c", ja: "嵯峨野観光鉄道 (トロッコ)", en: "Sagano Scenic Railway" },
+  HKAR: { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急嵐山線",             en: "Hankyū Arashiyama Line" },
+  WKN:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "和歌山線",               en: "Wakayama Line" },
+  WKD:  { kind: "fill", code: "",   color: "#e60012", ja: "和歌山電鐵貴志川線",     en: "Wakayama Electric Railway Kishigawa Line" },
+  KSY:  { kind: "fill", code: "",   color: "#f39800", ja: "紀州鉄道",               en: "Kishū Railway" },
+  FKC:  { kind: "jr",   code: "",   color: "#f9c000", ja: "福知山線",               en: "Fukuchiyama Line" },
+  MZR:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "舞鶴線",                 en: "Maizuru Line" },
+  EZC:  { kind: "fill", code: "",   color: "#d6006f", ja: "叡山ケーブル",           en: "Eizan Cable" },
+  KRC:  { kind: "fill", code: "",   color: "#a8a39d", ja: "鞍馬山ケーブル",         en: "Mt. Kurama Cable" },
+  SBK:  { kind: "fill", code: "SB", color: "#0068b7", ja: "泉北線",                 en: "Semboku Line" },
+  KNN:  { kind: "fill", code: "O",  color: "#d7003a", ja: "近鉄長野線",             en: "Kintetsu Nagano Line" },
+  KYC:  { kind: "fill", code: "NK", color: "#00995a", ja: "南海高野山ケーブル",     en: "Nankai Kōyasan Cable" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+for (const [k, page] of Object.entries({
+  JWK: "kinokuni-line", JWE: "sanin-line-kyoto", KTR: "kyoto-tango-railway", RDN: "randen", RDK: "randen",
+  EIZ: "eizan-line", SGK: "sagano-scenic-railway", HKAR: "hankyu-arashiyama-line", NANK: "nankai-koya-line"
+})) window.LINES[k].page = `../${page}/`;
+window.LINES.JWK.ja = "紀勢本線 (きのくに線)";
+window.LINES.JWK.en = "Kisei Main Line (Kinokuni Line)";
+window.LINES.JWE.ja = "嵯峨野線・山陰本線";
+window.LINES.JWE.en = "Sagano Line / San'in Main Line";
+window.LINES.RDN.ja = "嵐電";
+window.LINES.RDN.en = "Randen (Keifuku)";
+// Stations joined to these lines under another name (official transfers, mostly a short walk).
+window.STATION_GROUPS.push(
+  ["嵯峨嵐山", "トロッコ嵯峨", "嵐電嵯峨"],
+  ["馬堀", "トロッコ亀岡"],
+  ["四条大宮", "大宮"],
+  ["嵐電天神川", "太秦天神川"],
+  ["和歌山", "和歌山市"]
+);
