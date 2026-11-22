@@ -146,3 +146,27 @@ window.findStation = (stations, name, lat, lon) => {
   const near = nearest(all);
   return near >= 0 && isFinite(lat) && km(stations[near]) <= 1 ? near : -1;
 };
+
+// Lines added for the 秋田新幹線 page. Added only where missing, like the 京浜東北線 block, so the other
+// Shinkansen pages can define the same SK* keys (agreed scheme: SKT SKH SKY SKA SKJ SKR).
+for (const [k, v] of Object.entries({
+  SKT: { kind: "sk",   code: "",  color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",  color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",  color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../yamagata-shinkansen/" },
+  SKA: { kind: "sk",   code: "",  color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../akita-shinkansen/" },
+  SKJ: { kind: "sk",   code: "",  color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../joetsu-shinkansen/" },
+  SKR: { kind: "sk",   code: "",  color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../hokuriku-shinkansen/" },
+  JTH: { kind: "jr",   code: "",  color: "#3eb370", ja: "東北本線",           en: "Tōhoku Main Line" },
+  JSS: { kind: "jr",   code: "",  color: "#00a7db", ja: "仙石線",             en: "Senseki Line" },
+  JSZ: { kind: "jr",   code: "",  color: "#72b84f", ja: "仙山線",             en: "Senzan Line" },
+  SAL: { kind: "fill", code: "",  color: "#1a4c9f", ja: "仙台空港アクセス線", en: "Sendai Airport Line" },
+  SDN: { kind: "ring", code: "N", color: "#00a54f", ja: "仙台市地下鉄南北線", en: "Sendai Subway Namboku Line" },
+  SDT: { kind: "ring", code: "T", color: "#00a0de", ja: "仙台市地下鉄東西線", en: "Sendai Subway Tōzai Line" },
+  JTZ: { kind: "jr",   code: "",  color: "#a8a39d", ja: "田沢湖線",           en: "Tazawako Line" },
+  JYM: { kind: "jr",   code: "",  color: "#a8a39d", ja: "山田線",             en: "Yamada Line" },
+  IGR: { kind: "fill", code: "",  color: "#ef8200", ja: "IGRいわて銀河鉄道",  en: "IGR Iwate Galaxy Railway" },
+  AN:  { kind: "fill", code: "",  color: "#d7000f", ja: "秋田内陸縦貫鉄道",   en: "Akita Nairiku Line" },
+  JOU: { kind: "jr",   code: "",  color: "#a8a39d", ja: "奥羽本線",           en: "Ōu Main Line" },
+  JUE: { kind: "jr",   code: "",  color: "#a8a39d", ja: "羽越本線",           en: "Uetsu Main Line" },
+  JOG: { kind: "jr",   code: "",  color: "#a8a39d", ja: "男鹿線",             en: "Oga Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
