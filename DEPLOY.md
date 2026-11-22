@@ -41,6 +41,13 @@ public/
   nagoya-meijo-line/  <- same shape (名古屋市営地下鉄名城線 M01 金山 – M28 西高蔵, a loop with a geo map like yamanote-line)
   osaka-*-line/, osaka-new-tram/ <- same shape (大阪メトロ: 御堂筋 M, 谷町 T, 四つ橋 Y, 中央 C, 千日前 S, 堺筋 K,
                        長堀鶴見緑地 N, 今里筋 I, ニュートラム P; `n` is the real station number, e.g. M11 江坂)
+  jr-osaka-loop-line/ <- same shape (JR大阪環状線 O01 大阪 – O19 福島, a loop with a geo map like yamanote-line)
+  jr-kyoto-kobe-line/ <- same shape (JR京都線・神戸線 A31 京都 – A47 大阪 – A85 姫路, one through page)
+  hankyu-kobe-line/ hankyu-kyoto-line/ <- same shape (阪急神戸線 HK01 大阪梅田 – HK16 神戸三宮; 京都線 HK01 大阪梅田,
+                       HK03 十三, HK61 南方 – HK86 京都河原町)
+  keihan-main-line/   <- same shape (京阪本線 KH01 淀屋橋 – KH40 三条 + 鴨東線 to KH42 出町柳)
+  kintetsu-nara-line/ <- same shape (近鉄難波線 + 奈良線 A01 大阪難波 – A28 近鉄奈良)
+  nankai-main-line/   <- same shape (南海本線 NK01 難波 – NK45 和歌山市; gaps are 高野線-only and 空港線 stations)
   odakyu-odawara-line/ <- same shape (小田急小田原線 OH01 新宿 – OH47 小田原)
   keio-line/          <- same shape (京王線 KO01 新宿 – KO34 京王八王子 + 高尾線 branch to KO53 高尾山口, uses station `from`)
   seibu-ikebukuro-line/ <- same shape (西武池袋線 SI01 池袋 – SI31 吾野 + 西武秩父線 to SI36 西武秩父, one through page)

@@ -43,7 +43,7 @@ window.STATIONS = [
   { n: 12, ja: "三河安城", en: "Mikawa-Anjo",     code: "",    lat: 34.9686, lon: 137.0605, mel: B, tr: ["CA"] },
   { n: 13, ja: "名古屋",   en: "Nagoya",          code: "NGY", lat: 35.1709, lon: 136.8815, side: "l", mel: B, tr: ["CA", "CFC", "KSC", "MEI", "KIN", "NHG", "NSD", "AON"] },
   { n: 14, ja: "岐阜羽島", en: "Gifu-Hashima",    code: "",    lat: 35.3159, lon: 136.6856, side: "l", mel: B, tr: ["MEI"] },
-  { n: 15, ja: "米原",     en: "Maibara",         code: "MAB", lat: 35.3146, lon: 136.2900, mel: B, tr: ["CA", "JWA", "OMI"] },
+  { n: 15, ja: "米原",     en: "Maibara",         code: "MAB", lat: 35.3146, lon: 136.2900, mel: B, tr: ["CA", "JWBW", "OMI"] },
   { n: 16, ja: "京都",     en: "Kyoto",           code: "KYT", lat: 34.9858, lon: 135.7588, mel: B, tr: ["JWA", "JWB", "JWE", "JWD", "KIN", "KMK"] },
   { n: 17, ja: "新大阪",   en: "Shin-Osaka",      code: "SOS", lat: 34.7334, lon: 135.5002, mel: B, tr: ["JWA", "JWF", "OMM"] },
   { n: 18, ja: "新神戸",   en: "Shin-Kobe",       code: "SKB", lat: 34.7066, lon: 135.1955, ...G, tr: ["KBS"] },
