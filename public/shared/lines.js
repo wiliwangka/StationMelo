@@ -545,7 +545,6 @@ window.LINES.SI.page = "../seibu-ikebukuro-line/";
 window.LINES.TJ.page = "../tobu-tojo-line/";
 window.LINES.DT.page = "../den-en-toshi-line/";
 window.LINES.JA.page = "../saikyo-line/";
-window.LINES.HT.page = "../hakone-tozan-line/";
 for (const [k, v] of Object.entries({
   OT:  { kind: "fill", code: "OT", color: "#2288cc", ja: "小田急多摩線",         en: "Odakyū Tama Line" },
   TSG: { kind: "fill", code: "SG", color: "#fcc800", ja: "東急世田谷線",         en: "Tōkyū Setagaya Line" },
@@ -769,16 +768,15 @@ for (const [k, v] of Object.entries({
   SBY:  { kind: "fill", code: "SR", color: "#2ca9e1", ja: "芝山鉄道", en: "Shibayama Railway" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
-  OM: "ome-line", ITK: "ome-line", HC: "hachiko-line", KWG: "kawagoe-line", JI: "tsurumi-line", SG: "sagami-line",
-  NT: "nippori-toneri-liner", IK: "ikegami-line", TM: "tokyu-tamagawa-line", TSG: "setagaya-line",
-  KD: "kodomonokuni-line", OE: "odakyu-enoshima-line", OT: "odakyu-tama-line", KOS: "keio-sagamihara-line",
-  SS: "seibu-shinjuku-line", SSH: "seibu-shinjuku-line", SKO: "seibu-kokubunji-line", ST: "seibu-tamako-line",
-  SW: "seibu-tamagawa-line", TSK: "tobu-skytree-line", TBS: "tobu-skytree-line", TS: "tobu-skytree-line",
+  HC: "hachiko-line",
+  NT: "nippori-toneri-liner", OE: "odakyu-enoshima-line", OT: "odakyu-tama-line", KOS: "keio-sagamihara-line",
+  SS: "seibu-shinjuku-line", SSH: "seibu-shinjuku-line",
+  TSK: "tobu-skytree-line", TBS: "tobu-skytree-line", TS: "tobu-skytree-line",
   TDS: "tobu-skytree-line", TD: "tobu-urban-park-line", TJO: "tobu-ogose-line", KSCB: "keisei-chiba-line",
   KSCH: "keisei-chiba-line", KSKM: "keisei-kanamachi-line", KSMT: "keisei-matsudo-line", KSHS: "hokuso-line",
   KSSA: "hokuso-line", KKA: "keikyu-airport-line", KKD: "keikyu-daishi-line", KKZ: "keikyu-zushi-line",
   KKK: "keikyu-kurihama-line", TT: "tama-monorail", SR: "saitama-railway", TR: "toyo-rapid-line",
-  KSL: "kanazawa-seaside-line", NS: "new-shuttle"
+  KSL: "kanazawa-seaside-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
 window.STATION_GROUPS.find((g) => g.includes("新宿")).push("西武新宿");
@@ -795,3 +793,8 @@ window.STATION_GROUPS.push(
   ["片瀬江ノ島", "江ノ島", "湘南江の島"],
   ["赤羽", "赤羽岩淵"]
 );
+
+// 湘南新宿ライン page (JS24 大宮 – JS09 大船 – 小田原 + 逗子). Pages for 青梅・五日市線, 川越線, 鶴見線, 相模線, 箱根登山鉄道,
+// ニューシャトル, 東急池上線 / 多摩川線 / 世田谷線 / こどもの国線 and 西武国分寺線 / 多摩湖線 / 多摩川線 were taken off the site,
+// so their keys (OM ITK KWG JI SG HT NS IK TM TSG KD SKO ST SW) have no page: their chips show grey and do not link.
+window.LINES.JS.page = "../shonan-shinjuku-line/";
