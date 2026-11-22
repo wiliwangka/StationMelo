@@ -19,7 +19,7 @@ window.STATIONS = [
   { n: 13, ann: false, ja: "阿波座",     en: "Awaza",              code: "", lat: 34.6815, lon: 135.4880, mel: null, tr: ["OMCH"] },
   { n: 14, ann: false, ja: "西長堀",     en: "Nishi-Nagahori",     code: "", lat: 34.6745, lon: 135.4880, mel: null, tr: ["OMNG"] },
   { n: 15, ann: false, ja: "桜川",      en: "Sakuragawa",         code: "", lat: 34.6680, lon: 135.4880, mel: null, tr: ["HNB"] },
-  { n: 16, ann: false, ja: "なんば",     en: "Namba",              code: "", lat: 34.6650, lon: 135.5010, mel: null, tr: ["OMM", "OMYB", "NKI", "KIN", "HNB", "JWQ"] },
+  { n: 16, ann: false, ja: "なんば",     en: "Namba",              code: "", lat: 34.6650, lon: 135.5010, mel: null, tr: ["OMM", "OMYB", "NAN", "KIN", "HNB", "JWQ"] },
   { n: 17, ann: false, ja: "日本橋",     en: "Nippombashi",        code: "", lat: 34.6660, lon: 135.5065, mel: null, tr: ["OMSK", "KIN"] },
   { n: 18, ann: false, ja: "谷町九丁目",   en: "Tanimachi Kyuchome", code: "", lat: 34.6655, lon: 135.5165, mel: null, tr: ["OMTN", "KIN"] },
   { n: 19, ann: false, ja: "鶴橋",      en: "Tsuruhashi",         code: "", lat: 34.6655, lon: 135.5310, mel: null, tr: ["JWO", "KIN"] },

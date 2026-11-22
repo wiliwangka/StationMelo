@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040707">
+<title>Fukuoka Subway Nanakuma Line Train Sounds &amp; Announcements · 福岡市地下鉄七隈線 | Train Explorer</title>
+<meta name="description" content="Ride the Fukuoka City Subway Nanakuma Line from Hashimoto through Ropponmatsu and Tenjin-minami to Hakata Station: play each station&#39;s departure sound and onboard announcement, on an interactive map of all 18 stations.">
+<meta name="keywords" content="Fukuoka Subway, Nanakuma Line, Fukuoka City Subway, Hashimoto to Hakata, Tenjin-minami, Hakata Station, train sounds, departure melody, 発車メロディ, 福岡市地下鉄, 七隈線, 福岡市交通局, train announcements, train explorer">
+<link rel="canonical" href="https://train-melody-explorer.pages.dev/fukuoka-nanakuma-line/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Train Explorer">
+<meta property="og:title" content="Fukuoka Subway Nanakuma Line Train Sounds · 福岡市地下鉄七隈線">
+<meta property="og:description" content="Play the departure sound and announcement for all 18 Fukuoka Subway Nanakuma Line stations, Hashimoto to Hakata.">
+<meta property="og:url" content="https://train-melody-explorer.pages.dev/fukuoka-nanakuma-line/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/styles.css?v=70">
+<style>
+/* 七隈線 green (FKN chip colour): generated with  python3 tools/theme.py 176 */
+:root {
+  --bg: #040607;
+  --panel: #0a0f11;
+  --g: #4ae0d7;
+  --g2: #2ebabf;
+  --g-dim: #1b3f44;
+  --g-deep: #0f2226;
+  --text: #eef7f6;
+  --muted: #7d9094;
+  --t-0a1007: #070f10;
+  --t-0a1405: #051214;
+  --t-0e160b: #0b1416;
+  --t-15220f: #0f1f22;
+  --t-16260f: #0f2226;
+  --t-1b1f1a: #1a1e1f;
+  --t-1c2a16: #16262a;
+  --t-1c3314: #142c33;
+  --t-1d3113: #132c31;
+  --t-22331a: #1a2f33;
+  --t-2c4520: #203f45;
+  --t-2c4a12: #12494a;
+  --t-36502a: #2a4a50;
+  --t-3c4a36: #36464a;
+  --t-3c5a2c: #2c545a;
+  --t-5d8c38: #38888c;
+  --t-5f7056: #566c70;
+  --t-6b7d62: #62797d;
+  --t-6f8a62: #62848a;
+  --t-a9bb9f: #9fb7bb;
+  --t-aab8a2: #a2b5b8;
+  --t-b9d79c: #9cd7d7;
+  --t-cfe9b6: #b6e9e9;
+  --t-d7ee5a: #5aeeb9;
+  --t-d8f7ae: #aef7f0;
+  --t-dfe8d8: #d8e7e8;
+  --t-e4ecdc: #dcecec;
+  --t-eaffd0: #d0fffc;
+  --g-rgb: 74, 224, 215;
+  --g2-rgb: 46, 186, 191;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- phone: page 1 = station + map, page 2 = progress + list (desktop ignores these wrappers) -->
+  <div class="page p1 active" id="page1">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="tag">N</span>
+        <h1>七隈線</h1>
+      </div>
+      <p class="sub">福岡市地下鉄 Nanakuma Line · 橋本–博多 · 18駅 · 13.6km</p>
+    </div>
+    <div class="pills">
+      <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
+      <button id="sound" class="pill" type="button" aria-pressed="true">♪ 音 ON</button>
+    </div>
+  </header>
+
+  <section class="sign" id="sign" aria-live="polite">
+    <div class="badge">
+      <span class="code" id="code"></span>
+      <div class="num"><b>N</b><strong id="num">01</strong></div>
+    </div>
+    <div class="bar"></div>
+    <div class="name">
+      <div class="ja" id="ja"></div>
+      <div class="en" id="en"></div>
+    </div>
+  </section>
+  <div class="glowline"></div>
+
+  <section class="audio" aria-label="音声">
+    <button id="pMel" type="button"><i>♪</i><span><b>発車メロディ</b><small id="melName"></small></span></button>
+    <button id="pAnn" type="button"><i>🔊</i><span><b>車内放送</b><small id="annName"></small></span></button>
+  </section>
+  
+  <section class="transfer">
+    <div class="transfer-head"><span class="label">乗 換</span><span class="transfer-sub">のりかえ案内 Transfer</span><span class="transfer-count" id="lineCount"></span></div>
+    <div class="lines" id="lines"></div>
+  </section>
+
+  <section class="mapwrap" aria-label="福岡市地下鉄七隈線 路線図">
+    <svg id="map" role="img" aria-label="Fukuoka Subway Nanakuma Line map"></svg>
+  </section>
+
+  </div>
+
+  <div class="page p2" id="page2">
+
+    <section class="stat">
+      <div class="stat-head">
+        <h2>訪 問 <small>VISITED</small></h2>
+        <div class="stat-actions">
+          <button id="fast" class="ghost" type="button" aria-pressed="false" title="自動運転を2倍速に / 2x speed in auto mode">▸▸ 2x</button>
+          <button id="reset" class="ghost" type="button">↺ リセット</button>
+        </div>
+      </div>
+      <div class="count"><span id="count">0</span><em>/ 18</em></div>
+      <div class="progress">
+        <div class="meter"><i id="meter"></i></div>
+        <p class="pct" id="pct">七隈線 0%</p>
+      </div>
+    </section>
+
+    <div class="segs" id="segs" aria-hidden="true"></div>
+
+    <section class="listwrap">
+      <h2>全 18 駅 <small>STATIONS</small></h2>
+      <ul class="list" id="list"></ul>
+    </section>
+
+  <footer class="foot">
+    駅の位置はおおよそです。 Station positions are approximate.
+  </footer>
+
+  </div>
+
+    <nav class="controls" aria-label="駅の移動">
+      <button id="prev" type="button"><span>◀ 橋本</span><small>PREV</small></button>
+      <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
+      <button id="next" type="button"><span>博多 ▶</span><small>NEXT</small></button>
+    </nav>
+</div>
+
+<script src="../shared/lines.js?v=70"></script>
+<script src="line.js?v=70"></script>
+<script src="../shared/app.js?v=70"></script>
+</body>
+</html>

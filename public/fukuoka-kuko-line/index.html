@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040707">
+<title>Fukuoka Subway Airport (Kūkō) Line Train Sounds &amp; Announcements · 福岡市地下鉄空港線 | Train Explorer</title>
+<meta name="description" content="Ride the Fukuoka City Subway Airport (Kūkō) Line from Meinohama through Tenjin and Hakata Station to Fukuoka Airport: play each station&#39;s departure sound and onboard announcement, on an interactive map of all 13 stations.">
+<meta name="keywords" content="Fukuoka Subway, Airport Line, Kuko Line, Fukuoka City Subway, Meinohama to Fukuoka Airport, Tenjin, Hakata Station, train sounds, departure melody, 発車メロディ, 福岡市地下鉄, 空港線, 福岡市交通局, train announcements, train explorer">
+<link rel="canonical" href="https://train-melody-explorer.pages.dev/fukuoka-kuko-line/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Train Explorer">
+<meta property="og:title" content="Fukuoka Subway Airport Line Train Sounds · 福岡市地下鉄空港線">
+<meta property="og:description" content="Play the departure sound and announcement for all 13 Fukuoka Subway Airport Line stations, Meinohama to Fukuoka Airport.">
+<meta property="og:url" content="https://train-melody-explorer.pages.dev/fukuoka-kuko-line/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/styles.css?v=70">
+<style>
+/* 空港線 orange (FKK chip colour): generated with  python3 tools/theme.py 22 */
+:root {
+  --bg: #070704;
+  --panel: #110f0a;
+  --g: #e0824a;
+  --g2: #bf722e;
+  --g-dim: #44321b;
+  --g-deep: #261d0f;
+  --text: #f7f1ee;
+  --muted: #948b7d;
+  --t-0a1007: #100c07;
+  --t-0a1405: #140e05;
+  --t-0e160b: #16120b;
+  --t-15220f: #221a0f;
+  --t-16260f: #261d0f;
+  --t-1b1f1a: #1f1e1a;
+  --t-1c2a16: #2a2216;
+  --t-1c3314: #332814;
+  --t-1d3113: #312513;
+  --t-22331a: #33291a;
+  --t-2c4520: #453620;
+  --t-2c4a12: #4a2b12;
+  --t-36502a: #50412a;
+  --t-3c4a36: #4a4236;
+  --t-3c5a2c: #5a462c;
+  --t-5d8c38: #8c6038;
+  --t-5f7056: #706556;
+  --t-6b7d62: #7d7262;
+  --t-6f8a62: #8a7a62;
+  --t-a9bb9f: #bbaf9f;
+  --t-aab8a2: #b8aea2;
+  --t-b9d79c: #d7b59c;
+  --t-cfe9b6: #e9ccb6;
+  --t-d7ee5a: #ee655a;
+  --t-d8f7ae: #f7c7ae;
+  --t-dfe8d8: #e8e0d8;
+  --t-e4ecdc: #ece3dc;
+  --t-eaffd0: #ffe1d0;
+  --g-rgb: 224, 130, 74;
+  --g2-rgb: 191, 114, 46;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- phone: page 1 = station + map, page 2 = progress + list (desktop ignores these wrappers) -->
+  <div class="page p1 active" id="page1">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="tag">K</span>
+        <h1>空港線</h1>
+      </div>
+      <p class="sub">福岡市地下鉄 Airport Line · 姪浜–福岡空港 · 13駅 · 13.1km</p>
+    </div>
+    <div class="pills">
+      <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
+      <button id="sound" class="pill" type="button" aria-pressed="true">♪ 音 ON</button>
+    </div>
+  </header>
+
+  <section class="sign" id="sign" aria-live="polite">
+    <div class="badge">
+      <span class="code" id="code"></span>
+      <div class="num"><b>K</b><strong id="num">01</strong></div>
+    </div>
+    <div class="bar"></div>
+    <div class="name">
+      <div class="ja" id="ja"></div>
+      <div class="en" id="en"></div>
+    </div>
+  </section>
+  <div class="glowline"></div>
+
+  <section class="audio" aria-label="音声">
+    <button id="pMel" type="button"><i>♪</i><span><b>発車メロディ</b><small id="melName"></small></span></button>
+    <button id="pAnn" type="button"><i>🔊</i><span><b>車内放送</b><small id="annName"></small></span></button>
+  </section>
+  
+  <section class="transfer">
+    <div class="transfer-head"><span class="label">乗 換</span><span class="transfer-sub">のりかえ案内 Transfer</span><span class="transfer-count" id="lineCount"></span></div>
+    <div class="lines" id="lines"></div>
+  </section>
+
+  <section class="mapwrap" aria-label="福岡市地下鉄空港線 路線図">
+    <svg id="map" role="img" aria-label="Fukuoka Subway Airport Line map"></svg>
+  </section>
+
+  </div>
+
+  <div class="page p2" id="page2">
+
+    <section class="stat">
+      <div class="stat-head">
+        <h2>訪 問 <small>VISITED</small></h2>
+        <div class="stat-actions">
+          <button id="fast" class="ghost" type="button" aria-pressed="false" title="自動運転を2倍速に / 2x speed in auto mode">▸▸ 2x</button>
+          <button id="reset" class="ghost" type="button">↺ リセット</button>
+        </div>
+      </div>
+      <div class="count"><span id="count">0</span><em>/ 13</em></div>
+      <div class="progress">
+        <div class="meter"><i id="meter"></i></div>
+        <p class="pct" id="pct">空港線 0%</p>
+      </div>
+    </section>
+
+    <div class="segs" id="segs" aria-hidden="true"></div>
+
+    <section class="listwrap">
+      <h2>全 13 駅 <small>STATIONS</small></h2>
+      <ul class="list" id="list"></ul>
+    </section>
+
+  <footer class="foot">
+    駅の位置はおおよそです。 Station positions are approximate.
+  </footer>
+
+  </div>
+
+    <nav class="controls" aria-label="駅の移動">
+      <button id="prev" type="button"><span>◀ 姪浜</span><small>PREV</small></button>
+      <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
+      <button id="next" type="button"><span>福岡空港 ▶</span><small>NEXT</small></button>
+    </nav>
+</div>
+
+<script src="../shared/lines.js?v=70"></script>
+<script src="line.js?v=70"></script>
+<script src="../shared/app.js?v=70"></script>
+</body>
+</html>
