@@ -28,7 +28,7 @@ window.STATIONS = [
   { n: 3,  ja: "大宮",           en: "Omiya",              code: "OMY", lat: 35.9064, lon: 139.6237, mel: "hs-jrebell", tr: ["SKH", "SKJ", "SKY", "SKA", "JK", "JU", "JA", "JS", "TD", "NS"] },
   { n: 4,  ja: "熊谷",           en: "Kumagaya",           code: "",    lat: 36.1393, lon: 139.3900, mel: "hs-jrebell", tr: ["SKJ", "JU", "CHC"] },
   { n: 5,  ja: "本庄早稲田",     en: "Honjo-Waseda",       code: "",    lat: 36.2185, lon: 139.1795, mel: "hs-jrebell", tr: ["SKJ"] },
-  { n: 6,  ja: "高崎",           en: "Takasaki",           code: "TKS", lat: 36.3229, lon: 139.0127, mel: "hs-sarabaseishun", back: "hs-greatmessenger", tr: ["SKJ", "JU", "JOE", "SNE", "HC", "JOS"] },
+  { n: 6,  ja: "高崎",           en: "Takasaki",           code: "TKS", lat: 36.3229, lon: 139.0127, mel: "hs-sarabaseishun", back: "hs-greatmessenger", tr: ["SKJ", "JU", "JOL", "SNE", "HC", "JSD"] },
   { n: 7,  ja: "安中榛名",       en: "Annaka-Haruna",      code: "",    lat: 36.3627, lon: 138.8410, mel: "hs-jrebell", tr: [] },
   { n: 8,  ja: "軽井沢",         en: "Karuizawa",          code: "KRZ", lat: 36.3428, lon: 138.6353, mel: "hs-jrebell", tr: ["SNR"] },
   { n: 9,  ja: "佐久平",         en: "Sakudaira",          code: "",    lat: 36.2774, lon: 138.4625, mel: "hs-jrebell", tr: ["KUM"] },
