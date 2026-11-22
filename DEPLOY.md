@@ -61,7 +61,6 @@ public/
                        東豊線 H01 栄町 – H14 福住; not the Tokyo / Sendai / Kyoto 南北線・東西線)
   kagoshima-line/     <- same shape (JR九州 鹿児島本線 JA31 門司港 – JA00 博多 – JB28 荒尾 – 熊本 – 八代, 82 stations;
                          stations south of 荒尾 have no number: `n: null`)
-  kagoshima-line-south/ <- same shape (鹿児島本線 southern section 川内 – 鹿児島中央 – 鹿児島, unnumbered)
   joban-line/         <- same shape (JR 常磐線 品川 – JJ01 上野 – JJ10 取手: 快速 JJ stops, 各停-only stops use `pre: "JL"`,
                          品川–東京 (上野東京ライン) use `pre: "JT"`)
   utsunomiya-takasaki-line/ <- same shape (JU01 東京 – JU07 大宮, then 宇都宮線 to 宇都宮 and the 高崎線 branch (`from`)
@@ -78,19 +77,11 @@ public/
   inokashira-line/    <- same shape (京王井の頭線 IN01 渋谷 – IN17 吉祥寺)
   meguro-line/        <- same shape (東急目黒線 MG01 目黒 – MG13 日吉 + 東急新横浜線 SH01 新綱島 – SH02 新横浜, `pre: "SH"`)
   oimachi-line/       <- same shape (東急大井町線 OM01 大井町 – OM16 溝の口; 二子新地 / 高津 use `pre: "DT"`)
-  hachiko-line/       <- same shape (JR 八高線 八王子 – 拝島 – 高麗川 – 高崎, unnumbered: `n: null`)
   nippori-toneri-liner/ <- same shape (日暮里・舎人ライナー NT01 日暮里 – NT13 見沼代親水公園)
   odakyu-enoshima-line/ <- same shape (小田急江ノ島線 OH28 相模大野 (`pre: "OH"`) – OE16 片瀬江ノ島)
-  odakyu-tama-line/   <- same shape (小田急多摩線 OH23 新百合ヶ丘 (`pre: "OH"`) – OT07 唐木田)
-  keio-sagamihara-line/ <- same shape (京王相模原線 KO18 調布 – KO35 京王多摩川 … KO45 橋本)
   seibu-shinjuku-line/ <- same shape (西武新宿線 SS01 西武新宿 – SS29 本川越 + 拝島線 SS30–SS36 from 小平)
   tobu-skytree-line/  <- same shape (東武スカイツリーライン TS01 浅草 – TS30 東武動物公園 + TS03 押上 and 亀戸線 TS41–TS44 from 曳舟, 大師線 TS51 from 西新井)
-  tobu-urban-park-line/ <- same shape (東武アーバンパークライン TD01 大宮 – TD35 船橋)
-  keisei-chiba-line/  <- same shape (京成千葉線 KS26 京成津田沼 – KS60 千葉中央 + 千原線 to KS65 ちはら台)
-  keisei-matsudo-line/ <- same shape (京成松戸線 (ex-新京成) KS26 京成津田沼 – KS66 … KS88 松戸)
-  hokuso-line/        <- same shape (北総線 KS10 京成高砂 – HS14 印旛日本医大 + 成田スカイアクセス線 KS43 成田湯川 – KS42 成田空港, per-station `pre`)
   keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
-  tama-monorail/      <- same shape (多摩モノレール TT01 多摩センター – TT19 上北台)
   meitetsu-nagoya-line/ <- same shape (名鉄名古屋本線 NH01 豊橋 – NH36 名鉄名古屋 – NH60 名鉄岐阜)
   kintetsu-nagoya-line/ <- same shape (近鉄名古屋線 E01 近鉄名古屋 – E43 桃園 – E61 伊勢中川; 伊勢中川 is 61 on every line)
   chuo-main-line-nagoya/ <- same shape (JR東海 中央本線 CF00 名古屋 – CF19 中津川; not the Tokyo chuo-line/)
@@ -134,7 +125,8 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
    an old copy (mp3s are cached for 7 days) fetch the new file. Missing files get `404.html` with a real 404 status.
 4. In `index.html`: update the title, description, canonical URL, header texts, station counts and the
    ◀ / ▶ direction labels, then replace the `<style>` theme with the output of `python3 tools/theme.py <hue>`.
-5. Add the line to `public/index.html`, `public/sitemap.xml`, and give it `page: "../<line-name>/"` in
+5. Add the line to `public/index.html` (one `<li>` row inside the right region `<details class="group">`, and bump that
+   group's count), `public/sitemap.xml`, and give it `page: "../<line-name>/"` in
    `shared/lines.js` so other lines' transfer chips link to it.
    Transfer links open the other page at the same station, matched by name (`findStation` in `shared/lines.js`).
    If a transfer station has a different name on the new line (e.g. 浜松町 / 大門), add both names to
