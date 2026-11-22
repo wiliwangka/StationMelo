@@ -144,6 +144,14 @@ for (const [k, v] of Object.entries({
   HKL: { kind: "jr",   code: "H",  color: "#a8a39d", ja: "函館本線",           en: "Hakodate Main Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
+// Lines added for the 山形新幹線 page (its other transfers are in the 東北・北海道新幹線 block above).
+for (const [k, v] of Object.entries({
+  YSK: { kind: "jr",   code: "",   color: "#a8a39d", ja: "米坂線",               en: "Yonesaka Line" },
+  FNL: { kind: "fill", code: "",   color: "#e95d8b", ja: "山形鉄道フラワー長井線", en: "Yamagata Railway Flower Nagai Line" },
+  ATR: { kind: "jr",   code: "",   color: "#a8a39d", ja: "左沢線",               en: "Aterazawa Line" },
+  RUW: { kind: "jr",   code: "",   color: "#a8a39d", ja: "陸羽西線",             en: "Rikuu West Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+
 // Lines added for the 北陸新幹線 page. The six Shinkansen pages share these keys (agreed between them);
 // each page adds them only where missing, so it doesn't matter which page's block lands first.
 // 秩父鉄道, 上越線 (JOL), 信越本線 and 上信電鉄 (JSD) come from the 上越新幹線 block below.
