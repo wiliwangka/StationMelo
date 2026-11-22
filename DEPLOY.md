@@ -22,7 +22,7 @@ public/
   akita-shinkansen/   <- same shape (秋田新幹線 こまち, Tokyo–Akita)
   hokuriku-shinkansen/ <- same shape (Tokyo–Tsuruga, Takasaki uses `back` for its 上り melody)
   toyoko-line/        <- same shape (東急東横線 渋谷–横浜 + みなとみらい線 to 元町・中華街, MM stations use `pre`)
-  keikyu-line/        <- same shape (京急本線 品川–横浜, gaps in the KK numbers are the 空港線 / 大師線)
+  keikyu-line/        <- same shape (京急本線 泉岳寺–浦賀, gaps in the KK numbers are the 空港線 / 大師線 / 逗子線)
   enoden/             <- same shape (江ノ電 EN01 藤沢 – EN15 鎌倉)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
