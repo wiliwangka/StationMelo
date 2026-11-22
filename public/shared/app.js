@@ -140,9 +140,10 @@
   let marker;
 
   function buildMap(orient) {
-    layout(orient);
     map.replaceChildren();
     dots = []; labels = []; segs = [];
+    if (orient === "s") { ORIENT = "s"; buildSnake(); return; }
+    layout(orient);
     map.setAttribute("viewBox", `0 0 ${W} ${H}`);
     // 1 km grid (turned with the map)
     const grid = el("g", { class: "grid" }, map);
@@ -251,6 +252,116 @@
       el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}`;
       h.addEventListener("click", () => goManual(i));
     });
+  }
+
+  // ── phone "snake" diagram ─────────────────
+  // On the phone layout, lines that aren't loops are drawn as a schematic that runs left → right, turns,
+  // runs right → left, and so on, sized to the map box in real pixels so the labels stay readable.
+  // Stations per row: the fewest (5 or more) that still leave ≥ 46px between rows; on a 360–400px phone
+  // that is 5 for most lines and 6–7 for the longest (京浜東北線, 47 stations). Labels alternate above and
+  // below by column, so each name can use about two columns of width. A branch (stations with `from`)
+  // gets its own row(s) at the bottom, starting from a small ring that names its junction station.
+  const SNAKE_OK = MC.type === "fit" && !LOOP && TO == null;
+  const SN = { pitch: 46, maxPitch: 70, ext: 20, side: 32, top: 28, bot: 30, font: 12.5, minFont: 9 };
+  function buildSnake() {
+    W = Math.max(240, Math.round(wrap.clientWidth)); H = Math.max(160, Math.round(wrap.clientHeight));
+    map.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    // runs: the main line, then each branch (a station with `from` starts one)
+    const runs = [[]];
+    for (let i = 0; i < N; i++) { if (BR && isBr(i)) runs.push([]); runs[runs.length - 1].push(i); }
+    // branch rows start with the junction's ring, so they hold one item more
+    const items = runs.map((r, k) => (k ? [-1 - S[r[0]].from, ...r] : r));
+    const inner = W - SN.side * 2, avail = H - SN.top - SN.bot;
+    const rowsFor = (c) => items.reduce((t, r) => t + Math.ceil(r.length / c), 0);
+    const pitchFor = (c) => { const R = rowsFor(c); return R > 1 ? avail / (R - 1) : SN.maxPitch; };
+    const cMax = Math.max(5, Math.min(10, Math.floor(inner / 40) + 1));
+    let C = 5;
+    while (C < cMax && pitchFor(C) < SN.pitch) C++;
+    const R = rowsFor(C), p = Math.min(SN.maxPitch, pitchFor(C)), sp = inner / (C - 1);
+    const y0 = SN.top + (avail - p * (R - 1)) / 2;
+    P = new Array(N);
+    const place = []; // every drawn point: { i (station, or -1-j for the ring of junction j), x, y, row, col, run, rr }
+    let g = 0;
+    items.forEach((r, k) => {
+      for (let j = 0; j < r.length; j++) {
+        const rr = Math.floor(j / C), col = rr % 2 ? C - 1 - (j % C) : j % C;
+        const pt = { i: r[j], x: SN.side + col * sp, y: y0 + (g + rr) * p, row: g + rr, col, run: k, rr };
+        place.push(pt);
+        if (r[j] >= 0) P[r[j]] = [pt.x, pt.y];
+      }
+      g += Math.ceil(r.length / C);
+    });
+    const at = new Map(place.map((q) => [q.i, q]));
+    // path from one point to the next one in its run (straight, or round the turn at the row's end)
+    const link = (a, b) => {
+      if (a.row === b.row) return `M${a.x.toFixed(1)},${a.y.toFixed(1)}L${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+      const right = a.rr % 2 === 0, xt = a.x + (right ? SN.ext : -SN.ext), q = Math.min(p / 2, 14), s = right ? 1 : 0;
+      const xi = xt + (right ? -q : q);
+      return `M${a.x.toFixed(1)},${a.y.toFixed(1)}L${xi.toFixed(1)},${a.y.toFixed(1)}A${q},${q} 0 0 ${s} ${xt.toFixed(1)},${(a.y + q).toFixed(1)}` +
+        `L${xt.toFixed(1)},${(b.y - q).toFixed(1)}A${q},${q} 0 0 ${s} ${xi.toFixed(1)},${b.y.toFixed(1)}L${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+    };
+    const seq = items.map((r) => r.map((i) => at.get(i)));
+    for (const r of seq) if (r.length > 1) el("path", { class: "track", d: r.slice(1).map((b, j) => link(r[j], b)).join("") }, map);
+    for (let i = 0; i < N - 1; i++) {
+      const b = at.get(i + 1), a = BR && isBr(i + 1) ? at.get(-1 - S[i + 1].from) : at.get(BR ? trk(i + 1) : i);
+      segs.push(el("path", { class: "seg", d: link(a, b) }, map));
+    }
+    // labels: above on even columns, below on odd; kept inside the box and clear of the turns, and nudged
+    // apart (then shrunk) where two in the same lane would touch
+    const wOf = (t, f) => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e7f ? 1 : 0.6), 0) * f;
+    const lanes = new Map();
+    for (const q of place) {
+      const up = q.col % 2 === 0, name = q.i >= 0 ? S[q.i].ja : S[-1 - q.i].ja;
+      const f = Math.max(SN.minFont, Math.min(SN.font, (sp * 2 - 8) / wOf(name, 1)));
+      const lab = { q, up, name, f, w: wOf(name, f) };
+      const key = q.row * 2 + (up ? 0 : 1);
+      if (!lanes.has(key)) lanes.set(key, []);
+      lanes.get(key).push(lab);
+    }
+    const turnX = (row, below) => { // the turn in this lane's gap, if any: its side and the x of its outer edge
+      const gr = below ? row : row - 1;
+      for (const r of seq) for (let j = 1; j < r.length; j++) if (r[j - 1].row === gr && r[j].row === gr + 1) {
+        const right = r[j - 1].rr % 2 === 0;
+        return { right, x: r[j - 1].x + (right ? SN.ext : -SN.ext) };
+      }
+      return null;
+    };
+    for (const [key, L] of lanes) {
+      const row = key >> 1, below = key % 2 === 1, t = turnX(row, below);
+      const lo = t && !t.right ? t.x + 6 : 3, hi = t && t.right ? t.x - 6 : W - 3;
+      L.sort((a, b) => a.q.x - b.q.x);
+      for (const l of L) l.x = Math.min(hi - l.w, Math.max(lo, l.q.x - l.w / 2));
+      for (let k = 1; k < L.length; k++) L[k].x = Math.max(L[k].x, L[k - 1].x + L[k - 1].w + 5);
+      for (let k = L.length - 1; k >= 0; k--) {
+        const lim = k === L.length - 1 ? hi : L[k + 1].x - 5;
+        if (L[k].x + L[k].w > lim) L[k].x = lim - L[k].w;
+      }
+      for (let k = 0; k < L.length; k++) { // still squeezed: shrink to fit the room left
+        const left = k ? L[k - 1].x + L[k - 1].w + 5 : lo;
+        if (L[k].x < left) { const room = (k < L.length - 1 ? L[k + 1].x - 5 : hi) - left; L[k].f *= Math.max(0.7, room / L[k].w); L[k].w = wOf(L[k].name, L[k].f); L[k].x = left; }
+      }
+    }
+    const gl = el("g", {}, map), gd = el("g", {}, map);
+    labels = new Array(N); dots = new Array(N);
+    for (const L of lanes.values()) for (const l of L) {
+      const t = el("text", { class: "lb sn" + (l.q.i < 0 ? " jn" : ""), x: l.x.toFixed(1), y: (l.q.y + (l.up ? -10 : 10 + l.f * 0.85)).toFixed(1) }, gl);
+      t.style.fontSize = l.f.toFixed(1) + "px";
+      t.textContent = l.name;
+      if (l.q.i >= 0) labels[l.q.i] = t;
+    }
+    for (const q of place) {
+      if (q.i >= 0) dots[q.i] = el("circle", { class: "dot", cx: q.x, cy: q.y, r: 5 }, gd);
+      else el("circle", { class: "jn", cx: q.x, cy: q.y, r: 4 }, gd);
+    }
+    marker = el("g", { class: "marker sn" }, map);
+    el("circle", { cx: 0, cy: 0, r: 9 }, marker);
+    el("rect", { x: -7.5, y: -7.5, width: 15, height: 15, rx: 4 }, marker);
+    for (const q of place) {
+      const i = q.i >= 0 ? q.i : -1 - q.i;
+      const h = el("circle", { class: "hit", cx: q.x, cy: q.y, r: Math.min(18, sp / 2, p / 2) }, map);
+      el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}`;
+      h.addEventListener("click", () => goManual(i));
+    }
   }
 
   // ── list + segment bar ────────────────────
@@ -650,12 +761,21 @@
 
   // "fit" maps pick their orientation from the shape of the box they sit in.
   const wrap = map.parentElement;
-  const wantOrient = () => MC.type !== "fit" ? "geo" : (wrap.clientWidth > wrap.clientHeight * 1.05 ? "h" : "v");
+  const wantOrient = () => MC.type !== "fit" ? "geo" : SNAKE_OK && phoneMQ.matches ? "s"
+    : (wrap.clientWidth > wrap.clientHeight * 1.05 ? "h" : "v");
   buildMap(wantOrient());
-  if (MC.type === "fit") new ResizeObserver(() => {
-    const o = wantOrient();
-    if (o !== ORIENT) { buildMap(o); renderState(); }
-  }).observe(wrap);
+  if (MC.type === "fit") {
+    // the snake is drawn in real pixels, so it is redrawn when its box changes size (small height changes,
+    // such as the transfer strip growing at a busy station, just scale it so the marker keeps gliding)
+    let sized = [wrap.clientWidth, wrap.clientHeight];
+    const refit = () => {
+      const o = wantOrient(), sz = [wrap.clientWidth, wrap.clientHeight];
+      const moved = o === "s" && (Math.abs(sz[0] - sized[0]) > 2 || Math.abs(sz[1] - sized[1]) > 24);
+      if (o !== ORIENT || moved) { sized = sz; buildMap(o); renderState(); }
+    };
+    new ResizeObserver(refit).observe(wrap);
+    deskMQ.addEventListener("change", refit);
+  }
   buildList();
   renderSound();
   renderSign(false);

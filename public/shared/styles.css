@@ -185,7 +185,7 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .chuo { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 5; opacity: .8; }
 .chuo-t { fill: #a8826d; }
 .track { fill: none; stroke: var(--g-dim); stroke-width: 7; stroke-linejoin: round; }
-.seg { stroke: var(--g); stroke-width: 7; stroke-linecap: round; opacity: 0; transition: opacity .35s; filter: drop-shadow(0 0 5px rgba(var(--g-rgb), .8)); }
+.seg { fill: none; stroke: var(--g); stroke-width: 7; stroke-linecap: round; opacity: 0; transition: opacity .35s; filter: drop-shadow(0 0 5px rgba(var(--g-rgb), .8)); }
 .seg.v { opacity: 1; }
 .dot { fill: var(--t-0a1007); stroke: var(--t-5d8c38); stroke-width: 2.5; transition: fill .25s, stroke .25s; }
 .dot.v { fill: var(--g); stroke: var(--t-d8f7ae); }
@@ -195,6 +195,12 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .lb.minor { display: none; }
 .lb.minor.cur { display: inline; }
 .hit { fill: transparent; cursor: pointer; }
+/* phone snake diagram (app.js buildSnake): drawn in real pixels, so thinner strokes */
+#map .lb.sn { font-weight: 700; }
+#map .lb.jn { fill: var(--t-5d8c38); font-weight: 600; }
+circle.jn { fill: var(--t-0a1007); stroke: var(--t-5d8c38); stroke-width: 2; stroke-dasharray: 3 2; }
+#map:has(.marker.sn) .track { stroke-width: 6; }
+#map:has(.marker.sn) .seg { stroke-width: 6; }
 .marker { pointer-events: none; transition: transform .55s cubic-bezier(.3, .8, .3, 1); }
 .marker rect { fill: var(--t-eaffd0); stroke: var(--g); stroke-width: 3; filter: drop-shadow(0 0 8px rgba(var(--g-rgb), 1)); }
 .marker circle { fill: none; stroke: var(--g); stroke-width: 2; transform-origin: center; transform-box: fill-box; animation: pulse 1.8s ease-out infinite; }
