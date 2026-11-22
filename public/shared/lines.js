@@ -514,10 +514,8 @@ for (const [k, v] of Object.entries({
   MZM:  { kind: "fill", code: "",   color: "#0068b7", ja: "水間鉄道",               en: "Mizuma Railway" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 window.LINES.JWO.page = "../jr-osaka-loop-line/";
-window.LINES.JWA.page = "../jr-kyoto-kobe-line/";
 // The A line page runs 京都–姫路; 山科 and 米原 (琵琶湖線, east of 京都) use JWBW, which has no page yet.
 window.LINES.HKKB.page = "../hankyu-kobe-line/";
-window.LINES.HKK.page = "../hankyu-kyoto-line/";
 window.LINES.KHL.page = "../keihan-main-line/";
 window.LINES.KNR.page = "../kintetsu-nara-line/";
 window.LINES.NAN.page = "../nankai-main-line/";
@@ -592,7 +590,6 @@ window.STATION_GROUPS.push(
 // Pages for the JR九州 鹿児島本線: 門司港–博多–熊本–八代 (KGS, defined by the 東海道・山陽新幹線 block above, so the
 // 小倉 / 博多 / 九州新幹線 chips now link to it) and the southern section 川内–鹿児島 (KGSS; 八代–川内 is the
 // 肥薩おれんじ鉄道). The 九州新幹線 page's 川内 and 鹿児島中央 use KGSS.
-window.LINES.KGS.page = "../kagoshima-line/";
 window.LINES.KGSS = window.LINES.KGSS || { kind: "jr", code: "", color: "#e60012", ja: "鹿児島本線 (川内–鹿児島)", en: "Kagoshima Main Line (Sendai–Kagoshima)" };
 
 // Pages for more Tokyo-area lines: JR 常磐線 (JJ 快速 + JL 各駅停車, one page 上野–取手), 宇都宮線・高崎線 (JU), 武蔵野線 (JM),
@@ -617,7 +614,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
   JJ: "joban-line", JL: "joban-line", JU: "utsunomiya-takasaki-line", JM: "musashino-line", JN: "nambu-line",
-  JH: "yokohama-line", SO: "sotetsu-line", SOI: "sotetsu-line", TX: "tsukuba-express", U: "yurikamome", R: "rinkai-line",
+  JH: "yokohama-line", TX: "tsukuba-express", U: "yurikamome", R: "rinkai-line",
   MO: "tokyo-monorail", SA: "toden-arakawa-line", IN: "inokashira-line", MG: "meguro-line", TSH: "meguro-line", OMT: "oimachi-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
@@ -684,13 +681,9 @@ for (const [k, v] of Object.entries({
   HDE:  { kind: "fill", code: "E",  color: "#00a040", ja: "広電 江波線",          en: "Hiroden Eba Line" },
   MJF:  { kind: "fill", code: "",   color: "#1b5fae", ja: "宮島航路 (フェリー)",   en: "Miyajima ferry" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
-window.LINES.MNH.page = "../meitetsu-nagoya-line/";
 window.LINES.KNG.page = "../kintetsu-nagoya-line/";
 window.LINES.CFC.page = "../chuo-main-line-nagoya/";
-window.LINES.HKDL.page = "../hakodate-line/";
-window.LINES.SYW.page = "../sanyo-line-okayama-hiroshima/";
 window.LINES.HDN.page = "../hiroden-miyajima-line/";
-window.LINES.SPS.page = "../sapporo-streetcar/";
 window.STATION_GROUPS.push(
   ["名古屋", "名鉄名古屋", "近鉄名古屋"],
   ["八田", "近鉄八田"],
@@ -767,9 +760,6 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
   NT: "nippori-toneri-liner", OE: "odakyu-enoshima-line",
-  SS: "seibu-shinjuku-line", SSH: "seibu-shinjuku-line",
-  TSK: "tobu-skytree-line", TBS: "tobu-skytree-line", TS: "tobu-skytree-line",
-  TDS: "tobu-skytree-line",
   KKA: "keikyu-airport-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
@@ -797,3 +787,6 @@ window.LINES.JS.page = "../shonan-shinjuku-line/";
 // Their keys (KKD KKK KKZ KSKM TJO KSL SR TR OMPT YUI SGK HKAR) have no page.
 // Also taken off the site (no 山手線 link, less relevant): 京王相模原線, 小田急多摩線, 京成千葉線・千原線, 京成松戸線, 北総線,
 // 東武アーバンパークライン, 八高線, 多摩モノレール and 鹿児島本線 川内–鹿児島. Keys KOS OT KSCB KSCH KSMT KSHS KSSA TD HC TT KGSS.
+// Also taken off the site (10 or more stations in a row with no transfer, no 山手線 link except 西武新宿線 by request):
+// 西武新宿線・拝島線, 東武スカイツリーライン, 相鉄線, JR京都線・神戸線, 阪急京都線, 名鉄名古屋本線, 函館本線, 札幌市電, 山陽本線 (岡山–広島)
+// and 鹿児島本線. Keys SS SSH TSK TBS TS TDS SO SOI JWA HKK MNH HKDL SPS SYW KGS have no page.
