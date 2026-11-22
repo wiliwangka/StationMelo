@@ -319,3 +319,23 @@ for (const [k, v] of Object.entries({
   JUE: { kind: "jr",   code: "",  color: "#a8a39d", ja: "羽越本線",           en: "Uetsu Main Line" },
   JOG: { kind: "jr",   code: "",  color: "#a8a39d", ja: "男鹿線",             en: "Oga Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
+
+// Lines added for the 九州新幹線 and 西九州新幹線 pages. SKK was defined (without a page) by the 東海道・山陽 block;
+// it now links to the 九州新幹線 page. SKN is the 西九州新幹線. Added only where missing, like the other blocks.
+for (const [k, v] of Object.entries({
+  SKK: { kind: "sk",   code: "",  color: "#e60012", ja: "九州新幹線",         en: "Kyūshū Shinkansen", page: "../kyushu-shinkansen/" },
+  SKN: { kind: "sk",   code: "",  color: "#e8380d", ja: "西九州新幹線",       en: "Nishi-Kyūshū Shinkansen", page: "../nishi-kyushu-shinkansen/" },
+  NAG: { kind: "jr",   code: "",  color: "#a8a39d", ja: "長崎本線",           en: "Nagasaki Main Line" },
+  KYD: { kind: "jr",   code: "",  color: "#a8a39d", ja: "久大本線",           en: "Kyūdai Main Line" },
+  HHI: { kind: "jr",   code: "",  color: "#a8a39d", ja: "豊肥本線",           en: "Hōhi Main Line" },
+  MSU: { kind: "jr",   code: "",  color: "#a8a39d", ja: "三角線",             en: "Misumi Line" },
+  KCT: { kind: "fill", code: "",  color: "#00a051", ja: "熊本市電",           en: "Kumamoto City Tram" },
+  HSO: { kind: "fill", code: "",  color: "#f08300", ja: "肥薩おれんじ鉄道",   en: "Hisatsu Orange Railway" },
+  IBS: { kind: "jr",   code: "",  color: "#a8a39d", ja: "指宿枕崎線",         en: "Ibusuki Makurazaki Line" },
+  KGT: { kind: "fill", code: "",  color: "#009944", ja: "鹿児島市電",         en: "Kagoshima City Tram" },
+  SSB: { kind: "jr",   code: "",  color: "#a8a39d", ja: "佐世保線 (リレーかもめ)", en: "Sasebo Line (Relay Kamome)" },
+  OMR: { kind: "jr",   code: "",  color: "#a8a39d", ja: "大村線",             en: "Ōmura Line" },
+  SBR: { kind: "fill", code: "",  color: "#e60012", ja: "島原鉄道",           en: "Shimabara Railway" },
+  NDK: { kind: "fill", code: "",  color: "#00a0e9", ja: "長崎電気軌道",       en: "Nagasaki Electric Tramway" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+window.LINES.SKK.page = "../kyushu-shinkansen/";
