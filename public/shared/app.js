@@ -77,36 +77,52 @@
   const KX = Math.cos(35.68 * Math.PI / 180);
   let K, W, H, ROT = 0, proj, P, KM, ORIENT = "geo";
 
+  const flat = (lat, lon) => [lon * KX, -lat]; // x east, y south, in degrees of latitude
+  function flatPts() {
+    // LINE.map.even (0..1): schematic spacing. Each segment keeps its direction but its length moves
+    // toward the average, so dense city-centre stretches open up and long rural gaps shrink.
+    let F = S.map((s) => flat(s.lat, s.lon));
+    if (MC.even) {
+      const seg = F.slice(1).map((f, i) => [f[0] - F[trk(i + 1)][0], f[1] - F[trk(i + 1)][1]]);
+      const len = seg.map(([x, y]) => Math.hypot(x, y) || 1e-9);
+      const avg = len.reduce((a, b) => a + b, 0) / len.length;
+      const E = [F[0]];
+      seg.forEach(([x, y], i) => {
+        const L = len[i] * (1 - MC.even) + avg * MC.even;
+        const o = E[trk(i + 1)];
+        E.push([o[0] + x / len[i] * L, o[1] + y / len[i] * L]);
+      });
+      if (TO != null) { // "6" shape: space the closing segment too, and spread the gap it leaves along the loop
+        const [x, y] = [F[TO][0] - F[N - 1][0], F[TO][1] - F[N - 1][1]], l = Math.hypot(x, y) || 1e-9;
+        const L = l * (1 - MC.even) + avg * MC.even;
+        const err = [E[TO][0] - (E[N - 1][0] + x / l * L), E[TO][1] - (E[N - 1][1] + y / l * L)];
+        for (let i = TO + 1; i < N; i++) { const f = (i - TO) / (N - 1 - TO); E[i] = [E[i][0] + err[0] * f, E[i][1] + err[1] * f]; }
+      }
+      F = E;
+    }
+    return F;
+  }
+  // The tall (desktop) layout turns the line so first→last points down. When that would leave north pointing
+  // more than FLIP_DEG away from up (a line that heads north), it is turned the other way round instead, so the
+  // last station is on top and north stays roughly up; the phone snake then starts from the last station too.
+  // East–west lines (north about sideways) keep first→last. LINE.map.flip: true / false overrides the choice.
+  const FLIP_DEG = 105;
+  let VROT = 0, FLIP = false;
+  if (MC.type === "fit") {
+    const F = flatPts(), a = F[0], b = F[N - 1];
+    let r = MC.rot != null ? MC.rot * Math.PI / 180 // LINE.map.rot: fixed turn in degrees (opt-in)
+      : Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; // turn so first→last points down
+    r = Math.atan2(Math.sin(r), Math.cos(r)); // -π..π
+    FLIP = MC.flip != null ? !!MC.flip : Math.abs(r) > FLIP_DEG * Math.PI / 180;
+    VROT = FLIP ? Math.atan2(-Math.sin(r), -Math.cos(r)) : r;
+  }
+  const FLIPSIDE = { r: "l", l: "r", t: "b", b: "t" };
+
   function layout(orient) {
     ORIENT = orient;
     if (MC.type === "fit") {
-      const flat = (lat, lon) => [lon * KX, -lat]; // x east, y south, in degrees of latitude
-      // LINE.map.even (0..1): schematic spacing. Each segment keeps its direction but its length moves
-      // toward the average, so dense city-centre stretches open up and long rural gaps shrink.
-      let F = S.map((s) => flat(s.lat, s.lon));
-      if (MC.even) {
-        const seg = F.slice(1).map((f, i) => [f[0] - F[trk(i + 1)][0], f[1] - F[trk(i + 1)][1]]);
-        const len = seg.map(([x, y]) => Math.hypot(x, y) || 1e-9);
-        const avg = len.reduce((a, b) => a + b, 0) / len.length;
-        const E = [F[0]];
-        seg.forEach(([x, y], i) => {
-          const L = len[i] * (1 - MC.even) + avg * MC.even;
-          const o = E[trk(i + 1)];
-          E.push([o[0] + x / len[i] * L, o[1] + y / len[i] * L]);
-        });
-        if (TO != null) { // "6" shape: space the closing segment too, and spread the gap it leaves along the loop
-          const [x, y] = [F[TO][0] - F[N - 1][0], F[TO][1] - F[N - 1][1]], l = Math.hypot(x, y) || 1e-9;
-          const L = l * (1 - MC.even) + avg * MC.even;
-          const err = [E[TO][0] - (E[N - 1][0] + x / l * L), E[TO][1] - (E[N - 1][1] + y / l * L)];
-          for (let i = TO + 1; i < N; i++) { const f = (i - TO) / (N - 1 - TO); E[i] = [E[i][0] + err[0] * f, E[i][1] + err[1] * f]; }
-        }
-        F = E;
-      }
-      if (orient === "v") {
-        const a = F[0], b = F[N - 1];
-        ROT = MC.rot != null ? MC.rot * Math.PI / 180 // LINE.map.rot: fixed turn in degrees (opt-in)
-          : Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; // turn so first→last points down
-      } else ROT = 0;
+      const F = flatPts();
+      ROT = orient === "v" ? VROT : 0;
       const c = Math.cos(-ROT), sn = Math.sin(-ROT);
       const turn = ([x, y]) => [x * c - y * sn, x * sn + y * c];
       const T = F.map(turn);
@@ -219,7 +235,9 @@
       const dx = x - cx, dy = y - cy, len = Math.hypot(dx, dy);
       // "6"-shaped lines: loop labels point away from the loop's centre unless a station sets `side`
       // (desktop) or `hSide` (phones); the tail uses LINE.map.side on desktop and the right side on phones.
-      const side = ORIENT === "h" ? S[i].hSide || (i < TO ? "r" : null) : S[i].side || (TO != null && i >= TO ? null : defSide);
+      let side = ORIENT === "h" ? S[i].hSide || (i < TO ? "r" : null) : S[i].side || (TO != null && i >= TO ? null : defSide);
+      // turned round (see FLIP): mirror the sides too, so the labels keep the spacing they were tuned for
+      if (FLIP && ORIENT === "v" && side) side = FLIPSIDE[side];
       const SIDES = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
       const [ux, uy] = side ? SIDES[side] : [dx / len, dy / len];
       const t = el("text", {
@@ -286,6 +304,7 @@
     // runs: the main line, then each branch (a station with `from` starts one)
     const runs = [[]];
     for (let i = 0; i < N; i++) { if (BR && isBr(i)) runs.push([]); runs[runs.length - 1].push(i); }
+    if (FLIP) runs[0].reverse(); // north-heading line: start the snake from the last (northern) station
     // branch rows start with the junction's ring, so they hold one item more
     const items = runs.map((r, k) => (k ? [-1 - S[r[0]].from, ...r] : r));
     const inner = W - SN.side * 2, avail = H - SN.top - SN.bot;
@@ -321,7 +340,7 @@
     for (const r of seq) if (r.length > 1) el("path", { class: "track", d: r.slice(1).map((b, j) => link(r[j], b)).join("") }, map);
     for (let i = 0; i < N - 1; i++) {
       const b = at.get(i + 1), a = BR && isBr(i + 1) ? at.get(-1 - S[i + 1].from) : at.get(BR ? trk(i + 1) : i);
-      segs.push(el("path", { class: "seg", d: link(a, b) }, map));
+      segs.push(el("path", { class: "seg", d: FLIP && a.run === 0 && b.run === 0 ? link(b, a) : link(a, b) }, map));
     }
     // labels: above on even columns, below on odd; kept inside the box and clear of the turns, and nudged
     // apart (then shrunk) where two in the same lane would touch

@@ -130,6 +130,9 @@ Where `mel` / `old` are two directions rather than current / former (Tokyo Metro
 "6"-shaped lines (opt-in, used by 大江戸線): list the stations in riding order and set `LINE.loopTo` to the index of the
 junction station; the last station is then also joined back to it (新宿 → 都庁前). Loop labels point away from the
 loop; `LINE.map.rot` fixes the desktop turn in degrees, and a station's `hSide` moves its phone label.
+North stays roughly up: when the desktop turn would point north more than 105° away from up (a line that heads
+north), the map is turned round so the last station is on top, station `side`s are mirrored to match, and the phone
+snake starts from the last station. `LINE.map.flip: true / false` overrides that choice.
 A station's `back: "<file>"` is the melody for the ◀ direction (Toei lines play one tune per direction).
 
 Branches (opt-in, used by 丸ノ内線): list the main line first, then each branch in riding order; the branch's first
