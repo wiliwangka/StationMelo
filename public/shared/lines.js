@@ -415,6 +415,74 @@ window.LINES.NMK.page = "../nagoya-meiko-line/";
 window.LINES.NTM.page = "../nagoya-tsurumai-line/";
 window.LINES.NKI.page = "../nagoya-kamiiida-line/";
 
+// Pages for the 大阪メトロ (Osaka Metro): the eight subway lines and the ニュートラム 南港ポートタウン線.
+// OMM (御堂筋線) was defined by the 東海道・山陽新幹線 block above and now links to its page, so 新大阪 joins the two.
+// The other Kansai lines here are used by the Osaka Metro pages (added only where missing, like the other blocks).
+window.LINES.OMM.page = "../osaka-midosuji-line/";
+for (const [k, v] of Object.entries({
+  OMTN: { kind: "ring", code: "T",  color: "#522886", ja: "大阪メトロ谷町線",       en: "Osaka Metro Tanimachi Line", page: "../osaka-tanimachi-line/" },
+  OMYB: { kind: "ring", code: "Y",  color: "#0078ba", ja: "大阪メトロ四つ橋線",     en: "Osaka Metro Yotsubashi Line", page: "../osaka-yotsubashi-line/" },
+  OMCH: { kind: "ring", code: "C",  color: "#019a66", ja: "大阪メトロ中央線",       en: "Osaka Metro Chūō Line", page: "../osaka-chuo-line/" },
+  OMSN: { kind: "ring", code: "S",  color: "#e44d93", ja: "大阪メトロ千日前線",     en: "Osaka Metro Sennichimae Line", page: "../osaka-sennichimae-line/" },
+  OMSK: { kind: "ring", code: "K",  color: "#814721", ja: "大阪メトロ堺筋線",       en: "Osaka Metro Sakaisuji Line", page: "../osaka-sakaisuji-line/" },
+  OMNG: { kind: "ring", code: "N",  color: "#a9cc51", ja: "大阪メトロ長堀鶴見緑地線", en: "Osaka Metro Nagahori Tsurumi-ryokuchi Line", page: "../osaka-nagahori-tsurumi-ryokuchi-line/" },
+  OMIM: { kind: "ring", code: "I",  color: "#ee7b1a", ja: "大阪メトロ今里筋線",     en: "Osaka Metro Imazatosuji Line", page: "../osaka-imazatosuji-line/" },
+  OMPT: { kind: "ring", code: "P",  color: "#00a3e0", ja: "ニュートラム 南港ポートタウン線", en: "New Tram Nankō Port Town Line", page: "../osaka-new-tram/" },
+  JWO:  { kind: "jr",   code: "O",  color: "#e8422e", ja: "大阪環状線",             en: "Osaka Loop Line" },
+  JWH:  { kind: "jr",   code: "H",  color: "#e4007f", ja: "JR東西線・学研都市線",   en: "JR Tōzai / Gakkentoshi Line" },
+  JWG:  { kind: "jr",   code: "G",  color: "#f9c000", ja: "JR宝塚線",               en: "JR Takarazuka Line" },
+  JWQ:  { kind: "jr",   code: "Q",  color: "#009944", ja: "大和路線",               en: "Yamatoji Line" },
+  JWR:  { kind: "jr",   code: "R",  color: "#f39800", ja: "阪和線",                 en: "Hanwa Line" },
+  HKU:  { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急線 (大阪梅田)",      en: "Hankyū Lines (Ōsaka-umeda)" },
+  HKS:  { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急千里線",             en: "Hankyū Senri Line" },
+  HSM:  { kind: "fill", code: "HS", color: "#0068b7", ja: "阪神本線",               en: "Hanshin Main Line" },
+  HNB:  { kind: "fill", code: "HS", color: "#0068b7", ja: "阪神なんば線",           en: "Hanshin Namba Line" },
+  KHN:  { kind: "fill", code: "KH", color: "#0f3d8f", ja: "京阪中之島線 (渡辺橋)",  en: "Keihan Nakanoshima Line (Watanabebashi)" },
+  NAN:  { kind: "fill", code: "NK", color: "#e9530e", ja: "南海線",                 en: "Nankai Line" },
+  NANK:  { kind: "fill", code: "NK", color: "#e9530e", ja: "南海高野線・泉北線",     en: "Nankai Kōya / Semboku Line" },
+  KIK:  { kind: "fill", code: "C",  color: "#7cc242", ja: "近鉄けいはんな線",       en: "Kintetsu Keihanna Line" },
+  KTQ:  { kind: "fill", code: "M",  color: "#d7003a", ja: "北大阪急行",             en: "Kita-Osaka Kyūkō" },
+  OSMO: { kind: "fill", code: "",   color: "#0081cc", ja: "大阪モノレール",         en: "Osaka Monorail" },
+  HNK:  { kind: "fill", code: "HN", color: "#00a040", ja: "阪堺電車",               en: "Hankai Tramway" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+// The Kyoto pages define KHL (京阪本線) and HKK (阪急京都線) in their own line.js; the Osaka pages use them too.
+for (const [k, v] of Object.entries({
+  KHL: { kind: "fill", code: "KH", color: "#0f3d8f", ja: "京阪本線",   en: "Keihan Main Line" },
+  HKK: { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急京都線", en: "Hankyū Kyōto Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+// Osaka stations joined underground (or one station) under different names, for opening another line's page there.
+window.STATION_GROUPS.push(
+  ["梅田", "東梅田", "西梅田", "大阪", "大阪梅田", "北新地"],
+  ["なんば", "難波", "大阪難波", "JR難波"],
+  ["四ツ橋", "心斎橋"],
+  ["動物園前", "新今宮"],
+  ["天王寺", "大阪阿部野橋"],
+  ["谷町九丁目", "大阪上本町"],
+  ["日本橋", "近鉄日本橋"],
+  ["南森町", "大阪天満宮"],
+  ["扇町", "天満"],
+  ["なかもず", "中百舌鳥"]
+);
+
+// Pages for the 札幌市営地下鉄 (Sapporo Municipal Subway): 南北線 SPN, 東西線 SPT and 東豊線 SPH (different lines from
+// the Tokyo / Sendai / Kyoto 南北線 and 東西線), with the 市電 and the JR Hokkaidō lines at 札幌 / 新札幌.
+// さっぽろ joins 南北線 / 東豊線 and JR 札幌, 大通 all three lines and the 市電 西4丁目. Added only where missing.
+for (const [k, v] of Object.entries({
+  SPN: { kind: "ring", code: "N", color: "#00a650", ja: "札幌市営地下鉄南北線", en: "Sapporo Subway Namboku Line", page: "../sapporo-namboku-line/" },
+  SPT: { kind: "ring", code: "T", color: "#f39800", ja: "札幌市営地下鉄東西線", en: "Sapporo Subway Tōzai Line", page: "../sapporo-tozai-line/" },
+  SPH: { kind: "ring", code: "H", color: "#0091d7", ja: "札幌市営地下鉄東豊線", en: "Sapporo Subway Tōhō Line", page: "../sapporo-toho-line/" },
+  SPS: { kind: "fill", code: "SC", color: "#3c9a3c", ja: "札幌市電",             en: "Sapporo Streetcar" },
+  CTL: { kind: "jr",   code: "H", color: "#a8a39d", ja: "千歳線",               en: "Chitose Line" },
+  GKT: { kind: "jr",   code: "G", color: "#a8a39d", ja: "学園都市線 (札沼線)",  en: "Gakuentoshi Line (Sasshō Line)" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+window.STATION_GROUPS.push(
+  ["さっぽろ", "札幌"],
+  ["新さっぽろ", "新札幌"],
+  ["大通", "西4丁目"],
+  ["すすきの", "豊水すすきの"],
+  ["西11丁目", "中央区役所前"]
+);
+
 // Pages for the JR九州 鹿児島本線: 門司港–博多–熊本–八代 (KGS, defined by the 東海道・山陽新幹線 block above, so the
 // 小倉 / 博多 / 九州新幹線 chips now link to it) and the southern section 川内–鹿児島 (KGSS; 八代–川内 is the
 // 肥薩おれんじ鉄道). The 九州新幹線 page's 川内 and 鹿児島中央 use KGSS.

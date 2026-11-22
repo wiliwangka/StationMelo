@@ -39,6 +39,11 @@ public/
   nagoya-higashiyama-line/ nagoya-meiko-line/ nagoya-tsurumai-line/ nagoya-sakura-dori-line/ nagoya-kamiiida-line/
                       <- same shape (名古屋市営地下鉄 東山線 H, 名港線 E, 鶴舞線 T, 桜通線 S, 上飯田線 K)
   nagoya-meijo-line/  <- same shape (名古屋市営地下鉄名城線 M01 金山 – M28 西高蔵, a loop with a geo map like yamanote-line)
+  osaka-*-line/, osaka-new-tram/ <- same shape (大阪メトロ: 御堂筋 M, 谷町 T, 四つ橋 Y, 中央 C, 千日前 S, 堺筋 K,
+                       長堀鶴見緑地 N, 今里筋 I, ニュートラム P; `n` is the real station number, e.g. M11 江坂)
+  sapporo-namboku-line/ sapporo-tozai-line/ sapporo-toho-line/
+                      <- same shape (札幌市営地下鉄 南北線 N01 麻生 – N16 真駒内, 東西線 T01 宮の沢 – T19 新さっぽろ,
+                       東豊線 H01 栄町 – H14 福住; not the Tokyo / Sendai / Kyoto 南北線・東西線)
   kagoshima-line/     <- same shape (JR九州 鹿児島本線 JA31 門司港 – JA00 博多 – JB28 荒尾 – 熊本 – 八代, 82 stations;
                          stations south of 荒尾 have no number: `n: null`)
   kagoshima-line-south/ <- same shape (鹿児島本線 southern section 川内 – 鹿児島中央 – 鹿児島, unnumbered)
