@@ -471,9 +471,10 @@
     box.style.minHeight = max + "px";
   }
   
-  // Station number as [prefix, digits]: `pre` replaces the line code, and `n: null` marks a station without a
+  // Station number as [prefix, digits]: `pre` replaces the line code (`pre: ""` keeps a bare number, like 札幌 01 on the
+  // 函館本線 page), and `n: null` marks a station without a
   // number (鹿児島本線 south of 荒尾), which shows "—" on the sign and nothing in the list.
-  function numOf(s) { return s.n == null ? ["", ""] : [s.pre || LINE.code, String(s.n).padStart(2, "0")]; }
+  function numOf(s) { return s.n == null ? ["", ""] : [s.pre ?? LINE.code, String(s.n).padStart(2, "0")]; }
 
   function renderSign(animate) {
     const s = S[cur];

@@ -14,7 +14,7 @@ window.MELODIES = {};
 // No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
 // Announcements: "train announcement/NN - <en>.mp3", NN = M number (金山 01 … 西高蔵 28).
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "金山",                  en: "Kanayama",              code: "", lat: 35.1430, lon: 136.9007, mel: null, tr: ["NMK", "CA", "CFC", "MEI"] },
+  { n: 1,  ann: false, ja: "金山",                  en: "Kanayama",              code: "", lat: 35.1430, lon: 136.9007, mel: null, tr: ["NMK", "CA", "CFC", "MNH"] },
   { n: 2,  ann: false, ja: "東別院",                en: "Higashi Betsuin",       code: "", lat: 35.1520, lon: 136.9010, mel: null, tr: [] },
   { n: 3,  ann: false, ja: "上前津",                en: "Kamimaezu",             code: "", lat: 35.1585, lon: 136.9055, mel: null, tr: ["NTM"] },
   { n: 4,  ann: false, ja: "矢場町",                en: "Yabacho",               code: "", lat: 35.1636, lon: 136.9083, mel: null, tr: [] },
@@ -38,7 +38,7 @@ window.STATIONS = [
   { n: 22, ann: false, ja: "瑞穂運動場東",          en: "Mizuho Undojo Higashi", code: "", lat: 35.1236, lon: 136.9492, mel: null, tr: [] },
   { n: 23, ann: false, ja: "新瑞橋",                en: "Aratamabashi",          code: "", lat: 35.1201, lon: 136.9348, mel: null, tr: ["NSD"] },
   { n: 24, ann: false, ja: "妙音通",                en: "Myoon-dori",            code: "", lat: 35.1214, lon: 136.9250, mel: null, tr: [] },
-  { n: 25, ann: false, ja: "堀田",                  en: "Horita",                code: "", lat: 35.1224, lon: 136.9147, mel: null, tr: [] },
+  { n: 25, ann: false, ja: "堀田",                  en: "Horita",                code: "", lat: 35.1224, lon: 136.9147, mel: null, tr: ["MNH"] },
   { n: 26, ann: false, ja: "熱田神宮伝馬町",        en: "Atsuta Jingu Temmacho", code: "", lat: 35.1222, lon: 136.9073, mel: null, tr: [] },
   { n: 27, ann: false, ja: "熱田神宮西",            en: "Atsuta Jingu Nishi",    code: "", lat: 35.1286, lon: 136.9032, mel: null, tr: [] },
   { n: 28, ann: false, ja: "西高蔵",                en: "Nishi-Takakura",        code: "", lat: 35.1349, lon: 136.9030, mel: null, tr: [] }

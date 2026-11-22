@@ -21,7 +21,7 @@ window.STATIONS = [
   { n: 4,  ann: false, ja: "二十四軒",       en: "Nijuyon-ken",     code: "", lat: 43.0717, lon: 141.3104, mel: null, tr: [] },
   { n: 5,  ann: false, ja: "西28丁目",     en: "Nishi-28-chome",  code: "", lat: 43.0614, lon: 141.3117, side: "l", mel: null, tr: [] },
   { n: 6,  ann: false, ja: "円山公園",       en: "Maruyama-koen",   code: "", lat: 43.0570, lon: 141.3190, mel: null, tr: [] },
-  { n: 7,  ann: false, ja: "西18丁目",     en: "Nishi-18-chome",  code: "", lat: 43.0576, lon: 141.3305, mel: null, tr: [] },
+  { n: 7,  ann: false, ja: "西18丁目",     en: "Nishi-18-chome",  code: "", lat: 43.0576, lon: 141.3305, mel: null, tr: ["SPS"] },
   { n: 8,  ann: false, ja: "西11丁目",     en: "Nishi-11-chome",  code: "", lat: 43.0583, lon: 141.3428, mel: null, tr: ["SPS"] },
   { n: 9,  ann: false, ja: "大通",           en: "Odori",           code: "", lat: 43.0600, lon: 141.3545, mel: null, tr: ["SPN", "SPH", "SPS"] },
   { n: 10, ann: false, ja: "バスセンター前", en: "Bus Center-mae",  code: "", lat: 43.0609, lon: 141.3631, mel: null, tr: [] },
