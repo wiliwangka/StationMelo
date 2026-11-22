@@ -744,3 +744,54 @@ window.STATION_GROUPS.push(
   ["嵐電天神川", "太秦天神川"],
   ["和歌山", "和歌山市"]
 );
+
+// Pages for the remaining Tokyo-area lines: JR 青梅線・五日市線 (OM, ITK), 八高線 (HC), 川越線 (KWG), 鶴見線 (JI), 相模線 (SG),
+// 日暮里・舎人ライナー (NT), 東急池上線 (IK) / 多摩川線 (TM) / 世田谷線 (TSG) / こどもの国線 (KD), 小田急江ノ島線 (OE) / 多摩線 (OT),
+// 京王相模原線 (KOS), 西武新宿線・拝島線 (SS, SSH) / 国分寺線 (SKO) / 多摩湖線 (ST) / 多摩川線 (SW), 東武スカイツリーライン + 亀戸線 +
+// 大師線 (TSK, TBS, TS, TDS) / アーバンパークライン (TD) / 越生線 (TJO), 京成千葉線・千原線 (KSCB, KSCH) / 金町線 (KSKM) / 松戸線 (KSMT),
+// 北総線・成田スカイアクセス線 (KSHS, KSSA), 京急空港線 / 大師線 / 逗子線 / 久里浜線 (KKA, KKD, KKZ, KKK), 多摩モノレール (TT),
+// 埼玉高速鉄道線 (SR), 東葉高速線 (TR), 金沢シーサイドライン (KSL) and ニューシャトル (NS). Keys that were only defined in some
+// pages' line.js are added here where missing, so every page gets the link.
+for (const [k, v] of Object.entries({
+  ITK:  { kind: "jr", code: "JC", color: "#f15a22", ja: "五日市線", en: "Itsukaichi Line" },
+  TDS:  { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武大師線", en: "Tōbu Daishi Line" },
+  TBS:  { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武スカイツリーライン", en: "Tōbu Skytree Line" },
+  SSH:  { kind: "fill", code: "SS", color: "#00a6bf", ja: "西武拝島線", en: "Seibu Haijima Line" },
+  SSE:  { kind: "fill", code: "SK", color: "#2c78bf", ja: "西武西武園線", en: "Seibu Seibuen Line" },
+  SYG:  { kind: "fill", code: "SY", color: "#2c78bf", ja: "西武山口線 (レオライナー)", en: "Seibu Yamaguchi Line (Leo Liner)" },
+  KSCH: { kind: "fill", code: "KS", color: "#005aaa", ja: "京成千原線", en: "Keisei Chihara Line" },
+  KKA:  { kind: "fill", code: "KK", color: "#00a3d9", ja: "京急空港線", en: "Keikyū Airport Line" },
+  KKD:  { kind: "fill", code: "KK", color: "#00a3d9", ja: "京急大師線", en: "Keikyū Daishi Line" },
+  KKZ:  { kind: "fill", code: "KK", color: "#00a3d9", ja: "京急逗子線", en: "Keikyū Zushi Line" },
+  KKK:  { kind: "fill", code: "KK", color: "#00a3d9", ja: "京急久里浜線", en: "Keikyū Kurihama Line" },
+  KSOS: { kind: "fill", code: "KS", color: "#005aaa", ja: "京成押上線", en: "Keisei Oshiage Line" },
+  YM:   { kind: "fill", code: "", color: "#e5007f", ja: "山万ユーカリが丘線", en: "Yamaman Yūkarigaoka Line" },
+  SBY:  { kind: "fill", code: "SR", color: "#2ca9e1", ja: "芝山鉄道", en: "Shibayama Railway" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+for (const [k, page] of Object.entries({
+  OM: "ome-line", ITK: "ome-line", HC: "hachiko-line", KWG: "kawagoe-line", JI: "tsurumi-line", SG: "sagami-line",
+  NT: "nippori-toneri-liner", IK: "ikegami-line", TM: "tokyu-tamagawa-line", TSG: "setagaya-line",
+  KD: "kodomonokuni-line", OE: "odakyu-enoshima-line", OT: "odakyu-tama-line", KOS: "keio-sagamihara-line",
+  SS: "seibu-shinjuku-line", SSH: "seibu-shinjuku-line", SKO: "seibu-kokubunji-line", ST: "seibu-tamako-line",
+  SW: "seibu-tamagawa-line", TSK: "tobu-skytree-line", TBS: "tobu-skytree-line", TS: "tobu-skytree-line",
+  TDS: "tobu-skytree-line", TD: "tobu-urban-park-line", TJO: "tobu-ogose-line", KSCB: "keisei-chiba-line",
+  KSCH: "keisei-chiba-line", KSKM: "keisei-kanamachi-line", KSMT: "keisei-matsudo-line", KSHS: "hokuso-line",
+  KSSA: "hokuso-line", KKA: "keikyu-airport-line", KKD: "keikyu-daishi-line", KKZ: "keikyu-zushi-line",
+  KKK: "keikyu-kurihama-line", TT: "tama-monorail", SR: "saitama-railway", TR: "toyo-rapid-line",
+  KSL: "kanazawa-seaside-line", NS: "new-shuttle"
+})) window.LINES[k].page = `../${page}/`;
+// Stations joined to these lines under another name (official transfers, mostly a short walk).
+window.STATION_GROUPS.find((g) => g.includes("新宿")).push("西武新宿");
+window.STATION_GROUPS.find((g) => g.includes("津田沼")).push("新津田沼");
+window.STATION_GROUPS.push(
+  ["立川", "立川北", "立川南"],
+  ["多摩センター", "京王多摩センター", "小田急多摩センター"],
+  ["京王永山", "小田急永山"],
+  ["羽田空港第1・第2ターミナル", "羽田空港第1ターミナル", "羽田空港第2ターミナル"],
+  ["逗子", "逗子・葉山"],
+  ["久里浜", "京急久里浜"],
+  ["千葉", "京成千葉"],
+  ["曳舟", "京成曳舟"],
+  ["片瀬江ノ島", "江ノ島", "湘南江の島"],
+  ["赤羽", "赤羽岩淵"]
+);

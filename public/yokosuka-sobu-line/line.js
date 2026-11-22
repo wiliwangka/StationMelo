@@ -21,12 +21,12 @@ window.MELODIES = {
 // Announcements: William's recording runs Chiba → Ofuna, "NN - X" is the announcement arriving at X, so NN = 29 - JO number.
 // 久里浜–北鎌倉 and 千葉 have none (ann: false).
 window.STATIONS = [
-  { n: 1,  ja: "久里浜",     en: "Kurihama",        code: "",    lat: 35.2316, lon: 139.7020, side: "t", mel: "gotadelvient", ann: false, tr: ["KK"] },
+  { n: 1,  ja: "久里浜",     en: "Kurihama",        code: "",    lat: 35.2316, lon: 139.7020, side: "t", mel: "gotadelvient", ann: false, tr: ["KKK"] },
   { n: 2,  ja: "衣笠",       en: "Kinugasa",        code: "",    lat: 35.2617, lon: 139.6795, side: "t", mel: "gotadelvient", ann: false, tr: [] },
   { n: 3,  ja: "横須賀",     en: "Yokosuka",        code: "",    lat: 35.2838, lon: 139.6624, side: "t", mel: "gotadelvient", ann: false, tr: [] },
   { n: 4,  ja: "田浦",       en: "Taura",           code: "",    lat: 35.3075, lon: 139.6284, side: "t", mel: "watercrown", ann: false, tr: [] },
   { n: 5,  ja: "東逗子",     en: "Higashi-Zushi",   code: "",    lat: 35.3027, lon: 139.6012, side: "t", mel: "gotadelvient", ann: false, tr: [] },
-  { n: 6,  ja: "逗子",       en: "Zushi",           code: "",    lat: 35.2967, lon: 139.5784, side: "t", mel: "gotadelvient", ann: false, tr: [] },
+  { n: 6,  ja: "逗子",       en: "Zushi",           code: "",    lat: 35.2967, lon: 139.5784, side: "t", mel: "gotadelvient", ann: false, tr: ["KKZ"] },
   { n: 7,  ja: "鎌倉",       en: "Kamakura",        code: "",    lat: 35.3190, lon: 139.5505, side: "t", mel: "kiginomezame", ann: false, tr: ["EN"] },
   { n: 8,  ja: "北鎌倉",     en: "Kita-Kamakura",   code: "",    lat: 35.3371, lon: 139.5462, side: "t", mel: "gotadelvient", ann: false, tr: [] },
   { n: 9,  ja: "大船",       en: "Ofuna",           code: "OFN", lat: 35.3540, lon: 139.5310, mel: "gotadelvientkyu", tr: ["JT", "JK", "JS", "SMR"] },
