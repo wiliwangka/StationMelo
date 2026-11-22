@@ -19,6 +19,7 @@ public/
   tohoku-hokkaido-shinkansen/ <- same shape (東京–新青森–新函館北斗, one through page)
   joetsu-shinkansen/  <- same shape (上越新幹線, Tokyo–Niigata + ガーラ湯沢 branch, uses station `from`)
   akita-shinkansen/   <- same shape (秋田新幹線 こまち, Tokyo–Akita)
+  hokuriku-shinkansen/ <- same shape (Tokyo–Tsuruga, Takasaki uses `back` for its 上り melody)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
