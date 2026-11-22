@@ -362,6 +362,12 @@ window.LINES.SKK.page = "../kyushu-shinkansen/";
 window.LINES.KMK.page = "../kyoto-karasuma-line/";
 window.LINES.KTZ = window.LINES.KTZ || { kind: "ring", code: "T", color: "#ee5a24", ja: "京都市営地下鉄東西線", en: "Kyoto Subway Tōzai Line", page: "../kyoto-tozai-line/" };
 
+// Pages for the 横浜市営地下鉄: ブルーライン (YB, defined by the 東海道線 block above) and グリーンライン (YG, first
+// defined by the 東横線 page; defined here too so every page's chip links). センター南 / センター北 join them.
+window.LINES.YB.page = "../yokohama-blue-line/";
+window.LINES.YG = window.LINES.YG || { kind: "ring", code: "G", color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" };
+window.LINES.YG.page = "../yokohama-green-line/";
+
 // Pages for the 福岡市地下鉄: 空港線 (FKK) and 七隈線 (FKN), both defined by the 東海道・山陽新幹線 block above, and
 // 箱崎線 (FKH). 中洲川端 joins 空港線 and 箱崎線, 博多 joins 空港線, 七隈線 and the 山陽 / 九州新幹線 pages, and
 // 空港線 天神 ↔ 七隈線 天神南 is an official walking transfer under a different name.
