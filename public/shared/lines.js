@@ -362,6 +362,37 @@ window.LINES.SKK.page = "../kyushu-shinkansen/";
 window.LINES.KMK.page = "../kyoto-karasuma-line/";
 window.LINES.KTZ = window.LINES.KTZ || { kind: "ring", code: "T", color: "#ee5a24", ja: "京都市営地下鉄東西線", en: "Kyoto Subway Tōzai Line", page: "../kyoto-tozai-line/" };
 
+// Pages for the 神戸市営地下鉄: 北神線 + 西神・山手線 (one through page, KBS: defined by the 東海道・山陽新幹線 block
+// above, whose 新神戸 chip now links to it) and 海岸線 (KBK). 三宮 / 三宮・花時計前 and 新長田 join them.
+window.LINES.KBS.page = "../kobe-seishin-yamate-line/";
+window.LINES.KBK = window.LINES.KBK || { kind: "ring", code: "K", color: "#1e78c8", ja: "神戸市営地下鉄海岸線", en: "Kobe Subway Kaigan Line", page: "../kobe-kaigan-line/" };
+window.STATION_GROUPS.push(
+  ["三宮", "三宮・花時計前", "三ノ宮", "神戸三宮"],
+  ["湊川公園", "湊川"],
+  ["長田", "高速長田"],
+  ["旧居留地・大丸前", "元町"],
+  ["ハーバーランド", "神戸", "高速神戸"]
+);
+
+// Pages for the 横浜市営地下鉄: ブルーライン (YB, defined by the 東海道線 block above) and グリーンライン (YG, first
+// defined by the 東横線 page; defined here too so every page's chip links). センター南 / センター北 join them.
+window.LINES.YB.page = "../yokohama-blue-line/";
+window.LINES.YG = window.LINES.YG || { kind: "ring", code: "G", color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" };
+window.LINES.YG.page = "../yokohama-green-line/";
+
+// Pages for the 仙台市地下鉄: 南北線 (SDN) and 東西線 (SDT), both defined by the 東北・北海道新幹線 block above
+// (different lines from the 東京メトロ南北線 "N" / 東西線 "T"). 仙台 joins them and links to the 東北新幹線 page.
+window.LINES.SDN.page = "../sendai-namboku-line/";
+window.LINES.SDT.page = "../sendai-tozai-line/";
+
+// Pages for the 福岡市地下鉄: 空港線 (FKK) and 七隈線 (FKN), both defined by the 東海道・山陽新幹線 block above, and
+// 箱崎線 (FKH). 中洲川端 joins 空港線 and 箱崎線, 博多 joins 空港線, 七隈線 and the 山陽 / 九州新幹線 pages, and
+// 空港線 天神 ↔ 七隈線 天神南 is an official walking transfer under a different name.
+window.LINES.FKK.page = "../fukuoka-kuko-line/";
+window.LINES.FKN.page = "../fukuoka-nanakuma-line/";
+window.LINES.FKH = window.LINES.FKH || { kind: "ring", code: "H", color: "#1d63b8", ja: "福岡市地下鉄箱崎線", en: "Fukuoka Subway Hakozaki Line", page: "../fukuoka-hakozaki-line/" };
+window.STATION_GROUPS.push(["天神", "天神南"]);
+
 // Pages for the 名古屋市営地下鉄 (six lines). NHG 東山線 and NSD 桜通線 were defined by the 東海道・山陽新幹線 block
 // above; NMJ 名城線 (loop), NMK 名港線, NTM 鶴舞線 and NKI 上飯田線 are new, with the private lines they meet.
 // The 名古屋 stations of 東山線 / 桜通線 link to the Shinkansen page and back. Added only where missing.
