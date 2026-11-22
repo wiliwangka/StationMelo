@@ -441,7 +441,7 @@
     const s = S[cur];
     $("code").textContent = s.code;
     $("num").textContent = String(s.n).padStart(2, "0");
-    if (BR) $("num").previousElementSibling.textContent = s.pre || LINE.code; // e.g. "Mb" on 丸ノ内線's branch
+    $("num").previousElementSibling.textContent = s.pre || LINE.code; // e.g. "Mb" on 丸ノ内線's branch, "MM" past 横浜 on 東横線
     const ja = $("ja");
     ja.style.setProperty("--n", Math.max(2, [...s.ja].length));
     ja.innerHTML = spans(s.ja);
