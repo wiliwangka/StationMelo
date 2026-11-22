@@ -23,7 +23,7 @@ window.MELODIES = {
 // whether they still play is unconfirmed. Audio is William's to supply (see the PR's checklist).
 // Announcements: "train announcement/NN - <en>.mp3", numbered 下り (NN = arriving at that station; 東京 = departure).
 window.STATIONS = [
-  { n: 1,  ja: "東京",           en: "Tokyo",              code: "TYO", lat: 35.6812, lon: 139.7671, side: "b", mel: "hs-jrebell", tr: ["SKT", "SKH", "SKJ", "SKY", "SKA", "JY", "JK", "JC", "JT", "JO", "JE", "JU", "M"] },
+  { n: 1,  ja: "東京",           en: "Tokyo",              code: "TYO", lat: 35.6812, lon: 139.7671, side: "b", mel: "hs-jrebell", tr: ["SKT", "SKH", "SKJ", "SKY", "SKA", "JY", "JK", "JC", "JT", "JO", "JE", "JU", "M", "JJ"] },
   { n: 2,  ja: "上野",           en: "Ueno",               code: "UEN", lat: 35.7138, lon: 139.7773, mel: "hs-jrebell", tr: ["SKH", "SKJ", "SKY", "SKA", "JY", "JK", "JU", "JJ", "G", "H", "KS"] },
   { n: 3,  ja: "大宮",           en: "Omiya",              code: "OMY", lat: 35.9064, lon: 139.6237, mel: "hs-jrebell", tr: ["SKH", "SKJ", "SKY", "SKA", "JK", "JU", "JA", "JS", "TD", "NS"] },
   { n: 4,  ja: "熊谷",           en: "Kumagaya",           code: "",    lat: 36.1393, lon: 139.3900, mel: "hs-jrebell", tr: ["SKJ", "JU", "CHC"] },

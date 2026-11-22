@@ -29,9 +29,9 @@ window.MELODIES = {
 {
 const B = "jrcbell", H = "hikarichime", G = { mel: "ginga999a", back: "ginga999sabi" };
 window.STATIONS = [
-  { n: 1,  ja: "東京",     en: "Tokyo",           code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: B, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JT", "M"] },
-  { n: 2,  ja: "品川",     en: "Shinagawa",       code: "SGW", lat: 35.6285, lon: 139.7387, mel: B, tr: ["JY", "JK", "JT", "JO", "KK"] },
-  { n: 3,  ja: "新横浜",   en: "Shin-Yokohama",   code: "SYH", lat: 35.5075, lon: 139.6176, mel: B, tr: ["JH", "YB", "SO"] },
+  { n: 1,  ja: "東京",     en: "Tokyo",           code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: B, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JT", "M", "JU", "JJ"] },
+  { n: 2,  ja: "品川",     en: "Shinagawa",       code: "SGW", lat: 35.6285, lon: 139.7387, mel: B, tr: ["JY", "JK", "JT", "JO", "KK", "JJ"] },
+  { n: 3,  ja: "新横浜",   en: "Shin-Yokohama",   code: "SYH", lat: 35.5075, lon: 139.6176, mel: B, tr: ["JH", "YB", "SO", "TSH"] },
   { n: 4,  ja: "小田原",   en: "Odawara",         code: "ODW", lat: 35.2564, lon: 139.1551, mel: B, tr: ["JT", "OH", "HT", "ID"] },
   { n: 5,  ja: "熱海",     en: "Atami",           code: "ATM", lat: 35.1037, lon: 139.0778, side: "l", mel: B, tr: ["JT", "IT", "CA"] },
   { n: 6,  ja: "三島",     en: "Mishima",         code: "MSM", lat: 35.1263, lon: 138.9110, mel: B, tr: ["CA", "IZ"] },

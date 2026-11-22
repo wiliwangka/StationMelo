@@ -20,7 +20,7 @@ window.MELODIES = {
 // 木古内, 新函館北斗) have no melody yet: we couldn't confirm what plays there.
 // Announcements: "train announcement/NN - <en>.mp3", numbered 下り (01 = the opening announcement leaving Tokyo).
 window.STATIONS = [
-  { n: 1,  ja: "東京",         en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "skbell",  tr: ["SKT", "SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JC", "JT", "JO"] },
+  { n: 1,  ja: "東京",         en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "skbell",  tr: ["SKT", "SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JC", "JT", "JO", "JU", "JJ"] },
   { n: 2,  ja: "上野",         en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "skbell",            tr: ["SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JU", "JJ", "G", "H"] },
   { n: 3,  ja: "大宮",         en: "Omiya",            code: "OMY", lat: 35.9063, lon: 139.6238, mel: "skbell",            tr: ["SKY", "SKA", "SKJ", "SKR", "JK", "JU", "JA", "JS", "TD", "NS"] },
   { n: 4,  ja: "小山",         en: "Oyama",            code: "OYM", lat: 36.3132, lon: 139.8063, mel: "skbell",            tr: ["JU", "MTL", "RML"] },
