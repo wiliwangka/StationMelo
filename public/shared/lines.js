@@ -106,6 +106,44 @@ for (const [k, v] of Object.entries({
   KSL: { kind: "fill", code: "SL", color: "#00a4c9", ja: "金沢シーサイドライン", en: "Kanazawa Seaside Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
+// Lines added for the 東北・北海道新幹線 page. The six Shinkansen pages share these SK* keys (agreed between them);
+// added only where missing, so each page's block can define the same ones.
+for (const [k, v] of Object.entries({
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../yamagata-shinkansen/" },
+  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../akita-shinkansen/" },
+  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../joetsu-shinkansen/" },
+  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../hokuriku-shinkansen/" },
+  MTL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "水戸線",             en: "Mito Line" },
+  RML: { kind: "jr",   code: "",   color: "#a8a39d", ja: "両毛線",             en: "Ryōmō Line" },
+  NKL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "日光線",             en: "Nikkō Line" },
+  ULR: { kind: "fill", code: "",   color: "#ffd400", ja: "宇都宮ライトレール", en: "Utsunomiya Light Rail" },
+  THL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "東北本線",           en: "Tōhoku Main Line" },
+  BWL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "磐越西線",           en: "Ban'etsu West Line" },
+  BEL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "磐越東線",           en: "Ban'etsu East Line" },
+  SUL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "水郡線",             en: "Suigun Line" },
+  OUL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "奥羽本線",           en: "Ōu Main Line" },
+  AB:  { kind: "fill", code: "AB", color: "#00a0e9", ja: "阿武隈急行",         en: "Abukuma Express" },
+  FKE: { kind: "fill", code: "",   color: "#e60012", ja: "福島交通飯坂線",     en: "Fukushima Kōtsū Iizaka Line" },
+  SSL: { kind: "jr",   code: "",   color: "#00a0e9", ja: "仙石線",             en: "Senseki Line" },
+  SZL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "仙山線",             en: "Senzan Line" },
+  SAA: { kind: "fill", code: "",   color: "#0068b7", ja: "仙台空港アクセス線", en: "Sendai Airport Line" },
+  SDN: { kind: "ring", code: "N",  color: "#009944", ja: "仙台市地下鉄南北線", en: "Sendai Subway Namboku Line" },
+  SDT: { kind: "ring", code: "T",  color: "#00a0e9", ja: "仙台市地下鉄東西線", en: "Sendai Subway Tōzai Line" },
+  RTL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "陸羽東線",           en: "Rikuu East Line" },
+  OFL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "大船渡線",           en: "Ōfunato Line" },
+  KTL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "北上線",             en: "Kitakami Line" },
+  KML: { kind: "jr",   code: "",   color: "#a8a39d", ja: "釜石線",             en: "Kamaishi Line" },
+  YDL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "山田線",             en: "Yamada Line" },
+  IGR: { kind: "fill", code: "",   color: "#3fb0e0", ja: "IGRいわて銀河鉄道",  en: "IGR Iwate Galaxy Railway" },
+  HNL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "八戸線",             en: "Hachinohe Line" },
+  AOI: { kind: "fill", code: "",   color: "#0075c2", ja: "青い森鉄道",         en: "Aoimori Railway" },
+  TGL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "津軽線 (津軽二股)",  en: "Tsugaru Line (Tsugaru-Futamata)" },
+  DIR: { kind: "fill", code: "",   color: "#00a7a7", ja: "道南いさりび鉄道",   en: "South Hokkaidō Railway" },
+  HKL: { kind: "jr",   code: "H",  color: "#a8a39d", ja: "函館本線",           en: "Hakodate Main Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+
 // ── Opening another line's page at the same station ──
 // A transfer link carries the station's name and position (…/chuo-line/#at=東京&lat=…&lon=…), and the
 // page it opens looks the station up with findStation(): same name first (ignoring 〈…〉 / （…） notes and

@@ -16,6 +16,7 @@ public/
   oedo-line/          <- same shape (E, Hikarigaoka–Tochōmae + loop, uses LINE.loopTo)
   fukutoshin-line/    <- same shape (F, Wakōshi–Shibuya)
   marunouchi-line/    <- same shape (M, Ogikubo–Ikebukuro + Hōnanchō branch, uses station `from`)
+  tohoku-hokkaido-shinkansen/ <- same shape (東京–新青森–新函館北斗, one through page)
   joetsu-shinkansen/  <- same shape (上越新幹線, Tokyo–Niigata + ガーラ湯沢 branch, uses station `from`)
   akita-shinkansen/   <- same shape (秋田新幹線 こまち, Tokyo–Akita)
   sitemap.xml, robots.txt, _headers, _redirects
