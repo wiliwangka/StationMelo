@@ -1,3 +1,21 @@
 # Old links from the first layout
 /trainexplorer/* /:splat 301
 /trainexplorer /  301
+
+# The eight Shinkansen pages became one: /shinkansen/?line=<slug> (a #at=… station hash is kept by the browser)
+/tokaido-sanyo-shinkansen/* /shinkansen/?line=tokaido-sanyo 301
+/tokaido-sanyo-shinkansen /shinkansen/?line=tokaido-sanyo 301
+/tohoku-hokkaido-shinkansen/* /shinkansen/?line=tohoku-hokkaido 301
+/tohoku-hokkaido-shinkansen /shinkansen/?line=tohoku-hokkaido 301
+/joetsu-shinkansen/* /shinkansen/?line=joetsu 301
+/joetsu-shinkansen /shinkansen/?line=joetsu 301
+/hokuriku-shinkansen/* /shinkansen/?line=hokuriku 301
+/hokuriku-shinkansen /shinkansen/?line=hokuriku 301
+/yamagata-shinkansen/* /shinkansen/?line=yamagata 301
+/yamagata-shinkansen /shinkansen/?line=yamagata 301
+/akita-shinkansen/* /shinkansen/?line=akita 301
+/akita-shinkansen /shinkansen/?line=akita 301
+/kyushu-shinkansen/* /shinkansen/?line=kyushu 301
+/kyushu-shinkansen /shinkansen/?line=kyushu 301
+/nishi-kyushu-shinkansen/* /shinkansen/?line=nishi-kyushu 301
+/nishi-kyushu-shinkansen /shinkansen/?line=nishi-kyushu 301

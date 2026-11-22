@@ -16,11 +16,10 @@ public/
   oedo-line/          <- same shape (E, Hikarigaoka–Tochōmae + loop, uses LINE.loopTo)
   fukutoshin-line/    <- same shape (F, Wakōshi–Shibuya)
   marunouchi-line/    <- same shape (M, Ogikubo–Ikebukuro + Hōnanchō branch, uses station `from`)
-  tokaido-sanyo-shinkansen/ <- same shape (Tokyo–Hakata through page, uses station `back` for 上り melodies)
-  tohoku-hokkaido-shinkansen/ <- same shape (東京–新青森–新函館北斗, one through page)
-  joetsu-shinkansen/  <- same shape (上越新幹線, Tokyo–Niigata + ガーラ湯沢 branch, uses station `from`)
-  akita-shinkansen/   <- same shape (秋田新幹線 こまち, Tokyo–Akita)
-  hokuriku-shinkansen/ <- same shape (Tokyo–Tsuruga, Takasaki uses `back` for its 上り melody)
+  shinkansen/         <- ONE page for all 8 Shinkansen lines: ?line=<slug> picks the line (tokaido-sanyo, tohoku-hokkaido,
+                         joetsu, hokuriku, yamagata, akita, kyushu, nishi-kyushu). lines/<slug>.js = that line's line.js;
+                         data.js = names, colours and station coordinates for the network map / line picker (sk.js, sk.css).
+                         The old /<slug>-shinkansen/ URLs 301 to it (_redirects); transfer chips link ../shinkansen/?line=<slug>.
   toyoko-line/        <- same shape (東急東横線 渋谷–横浜 + みなとみらい線 to 元町・中華街, MM stations use `pre`)
   keikyu-line/        <- same shape (京急本線 泉岳寺–浦賀, gaps in the KK numbers are the 空港線 / 大師線 / 逗子線)
   enoden/             <- same shape (江ノ電 EN01 藤沢 – EN15 鎌倉)
