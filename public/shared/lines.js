@@ -597,6 +597,48 @@ window.LINES.KGS.page = "../kagoshima-line/";
 window.LINES.KGSS = window.LINES.KGSS || { kind: "jr", code: "", color: "#e60012", ja: "鹿児島本線 (川内–鹿児島)", en: "Kagoshima Main Line (Sendai–Kagoshima)" };
 window.LINES.KGSS.page = "../kagoshima-line-south/";
 
+// Pages for more Tokyo-area lines: JR 常磐線 (JJ 快速 + JL 各駅停車, one page 上野–取手), 宇都宮線・高崎線 (JU), 武蔵野線 (JM),
+// 南武線 (JN), 横浜線 (JH), 相鉄線 (SO 本線 + SOI いずみ野線 + 新横浜線), つくばエクスプレス (TX), ゆりかもめ (U), りんかい線 (R),
+// 東京モノレール (MO), 都電荒川線 (SA), 京王井の頭線 (IN), 東急目黒線 + 新横浜線 (MG, TSH) and 東急大井町線 (OMT).
+// Most keys were defined above without a page; the ones that were only in some pages' line.js are added here where missing.
+for (const [k, v] of Object.entries({
+  JL:   { kind: "jr",   code: "JL", color: "#868f98", ja: "常磐線各駅停車",         en: "Jōban Line (Local)" },
+  TSK:  { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武スカイツリーライン", en: "Tōbu Skytree Line" },
+  TN:   { kind: "fill", code: "TN", color: "#0f6cc3", ja: "東武日光線",             en: "Tōbu Nikkō Line" },
+  SR:   { kind: "fill", code: "SR", color: "#0b6cb4", ja: "埼玉高速鉄道線",         en: "Saitama Rapid Railway" },
+  KSKM: { kind: "fill", code: "KS", color: "#005aaa", ja: "京成金町線",             en: "Keisei Kanamachi Line" },
+  KSMT: { kind: "fill", code: "KS", color: "#ee86a7", ja: "京成松戸線",             en: "Keisei Matsudo Line" },
+  KSHS: { kind: "fill", code: "HS", color: "#00a5df", ja: "北総線",                 en: "Hokusō Line" },
+  KSSA: { kind: "fill", code: "KS", color: "#ff8800", ja: "成田スカイアクセス線",   en: "Narita Sky Access Line" },
+  JNR:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "成田線",                 en: "Narita Line" },
+  KTD:  { kind: "fill", code: "",   color: "#0068b7", ja: "関東鉄道常総線",         en: "Kantō Railway Jōsō Line" },
+  RT:   { kind: "fill", code: "",   color: "#f39800", ja: "流鉄流山線",             en: "Ryūtetsu Nagareyama Line" },
+  TSH:  { kind: "fill", code: "SH", color: "#00a0e9", ja: "東急新横浜線",           en: "Tōkyū Shin-Yokohama Line" },
+  SOI:  { kind: "fill", code: "SO", color: "#0a3d8f", ja: "相鉄いずみ野線",         en: "Sōtetsu Izumino Line" },
+  YG:   { kind: "ring", code: "G",  color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+for (const [k, page] of Object.entries({
+  JJ: "joban-line", JL: "joban-line", JU: "utsunomiya-takasaki-line", JM: "musashino-line", JN: "nambu-line",
+  JH: "yokohama-line", SO: "sotetsu-line", SOI: "sotetsu-line", TX: "tsukuba-express", U: "yurikamome", R: "rinkai-line",
+  MO: "tokyo-monorail", SA: "toden-arakawa-line", IN: "inokashira-line", MG: "meguro-line", TSH: "meguro-line", OMT: "oimachi-line"
+})) window.LINES[k].page = `../${page}/`;
+// Stations joined to these lines under another name (official transfers, mostly a short walk).
+window.STATION_GROUPS.find((g) => g.includes("浜松町")).push("モノレール浜松町");
+window.STATION_GROUPS.push(
+  ["溝の口", "武蔵溝ノ口"],
+  ["稲田堤", "京王稲田堤"],
+  ["南越谷", "新越谷"],
+  ["新八柱", "八柱"],
+  ["綱島", "新綱島"],
+  ["三ノ輪", "三ノ輪橋"],
+  ["町屋", "町屋駅前"],
+  ["王子", "王子駅前"],
+  ["西巣鴨", "新庚申塚"],
+  ["大塚", "大塚駅前"],
+  ["東池袋", "東池袋四丁目"],
+  ["雑司が谷", "都電雑司ケ谷"]
+);
+
 // Pages for regional lines outside Tokyo / Kansai: 名鉄名古屋本線 (MNH), 近鉄名古屋線 (KNG), JR東海 中央本線 名古屋–中津川
 // (CFC, defined by the 東海道・山陽新幹線 block), JR北海道 函館本線 小樽–旭川 (HKDL; HKL stays the whole line, used at
 // 新函館北斗), JR西日本 山陽本線 岡山–広島 (SYW; SYO stays the rest of the line), 広島電鉄 2号線 (HDN), 札幌市電 (SPS, a

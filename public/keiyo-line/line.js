@@ -23,7 +23,7 @@ window.MELODIES = {
 // defaults to it and Verde Rayo is its 別メロ.
 // The announcement file is "train announcement/NN - <en>.mp3" (Tokyo → Soga local).
 window.STATIONS = [
-  { n: 1,  ja: "東京",         en: "Tokyo",             code: "TYO", lat: 35.6788, lon: 139.7660, mel: "ikst00401", old: "verderayo", tr: ["SK", "JY", "JK", "JC", "JT", "JO", "JU", "M"] },
+  { n: 1,  ja: "東京",         en: "Tokyo",             code: "TYO", lat: 35.6788, lon: 139.7660, mel: "ikst00401", old: "verderayo", tr: ["SK", "JY", "JK", "JC", "JT", "JO", "JU", "M", "JJ"] },
   { n: 2,  ja: "八丁堀",       en: "Hatchobori",        code: "",    lat: 35.6749, lon: 139.7776, mel: "ikst00102", old: "verderayo", tr: ["H"] },
   { n: 3,  ja: "越中島",       en: "Etchujima",         code: "",    lat: 35.6680, lon: 139.7926, mel: "ikst00102", old: "verderayo", tr: [] },
   { n: 4,  ja: "潮見",         en: "Shiomi",            code: "",    lat: 35.6589, lon: 139.8172, mel: "ikst00102", old: "beautifulhill", tr: [] },

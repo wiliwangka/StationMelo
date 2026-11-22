@@ -40,7 +40,7 @@ window.STATIONS = [
   { n: 11, ann: false, ja: "武蔵小杉",   en: "Musashi-kosugi",   code: "",    lat: 35.5763, lon: 139.6596, mel: null, tr: ["MG", "JN", "JO", "JS"] },
   { n: 12, ann: false, ja: "元住吉",     en: "Motosumiyoshi",    code: "",    lat: 35.5643, lon: 139.6537, mel: null, tr: ["MG"] },
   { n: 13, ann: false, ja: "日吉",       en: "Hiyoshi",          code: "",    lat: 35.5535, lon: 139.6466, mel: null, tr: ["MG", "TSH", "YG"] },
-  { n: 14, ann: false, ja: "綱島",       en: "Tsunashima",       code: "",    lat: 35.5370, lon: 139.6346, mel: null, tr: [] },
+  { n: 14, ann: false, ja: "綱島",       en: "Tsunashima",       code: "",    lat: 35.5370, lon: 139.6346, mel: null, tr: ["TSH"] },
   { n: 15, ann: false, ja: "大倉山",     en: "Okurayama",        code: "",    lat: 35.5226, lon: 139.6295, mel: null, tr: [] },
   { n: 16, ann: false, ja: "菊名",       en: "Kikuna",           code: "",    lat: 35.5096, lon: 139.6306, mel: null, tr: ["JH"] },
   { n: 17, ann: false, ja: "妙蓮寺",     en: "Myorenji",         code: "",    lat: 35.4979, lon: 139.6343, mel: null, tr: [] },
