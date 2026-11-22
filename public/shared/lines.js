@@ -517,3 +517,10 @@ window.STATION_GROUPS.push(
   ["すすきの", "豊水すすきの"],
   ["西11丁目", "中央区役所前"]
 );
+
+// Pages for the JR九州 鹿児島本線: 門司港–博多–熊本–八代 (KGS, defined by the 東海道・山陽新幹線 block above, so the
+// 小倉 / 博多 / 九州新幹線 chips now link to it) and the southern section 川内–鹿児島 (KGSS; 八代–川内 is the
+// 肥薩おれんじ鉄道). The 九州新幹線 page's 川内 and 鹿児島中央 use KGSS.
+window.LINES.KGS.page = "../kagoshima-line/";
+window.LINES.KGSS = window.LINES.KGSS || { kind: "jr", code: "", color: "#e60012", ja: "鹿児島本線 (川内–鹿児島)", en: "Kagoshima Main Line (Sendai–Kagoshima)" };
+window.LINES.KGSS.page = "../kagoshima-line-south/";
