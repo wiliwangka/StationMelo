@@ -361,3 +361,11 @@ window.LINES.SKK.page = "../kyushu-shinkansen/";
 // different line from the 東京メトロ東西線 "T"). 烏丸御池 joins them; the 烏丸線 京都 station links to the Shinkansen page.
 window.LINES.KMK.page = "../kyoto-karasuma-line/";
 window.LINES.KTZ = window.LINES.KTZ || { kind: "ring", code: "T", color: "#ee5a24", ja: "京都市営地下鉄東西線", en: "Kyoto Subway Tōzai Line", page: "../kyoto-tozai-line/" };
+
+// Pages for the 福岡市地下鉄: 空港線 (FKK) and 七隈線 (FKN), both defined by the 東海道・山陽新幹線 block above, and
+// 箱崎線 (FKH). 中洲川端 joins 空港線 and 箱崎線, 博多 joins 空港線, 七隈線 and the 山陽 / 九州新幹線 pages, and
+// 空港線 天神 ↔ 七隈線 天神南 is an official walking transfer under a different name.
+window.LINES.FKK.page = "../fukuoka-kuko-line/";
+window.LINES.FKN.page = "../fukuoka-nanakuma-line/";
+window.LINES.FKH = window.LINES.FKH || { kind: "ring", code: "H", color: "#1d63b8", ja: "福岡市地下鉄箱崎線", en: "Fukuoka Subway Hakozaki Line", page: "../fukuoka-hakozaki-line/" };
+window.STATION_GROUPS.push(["天神", "天神南"]);
