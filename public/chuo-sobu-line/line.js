@@ -60,10 +60,10 @@ window.STATIONS = [
   { n: 31, ja: "船橋",       en: "Funabashi",        code: "FNB", lat: 35.7020, lon: 139.9852, mel: "ikst00302", old: "gotadelvient", tr: ["JO", "TD", "KS"] },
   { n: 32, ja: "東船橋",     en: "Higashi-Funabashi", code: "",   lat: 35.6955, lon: 140.0030, mel: "ikst00302", old: "gotadelvient", tr: [] },
   { n: 33, ja: "津田沼",     en: "Tsudanuma",        code: "TDN", lat: 35.6912, lon: 140.0207, mel: "ikst01701", old: "gotadelvient", tr: ["JO", "KS"] },
-  { n: 34, ja: "幕張本郷",   en: "Makuharihongo",    code: "",    lat: 35.6727, lon: 140.0420, mel: "ikst00302", old: "gotadelvient", tr: ["KS"] },
-  { n: 35, ja: "幕張",       en: "Makuhari",         code: "",    lat: 35.6614, lon: 140.0570, mel: "ikst00306", old: "asanodebussy", tr: ["KS"] },
+  { n: 34, ja: "幕張本郷",   en: "Makuharihongo",    code: "",    lat: 35.6727, lon: 140.0420, mel: "ikst00302", old: "gotadelvient", tr: ["KSCB"] },
+  { n: 35, ja: "幕張",       en: "Makuhari",         code: "",    lat: 35.6614, lon: 140.0570, mel: "ikst00306", old: "asanodebussy", tr: ["KSCB"] },
   { n: 36, ja: "新検見川",   en: "Shin-Kemigawa",    code: "",    lat: 35.6510, lon: 140.0710, mel: "ikst00302", old: "gotadelvient", tr: [] },
   { n: 37, ja: "稲毛",       en: "Inage",            code: "",    lat: 35.6374, lon: 140.0925, mel: "ikst00302", old: "gotadelvient", tr: ["JO"] },
   { n: 38, ja: "西千葉",     en: "Nishi-Chiba",      code: "",    lat: 35.6239, lon: 140.1035, mel: "ikst00302", old: "sh23", tr: [] },
-  { n: 39, ann: false, ja: "千葉",       en: "Chiba",            code: "CHB", lat: 35.6130, lon: 140.1130, mel: null, tr: ["JO", "UC", "KS", "CM"] }
+  { n: 39, ann: false, ja: "千葉",       en: "Chiba",            code: "CHB", lat: 35.6130, lon: 140.1130, mel: null, tr: ["JO", "UC", "KSCB", "CM"] }
 ];

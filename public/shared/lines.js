@@ -191,6 +191,8 @@ window.LINES.TY.page = "../toyoko-line/";
 window.LINES.MM.page = "../toyoko-line/";
 window.LINES.KK.page = "../keikyu-line/";
 window.LINES.EN.page = "../enoden/";
+window.LINES.KS.page = "../keisei-line/"; // 京成本線 + 押上線; the 千葉線 stations use KSCB (no page yet)
+window.LINES.KSCB = window.LINES.KSCB || { kind: "fill", code: "KS", color: "#005aaa", ja: "京成千葉線", en: "Keisei Chiba Line" };
 
 // ── Opening another line's page at the same station ──
 // A transfer link carries the station's name and position (…/chuo-line/#at=東京&lat=…&lon=…), and the
@@ -221,7 +223,11 @@ window.STATION_GROUPS = [
   ["川崎", "京急川崎"],
   ["鶴見", "京急鶴見"],
   ["新子安", "京急新子安"],
-  ["東神奈川", "京急東神奈川"]
+  ["東神奈川", "京急東神奈川"],
+  ["上野", "京成上野"],
+  ["本八幡", "京成八幡"],
+  ["船橋", "京成船橋"],
+  ["津田沼", "京成津田沼"]
 ];
 window.findStation = (stations, name, lat, lon) => {
   const norm = (s) => String(s || "").replace(/[〈（(].*?[〉）)]/g, "").replace(/[ヶヵ]/g, "ケ").replace(/\s/g, "");
