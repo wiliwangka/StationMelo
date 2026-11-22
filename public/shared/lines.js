@@ -361,3 +361,8 @@ window.LINES.SKK.page = "../kyushu-shinkansen/";
 // different line from the 東京メトロ東西線 "T"). 烏丸御池 joins them; the 烏丸線 京都 station links to the Shinkansen page.
 window.LINES.KMK.page = "../kyoto-karasuma-line/";
 window.LINES.KTZ = window.LINES.KTZ || { kind: "ring", code: "T", color: "#ee5a24", ja: "京都市営地下鉄東西線", en: "Kyoto Subway Tōzai Line", page: "../kyoto-tozai-line/" };
+
+// Pages for the 仙台市地下鉄: 南北線 (SDN) and 東西線 (SDT), both defined by the 東北・北海道新幹線 block above
+// (different lines from the 東京メトロ南北線 "N" / 東西線 "T"). 仙台 joins them and links to the 東北新幹線 page.
+window.LINES.SDN.page = "../sendai-namboku-line/";
+window.LINES.SDT.page = "../sendai-tozai-line/";
