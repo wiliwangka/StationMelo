@@ -45,7 +45,11 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* touch-action: manipulation stops iOS from treating two quick taps (on 次駅 / 前駅, the list…) as a
+   double-tap zoom; pinch zoom still works. */
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+button, a, .app, .page { touch-action: manipulation; }
+.controls, .controls button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body {
   margin: 0;
   background:
