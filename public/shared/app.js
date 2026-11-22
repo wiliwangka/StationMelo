@@ -437,17 +437,44 @@
     }).join("");
   }
 
-  // Phones: the transfer lines run as a strip that slides right → left and loops forever.
+  // Phones: the transfer lines run as a strip that slides right → left and loops forever. It is a real
+  // horizontal scroller, so a finger (or a mouse drag) can slide it too: the auto slide pauses while it's
+  // touched and picks up again a few seconds after the last swipe, from wherever it was left.
   // Desktop: a grid whose height is fixed to the busiest station, so nothing below moves.
   // Desktop = the one-screen layout; everything else gets the phone layout.
   const deskMQ = matchMedia("(min-width: 900px) and (orientation: landscape) and (min-height: 540px)");
   const phoneMQ = { get matches() { return !deskMQ.matches; }, addEventListener: (t, f) => deskMQ.addEventListener(t, f) };
   const calmMQ = matchMedia("(prefers-reduced-motion: reduce)");
   const SPEED = 38; // px per second
+  const RESUME_MS = 2500; // auto slide waits this long after the last touch / swipe
+  // marquee state: three identical copies, the view stays inside the middle one, and moving by exactly one
+  // copy's width (setW) shows the same pixels, so the jump back is invisible in both directions
+  const mq = { on: false, setW: 0, pos: 0, set: 0, held: false, idleAt: 0, last: 0, raf: 0 };
+  function mqPut(box, x) { box.scrollLeft = x; mq.pos = x; mq.set = box.scrollLeft; }
+  function mqWrap(box) {
+    let x = box.scrollLeft;
+    while (x >= 2 * mq.setW) x -= mq.setW;
+    while (x < mq.setW) x += mq.setW;
+    mqPut(box, x);
+  }
+  function mqFrame(t) {
+    mq.raf = 0;
+    if (!mq.on) return;
+    const box = $("lines"), dt = mq.last ? Math.min(100, t - mq.last) : 0;
+    mq.last = t;
+    if (mq.held || t < mq.idleAt) { mq.raf = requestAnimationFrame(mqFrame); return; }
+    if (mq.idleAt) { mq.idleAt = 0; mqWrap(box); } // just resumed: carry on from where the swipe left it
+    let x = mq.pos + SPEED * dt / 1000;
+    if (x >= 2 * mq.setW) x -= mq.setW;
+    mqPut(box, x);
+    mq.raf = requestAnimationFrame(mqFrame);
+  }
+  function mqHold() { if (mq.on) { mq.held = true; mq.idleAt = Infinity; } }
+  function mqRelease() { if (mq.on) { mq.held = false; mq.idleAt = performance.now() + RESUME_MS; } }
   function renderLines() {
     const box = $("lines"), s = S[cur];
     box.classList.remove("marquee");
-    box.style.removeProperty("--dur");
+    mq.on = false; mq.held = false; mq.idleAt = 0; mq.last = 0;
     if (!phoneMQ.matches) { box.innerHTML = linesHTML(s); fixLinesHeight(); return; }
     box.style.minHeight = ""; lastLinesW = 0;
     const one = linesHTML(s);
@@ -455,10 +482,52 @@
     box.scrollLeft = 0;
     const setW = box.firstElementChild.scrollWidth;
     if (!s.tr.length || calmMQ.matches || setW <= box.clientWidth - 24) return;
-    // Two identical copies: sliding by exactly one copy's width makes a seamless loop.
-    box.innerHTML = `<div class="track">${one}<div class="dup" aria-hidden="true">${one}</div></div>`;
-    box.style.setProperty("--dur", (setW / SPEED).toFixed(2) + "s");
+    const dup = `<div class="dup" aria-hidden="true">${one.replace(/<a /g, '<a tabindex="-1" ')}</div>`;
+    box.innerHTML = `<div class="track">${dup}${one}${dup}</div>`;
     box.classList.add("marquee");
+    mq.setW = box.firstElementChild.scrollWidth / 3; // the copies lose the first one's left padding
+    mq.on = true;
+    mqPut(box, mq.setW);
+    if (!mq.raf) mq.raf = requestAnimationFrame(mqFrame);
+  }
+  {
+    const box = $("lines");
+    // a scroll that isn't the one this code just made is the person swiping (or its momentum): wait for it
+    box.addEventListener("scroll", () => {
+      if (mq.on && Math.abs(box.scrollLeft - mq.set) > 1 && !mq.held) mq.idleAt = performance.now() + RESUME_MS;
+    }, { passive: true });
+    box.addEventListener("touchstart", mqHold, { passive: true });
+    box.addEventListener("touchend", mqRelease, { passive: true });
+    box.addEventListener("touchcancel", mqRelease, { passive: true });
+    box.addEventListener("wheel", () => { if (mq.on) mq.idleAt = performance.now() + RESUME_MS; }, { passive: true });
+    // mouse: drag the strip; a drag doesn't count as a click on the chip it started on
+    let drag = null;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || !mq.on) return;
+      drag = { x: e.clientX, left: box.scrollLeft, moved: false, id: e.pointerId };
+      mqHold();
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; box.setPointerCapture(e.pointerId); box.classList.add("dragging"); }
+      if (drag.moved) box.scrollLeft = drag.left - dx;
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      const moved = drag.moved;
+      drag = null;
+      box.classList.remove("dragging");
+      mqRelease();
+      if (!moved) return;
+      // the click that follows this pointerup (if any) comes in the same task, so the guard only lives that long
+      const eat = (e) => { e.preventDefault(); e.stopPropagation(); };
+      addEventListener("click", eat, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", eat, true), 0);
+    };
+    box.addEventListener("pointerup", endDrag);
+    box.addEventListener("pointercancel", endDrag);
+    box.addEventListener("dragstart", (e) => e.preventDefault()); // links and images would start a native drag
   }
   let lastLinesW = 0;
   function fixLinesHeight() {
