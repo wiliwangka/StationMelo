@@ -106,30 +106,50 @@ for (const [k, v] of Object.entries({
   KSL: { kind: "fill", code: "SL", color: "#00a4c9", ja: "金沢シーサイドライン", en: "Kanazawa Seaside Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// Lines added for the 山形新幹線 page. Added only where missing, so the other Shinkansen pages' blocks
-// can define the same keys (SKT / SKH / SKY / SKA / SKJ / SKR) without clashing.
+// Lines added for the 東北・北海道新幹線 page. The six Shinkansen pages share these SK* keys (agreed between them);
+// added only where missing, so each page's block can define the same ones.
 for (const [k, v] of Object.entries({
-  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線",   en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
-  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線",   en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
-  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",           en: "Yamagata Shinkansen", page: "../yamagata-shinkansen/" },
-  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",           en: "Akita Shinkansen", page: "../akita-shinkansen/" },
-  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",           en: "Jōetsu Shinkansen", page: "../joetsu-shinkansen/" },
-  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",           en: "Hokuriku Shinkansen", page: "../hokuriku-shinkansen/" },
-  NKO: { kind: "jr",   code: "",   color: "#a5243d", ja: "日光線",               en: "Nikkō Line" },
-  ULR: { kind: "fill", code: "",   color: "#f3c200", ja: "芳賀・宇都宮LRT",      en: "Haga-Utsunomiya LRT" },
-  THK: { kind: "jr",   code: "",   color: "#3cb371", ja: "東北本線",             en: "Tōhoku Main Line" },
-  BTW: { kind: "jr",   code: "",   color: "#e4007f", ja: "磐越西線",             en: "Ban'etsu West Line" },
-  BTE: { kind: "jr",   code: "",   color: "#00a7db", ja: "磐越東線",             en: "Ban'etsu East Line" },
-  SUG: { kind: "jr",   code: "",   color: "#3a8b3c", ja: "水郡線",               en: "Suigun Line" },
-  ABK: { kind: "fill", code: "",   color: "#1e88c8", ja: "阿武隈急行",           en: "Abukuma Express" },
-  IZK: { kind: "fill", code: "",   color: "#e85298", ja: "福島交通飯坂線",       en: "Fukushima Kōtsū Iizaka Line" },
-  YSK: { kind: "jr",   code: "",   color: "#0081c8", ja: "米坂線",               en: "Yonesaka Line" },
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../yamagata-shinkansen/" },
+  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../akita-shinkansen/" },
+  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../joetsu-shinkansen/" },
+  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../hokuriku-shinkansen/" },
+  MTL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "水戸線",             en: "Mito Line" },
+  RML: { kind: "jr",   code: "",   color: "#a8a39d", ja: "両毛線",             en: "Ryōmō Line" },
+  NKL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "日光線",             en: "Nikkō Line" },
+  ULR: { kind: "fill", code: "",   color: "#ffd400", ja: "宇都宮ライトレール", en: "Utsunomiya Light Rail" },
+  THL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "東北本線",           en: "Tōhoku Main Line" },
+  BWL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "磐越西線",           en: "Ban'etsu West Line" },
+  BEL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "磐越東線",           en: "Ban'etsu East Line" },
+  SUL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "水郡線",             en: "Suigun Line" },
+  OUL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "奥羽本線",           en: "Ōu Main Line" },
+  AB:  { kind: "fill", code: "AB", color: "#00a0e9", ja: "阿武隈急行",         en: "Abukuma Express" },
+  FKE: { kind: "fill", code: "",   color: "#e60012", ja: "福島交通飯坂線",     en: "Fukushima Kōtsū Iizaka Line" },
+  SSL: { kind: "jr",   code: "",   color: "#00a0e9", ja: "仙石線",             en: "Senseki Line" },
+  SZL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "仙山線",             en: "Senzan Line" },
+  SAA: { kind: "fill", code: "",   color: "#0068b7", ja: "仙台空港アクセス線", en: "Sendai Airport Line" },
+  SDN: { kind: "ring", code: "N",  color: "#009944", ja: "仙台市地下鉄南北線", en: "Sendai Subway Namboku Line" },
+  SDT: { kind: "ring", code: "T",  color: "#00a0e9", ja: "仙台市地下鉄東西線", en: "Sendai Subway Tōzai Line" },
+  RTL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "陸羽東線",           en: "Rikuu East Line" },
+  OFL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "大船渡線",           en: "Ōfunato Line" },
+  KTL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "北上線",             en: "Kitakami Line" },
+  KML: { kind: "jr",   code: "",   color: "#a8a39d", ja: "釜石線",             en: "Kamaishi Line" },
+  YDL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "山田線",             en: "Yamada Line" },
+  IGR: { kind: "fill", code: "",   color: "#3fb0e0", ja: "IGRいわて銀河鉄道",  en: "IGR Iwate Galaxy Railway" },
+  HNL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "八戸線",             en: "Hachinohe Line" },
+  AOI: { kind: "fill", code: "",   color: "#0075c2", ja: "青い森鉄道",         en: "Aoimori Railway" },
+  TGL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "津軽線 (津軽二股)",  en: "Tsugaru Line (Tsugaru-Futamata)" },
+  DIR: { kind: "fill", code: "",   color: "#00a7a7", ja: "道南いさりび鉄道",   en: "South Hokkaidō Railway" },
+  HKL: { kind: "jr",   code: "H",  color: "#a8a39d", ja: "函館本線",           en: "Hakodate Main Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+
+// Lines added for the 山形新幹線 page (its other transfers are in the 東北・北海道新幹線 block above).
+for (const [k, v] of Object.entries({
+  YSK: { kind: "jr",   code: "",   color: "#a8a39d", ja: "米坂線",               en: "Yonesaka Line" },
   FNL: { kind: "fill", code: "",   color: "#e95d8b", ja: "山形鉄道フラワー長井線", en: "Yamagata Railway Flower Nagai Line" },
-  SZN: { kind: "jr",   code: "",   color: "#00a650", ja: "仙山線",               en: "Senzan Line" },
-  ATR: { kind: "jr",   code: "",   color: "#f08300", ja: "左沢線",               en: "Aterazawa Line" },
-  OUN: { kind: "jr",   code: "",   color: "#7b2d8e", ja: "奥羽本線",             en: "Ōu Main Line" },
-  RUE: { kind: "jr",   code: "",   color: "#d7a100", ja: "陸羽東線",             en: "Rikuu East Line" },
-  RUW: { kind: "jr",   code: "",   color: "#00a0a0", ja: "陸羽西線",             en: "Rikuu West Line" }
+  ATR: { kind: "jr",   code: "",   color: "#a8a39d", ja: "左沢線",               en: "Aterazawa Line" },
+  RUW: { kind: "jr",   code: "",   color: "#a8a39d", ja: "陸羽西線",             en: "Rikuu West Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 // ── Opening another line's page at the same station ──
@@ -191,4 +211,28 @@ for (const [k, v] of Object.entries({
   YHK: { kind: "jr",   code: "",   color: "#e5007f", ja: "弥彦線",             en: "Yahiko Line" },
   HSN: { kind: "jr",   code: "",   color: "#d2287a", ja: "白新線",             en: "Hakushin Line" },
   ESG: { kind: "jr",   code: "",   color: "#0082c6", ja: "越後線",             en: "Echigo Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+
+// Lines added for the 秋田新幹線 page. Added only where missing, like the 京浜東北線 block, so the other
+// Shinkansen pages can define the same SK* keys (agreed scheme: SKT SKH SKY SKA SKJ SKR).
+for (const [k, v] of Object.entries({
+  SKT: { kind: "sk",   code: "",  color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",  color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",  color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../yamagata-shinkansen/" },
+  SKA: { kind: "sk",   code: "",  color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../akita-shinkansen/" },
+  SKJ: { kind: "sk",   code: "",  color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../joetsu-shinkansen/" },
+  SKR: { kind: "sk",   code: "",  color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../hokuriku-shinkansen/" },
+  JTH: { kind: "jr",   code: "",  color: "#3eb370", ja: "東北本線",           en: "Tōhoku Main Line" },
+  JSS: { kind: "jr",   code: "",  color: "#00a7db", ja: "仙石線",             en: "Senseki Line" },
+  JSZ: { kind: "jr",   code: "",  color: "#72b84f", ja: "仙山線",             en: "Senzan Line" },
+  SAL: { kind: "fill", code: "",  color: "#1a4c9f", ja: "仙台空港アクセス線", en: "Sendai Airport Line" },
+  SDN: { kind: "ring", code: "N", color: "#00a54f", ja: "仙台市地下鉄南北線", en: "Sendai Subway Namboku Line" },
+  SDT: { kind: "ring", code: "T", color: "#00a0de", ja: "仙台市地下鉄東西線", en: "Sendai Subway Tōzai Line" },
+  JTZ: { kind: "jr",   code: "",  color: "#a8a39d", ja: "田沢湖線",           en: "Tazawako Line" },
+  JYM: { kind: "jr",   code: "",  color: "#a8a39d", ja: "山田線",             en: "Yamada Line" },
+  IGR: { kind: "fill", code: "",  color: "#ef8200", ja: "IGRいわて銀河鉄道",  en: "IGR Iwate Galaxy Railway" },
+  AN:  { kind: "fill", code: "",  color: "#d7000f", ja: "秋田内陸縦貫鉄道",   en: "Akita Nairiku Line" },
+  JOU: { kind: "jr",   code: "",  color: "#a8a39d", ja: "奥羽本線",           en: "Ōu Main Line" },
+  JUE: { kind: "jr",   code: "",  color: "#a8a39d", ja: "羽越本線",           en: "Uetsu Main Line" },
+  JOG: { kind: "jr",   code: "",  color: "#a8a39d", ja: "男鹿線",             en: "Oga Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
