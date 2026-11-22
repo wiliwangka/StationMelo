@@ -147,6 +147,26 @@ window.findStation = (stations, name, lat, lon) => {
   return near >= 0 && isFinite(lat) && km(stations[near]) <= 1 ? near : -1;
 };
 
+// Lines added for the 上越新幹線 page. The Shinkansen keys are shared by all six Shinkansen pages
+// (SKT 東海道・山陽, SKH 東北・北海道, SKY 山形, SKA 秋田, SKJ 上越, SKR 北陸); added only where missing.
+for (const [k, v] of Object.entries({
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../yamagata-shinkansen/" },
+  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../akita-shinkansen/" },
+  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../joetsu-shinkansen/" },
+  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../hokuriku-shinkansen/" },
+  JOL: { kind: "jr",   code: "",   color: "#0f8fd8", ja: "上越線",             en: "Jōetsu Line" },
+  SNE: { kind: "jr",   code: "",   color: "#2f9a48", ja: "信越本線",           en: "Shin'etsu Main Line" },
+  RYM: { kind: "jr",   code: "",   color: "#f8a10d", ja: "両毛線",             en: "Ryōmō Line" },
+  JSD: { kind: "fill", code: "",   color: "#d7282f", ja: "上信電鉄",           en: "Jōshin Electric Railway" },
+  CHC: { kind: "fill", code: "",   color: "#00a497", ja: "秩父鉄道",           en: "Chichibu Railway" },
+  HHK: { kind: "fill", code: "",   color: "#1d2088", ja: "北越急行ほくほく線", en: "Hokuetsu Express Hokuhoku Line" },
+  YHK: { kind: "jr",   code: "",   color: "#e5007f", ja: "弥彦線",             en: "Yahiko Line" },
+  HSN: { kind: "jr",   code: "",   color: "#d2287a", ja: "白新線",             en: "Hakushin Line" },
+  ESG: { kind: "jr",   code: "",   color: "#0082c6", ja: "越後線",             en: "Echigo Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+
 // Lines added for the 秋田新幹線 page. Added only where missing, like the 京浜東北線 block, so the other
 // Shinkansen pages can define the same SK* keys (agreed scheme: SKT SKH SKY SKA SKJ SKR).
 for (const [k, v] of Object.entries({
