@@ -186,6 +186,11 @@ for (const [k, v] of Object.entries({
   OBM: { kind: "jr",   code: "",   color: "#2ca9e1", ja: "小浜線",             en: "Obama Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
+// Pages added for the lines from 山手線 to 横浜: 東急東横線 + みなとみらい線 (one through page) and 京急本線.
+window.LINES.TY.page = "../toyoko-line/";
+window.LINES.MM.page = "../toyoko-line/";
+window.LINES.KK.page = "../keikyu-line/";
+
 // ── Opening another line's page at the same station ──
 // A transfer link carries the station's name and position (…/chuo-line/#at=東京&lat=…&lon=…), and the
 // page it opens looks the station up with findStation(): same name first (ignoring 〈…〉 / （…） notes and
@@ -210,7 +215,12 @@ window.STATION_GROUPS = [
   ["国会議事堂前", "溜池山王"],
   ["赤坂見附", "永田町"],
   ["虎ノ門", "虎ノ門ヒルズ"],
-  ["後楽園", "春日"]
+  ["後楽園", "春日"],
+  ["蒲田", "京急蒲田"],
+  ["川崎", "京急川崎"],
+  ["鶴見", "京急鶴見"],
+  ["新子安", "京急新子安"],
+  ["東神奈川", "京急東神奈川"]
 ];
 window.findStation = (stations, name, lat, lon) => {
   const norm = (s) => String(s || "").replace(/[〈（(].*?[〉）)]/g, "").replace(/[ヶヵ]/g, "ケ").replace(/\s/g, "");
