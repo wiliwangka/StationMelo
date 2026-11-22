@@ -52,7 +52,7 @@ window.STATIONS = [
   { n: 22, ja: "目黒",           en: "Meguro",           code: "",    lat: 35.6340, lon: 139.7158, mel: "watercrown",     tr: ["MG", "N", "I"] },
   { n: 23, ja: "五反田",         en: "Gotanda",          code: "",    lat: 35.6262, lon: 139.7236, mel: "sh23",           tr: ["IK", "A"], side: "l" },
   { n: 24, ja: "大崎",           en: "Osaki",            code: "OSK", lat: 35.6197, lon: 139.7286, mel: "uminoeki",       tr: ["JA", "JS", "R"] },
-  { n: 25, ja: "品川",           en: "Shinagawa",        code: "SGW", lat: 35.6285, lon: 139.7388, mel: "seseragi",       tr: ["SK", "JK", "JT", "JO", "KK"], side: "r" },
+  { n: 25, ja: "品川",           en: "Shinagawa",        code: "SGW", lat: 35.6285, lon: 139.7388, mel: "seseragi",       tr: ["SKT", "JK", "JT", "JO", "KK"], side: "r" },
   { n: 26, ja: "高輪ゲートウェイ", en: "Takanawa Gateway", code: "TGW", lat: 35.6355, lon: 139.7407, mel: "sweetcall",      tr: ["JK"], side: "r" },
   { n: 27, ja: "田町",           en: "Tamachi",          code: "",    lat: 35.6457, lon: 139.7476, mel: "seseragi",       tr: ["JK", "A", "I"], side: "r" },
   { n: 28, ja: "浜松町",         en: "Hamamatsucho",     code: "HMC", lat: 35.6554, lon: 139.7570, mel: "seseragi",       tr: ["JK", "MO", "A", "E"] },
