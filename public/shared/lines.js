@@ -717,7 +717,7 @@ for (const [k, v] of Object.entries({
   KYC:  { kind: "fill", code: "NK", color: "#00995a", ja: "南海高野山ケーブル",     en: "Nankai Kōyasan Cable" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
-  JWK: "kinokuni-line", JWE: "sanin-line-kyoto", KTR: "kyoto-tango-railway", RDN: "randen", RDK: "randen",
+  JWE: "sanin-line-kyoto", RDN: "randen", RDK: "randen",
   EIZ: "eizan-line", NANK: "nankai-koya-line"
 })) window.LINES[k].page = `../${page}/`;
 window.LINES.JWK.ja = "紀勢本線 (きのくに線)";
@@ -790,3 +790,4 @@ window.LINES.JS.page = "../shonan-shinjuku-line/";
 // Also taken off the site (10 or more stations in a row with no transfer, no 山手線 link except 西武新宿線 by request):
 // 西武新宿線・拝島線, 東武スカイツリーライン, 相鉄線, JR京都線・神戸線, 阪急京都線, 名鉄名古屋本線, 函館本線, 札幌市電, 山陽本線 (岡山–広島)
 // and 鹿児島本線. Keys SS SSH TSK TBS TS TDS SO SOI JWA HKK MNH HKDL SPS SYW KGS have no page.
+// Also taken off the site later by request: 紀勢本線 きのくに線 and 京都丹後鉄道. Keys JWK KTR have no page.
