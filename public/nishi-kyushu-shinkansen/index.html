@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070704">
+<title>Nishi-Kyūshū Shinkansen (Kamome) Melodies &amp; Announcements · 西九州新幹線 かもめ 発車メロディ | Train Explorer</title>
+<meta name="description" content="Ride the Nishi-Kyūshū Shinkansen Kamome from Takeo-Onsen to Nagasaki: play each station's departure melody (発車メロディ) and onboard announcement, on an interactive map of all 5 stations.">
+<meta name="keywords" content="Nishi-Kyushu Shinkansen, West Kyushu Shinkansen, 西九州新幹線, Kamome, かもめ, N700S, 向谷実, departure melody, hassha melody, 発車メロディ, Nagasaki, Takeo-Onsen, train explorer">
+<link rel="canonical" href="https://train-melody-explorer.pages.dev/nishi-kyushu-shinkansen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Train Explorer">
+<meta property="og:title" content="Nishi-Kyūshū Shinkansen Kamome Melodies · 西九州新幹線 発車メロディ">
+<meta property="og:description" content="Play the departure melody and announcement for all 5 Kamome stations, Takeo-Onsen to Nagasaki.">
+<meta property="og:url" content="https://train-melody-explorer.pages.dev/nishi-kyushu-shinkansen/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/styles.css?v=60">
+<style>
+/* 西九州新幹線 かもめ vermilion: generated with  python3 tools/theme.py 18 */
+:root {
+  --bg: #070704;
+  --panel: #110f0a;
+  --g: #e0784a;
+  --g2: #bf682e;
+  --g-dim: #442f1b;
+  --g-deep: #261c0f;
+  --text: #f7f1ee;
+  --muted: #948a7d;
+  --t-0a1007: #100c07;
+  --t-0a1405: #140d05;
+  --t-0e160b: #16110b;
+  --t-15220f: #22190f;
+  --t-16260f: #261c0f;
+  --t-1b1f1a: #1f1d1a;
+  --t-1c2a16: #2a2116;
+  --t-1c3314: #332614;
+  --t-1d3113: #312313;
+  --t-22331a: #33271a;
+  --t-2c4520: #453320;
+  --t-2c4a12: #4a2812;
+  --t-36502a: #503e2a;
+  --t-3c4a36: #4a4136;
+  --t-3c5a2c: #5a432c;
+  --t-5d8c38: #8c5a38;
+  --t-5f7056: #706356;
+  --t-6b7d62: #7d7062;
+  --t-6f8a62: #8a7762;
+  --t-a9bb9f: #bbad9f;
+  --t-aab8a2: #b8ada2;
+  --t-b9d79c: #d7b19c;
+  --t-cfe9b6: #e9c8b6;
+  --t-d7ee5a: #ee5b5a;
+  --t-d8f7ae: #f7c2ae;
+  --t-dfe8d8: #e8dfd8;
+  --t-e4ecdc: #ece2dc;
+  --t-eaffd0: #ffded0;
+  --g-rgb: 224, 120, 74;
+  --g2-rgb: 191, 104, 46;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- phone: page 1 = station + map, page 2 = progress + list (desktop ignores these wrappers) -->
+  <div class="page p1 active" id="page1">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="tag">NK</span>
+        <h1>西九州新幹線</h1>
+      </div>
+      <p class="sub">Nishi-Kyūshū Shinkansen Kamome Explorer · 5駅 · 69.6km</p>
+    </div>
+    <div class="pills">
+      <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
+      <button id="sound" class="pill" type="button" aria-pressed="true">♪ 音 ON</button>
+    </div>
+  </header>
+
+  <section class="sign" id="sign" aria-live="polite">
+    <div class="badge">
+      <span class="code" id="code"></span>
+      <div class="num"><b>NK</b><strong id="num">01</strong></div>
+    </div>
+    <div class="bar"></div>
+    <div class="name">
+      <div class="ja" id="ja"></div>
+      <div class="en" id="en"></div>
+    </div>
+  </section>
+  <div class="glowline"></div>
+
+  <section class="audio" aria-label="音声">
+    <button id="pMel" type="button"><i>♪</i><span><b>発車メロディ</b><small id="melName"></small></span></button>
+    <button id="pAnn" type="button"><i>🔊</i><span><b>車内放送</b><small id="annName"></small></span></button>
+  </section>
+  
+  <section class="transfer">
+    <div class="transfer-head"><span class="label">乗 換</span><span class="transfer-sub">のりかえ案内 Transfer</span><span class="transfer-count" id="lineCount"></span></div>
+    <div class="lines" id="lines"></div>
+  </section>
+
+  <section class="mapwrap" aria-label="西九州新幹線 路線図">
+    <svg id="map" role="img" aria-label="Nishi-Kyūshū Shinkansen map"></svg>
+  </section>
+
+  </div>
+
+  <div class="page p2" id="page2">
+
+    <section class="stat">
+      <div class="stat-head">
+        <h2>訪 問 <small>VISITED</small></h2>
+        <div class="stat-actions">
+          <button id="fast" class="ghost" type="button" aria-pressed="false" title="自動運転を2倍速に / 2x speed in auto mode">▸▸ 2x</button>
+          <button id="reset" class="ghost" type="button">↺ リセット</button>
+        </div>
+      </div>
+      <div class="count"><span id="count">0</span><em>/ 5</em></div>
+      <div class="progress">
+        <div class="meter"><i id="meter"></i></div>
+        <p class="pct" id="pct">西九州新幹線 0%</p>
+      </div>
+    </section>
+
+    <div class="segs" id="segs" aria-hidden="true"></div>
+
+    <section class="listwrap">
+      <h2>全 5 駅 <small>STATIONS</small></h2>
+      <ul class="list" id="list"></ul>
+    </section>
+
+  <footer class="foot">
+    駅の位置はおおよそです。 Station positions are approximate.
+  </footer>
+
+  </div>
+
+    <nav class="controls" aria-label="駅の移動">
+      <button id="prev" type="button"><span>◀ 上り</span><small>PREV</small></button>
+      <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
+      <button id="next" type="button"><span>下り ▶</span><small>NEXT</small></button>
+    </nav>
+</div>
+
+<script src="../shared/lines.js?v=60"></script>
+<script src="line.js?v=60"></script>
+<script src="../shared/app.js?v=60"></script>
+</body>
+</html>
