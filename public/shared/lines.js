@@ -594,7 +594,6 @@ window.STATION_GROUPS.push(
 // 肥薩おれんじ鉄道). The 九州新幹線 page's 川内 and 鹿児島中央 use KGSS.
 window.LINES.KGS.page = "../kagoshima-line/";
 window.LINES.KGSS = window.LINES.KGSS || { kind: "jr", code: "", color: "#e60012", ja: "鹿児島本線 (川内–鹿児島)", en: "Kagoshima Main Line (Sendai–Kagoshima)" };
-window.LINES.KGSS.page = "../kagoshima-line-south/";
 
 // Pages for more Tokyo-area lines: JR 常磐線 (JJ 快速 + JL 各駅停車, one page 上野–取手), 宇都宮線・高崎線 (JU), 武蔵野線 (JM),
 // 南武線 (JN), 横浜線 (JH), 相鉄線 (SO 本線 + SOI いずみ野線 + 新横浜線), つくばエクスプレス (TX), ゆりかもめ (U), りんかい線 (R),
@@ -767,15 +766,11 @@ for (const [k, v] of Object.entries({
   SBY:  { kind: "fill", code: "SR", color: "#2ca9e1", ja: "芝山鉄道", en: "Shibayama Railway" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
-  HC: "hachiko-line",
-  NT: "nippori-toneri-liner", OE: "odakyu-enoshima-line", OT: "odakyu-tama-line", KOS: "keio-sagamihara-line",
+  NT: "nippori-toneri-liner", OE: "odakyu-enoshima-line",
   SS: "seibu-shinjuku-line", SSH: "seibu-shinjuku-line",
   TSK: "tobu-skytree-line", TBS: "tobu-skytree-line", TS: "tobu-skytree-line",
-  TDS: "tobu-skytree-line", TD: "tobu-urban-park-line", KSCB: "keisei-chiba-line",
-  KSCH: "keisei-chiba-line", KSMT: "keisei-matsudo-line", KSHS: "hokuso-line",
-  KSSA: "hokuso-line", KKA: "keikyu-airport-line",
-  TT: "tama-monorail",
- 
+  TDS: "tobu-skytree-line",
+  KKA: "keikyu-airport-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
 window.STATION_GROUPS.find((g) => g.includes("新宿")).push("西武新宿");
@@ -800,3 +795,5 @@ window.LINES.JS.page = "../shonan-shinjuku-line/";
 // Also taken off the site (fewer than 3 stations with a transfer): 京急大師線 / 久里浜線 / 逗子線, 京成金町線, 東武越生線,
 // 金沢シーサイドライン, 埼玉高速鉄道線, 東葉高速線, ニュートラム, ゆいレール, 嵯峨野トロッコ and 阪急嵐山線.
 // Their keys (KKD KKK KKZ KSKM TJO KSL SR TR OMPT YUI SGK HKAR) have no page.
+// Also taken off the site (no 山手線 link, less relevant): 京王相模原線, 小田急多摩線, 京成千葉線・千原線, 京成松戸線, 北総線,
+// 東武アーバンパークライン, 八高線, 多摩モノレール and 鹿児島本線 川内–鹿児島. Keys KOS OT KSCB KSCH KSMT KSHS KSSA TD HC TT KGSS.

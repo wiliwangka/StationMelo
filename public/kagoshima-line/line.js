@@ -2,7 +2,7 @@
 // Read by ../shared/app.js. Coordinates are approximate (stations between known points are placed by km).
 // Numbering (JR九州, 2018): JA counts down 門司港 JA31 → 吉塚 JA01 towards 博多 (JA00 / JB00), JB counts up
 // 竹下 JB01 → 荒尾 JB28. Stations south of 荒尾 have no number (`n: null`, shown as "—").
-// 八代–川内 is the 肥薩おれんじ鉄道 since 2004; 川内–鹿児島 is its own page (../kagoshima-line-south/).
+// 八代–川内 is the 肥薩おれんじ鉄道 since 2004; 川内–鹿児島 is not on the site.
 // Transfers are a first draft: please check.
 window.LINE = {
   code: "JA", ja: "鹿児島本線", key: "kgs", loop: false, done: "全駅制覇！",

@@ -5,501 +5,294 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#040704">
 <title>Train Explorer · Japanese Train Station Melodies &amp; Announcements</title>
-<meta name="description" content="Train Explorer: listen to Japanese train station departure melodies (発車メロディ) and announcements, line by line, starting with Tokyo's Yamanote and Chūō lines.">
+<meta name="description" content="Train Explorer: listen to Japanese train station departure melodies (発車メロディ) and announcements, line by line: 107 lines across Japan, from Tokyo's Yamanote Line to the Shinkansen.">
 <link rel="canonical" href="https://train-melody-explorer.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Train Explorer">
 <meta property="og:description" content="Japanese train station departure melodies and announcements, line by line.">
 <meta property="og:url" content="https://train-melody-explorer.pages.dev/">
 <style>
-  :root { --bg:#040704; --panel:#0b110a; --line:#16260f; --text:#f3f7ee; --muted:#84947d;
-    --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; }
+  :root { --bg:#040704; --panel:#0b110a; --panel2:#0f170d; --line:#1a2a13; --text:#f3f7ee; --muted:#84947d; --g:#9be04a;
+    --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif; color-scheme: dark; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:var(--font); }
-  main { max-width:720px; margin:0 auto; padding:48px 16px; }
-  h1 { margin:0 0 4px; font-size:28px; }
-  p.sub { margin:0 0 32px; color:var(--muted); }
-  ul { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
-  a.line { display:flex; align-items:center; gap:14px; padding:16px; border-radius:12px;
-    background:var(--panel); border:1px solid var(--line); color:inherit; text-decoration:none; }
-  a.line:hover { border-color:var(--c); }
-  .tag { flex:none; width:44px; height:44px; border-radius:10px; display:grid; place-items:center;
-    font-weight:900; color:#040704; background:var(--c); }
-  .name { font-weight:700; }
-  .meta { color:var(--muted); font-size:14px; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:var(--font); -webkit-text-size-adjust:100%; }
+  main { max-width:960px; margin:0 auto; padding:40px 16px 56px; }
+  h1 { margin:0 0 4px; font-size:28px; letter-spacing:-.01em; }
+  p.sub { margin:0 0 20px; color:var(--muted); font-size:14px; line-height:1.5; }
+  a { color:inherit; text-decoration:none; }
+  .tag { flex:none; width:36px; height:36px; border-radius:8px; display:grid; place-items:center;
+    font:900 13px/1 "Helvetica Neue",Arial,sans-serif; letter-spacing:-.02em; color:var(--f,#111); background:var(--c); }
+  .tx { display:flex; flex-direction:column; min-width:0; line-height:1.3; }
+  .tx b { font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tx small { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .meta { font-size:11.5px; color:#5f6f58; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .hero { display:flex; align-items:center; gap:14px; padding:16px; border-radius:14px; margin-bottom:16px;
+    background:linear-gradient(135deg, rgba(155,224,74,.16), rgba(155,224,74,.04)); border:1px solid rgba(155,224,74,.45); }
+  .hero .tag { width:52px; height:52px; border-radius:12px; font-size:18px; }
+  .hero .tx b { font-size:20px; } .hero .tx b span { font-size:14px; color:var(--muted); font-weight:700; }
+  .hero .kick { color:var(--g); font-weight:700; letter-spacing:.04em; }
+  .hero .meta { font-size:12.5px; color:var(--muted); }
+  .hero .go { margin-left:auto; font-size:28px; color:var(--g); }
+  .hero:hover { border-color:var(--g); }
+
+  .tools { position:sticky; top:0; z-index:2; background:var(--bg); padding:8px 0 10px; margin:0 -16px 6px; padding-left:16px; padding-right:16px;
+    border-bottom:1px solid var(--line); }
+  .search { display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:0 12px; }
+  .search:focus-within { border-color:var(--g); }
+  .search span { color:var(--muted); font-size:18px; }
+  .search input { flex:1; min-width:0; background:none; border:0; outline:0; color:var(--text); font:inherit; font-size:16px; padding:11px 0; }
+  .jump { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-top:8px; }
+  .jump::-webkit-scrollbar { display:none; }
+  .jump a { flex:none; font-size:12.5px; padding:6px 10px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .jump a:hover { color:var(--text); border-color:var(--muted); }
+  .empty { color:var(--muted); text-align:center; padding:24px 0; }
+
+  .group { border-bottom:1px solid var(--line); scroll-margin-top:110px; }
+  .group summary { list-style:none; display:flex; align-items:center; gap:10px; padding:14px 2px; cursor:pointer; }
+  .group summary::-webkit-details-marker { display:none; }
+  .group summary::before { content:"›"; color:var(--muted); font-size:20px; width:12px; transition:transform .15s; }
+  .group[open] summary::before { transform:rotate(90deg); }
+  .gt { display:flex; flex-direction:column; min-width:0; }
+  .gt b { font-size:16px; } .gt small { font-size:12px; color:var(--muted); }
+  .n { margin-left:auto; font-size:12px; color:var(--muted); background:var(--panel); border-radius:999px; padding:2px 9px; }
+  .group ul { list-style:none; margin:0; padding:0 0 14px; display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:8px; }
+  .group li[hidden], .group[hidden] { display:none; }
+  .line { display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:10px; background:var(--panel); border:1px solid var(--line); min-width:0; height:100%; }
+  .line:hover { border-color:var(--c); background:var(--panel2); }
+  .foot { color:#5f6f58; font-size:12px; text-align:center; margin-top:28px; }
+  @media (max-width:640px) {
+    main { padding-top:28px; }
+    h1 { font-size:24px; }
+    .group ul { grid-template-columns:1fr; gap:6px; }
+    .line { padding:8px 10px; }
+    .meta { display:none; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Train Explorer</h1>
-  <p class="sub">Departure melodies and announcements, line by line.</p>
-  <ul>
-    <!-- Add one <li> per line folder under public/ -->
-    <li><a class="line" href="yamanote-line/" style="--c:#9be04a">
-      <span class="tag">JY</span>
-      <span><span class="name">山手線 Yamanote Line</span><br><span class="meta">30 stations · loop</span></span>
-    </a></li>
-    <li><a class="line" href="chuo-line/" style="--c:#f15a22">
-      <span class="tag">JC</span>
-      <span><span class="name">中央線快速 Chūō Line Rapid</span><br><span class="meta">24 stations · Tokyo–Takao</span></span>
-    </a></li>
-    <li><a class="line" href="chuo-sobu-line/" style="--c:#ffd400">
-      <span class="tag">JB</span>
-      <span><span class="name">中央・総武線各駅停車 Chūō-Sōbu Line</span><br><span class="meta">39 stations · Mitaka–Chiba</span></span>
-    </a></li>
-    <li><a class="line" href="yokosuka-sobu-line/" style="--c:#0067c0">
-      <span class="tag" style="color:#fff">JO</span>
-      <span><span class="name">横須賀・総武快速線 Yokosuka / Sōbu Rapid Line</span><br><span class="meta">28 stations · Kurihama–Tokyo–Chiba</span></span>
-    </a></li>
-    <li><a class="line" href="saikyo-line/" style="--c:#00ac9a">
-      <span class="tag">JA</span>
-      <span><span class="name">埼京線 Saikyō Line</span><br><span class="meta">19 stations · Ōsaki–Shinjuku–Ikebukuro–Ōmiya</span></span>
-    </a></li>
-    <li><a class="line" href="shonan-shinjuku-line/" style="--c:#e21f26">
-      <span class="tag" style="color:#fff">JS</span>
-      <span><span class="name">湘南新宿ライン Shōnan-Shinjuku Line</span><br><span class="meta">28 stations · Ōmiya–Shinjuku–Yokohama–Ōfuna–Odawara + Ōfuna–Zushi</span></span>
-    </a></li>
-    <li><a class="line" href="toyoko-line/" style="--c:#da0442">
-      <span class="tag" style="color:#fff">TY</span>
-      <span><span class="name">東急東横線・みなとみらい線 Tōkyū Tōyoko / Minatomirai Line</span><br><span class="meta">26 stations · Shibuya–Yokohama–Motomachi-Chūkagai</span></span>
-    </a></li>
-    <li><a class="line" href="keikyu-line/" style="--c:#00a3d9">
-      <span class="tag" style="color:#fff">KK</span>
-      <span><span class="name">京急本線 Keikyū Main Line</span><br><span class="meta">50 stations · Sengakuji–Shinagawa–Yokohama–Uraga</span></span>
-    </a></li>
-    <li><a class="line" href="keisei-line/" style="--c:#005aaa">
-      <span class="tag" style="color:#fff">KS</span>
-      <span><span class="name">京成本線 Keisei Main Line</span><br><span class="meta">47 stations · Keisei Ueno–Narita Airport + Oshiage Line</span></span>
-    </a></li>
-    <li><a class="line" href="enoden/" style="--c:#009a3e">
-      <span class="tag" style="color:#fff">EN</span>
-      <span><span class="name">江ノ電 Enoshima Electric Railway</span><br><span class="meta">15 stations · Fujisawa–Enoshima–Kamakura</span></span>
-    </a></li>
-    <li><a class="line" href="odakyu-odawara-line/" style="--c:#2288cc">
-      <span class="tag" style="color:#fff">OH</span>
-      <span><span class="name">小田急小田原線 Odakyū Odawara Line</span><br><span class="meta">47 stations · Shinjuku–Machida–Odawara</span></span>
-    </a></li>
-    <li><a class="line" href="keio-line/" style="--c:#dd0077">
-      <span class="tag" style="color:#fff">KO</span>
-      <span><span class="name">京王線・高尾線 Keiō Line & Takao Line</span><br><span class="meta">40 stations · Shinjuku–Keiō-Hachiōji + Takao Line to Takaosanguchi</span></span>
-    </a></li>
-    <li><a class="line" href="seibu-ikebukuro-line/" style="--c:#ef810f">
-      <span class="tag" style="color:#fff">SI</span>
-      <span><span class="name">西武池袋線・秩父線 Seibu Ikebukuro Line & Chichibu Line</span><br><span class="meta">36 stations · Ikebukuro–Tokorozawa–Hannō–Seibu-Chichibu</span></span>
-    </a></li>
-    <li><a class="line" href="tobu-tojo-line/" style="--c:#004098">
-      <span class="tag" style="color:#fff">TJ</span>
-      <span><span class="name">東武東上線 Tōbu Tōjō Line</span><br><span class="meta">39 stations · Ikebukuro–Kawagoe–Ogawamachi–Yorii</span></span>
-    </a></li>
-    <li><a class="line" href="den-en-toshi-line/" style="--c:#20a288">
-      <span class="tag" style="color:#fff">DT</span>
-      <span><span class="name">東急田園都市線 Tōkyū Den-en-toshi Line</span><br><span class="meta">27 stations · Shibuya–Futako-tamagawa–Chūō-Rinkan</span></span>
-    </a></li>
-    <li><a class="line" href="joban-line/" style="--c:#00b261">
-      <span class="tag">JJ</span>
-      <span><span class="name">常磐線 Jōban Line</span><br><span class="meta">22 stations · Shinagawa–Ueno–Kita-Senju–Toride</span></span>
-    </a></li>
-    <li><a class="line" href="utsunomiya-takasaki-line/" style="--c:#f68b1e">
-      <span class="tag">JU</span>
-      <span><span class="name">宇都宮線・高崎線 Utsunomiya / Takasaki Line</span><br><span class="meta">42 stations · Tokyo–Ōmiya–Utsunomiya / Takasaki</span></span>
-    </a></li>
-    <li><a class="line" href="musashino-line/" style="--c:#eb5f27">
-      <span class="tag">JM</span>
-      <span><span class="name">武蔵野線 Musashino Line</span><br><span class="meta">26 stations · Nishi-Funabashi–Minami-Urawa–Fuchū-Hommachi</span></span>
-    </a></li>
-    <li><a class="line" href="nambu-line/" style="--c:#ffd400">
-      <span class="tag">JN</span>
-      <span><span class="name">南武線 Nambu Line</span><br><span class="meta">26 stations · Kawasaki–Musashi-Kosugi–Tachikawa</span></span>
-    </a></li>
-    <li><a class="line" href="yokohama-line/" style="--c:#7fc342">
-      <span class="tag">JH</span>
-      <span><span class="name">横浜線 Yokohama Line</span><br><span class="meta">20 stations · Higashi-Kanagawa–Shin-Yokohama–Hachiōji</span></span>
-    </a></li>
-    <li><a class="line" href="sotetsu-line/" style="--c:#0a3d8f">
-      <span class="tag" style="color:#fff">SO</span>
-      <span><span class="name">相鉄線 Sōtetsu Line</span><br><span class="meta">27 stations · Yokohama–Ebina, Izumino Line, Shin-Yokohama Line</span></span>
-    </a></li>
-    <li><a class="line" href="tsukuba-express/" style="--c:#2e3192">
-      <span class="tag" style="color:#fff">TX</span>
-      <span><span class="name">つくばエクスプレス Tsukuba Express</span><br><span class="meta">20 stations · Akihabara–Kita-Senju–Tsukuba</span></span>
-    </a></li>
-    <li><a class="line" href="yurikamome/" style="--c:#1662b8">
-      <span class="tag" style="color:#fff">U</span>
-      <span><span class="name">ゆりかもめ Yurikamome</span><br><span class="meta">16 stations · Shimbashi–Odaiba–Toyosu</span></span>
-    </a></li>
-    <li><a class="line" href="rinkai-line/" style="--c:#00418e">
-      <span class="tag" style="color:#fff">R</span>
-      <span><span class="name">りんかい線 Rinkai Line</span><br><span class="meta">8 stations · Shin-Kiba–Tokyo Teleport–Ōsaki</span></span>
-    </a></li>
-    <li><a class="line" href="tokyo-monorail/" style="--c:#003686">
-      <span class="tag" style="color:#fff">MO</span>
-      <span><span class="name">東京モノレール Tokyo Monorail</span><br><span class="meta">11 stations · Hamamatsuchō–Haneda Airport</span></span>
-    </a></li>
-    <li><a class="line" href="toden-arakawa-line/" style="--c:#e85298">
-      <span class="tag" style="color:#fff">SA</span>
-      <span><span class="name">都電荒川線 Toden Arakawa Line</span><br><span class="meta">30 stations · Minowabashi–Ōji–Waseda (tram)</span></span>
-    </a></li>
-    <li><a class="line" href="inokashira-line/" style="--c:#1d2a8a">
-      <span class="tag" style="color:#fff">IN</span>
-      <span><span class="name">京王井の頭線 Keiō Inokashira Line</span><br><span class="meta">17 stations · Shibuya–Shimo-Kitazawa–Kichijōji</span></span>
-    </a></li>
-    <li><a class="line" href="meguro-line/" style="--c:#009cd2">
-      <span class="tag" style="color:#fff">MG</span>
-      <span><span class="name">東急目黒線 Tōkyū Meguro Line</span><br><span class="meta">15 stations · Meguro–Musashi-Kosugi–Hiyoshi–Shin-Yokohama</span></span>
-    </a></li>
-    <li><a class="line" href="oimachi-line/" style="--c:#f18c43">
-      <span class="tag">OM</span>
-      <span><span class="name">東急大井町線 Tōkyū Ōimachi Line</span><br><span class="meta">18 stations · Ōimachi–Jiyūgaoka–Futako-Tamagawa–Mizonokuchi</span></span>
-    </a></li>
-    <li><a class="line" href="hachiko-line/" style="--c:#a8a39d">
-      <span class="tag">JR</span>
-      <span><span class="name">八高線 Hachikō Line</span><br><span class="meta">24 stations · Hachiōji–Haijima–Komagawa–Yorii–Takasaki</span></span>
-    </a></li>
-    <li><a class="line" href="nippori-toneri-liner/" style="--c:#d6337e">
-      <span class="tag" style="color:#fff">NT</span>
-      <span><span class="name">日暮里・舎人ライナー Nippori-Toneri Liner</span><br><span class="meta">13 stations · Nippori–Nishi-Arai-Daishi-nishi–Minumadai-shinsuikōen</span></span>
-    </a></li>
-    <li><a class="line" href="odakyu-enoshima-line/" style="--c:#2288cc">
-      <span class="tag" style="color:#fff">OE</span>
-      <span><span class="name">小田急江ノ島線 Odakyū Enoshima Line</span><br><span class="meta">17 stations · Sagami-Ōno–Yamato–Fujisawa–Katase-Enoshima</span></span>
-    </a></li>
-    <li><a class="line" href="odakyu-tama-line/" style="--c:#2288cc">
-      <span class="tag" style="color:#fff">OT</span>
-      <span><span class="name">小田急多摩線 Odakyū Tama Line</span><br><span class="meta">8 stations · Shin-Yurigaoka–Odakyū Tama Center–Karakida</span></span>
-    </a></li>
-    <li><a class="line" href="keio-sagamihara-line/" style="--c:#dd0077">
-      <span class="tag" style="color:#fff">KO</span>
-      <span><span class="name">京王相模原線 Keiō Sagamihara Line</span><br><span class="meta">12 stations · Chōfu–Keiō Tama Center–Hashimoto</span></span>
-    </a></li>
-    <li><a class="line" href="seibu-shinjuku-line/" style="--c:#00a6bf">
-      <span class="tag" style="color:#fff">SS</span>
-      <span><span class="name">西武新宿線・拝島線 Seibu Shinjuku / Haijima Line</span><br><span class="meta">36 stations · Seibu-Shinjuku–Tokorozawa–Hon-Kawagoe + Kodaira–Haijima</span></span>
-    </a></li>
-    <li><a class="line" href="tobu-skytree-line/" style="--c:#0f6cc3">
-      <span class="tag" style="color:#fff">TS</span>
-      <span><span class="name">東武スカイツリーライン Tōbu Skytree Line</span><br><span class="meta">35 stations · Asakusa–Kita-Senju–Kasukabe–Tōbu Dōbutsu Kōen + Oshiage, Kameido, Daishimae</span></span>
-    </a></li>
-    <li><a class="line" href="tobu-urban-park-line/" style="--c:#0099cc">
-      <span class="tag" style="color:#fff">TD</span>
-      <span><span class="name">東武アーバンパークライン Tōbu Urban Park Line</span><br><span class="meta">35 stations · Ōmiya–Kasukabe–Kashiwa–Funabashi</span></span>
-    </a></li>
-    <li><a class="line" href="keisei-chiba-line/" style="--c:#005aaa">
-      <span class="tag" style="color:#fff">KS</span>
-      <span><span class="name">京成千葉線・千原線 Keisei Chiba / Chihara Line</span><br><span class="meta">15 stations · Keisei Tsudanuma–Keisei Chiba–Chiba Chūō–Chiharadai</span></span>
-    </a></li>
-    <li><a class="line" href="keisei-matsudo-line/" style="--c:#ee86a7">
-      <span class="tag">KS</span>
-      <span><span class="name">京成松戸線 Keisei Matsudo Line</span><br><span class="meta">24 stations · Keisei Tsudanuma–Shin-Kamagaya–Yabashira–Matsudo</span></span>
-    </a></li>
-    <li><a class="line" href="hokuso-line/" style="--c:#00a5df">
-      <span class="tag" style="color:#fff">HS</span>
-      <span><span class="name">北総線・成田スカイアクセス線 Hokusō Line / Narita Sky Access</span><br><span class="meta">18 stations · Keisei Takasago–Shin-Kamagaya–Inba-Nihon-Idai–Narita Airport</span></span>
-    </a></li>
-    <li><a class="line" href="keikyu-airport-line/" style="--c:#00a3d9">
-      <span class="tag" style="color:#fff">KK</span>
-      <span><span class="name">京急空港線 Keikyū Airport Line</span><br><span class="meta">7 stations · Keikyū Kamata–Haneda Airport T3–T1/T2</span></span>
-    </a></li>
-    <li><a class="line" href="tama-monorail/" style="--c:#e9701c">
-      <span class="tag" style="color:#fff">TT</span>
-      <span><span class="name">多摩モノレール Tama Monorail</span><br><span class="meta">19 stations · Tama Center–Takahata-Fudō–Tachikawa–Kamikitadai</span></span>
-    </a></li>
-    <li><a class="line" href="tokaido-line/" style="--c:#f68b1e">
-      <span class="tag">JT</span>
-      <span><span class="name">東海道線 Tōkaidō Line</span><br><span class="meta">21 stations · Tokyo–Atami</span></span>
-    </a></li>
-    <li><a class="line" href="tokaido-sanyo-shinkansen/" style="--c:#1b5fae">
-      <span class="tag" style="color:#fff">新幹線</span>
-      <span><span class="name">東海道・山陽新幹線 Tōkaidō / San'yō Shinkansen</span><br><span class="meta">35 stations · Tokyo–Hakata</span></span>
-    </a></li>
-    <li><a class="line" href="keiyo-line/" style="--c:#c9242f">
-      <span class="tag">JE</span>
-      <span><span class="name">京葉線 Keiyō Line</span><br><span class="meta">18 stations · Tokyo–Soga</span></span>
-    </a></li>
-    <li><a class="line" href="tohoku-hokkaido-shinkansen/" style="--c:#00a95f">
-      <span class="tag" style="color:#fff">SH</span>
-      <span><span class="name">東北・北海道新幹線 Tōhoku / Hokkaidō Shinkansen</span><br><span class="meta">26 stations · Tokyo–Shin-Aomori–Shin-Hakodate-Hokuto</span></span>
-    </a></li>
-    <li><a class="line" href="keihin-tohoku-line/" style="--c:#00b2e5">
-      <span class="tag">JK</span>
-      <span><span class="name">京浜東北線 Keihin-Tōhoku Line</span><br><span class="meta">47 stations · Ōmiya–Ōfuna</span></span>
-    </a></li>
-    <li><a class="line" href="mita-line/" style="--c:#0079c2">
-      <span class="tag">I</span>
-      <span><span class="name">都営三田線 Toei Mita Line</span><br><span class="meta">27 stations · Meguro–Nishi-takashimadaira</span></span>
-    </a></li>
-    <li><a class="line" href="toei-shinjuku-line/" style="--c:#6cbb5a">
-      <span class="tag">S</span>
-      <span><span class="name">都営新宿線 Toei Shinjuku Line</span><br><span class="meta">21 stations · Shinjuku–Moto-Yawata</span></span>
-    </a></li>
-    <li><a class="line" href="asakusa-line/" style="--c:#ec6e65">
-      <span class="tag">A</span>
-      <span><span class="name">都営浅草線 Toei Asakusa Line</span><br><span class="meta">20 stations · Oshiage–Nishi-magome</span></span>
-    </a></li>
-    <li><a class="line" href="oedo-line/" style="--c:#b6007a">
-      <span class="tag">E</span>
-      <span><span class="name">都営大江戸線 Toei Ōedo Line</span><br><span class="meta">38 stations · Hikarigaoka–Tochōmae + loop</span></span>
-    </a></li>
-    <li><a class="line" href="ginza-line/" style="--c:#ff9500">
-      <span class="tag">G</span>
-      <span><span class="name">銀座線 Ginza Line</span><br><span class="meta">19 stations · Shibuya–Asakusa</span></span>
-    </a></li>
-    <li><a class="line" href="hibiya-line/" style="--c:#b5b5ac">
-      <span class="tag">H</span>
-      <span><span class="name">日比谷線 Hibiya Line</span><br><span class="meta">22 stations · Naka-meguro–Kita-senju</span></span>
-    </a></li>
-    <li><a class="line" href="chiyoda-line/" style="--c:#00bb85">
-      <span class="tag">C</span>
-      <span><span class="name">東京メトロ千代田線 Chiyoda Line</span><br><span class="meta">20 stations · Yoyogi-Uehara–Kita-Ayase</span></span>
-    </a></li>
-    <li><a class="line" href="yurakucho-line/" style="--c:#c1a470">
-      <span class="tag">Y</span>
-      <span><span class="name">有楽町線 Yūrakuchō Line</span><br><span class="meta">24 stations · Wakōshi–Shin-kiba</span></span>
-    </a></li>
-    <li><a class="line" href="hanzomon-line/" style="--c:#8f76d6">
-      <span class="tag">Z</span>
-      <span><span class="name">半蔵門線 Hanzōmon Line</span><br><span class="meta">14 stations · Shibuya–Oshiage</span></span>
-    </a></li>
-    <li><a class="line" href="namboku-line/" style="--c:#00ac9b">
-      <span class="tag">N</span>
-      <span><span class="name">東京メトロ南北線 Namboku Line</span><br><span class="meta">19 stations · Meguro–Akabane-iwabuchi</span></span>
-    </a></li>
-    <li><a class="line" href="fukutoshin-line/" style="--c:#9c5e31">
-      <span class="tag">F</span>
-      <span><span class="name">副都心線 Fukutoshin Line</span><br><span class="meta">16 stations · Wakōshi–Shibuya</span></span>
-    </a></li>
-    <li><a class="line" href="tozai-line/" style="--c:#009bbf">
-      <span class="tag">T</span>
-      <span><span class="name">東西線 Tōzai Line</span><br><span class="meta">23 stations · Nakano–Nishi-Funabashi</span></span>
-    </a></li>
-    <li><a class="line" href="marunouchi-line/" style="--c:#f62e36">
-      <span class="tag">M</span>
-      <span><span class="name">丸ノ内線 Marunouchi Line</span><br><span class="meta">28 stations · Ogikubo–Ikebukuro, Hōnanchō branch</span></span>
-    </a></li>
-    <li><a class="line" href="joetsu-shinkansen/" style="--c:#f26f9f">
-      <span class="tag" style="font-size:11px">新幹線</span>
-      <span><span class="name">上越新幹線 Jōetsu Shinkansen</span><br><span class="meta">13 stations · Tokyo–Niigata, Gala-Yuzawa branch</span></span>
-    </a></li>
-    <li><a class="line" href="akita-shinkansen/" style="--c:#e4007f">
-      <span class="tag" style="font-size:11px">新幹線</span>
-      <span><span class="name">秋田新幹線 Akita Shinkansen (Komachi)</span><br><span class="meta">10 stations · Tokyo–Akita</span></span>
-    </a></li>
-    <li><a class="line" href="yamagata-shinkansen/" style="--c:#f39700">
-      <span class="tag" style="font-size:11px">新幹線</span>
-      <span><span class="name">山形新幹線 Yamagata Shinkansen</span><br><span class="meta">16 stations · Tokyo–Shinjō</span></span>
-    </a></li>
-    <li><a class="line" href="hokuriku-shinkansen/" style="--c:#b4975a">
-      <span class="tag" style="font-size:11px">新幹線</span>
-      <span><span class="name">北陸新幹線 Hokuriku Shinkansen</span><br><span class="meta">24 stations · Tokyo–Tsuruga</span></span>
-    </a></li>
-    <li><a class="line" href="kyushu-shinkansen/" style="--c:#e60012">
-      <span class="tag" style="font-size:11px">新幹線</span>
-      <span><span class="name">九州新幹線 Kyūshū Shinkansen</span><br><span class="meta">12 stations · Hakata–Kagoshima-Chūō</span></span>
-    </a></li>
-    <li><a class="line" href="nishi-kyushu-shinkansen/" style="--c:#e8380d">
-      <span class="tag" style="font-size:11px">新幹線</span>
-      <span><span class="name">西九州新幹線 Nishi-Kyūshū Shinkansen (Kamome)</span><br><span class="meta">5 stations · Takeo-Onsen–Nagasaki</span></span>
-    </a></li>
-    <li><a class="line" href="sendai-namboku-line/" style="--c:#009944">
-      <span class="tag" style="color:#fff">N</span>
-      <span><span class="name">仙台市地下鉄南北線 Sendai Subway Namboku Line</span><br><span class="meta">17 stations · Izumi-Chūō–Sendai–Tomizawa</span></span>
-    </a></li>
-    <li><a class="line" href="sendai-tozai-line/" style="--c:#00a0e9">
-      <span class="tag" style="color:#fff">T</span>
-      <span><span class="name">仙台市地下鉄東西線 Sendai Subway Tōzai Line</span><br><span class="meta">13 stations · Yagiyama Zoological Park–Sendai–Arai</span></span>
-    </a></li>
-    <li><a class="line" href="kyoto-karasuma-line/" style="--c:#3aa36b">
-      <span class="tag" style="color:#fff">K</span>
-      <span><span class="name">京都市営地下鉄烏丸線 Kyoto Subway Karasuma Line</span><br><span class="meta">15 stations · Kokusaikaikan–Kyoto–Takeda</span></span>
-    </a></li>
-    <li><a class="line" href="kyoto-tozai-line/" style="--c:#ee5a24">
-      <span class="tag" style="color:#fff">T</span>
-      <span><span class="name">京都市営地下鉄東西線 Kyoto Subway Tōzai Line</span><br><span class="meta">17 stations · Rokujizō–Yamashina–Uzumasa-Tenjingawa</span></span>
-    </a></li>
-    <li><a class="line" href="kobe-seishin-yamate-line/" style="--c:#00a85f">
-      <span class="tag" style="color:#fff">S</span>
-      <span><span class="name">神戸市営地下鉄西神・山手線・北神線 Kobe Subway Seishin-Yamate &amp; Hokushin Line</span><br><span class="meta">17 stations · Tanigami–Shin-Kōbe–Sannomiya–Seishin-Chūō</span></span>
-    </a></li>
-    <li><a class="line" href="kobe-kaigan-line/" style="--c:#1e78c8">
-      <span class="tag" style="color:#fff">K</span>
-      <span><span class="name">神戸市営地下鉄海岸線 Kobe Subway Kaigan Line</span><br><span class="meta">10 stations · Sannomiya-Hanadokeimae–Harborland–Shin-Nagata</span></span>
-    </a></li>
-    <li><a class="line" href="yokohama-blue-line/" style="--c:#0070c0">
-      <span class="tag" style="color:#fff">B</span>
-      <span><span class="name">横浜市営地下鉄ブルーライン Yokohama Subway Blue Line</span><br><span class="meta">32 stations · Shōnandai–Yokohama–Shin-Yokohama–Azamino</span></span>
-    </a></li>
-    <li><a class="line" href="yokohama-green-line/" style="--c:#00a352">
-      <span class="tag" style="color:#fff">G</span>
-      <span><span class="name">横浜市営地下鉄グリーンライン Yokohama Subway Green Line</span><br><span class="meta">10 stations · Nakayama–Center-Kita–Hiyoshi</span></span>
-    </a></li>
-    <li><a class="line" href="fukuoka-kuko-line/" style="--c:#f37021">
-      <span class="tag" style="color:#fff">K</span>
-      <span><span class="name">福岡市地下鉄空港線 Fukuoka Subway Airport Line</span><br><span class="meta">13 stations · Meinohama–Tenjin–Hakata–Fukuoka Airport</span></span>
-    </a></li>
-    <li><a class="line" href="fukuoka-hakozaki-line/" style="--c:#1d63b8">
-      <span class="tag" style="color:#fff">H</span>
-      <span><span class="name">福岡市地下鉄箱崎線 Fukuoka Subway Hakozaki Line</span><br><span class="meta">7 stations · Nakasu-Kawabata–Kaizuka</span></span>
-    </a></li>
-    <li><a class="line" href="fukuoka-nanakuma-line/" style="--c:#00a29a">
-      <span class="tag" style="color:#fff">N</span>
-      <span><span class="name">福岡市地下鉄七隈線 Fukuoka Subway Nanakuma Line</span><br><span class="meta">18 stations · Hashimoto–Tenjin-minami–Hakata</span></span>
-    </a></li>
-    <li><a class="line" href="nagoya-higashiyama-line/" style="--c:#f6aa00">
-      <span class="tag">H</span>
-      <span><span class="name">名古屋市営地下鉄東山線 Nagoya Subway Higashiyama Line</span><br><span class="meta">22 stations · Takabata–Nagoya–Sakae–Fujigaoka</span></span>
-    </a></li>
-    <li><a class="line" href="nagoya-meijo-line/" style="--c:#8b5fa8">
-      <span class="tag" style="color:#fff">M</span>
-      <span><span class="name">名古屋市営地下鉄名城線 Nagoya Subway Meijō Line</span><br><span class="meta">28 stations · loop · Kanayama–Sakae–Ōzone–Yagoto</span></span>
-    </a></li>
-    <li><a class="line" href="nagoya-meiko-line/" style="--c:#8b5fa8">
-      <span class="tag" style="color:#fff">E</span>
-      <span><span class="name">名古屋市営地下鉄名港線 Nagoya Subway Meikō Line</span><br><span class="meta">7 stations · Kanayama–Nagoyakō</span></span>
-    </a></li>
-    <li><a class="line" href="nagoya-tsurumai-line/" style="--c:#00a0de">
-      <span class="tag" style="color:#fff">T</span>
-      <span><span class="name">名古屋市営地下鉄鶴舞線 Nagoya Subway Tsurumai Line</span><br><span class="meta">20 stations · Kami-Otai–Fushimi–Yagoto–Akaike</span></span>
-    </a></li>
-    <li><a class="line" href="nagoya-sakura-dori-line/" style="--c:#e5171f">
-      <span class="tag" style="color:#fff">S</span>
-      <span><span class="name">名古屋市営地下鉄桜通線 Nagoya Subway Sakura-dōri Line</span><br><span class="meta">21 stations · Taikō-dōri–Nagoya–Imaike–Tokushige</span></span>
-    </a></li>
-    <li><a class="line" href="nagoya-kamiiida-line/" style="--c:#e85298">
-      <span class="tag" style="color:#fff">K</span>
-      <span><span class="name">名古屋市営地下鉄上飯田線 Nagoya Subway Kamiiida Line</span><br><span class="meta">2 stations · Kamiiida–Heian-dōri</span></span>
-    </a></li>
-    <li><a class="line" href="osaka-midosuji-line/" style="--c:#e5171f">
-      <span class="tag" style="color:#fff">M</span>
-      <span><span class="name">大阪メトロ御堂筋線 Osaka Metro Midōsuji Line</span><br><span class="meta">20 stations · Esaka–Shin-Osaka–Umeda–Namba–Nakamozu</span></span>
-    </a></li>
-    <li><a class="line" href="osaka-tanimachi-line/" style="--c:#522886">
-      <span class="tag" style="color:#fff">T</span>
-      <span><span class="name">大阪メトロ谷町線 Osaka Metro Tanimachi Line</span><br><span class="meta">26 stations · Dainichi–Higashi-Umeda–Tennoji–Yaominami</span></span>
-    </a></li>
-    <li><a class="line" href="osaka-yotsubashi-line/" style="--c:#0078ba">
-      <span class="tag" style="color:#fff">Y</span>
-      <span><span class="name">大阪メトロ四つ橋線 Osaka Metro Yotsubashi Line</span><br><span class="meta">11 stations · Nishi-Umeda–Namba–Suminoekoen</span></span>
-    </a></li>
-    <li><a class="line" href="osaka-chuo-line/" style="--c:#019a66">
-      <span class="tag" style="color:#fff">C</span>
-      <span><span class="name">大阪メトロ中央線 Osaka Metro Chūō Line</span><br><span class="meta">15 stations · Yumeshima–Hommachi–Nagata</span></span>
-    </a></li>
-    <li><a class="line" href="osaka-sennichimae-line/" style="--c:#e44d93">
-      <span class="tag" style="color:#fff">S</span>
-      <span><span class="name">大阪メトロ千日前線 Osaka Metro Sennichimae Line</span><br><span class="meta">14 stations · Nodahanshin–Namba–Minami-Tatsumi</span></span>
-    </a></li>
-    <li><a class="line" href="osaka-sakaisuji-line/" style="--c:#814721">
-      <span class="tag" style="color:#fff">K</span>
-      <span><span class="name">大阪メトロ堺筋線 Osaka Metro Sakaisuji Line</span><br><span class="meta">10 stations · Tenjimbashisuji Rokuchome–Tengachaya</span></span>
-    </a></li>
-    <li><a class="line" href="osaka-nagahori-tsurumi-ryokuchi-line/" style="--c:#a9cc51">
-      <span class="tag">N</span>
-      <span><span class="name">大阪メトロ長堀鶴見緑地線 Osaka Metro Nagahori Tsurumi-ryokuchi Line</span><br><span class="meta">17 stations · Taisho–Kyobashi–Kadoma-minami</span></span>
-    </a></li>
-    <li><a class="line" href="osaka-imazatosuji-line/" style="--c:#ee7b1a">
-      <span class="tag">I</span>
-      <span><span class="name">大阪メトロ今里筋線 Osaka Metro Imazatosuji Line</span><br><span class="meta">11 stations · Itakano–Imazato</span></span>
-    </a></li>
-    <li><a class="line" href="jr-osaka-loop-line/" style="--c:#e8422e">
-      <span class="tag" style="color:#fff">O</span>
-      <span><span class="name">JR大阪環状線 JR Osaka Loop Line</span><br><span class="meta">19 stations · loop · Osaka–Kyōbashi–Tsuruhashi–Tennōji–Nishikujō</span></span>
-    </a></li>
-    <li><a class="line" href="jr-kyoto-kobe-line/" style="--c:#0072bc">
-      <span class="tag" style="color:#fff">A</span>
-      <span><span class="name">JR京都線・神戸線 JR Kyōto / Kōbe Line</span><br><span class="meta">55 stations · Kyōto–Shin-Ōsaka–Ōsaka–Sannomiya–Kōbe–Himeji</span></span>
-    </a></li>
-    <li><a class="line" href="hankyu-kobe-line/" style="--c:#8c1d2f">
-      <span class="tag" style="color:#fff">HK</span>
-      <span><span class="name">阪急神戸線 Hankyū Kōbe Line</span><br><span class="meta">16 stations · Ōsaka-umeda–Jūsō–Nishinomiya-kitaguchi–Kōbe-sannomiya</span></span>
-    </a></li>
-    <li><a class="line" href="hankyu-kyoto-line/" style="--c:#8c1d2f">
-      <span class="tag" style="color:#fff">HK</span>
-      <span><span class="name">阪急京都線 Hankyū Kyōto Line</span><br><span class="meta">28 stations · Ōsaka-umeda–Jūsō–Takatsuki-shi–Katsura–Kyōto-kawaramachi</span></span>
-    </a></li>
-    <li><a class="line" href="keihan-main-line/" style="--c:#0f3d8f">
-      <span class="tag" style="color:#fff">KH</span>
-      <span><span class="name">京阪本線・鴨東線 Keihan Main Line</span><br><span class="meta">42 stations · Yodoyabashi–Kyōbashi–Hirakatashi–Gion-shijō–Demachiyanagi</span></span>
-    </a></li>
-    <li><a class="line" href="kintetsu-nara-line/" style="--c:#d7003a">
-      <span class="tag" style="color:#fff">A</span>
-      <span><span class="name">近鉄奈良線 Kintetsu Nara Line</span><br><span class="meta">24 stations · Ōsaka-Namba–Tsuruhashi–Ikoma–Yamato-Saidaiji–Kintetsu-Nara</span></span>
-    </a></li>
-    <li><a class="line" href="nankai-main-line/" style="--c:#e9530e">
-      <span class="tag" style="color:#fff">NK</span>
-      <span><span class="name">南海本線 Nankai Main Line</span><br><span class="meta">41 stations · Namba–Sakai–Kishiwada–Izumisano–Wakayamashi</span></span>
-    </a></li>
-    <li><a class="line" href="sapporo-namboku-line/" style="--c:#00a650">
-      <span class="tag" style="color:#fff">N</span>
-      <span><span class="name">札幌市営地下鉄南北線 Sapporo Subway Namboku Line</span><br><span class="meta">16 stations · Asabu–Sapporo–Ōdōri–Makomanai</span></span>
-    </a></li>
-    <li><a class="line" href="sapporo-tozai-line/" style="--c:#f39800">
-      <span class="tag">T</span>
-      <span><span class="name">札幌市営地下鉄東西線 Sapporo Subway Tōzai Line</span><br><span class="meta">19 stations · Miyanosawa–Ōdōri–Shin-Sapporo</span></span>
-    </a></li>
-    <li><a class="line" href="sapporo-toho-line/" style="--c:#0091d7">
-      <span class="tag" style="color:#fff">H</span>
-      <span><span class="name">札幌市営地下鉄東豊線 Sapporo Subway Tōhō Line</span><br><span class="meta">14 stations · Sakaemachi–Sapporo–Ōdōri–Fukuzumi</span></span>
-    </a></li>
-    <li><a class="line" href="kagoshima-line/" style="--c:#e60012">
-      <span class="tag" style="color:#fff">JA</span>
-      <span><span class="name">鹿児島本線 JR Kyūshū Kagoshima Main Line</span><br><span class="meta">82 stations · Mojikō–Kokura–Hakata–Kumamoto–Yatsushiro</span></span>
-    </a></li>
-    <li><a class="line" href="kagoshima-line-south/" style="--c:#e60012">
-      <span class="tag" style="color:#fff">JR</span>
-      <span><span class="name">鹿児島本線 (川内–鹿児島) Kagoshima Main Line, southern section</span><br><span class="meta">14 stations · Sendai–Kagoshima-Chūō–Kagoshima</span></span>
-    </a></li>
-    <li><a class="line" href="meitetsu-nagoya-line/" style="--c:#e2001b">
-      <span class="tag" style="color:#fff">NH</span>
-      <span><span class="name">名鉄名古屋本線 Meitetsu Nagoya Main Line</span><br><span class="meta">60 stations · Toyohashi–Higashi-Okazaki–Kanayama–Meitetsu-Nagoya–Ichinomiya–Meitetsu-Gifu</span></span>
-    </a></li>
-    <li><a class="line" href="kintetsu-nagoya-line/" style="--c:#d7003a">
-      <span class="tag" style="color:#fff">E</span>
-      <span><span class="name">近鉄名古屋線 Kintetsu Nagoya Line</span><br><span class="meta">44 stations · Kintetsu-Nagoya–Kuwana–Kintetsu-Yokkaichi–Shiroko–Tsu–Ise-Nakagawa</span></span>
-    </a></li>
-    <li><a class="line" href="chuo-main-line-nagoya/" style="--c:#f08300">
-      <span class="tag">CF</span>
-      <span><span class="name">中央本線 (名古屋–中津川) JR Chūō Main Line, Nagoya area</span><br><span class="meta">20 stations · Nagoya–Kanayama–Chikusa–Ōzone–Kōzōji–Tajimi–Nakatsugawa</span></span>
-    </a></li>
-    <li><a class="line" href="hakodate-line/" style="--c:#3fa535">
-      <span class="tag" style="color:#fff">A</span>
-      <span><span class="name">函館本線 (小樽–旭川) JR Hakodate Main Line</span><br><span class="meta">41 stations · Otaru–Teine–Sapporo–Ebetsu–Iwamizawa–Takikawa–Asahikawa</span></span>
-    </a></li>
-    <li><a class="line" href="sapporo-streetcar/" style="--c:#3c9a3c">
-      <span class="tag" style="color:#fff">SC</span>
-      <span><span class="name">札幌市電 Sapporo Streetcar</span><br><span class="meta">24 stops · loop · Nishi-4-chōme–Nishi-15-chōme–Ropeway-iriguchi–Susukino–Tanuki-kōji</span></span>
-    </a></li>
-    <li><a class="line" href="sanyo-line-okayama-hiroshima/" style="--c:#0072bc">
-      <span class="tag" style="color:#fff">W</span>
-      <span><span class="name">山陽本線 (岡山–広島) JR San'yō Main Line</span><br><span class="meta">35 stations · Okayama–Kurashiki–Fukuyama–Onomichi–Mihara–Saijō–Hiroshima</span></span>
-    </a></li>
-    <li><a class="line" href="hiroden-miyajima-line/" style="--c:#00a040">
-      <span class="tag" style="color:#fff">M</span>
-      <span><span class="name">広島電鉄 2号線 Hiroden Main Line + Miyajima Line</span><br><span class="meta">38 stops · Hiroshima Station–Hatchōbori–Genbaku Dome-mae–Nishi-Hiroshima–Miyajimaguchi</span></span>
-    </a></li>
-    <li><a class="line" href="kinokuni-line/" style="--c:#0098d8">
-      <span class="tag" style="color:#fff">JR</span>
-      <span><span class="name">紀勢本線 きのくに線 JR Kisei Main Line (Kinokuni Line)</span><br><span class="meta">54 stations · Wakayama–Gobō–Kii-Tanabe–Shirahama–Kushimoto–Kii-Katsuura–Shingū (特急くろしお)</span></span>
-    </a></li>
-    <li><a class="line" href="sanin-line-kyoto/" style="--c:#7d2d8a">
-      <span class="tag" style="color:#fff">E</span>
-      <span><span class="name">山陰本線 嵯峨野線 JR San'in Main Line (Sagano Line)</span><br><span class="meta">41 stations · Kyōto–Saga-Arashiyama–Kameoka–Sonobe–Fukuchiyama–Toyooka–Kinosaki Onsen</span></span>
-    </a></li>
-    <li><a class="line" href="kyoto-tango-railway/" style="--c:#1d5fa8">
-      <span class="tag" style="color:#fff;font-size:12px">丹鉄</span>
-      <span><span class="name">京都丹後鉄道 Kyoto Tango Railway</span><br><span class="meta">32 stations · Fukuchiyama–Miyazu–Amanohashidate–Amino–Toyooka + Miyazu–Nishi-Maizuru</span></span>
-    </a></li>
-    <li><a class="line" href="randen/" style="--c:#7b2d6b">
-      <span class="tag" style="color:#fff;font-size:12px">嵐電</span>
-      <span><span class="name">嵐電 Randen (Keifuku Electric Railroad)</span><br><span class="meta">22 stations · Shijō-Ōmiya–Katabiranotsuji–Arashiyama + Kitano Line to Kitano-Hakubaichō</span></span>
-    </a></li>
-    <li><a class="line" href="eizan-line/" style="--c:#d6006f">
-      <span class="tag" style="color:#fff">E</span>
-      <span><span class="name">叡山電車 Eizan Electric Railway</span><br><span class="meta">17 stations · Demachiyanagi–Takaragaike–Kibuneguchi–Kurama + Yase-Hieizanguchi</span></span>
-    </a></li>
-    <li><a class="line" href="nankai-koya-line/" style="--c:#00995a">
-      <span class="tag" style="color:#fff">NK</span>
-      <span><span class="name">南海高野線 Nankai Kōya Line</span><br><span class="meta">42 stations · Namba–Sakaihigashi–Kawachinagano–Hashimoto–Gokurakubashi (Kōyasan)</span></span>
-    </a></li>
-  </ul>
+  <header class="top">
+    <h1>Train Explorer</h1>
+    <p class="sub">発車メロディ・車内放送を路線ごとに。 Departure melodies and announcements, line by line.</p>
+  </header>
+
+  <a class="hero" href="yamanote-line/" style="--c:#9be04a">
+    <span class="tag">JY</span>
+    <span class="tx"><small class="kick">Start here · まずはここから</small><b>山手線 <span>Yamanote Line</span></b><span class="meta">30 stations · Tokyo's loop line</span></span>
+    <span class="go" aria-hidden="true">›</span>
+  </a>
+
+  <div class="tools">
+    <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="路線名・地名・コードで検索 · Search lines" autocomplete="off" aria-label="Search lines"></label>
+    <nav class="jump" aria-label="Regions">
+      <a href="#tokyo-jr">東京 JR</a>
+      <a href="#tokyo-subway">東京 地下鉄</a>
+      <a href="#tokyo-private">東京 私鉄</a>
+      <a href="#tokyo-other">東京 モノレール・新交通</a>
+      <a href="#shinkansen">新幹線</a>
+      <a href="#kansai">関西</a>
+      <a href="#kansai-scenic">関西 観光</a>
+      <a href="#nagoya">名古屋</a>
+      <a href="#north">北海道・東北</a>
+      <a href="#west">中国・九州</a>
+    </nav>
+  </div>
+  <p class="empty" id="empty" hidden>該当なし · No lines match.</p>
+
+  <details class="group" id="tokyo-jr" open>
+    <summary><span class="gt"><b>東京 · JR</b><small>Tokyo · JR East</small></span><span class="n">13</span></summary>
+    <ul>
+      <li><a class="line" href="chuo-line/" style="--c:#f15a22;--f:#111"><span class="tag">JC</span><span class="tx"><b>中央線快速</b><small>Chūō Line Rapid</small><span class="meta">24 stations · Tokyo–Takao</span></span></a></li>
+      <li><a class="line" href="chuo-sobu-line/" style="--c:#ffd400;--f:#111"><span class="tag">JB</span><span class="tx"><b>中央・総武線各駅停車</b><small>Chūō-Sōbu Line</small><span class="meta">39 stations · Mitaka–Chiba</span></span></a></li>
+      <li><a class="line" href="keihin-tohoku-line/" style="--c:#00b2e5;--f:#111"><span class="tag">JK</span><span class="tx"><b>京浜東北線</b><small>Keihin-Tōhoku Line</small><span class="meta">47 stations · Ōmiya–Ōfuna</span></span></a></li>
+      <li><a class="line" href="tokaido-line/" style="--c:#f68b1e;--f:#111"><span class="tag">JT</span><span class="tx"><b>東海道線</b><small>Tōkaidō Line</small><span class="meta">21 stations · Tokyo–Atami</span></span></a></li>
+      <li><a class="line" href="yokosuka-sobu-line/" style="--c:#0067c0;--f:#fff"><span class="tag">JO</span><span class="tx"><b>横須賀・総武快速線</b><small>Yokosuka / Sōbu Rapid Line</small><span class="meta">28 stations · Kurihama–Tokyo–Chiba</span></span></a></li>
+      <li><a class="line" href="saikyo-line/" style="--c:#00ac9a;--f:#111"><span class="tag">JA</span><span class="tx"><b>埼京線</b><small>Saikyō Line</small><span class="meta">19 stations · Ōsaki–Shinjuku–Ikebukuro–Ōmiya</span></span></a></li>
+      <li><a class="line" href="shonan-shinjuku-line/" style="--c:#e21f26;--f:#fff"><span class="tag">JS</span><span class="tx"><b>湘南新宿ライン</b><small>Shōnan-Shinjuku Line</small><span class="meta">28 stations · Ōmiya–Shinjuku–Yokohama–Ōfuna–Odawara + Ōfuna–Zushi</span></span></a></li>
+      <li><a class="line" href="joban-line/" style="--c:#00b261;--f:#111"><span class="tag">JJ</span><span class="tx"><b>常磐線</b><small>Jōban Line</small><span class="meta">22 stations · Shinagawa–Ueno–Kita-Senju–Toride</span></span></a></li>
+      <li><a class="line" href="utsunomiya-takasaki-line/" style="--c:#f68b1e;--f:#111"><span class="tag">JU</span><span class="tx"><b>宇都宮線・高崎線</b><small>Utsunomiya / Takasaki Line</small><span class="meta">42 stations · Tokyo–Ōmiya–Utsunomiya / Takasaki</span></span></a></li>
+      <li><a class="line" href="keiyo-line/" style="--c:#c9242f;--f:#111"><span class="tag">JE</span><span class="tx"><b>京葉線</b><small>Keiyō Line</small><span class="meta">18 stations · Tokyo–Soga</span></span></a></li>
+      <li><a class="line" href="musashino-line/" style="--c:#eb5f27;--f:#111"><span class="tag">JM</span><span class="tx"><b>武蔵野線</b><small>Musashino Line</small><span class="meta">26 stations · Nishi-Funabashi–Minami-Urawa–Fuchū-Hommachi</span></span></a></li>
+      <li><a class="line" href="nambu-line/" style="--c:#ffd400;--f:#111"><span class="tag">JN</span><span class="tx"><b>南武線</b><small>Nambu Line</small><span class="meta">26 stations · Kawasaki–Musashi-Kosugi–Tachikawa</span></span></a></li>
+      <li><a class="line" href="yokohama-line/" style="--c:#7fc342;--f:#111"><span class="tag">JH</span><span class="tx"><b>横浜線</b><small>Yokohama Line</small><span class="meta">20 stations · Higashi-Kanagawa–Shin-Yokohama–Hachiōji</span></span></a></li>
+    </ul>
+  </details>
+
+  <details class="group" id="tokyo-subway" open>
+    <summary><span class="gt"><b>東京 · 地下鉄</b><small>Tokyo · Metro, Toei & Yokohama subway</small></span><span class="n">15</span></summary>
+    <ul>
+      <li><a class="line" href="ginza-line/" style="--c:#ff9500;--f:#111"><span class="tag">G</span><span class="tx"><b>銀座線</b><small>Ginza Line</small><span class="meta">19 stations · Shibuya–Asakusa</span></span></a></li>
+      <li><a class="line" href="marunouchi-line/" style="--c:#f62e36;--f:#111"><span class="tag">M</span><span class="tx"><b>丸ノ内線</b><small>Marunouchi Line</small><span class="meta">28 stations · Ogikubo–Ikebukuro, Hōnanchō branch</span></span></a></li>
+      <li><a class="line" href="hibiya-line/" style="--c:#b5b5ac;--f:#111"><span class="tag">H</span><span class="tx"><b>日比谷線</b><small>Hibiya Line</small><span class="meta">22 stations · Naka-meguro–Kita-senju</span></span></a></li>
+      <li><a class="line" href="tozai-line/" style="--c:#009bbf;--f:#111"><span class="tag">T</span><span class="tx"><b>東西線</b><small>Tōzai Line</small><span class="meta">23 stations · Nakano–Nishi-Funabashi</span></span></a></li>
+      <li><a class="line" href="chiyoda-line/" style="--c:#00bb85;--f:#111"><span class="tag">C</span><span class="tx"><b>東京メトロ千代田線</b><small>Chiyoda Line</small><span class="meta">20 stations · Yoyogi-Uehara–Kita-Ayase</span></span></a></li>
+      <li><a class="line" href="yurakucho-line/" style="--c:#c1a470;--f:#111"><span class="tag">Y</span><span class="tx"><b>有楽町線</b><small>Yūrakuchō Line</small><span class="meta">24 stations · Wakōshi–Shin-kiba</span></span></a></li>
+      <li><a class="line" href="hanzomon-line/" style="--c:#8f76d6;--f:#111"><span class="tag">Z</span><span class="tx"><b>半蔵門線</b><small>Hanzōmon Line</small><span class="meta">14 stations · Shibuya–Oshiage</span></span></a></li>
+      <li><a class="line" href="namboku-line/" style="--c:#00ac9b;--f:#111"><span class="tag">N</span><span class="tx"><b>東京メトロ南北線</b><small>Namboku Line</small><span class="meta">19 stations · Meguro–Akabane-iwabuchi</span></span></a></li>
+      <li><a class="line" href="fukutoshin-line/" style="--c:#9c5e31;--f:#111"><span class="tag">F</span><span class="tx"><b>副都心線</b><small>Fukutoshin Line</small><span class="meta">16 stations · Wakōshi–Shibuya</span></span></a></li>
+      <li><a class="line" href="asakusa-line/" style="--c:#ec6e65;--f:#111"><span class="tag">A</span><span class="tx"><b>都営浅草線</b><small>Toei Asakusa Line</small><span class="meta">20 stations · Oshiage–Nishi-magome</span></span></a></li>
+      <li><a class="line" href="mita-line/" style="--c:#0079c2;--f:#111"><span class="tag">I</span><span class="tx"><b>都営三田線</b><small>Toei Mita Line</small><span class="meta">27 stations · Meguro–Nishi-takashimadaira</span></span></a></li>
+      <li><a class="line" href="toei-shinjuku-line/" style="--c:#6cbb5a;--f:#111"><span class="tag">S</span><span class="tx"><b>都営新宿線</b><small>Toei Shinjuku Line</small><span class="meta">21 stations · Shinjuku–Moto-Yawata</span></span></a></li>
+      <li><a class="line" href="oedo-line/" style="--c:#b6007a;--f:#111"><span class="tag">E</span><span class="tx"><b>都営大江戸線</b><small>Toei Ōedo Line</small><span class="meta">38 stations · Hikarigaoka–Tochōmae + loop</span></span></a></li>
+      <li><a class="line" href="yokohama-blue-line/" style="--c:#0070c0;--f:#fff"><span class="tag">B</span><span class="tx"><b>横浜市営地下鉄ブルーライン</b><small>Yokohama Subway Blue Line</small><span class="meta">32 stations · Shōnandai–Yokohama–Shin-Yokohama–Azamino</span></span></a></li>
+      <li><a class="line" href="yokohama-green-line/" style="--c:#00a352;--f:#fff"><span class="tag">G</span><span class="tx"><b>横浜市営地下鉄グリーンライン</b><small>Yokohama Subway Green Line</small><span class="meta">10 stations · Nakayama–Center-Kita–Hiyoshi</span></span></a></li>
+    </ul>
+  </details>
+
+  <details class="group" id="tokyo-private" open>
+    <summary><span class="gt"><b>東京 · 私鉄</b><small>Tokyo · Private railways</small></span><span class="n">19</span></summary>
+    <ul>
+      <li><a class="line" href="toyoko-line/" style="--c:#da0442;--f:#fff"><span class="tag">TY</span><span class="tx"><b>東急東横線・みなとみらい線</b><small>Tōkyū Tōyoko / Minatomirai Line</small><span class="meta">26 stations · Shibuya–Yokohama–Motomachi-Chūkagai</span></span></a></li>
+      <li><a class="line" href="den-en-toshi-line/" style="--c:#20a288;--f:#fff"><span class="tag">DT</span><span class="tx"><b>東急田園都市線</b><small>Tōkyū Den-en-toshi Line</small><span class="meta">27 stations · Shibuya–Futako-tamagawa–Chūō-Rinkan</span></span></a></li>
+      <li><a class="line" href="meguro-line/" style="--c:#009cd2;--f:#fff"><span class="tag">MG</span><span class="tx"><b>東急目黒線</b><small>Tōkyū Meguro Line</small><span class="meta">15 stations · Meguro–Musashi-Kosugi–Hiyoshi–Shin-Yokohama</span></span></a></li>
+      <li><a class="line" href="oimachi-line/" style="--c:#f18c43;--f:#111"><span class="tag">OM</span><span class="tx"><b>東急大井町線</b><small>Tōkyū Ōimachi Line</small><span class="meta">18 stations · Ōimachi–Jiyūgaoka–Futako-Tamagawa–Mizonokuchi</span></span></a></li>
+      <li><a class="line" href="odakyu-odawara-line/" style="--c:#2288cc;--f:#fff"><span class="tag">OH</span><span class="tx"><b>小田急小田原線</b><small>Odakyū Odawara Line</small><span class="meta">47 stations · Shinjuku–Machida–Odawara</span></span></a></li>
+      <li><a class="line" href="odakyu-enoshima-line/" style="--c:#2288cc;--f:#fff"><span class="tag">OE</span><span class="tx"><b>小田急江ノ島線</b><small>Odakyū Enoshima Line</small><span class="meta">17 stations · Sagami-Ōno–Yamato–Fujisawa–Katase-Enoshima</span></span></a></li>
+      <li><a class="line" href="keio-line/" style="--c:#dd0077;--f:#fff"><span class="tag">KO</span><span class="tx"><b>京王線・高尾線</b><small>Keiō Line & Takao Line</small><span class="meta">40 stations · Shinjuku–Keiō-Hachiōji + Takao Line to Takaosanguchi</span></span></a></li>
+      <li><a class="line" href="inokashira-line/" style="--c:#1d2a8a;--f:#fff"><span class="tag">IN</span><span class="tx"><b>京王井の頭線</b><small>Keiō Inokashira Line</small><span class="meta">17 stations · Shibuya–Shimo-Kitazawa–Kichijōji</span></span></a></li>
+      <li><a class="line" href="seibu-ikebukuro-line/" style="--c:#ef810f;--f:#fff"><span class="tag">SI</span><span class="tx"><b>西武池袋線・秩父線</b><small>Seibu Ikebukuro Line & Chichibu Line</small><span class="meta">36 stations · Ikebukuro–Tokorozawa–Hannō–Seibu-Chichibu</span></span></a></li>
+      <li><a class="line" href="seibu-shinjuku-line/" style="--c:#00a6bf;--f:#fff"><span class="tag">SS</span><span class="tx"><b>西武新宿線・拝島線</b><small>Seibu Shinjuku / Haijima Line</small><span class="meta">36 stations · Seibu-Shinjuku–Tokorozawa–Hon-Kawagoe + Kodaira–Haijima</span></span></a></li>
+      <li><a class="line" href="tobu-tojo-line/" style="--c:#004098;--f:#fff"><span class="tag">TJ</span><span class="tx"><b>東武東上線</b><small>Tōbu Tōjō Line</small><span class="meta">39 stations · Ikebukuro–Kawagoe–Ogawamachi–Yorii</span></span></a></li>
+      <li><a class="line" href="tobu-skytree-line/" style="--c:#0f6cc3;--f:#fff"><span class="tag">TS</span><span class="tx"><b>東武スカイツリーライン</b><small>Tōbu Skytree Line</small><span class="meta">35 stations · Asakusa–Kita-Senju–Kasukabe–Tōbu Dōbutsu Kōen + Oshiage, Kameido, Daishimae</span></span></a></li>
+      <li><a class="line" href="keisei-line/" style="--c:#005aaa;--f:#fff"><span class="tag">KS</span><span class="tx"><b>京成本線</b><small>Keisei Main Line</small><span class="meta">47 stations · Keisei Ueno–Narita Airport + Oshiage Line</span></span></a></li>
+      <li><a class="line" href="keikyu-line/" style="--c:#00a3d9;--f:#fff"><span class="tag">KK</span><span class="tx"><b>京急本線</b><small>Keikyū Main Line</small><span class="meta">50 stations · Sengakuji–Shinagawa–Yokohama–Uraga</span></span></a></li>
+      <li><a class="line" href="keikyu-airport-line/" style="--c:#00a3d9;--f:#fff"><span class="tag">KK</span><span class="tx"><b>京急空港線</b><small>Keikyū Airport Line</small><span class="meta">7 stations · Keikyū Kamata–Haneda Airport T3–T1/T2</span></span></a></li>
+      <li><a class="line" href="sotetsu-line/" style="--c:#0a3d8f;--f:#fff"><span class="tag">SO</span><span class="tx"><b>相鉄線</b><small>Sōtetsu Line</small><span class="meta">27 stations · Yokohama–Ebina, Izumino Line, Shin-Yokohama Line</span></span></a></li>
+      <li><a class="line" href="tsukuba-express/" style="--c:#2e3192;--f:#fff"><span class="tag">TX</span><span class="tx"><b>つくばエクスプレス</b><small>Tsukuba Express</small><span class="meta">20 stations · Akihabara–Kita-Senju–Tsukuba</span></span></a></li>
+      <li><a class="line" href="rinkai-line/" style="--c:#00418e;--f:#fff"><span class="tag">R</span><span class="tx"><b>りんかい線</b><small>Rinkai Line</small><span class="meta">8 stations · Shin-Kiba–Tokyo Teleport–Ōsaki</span></span></a></li>
+      <li><a class="line" href="enoden/" style="--c:#009a3e;--f:#fff"><span class="tag">EN</span><span class="tx"><b>江ノ電</b><small>Enoshima Electric Railway</small><span class="meta">15 stations · Fujisawa–Enoshima–Kamakura</span></span></a></li>
+    </ul>
+  </details>
+
+  <details class="group" id="tokyo-other" open>
+    <summary><span class="gt"><b>東京 · モノレール・新交通・路面電車</b><small>Tokyo · Monorail, AGT & tram</small></span><span class="n">4</span></summary>
+    <ul>
+      <li><a class="line" href="yurikamome/" style="--c:#1662b8;--f:#fff"><span class="tag">U</span><span class="tx"><b>ゆりかもめ</b><small>Yurikamome</small><span class="meta">16 stations · Shimbashi–Odaiba–Toyosu</span></span></a></li>
+      <li><a class="line" href="tokyo-monorail/" style="--c:#003686;--f:#fff"><span class="tag">MO</span><span class="tx"><b>東京モノレール</b><small>Tokyo Monorail</small><span class="meta">11 stations · Hamamatsuchō–Haneda Airport</span></span></a></li>
+      <li><a class="line" href="nippori-toneri-liner/" style="--c:#d6337e;--f:#fff"><span class="tag">NT</span><span class="tx"><b>日暮里・舎人ライナー</b><small>Nippori-Toneri Liner</small><span class="meta">13 stations · Nippori–Nishi-Arai-Daishi-nishi–Minumadai-shinsuikōen</span></span></a></li>
+      <li><a class="line" href="toden-arakawa-line/" style="--c:#e85298;--f:#fff"><span class="tag">SA</span><span class="tx"><b>都電荒川線</b><small>Toden Arakawa Line</small><span class="meta">30 stations · Minowabashi–Ōji–Waseda (tram)</span></span></a></li>
+    </ul>
+  </details>
+
+  <details class="group" id="shinkansen" open>
+    <summary><span class="gt"><b>新幹線</b><small>Shinkansen</small></span><span class="n">8</span></summary>
+    <ul>
+      <li><a class="line" href="tokaido-sanyo-shinkansen/" style="--c:#1b5fae;--f:#fff"><span class="tag">新幹線</span><span class="tx"><b>東海道・山陽新幹線</b><small>Tōkaidō / San'yō Shinkansen</small><span class="meta">35 stations · Tokyo–Hakata</span></span></a></li>
+      <li><a class="line" href="tohoku-hokkaido-shinkansen/" style="--c:#00a95f;--f:#fff"><span class="tag">SH</span><span class="tx"><b>東北・北海道新幹線</b><small>Tōhoku / Hokkaidō Shinkansen</small><span class="meta">26 stations · Tokyo–Shin-Aomori–Shin-Hakodate-Hokuto</span></span></a></li>
+      <li><a class="line" href="joetsu-shinkansen/" style="--c:#f26f9f;--f:#111"><span class="tag">新幹線</span><span class="tx"><b>上越新幹線</b><small>Jōetsu Shinkansen</small><span class="meta">13 stations · Tokyo–Niigata, Gala-Yuzawa branch</span></span></a></li>
+      <li><a class="line" href="hokuriku-shinkansen/" style="--c:#b4975a;--f:#111"><span class="tag">新幹線</span><span class="tx"><b>北陸新幹線</b><small>Hokuriku Shinkansen</small><span class="meta">24 stations · Tokyo–Tsuruga</span></span></a></li>
+      <li><a class="line" href="yamagata-shinkansen/" style="--c:#f39700;--f:#111"><span class="tag">新幹線</span><span class="tx"><b>山形新幹線</b><small>Yamagata Shinkansen</small><span class="meta">16 stations · Tokyo–Shinjō</span></span></a></li>
+      <li><a class="line" href="akita-shinkansen/" style="--c:#e4007f;--f:#111"><span class="tag">新幹線</span><span class="tx"><b>秋田新幹線</b><small>Akita Shinkansen (Komachi)</small><span class="meta">10 stations · Tokyo–Akita</span></span></a></li>
+      <li><a class="line" href="kyushu-shinkansen/" style="--c:#e60012;--f:#111"><span class="tag">新幹線</span><span class="tx"><b>九州新幹線</b><small>Kyūshū Shinkansen</small><span class="meta">12 stations · Hakata–Kagoshima-Chūō</span></span></a></li>
+      <li><a class="line" href="nishi-kyushu-shinkansen/" style="--c:#e8380d;--f:#111"><span class="tag">新幹線</span><span class="tx"><b>西九州新幹線</b><small>Nishi-Kyūshū Shinkansen (Kamome)</small><span class="meta">5 stations · Takeo-Onsen–Nagasaki</span></span></a></li>
+    </ul>
+  </details>
+
+  <details class="group" id="kansai" open>
+    <summary><span class="gt"><b>関西 · 大阪・京都・神戸</b><small>Kansai · Osaka, Kyoto, Kobe</small></span><span class="n">19</span></summary>
+    <ul>
+      <li><a class="line" href="jr-osaka-loop-line/" style="--c:#e8422e;--f:#fff"><span class="tag">O</span><span class="tx"><b>JR大阪環状線</b><small>JR Osaka Loop Line</small><span class="meta">19 stations · loop · Osaka–Kyōbashi–Tsuruhashi–Tennōji–Nishikujō</span></span></a></li>
+      <li><a class="line" href="jr-kyoto-kobe-line/" style="--c:#0072bc;--f:#fff"><span class="tag">A</span><span class="tx"><b>JR京都線・神戸線</b><small>JR Kyōto / Kōbe Line</small><span class="meta">55 stations · Kyōto–Shin-Ōsaka–Ōsaka–Sannomiya–Kōbe–Himeji</span></span></a></li>
+      <li><a class="line" href="osaka-midosuji-line/" style="--c:#e5171f;--f:#fff"><span class="tag">M</span><span class="tx"><b>大阪メトロ御堂筋線</b><small>Osaka Metro Midōsuji Line</small><span class="meta">20 stations · Esaka–Shin-Osaka–Umeda–Namba–Nakamozu</span></span></a></li>
+      <li><a class="line" href="osaka-tanimachi-line/" style="--c:#522886;--f:#fff"><span class="tag">T</span><span class="tx"><b>大阪メトロ谷町線</b><small>Osaka Metro Tanimachi Line</small><span class="meta">26 stations · Dainichi–Higashi-Umeda–Tennoji–Yaominami</span></span></a></li>
+      <li><a class="line" href="osaka-yotsubashi-line/" style="--c:#0078ba;--f:#fff"><span class="tag">Y</span><span class="tx"><b>大阪メトロ四つ橋線</b><small>Osaka Metro Yotsubashi Line</small><span class="meta">11 stations · Nishi-Umeda–Namba–Suminoekoen</span></span></a></li>
+      <li><a class="line" href="osaka-chuo-line/" style="--c:#019a66;--f:#fff"><span class="tag">C</span><span class="tx"><b>大阪メトロ中央線</b><small>Osaka Metro Chūō Line</small><span class="meta">15 stations · Yumeshima–Hommachi–Nagata</span></span></a></li>
+      <li><a class="line" href="osaka-sennichimae-line/" style="--c:#e44d93;--f:#fff"><span class="tag">S</span><span class="tx"><b>大阪メトロ千日前線</b><small>Osaka Metro Sennichimae Line</small><span class="meta">14 stations · Nodahanshin–Namba–Minami-Tatsumi</span></span></a></li>
+      <li><a class="line" href="osaka-sakaisuji-line/" style="--c:#814721;--f:#fff"><span class="tag">K</span><span class="tx"><b>大阪メトロ堺筋線</b><small>Osaka Metro Sakaisuji Line</small><span class="meta">10 stations · Tenjimbashisuji Rokuchome–Tengachaya</span></span></a></li>
+      <li><a class="line" href="osaka-nagahori-tsurumi-ryokuchi-line/" style="--c:#a9cc51;--f:#111"><span class="tag">N</span><span class="tx"><b>大阪メトロ長堀鶴見緑地線</b><small>Osaka Metro Nagahori Tsurumi-ryokuchi Line</small><span class="meta">17 stations · Taisho–Kyobashi–Kadoma-minami</span></span></a></li>
+      <li><a class="line" href="osaka-imazatosuji-line/" style="--c:#ee7b1a;--f:#111"><span class="tag">I</span><span class="tx"><b>大阪メトロ今里筋線</b><small>Osaka Metro Imazatosuji Line</small><span class="meta">11 stations · Itakano–Imazato</span></span></a></li>
+      <li><a class="line" href="kyoto-karasuma-line/" style="--c:#3aa36b;--f:#fff"><span class="tag">K</span><span class="tx"><b>京都市営地下鉄烏丸線</b><small>Kyoto Subway Karasuma Line</small><span class="meta">15 stations · Kokusaikaikan–Kyoto–Takeda</span></span></a></li>
+      <li><a class="line" href="kyoto-tozai-line/" style="--c:#ee5a24;--f:#fff"><span class="tag">T</span><span class="tx"><b>京都市営地下鉄東西線</b><small>Kyoto Subway Tōzai Line</small><span class="meta">17 stations · Rokujizō–Yamashina–Uzumasa-Tenjingawa</span></span></a></li>
+      <li><a class="line" href="kobe-seishin-yamate-line/" style="--c:#00a85f;--f:#fff"><span class="tag">S</span><span class="tx"><b>神戸市営地下鉄西神・山手線・北神線</b><small>Kobe Subway Seishin-Yamate &amp; Hokushin Line</small><span class="meta">17 stations · Tanigami–Shin-Kōbe–Sannomiya–Seishin-Chūō</span></span></a></li>
+      <li><a class="line" href="kobe-kaigan-line/" style="--c:#1e78c8;--f:#fff"><span class="tag">K</span><span class="tx"><b>神戸市営地下鉄海岸線</b><small>Kobe Subway Kaigan Line</small><span class="meta">10 stations · Sannomiya-Hanadokeimae–Harborland–Shin-Nagata</span></span></a></li>
+      <li><a class="line" href="hankyu-kobe-line/" style="--c:#8c1d2f;--f:#fff"><span class="tag">HK</span><span class="tx"><b>阪急神戸線</b><small>Hankyū Kōbe Line</small><span class="meta">16 stations · Ōsaka-umeda–Jūsō–Nishinomiya-kitaguchi–Kōbe-sannomiya</span></span></a></li>
+      <li><a class="line" href="hankyu-kyoto-line/" style="--c:#8c1d2f;--f:#fff"><span class="tag">HK</span><span class="tx"><b>阪急京都線</b><small>Hankyū Kyōto Line</small><span class="meta">28 stations · Ōsaka-umeda–Jūsō–Takatsuki-shi–Katsura–Kyōto-kawaramachi</span></span></a></li>
+      <li><a class="line" href="keihan-main-line/" style="--c:#0f3d8f;--f:#fff"><span class="tag">KH</span><span class="tx"><b>京阪本線・鴨東線</b><small>Keihan Main Line</small><span class="meta">42 stations · Yodoyabashi–Kyōbashi–Hirakatashi–Gion-shijō–Demachiyanagi</span></span></a></li>
+      <li><a class="line" href="kintetsu-nara-line/" style="--c:#d7003a;--f:#fff"><span class="tag">A</span><span class="tx"><b>近鉄奈良線</b><small>Kintetsu Nara Line</small><span class="meta">24 stations · Ōsaka-Namba–Tsuruhashi–Ikoma–Yamato-Saidaiji–Kintetsu-Nara</span></span></a></li>
+      <li><a class="line" href="nankai-main-line/" style="--c:#e9530e;--f:#fff"><span class="tag">NK</span><span class="tx"><b>南海本線</b><small>Nankai Main Line</small><span class="meta">41 stations · Namba–Sakai–Kishiwada–Izumisano–Wakayamashi</span></span></a></li>
+    </ul>
+  </details>
+
+  <details class="group" id="kansai-scenic" open>
+    <summary><span class="gt"><b>関西 · 観光路線</b><small>Kansai · Scenic lines</small></span><span class="n">6</span></summary>
+    <ul>
+      <li><a class="line" href="sanin-line-kyoto/" style="--c:#7d2d8a;--f:#fff"><span class="tag">E</span><span class="tx"><b>山陰本線 嵯峨野線</b><small>JR San'in Main Line (Sagano Line)</small><span class="meta">41 stations · Kyōto–Saga-Arashiyama–Kameoka–Sonobe–Fukuchiyama–Toyooka–Kinosaki Onsen</span></span></a></li>
+      <li><a class="line" href="randen/" style="--c:#7b2d6b;--f:#fff"><span class="tag">嵐電</span><span class="tx"><b>嵐電</b><small>Randen (Keifuku Electric Railroad)</small><span class="meta">22 stations · Shijō-Ōmiya–Katabiranotsuji–Arashiyama + Kitano Line to Kitano-Hakubaichō</span></span></a></li>
+      <li><a class="line" href="eizan-line/" style="--c:#d6006f;--f:#fff"><span class="tag">E</span><span class="tx"><b>叡山電車</b><small>Eizan Electric Railway</small><span class="meta">17 stations · Demachiyanagi–Takaragaike–Kibuneguchi–Kurama + Yase-Hieizanguchi</span></span></a></li>
+      <li><a class="line" href="kyoto-tango-railway/" style="--c:#1d5fa8;--f:#fff"><span class="tag">丹鉄</span><span class="tx"><b>京都丹後鉄道</b><small>Kyoto Tango Railway</small><span class="meta">32 stations · Fukuchiyama–Miyazu–Amanohashidate–Amino–Toyooka + Miyazu–Nishi-Maizuru</span></span></a></li>
+      <li><a class="line" href="kinokuni-line/" style="--c:#0098d8;--f:#fff"><span class="tag">JR</span><span class="tx"><b>紀勢本線 きのくに線</b><small>JR Kisei Main Line (Kinokuni Line)</small><span class="meta">54 stations · Wakayama–Gobō–Kii-Tanabe–Shirahama–Kushimoto–Kii-Katsuura–Shingū (特急くろしお)</span></span></a></li>
+      <li><a class="line" href="nankai-koya-line/" style="--c:#00995a;--f:#fff"><span class="tag">NK</span><span class="tx"><b>南海高野線</b><small>Nankai Kōya Line</small><span class="meta">42 stations · Namba–Sakaihigashi–Kawachinagano–Hashimoto–Gokurakubashi (Kōyasan)</span></span></a></li>
+    </ul>
+  </details>
+
+  <details class="group" id="nagoya" open>
+    <summary><span class="gt"><b>名古屋</b><small>Nagoya</small></span><span class="n">9</span></summary>
+    <ul>
+      <li><a class="line" href="nagoya-higashiyama-line/" style="--c:#f6aa00;--f:#111"><span class="tag">H</span><span class="tx"><b>名古屋市営地下鉄東山線</b><small>Nagoya Subway Higashiyama Line</small><span class="meta">22 stations · Takabata–Nagoya–Sakae–Fujigaoka</span></span></a></li>
+      <li><a class="line" href="nagoya-meijo-line/" style="--c:#8b5fa8;--f:#fff"><span class="tag">M</span><span class="tx"><b>名古屋市営地下鉄名城線</b><small>Nagoya Subway Meijō Line</small><span class="meta">28 stations · loop · Kanayama–Sakae–Ōzone–Yagoto</span></span></a></li>
+      <li><a class="line" href="nagoya-meiko-line/" style="--c:#8b5fa8;--f:#fff"><span class="tag">E</span><span class="tx"><b>名古屋市営地下鉄名港線</b><small>Nagoya Subway Meikō Line</small><span class="meta">7 stations · Kanayama–Nagoyakō</span></span></a></li>
+      <li><a class="line" href="nagoya-tsurumai-line/" style="--c:#00a0de;--f:#fff"><span class="tag">T</span><span class="tx"><b>名古屋市営地下鉄鶴舞線</b><small>Nagoya Subway Tsurumai Line</small><span class="meta">20 stations · Kami-Otai–Fushimi–Yagoto–Akaike</span></span></a></li>
+      <li><a class="line" href="nagoya-sakura-dori-line/" style="--c:#e5171f;--f:#fff"><span class="tag">S</span><span class="tx"><b>名古屋市営地下鉄桜通線</b><small>Nagoya Subway Sakura-dōri Line</small><span class="meta">21 stations · Taikō-dōri–Nagoya–Imaike–Tokushige</span></span></a></li>
+      <li><a class="line" href="nagoya-kamiiida-line/" style="--c:#e85298;--f:#fff"><span class="tag">K</span><span class="tx"><b>名古屋市営地下鉄上飯田線</b><small>Nagoya Subway Kamiiida Line</small><span class="meta">2 stations · Kamiiida–Heian-dōri</span></span></a></li>
+      <li><a class="line" href="meitetsu-nagoya-line/" style="--c:#e2001b;--f:#fff"><span class="tag">NH</span><span class="tx"><b>名鉄名古屋本線</b><small>Meitetsu Nagoya Main Line</small><span class="meta">60 stations · Toyohashi–Higashi-Okazaki–Kanayama–Meitetsu-Nagoya–Ichinomiya–Meitetsu-Gifu</span></span></a></li>
+      <li><a class="line" href="kintetsu-nagoya-line/" style="--c:#d7003a;--f:#fff"><span class="tag">E</span><span class="tx"><b>近鉄名古屋線</b><small>Kintetsu Nagoya Line</small><span class="meta">44 stations · Kintetsu-Nagoya–Kuwana–Kintetsu-Yokkaichi–Shiroko–Tsu–Ise-Nakagawa</span></span></a></li>
+      <li><a class="line" href="chuo-main-line-nagoya/" style="--c:#f08300;--f:#111"><span class="tag">CF</span><span class="tx"><b>中央本線 (名古屋–中津川) JR Chūō</b><small>Main Line, Nagoya area</small><span class="meta">20 stations · Nagoya–Kanayama–Chikusa–Ōzone–Kōzōji–Tajimi–Nakatsugawa</span></span></a></li>
+    </ul>
+  </details>
+
+  <details class="group" id="north" open>
+    <summary><span class="gt"><b>北海道・東北</b><small>Hokkaidō & Tōhoku</small></span><span class="n">7</span></summary>
+    <ul>
+      <li><a class="line" href="sapporo-namboku-line/" style="--c:#00a650;--f:#fff"><span class="tag">N</span><span class="tx"><b>札幌市営地下鉄南北線</b><small>Sapporo Subway Namboku Line</small><span class="meta">16 stations · Asabu–Sapporo–Ōdōri–Makomanai</span></span></a></li>
+      <li><a class="line" href="sapporo-tozai-line/" style="--c:#f39800;--f:#111"><span class="tag">T</span><span class="tx"><b>札幌市営地下鉄東西線</b><small>Sapporo Subway Tōzai Line</small><span class="meta">19 stations · Miyanosawa–Ōdōri–Shin-Sapporo</span></span></a></li>
+      <li><a class="line" href="sapporo-toho-line/" style="--c:#0091d7;--f:#fff"><span class="tag">H</span><span class="tx"><b>札幌市営地下鉄東豊線</b><small>Sapporo Subway Tōhō Line</small><span class="meta">14 stations · Sakaemachi–Sapporo–Ōdōri–Fukuzumi</span></span></a></li>
+      <li><a class="line" href="sapporo-streetcar/" style="--c:#3c9a3c;--f:#fff"><span class="tag">SC</span><span class="tx"><b>札幌市電</b><small>Sapporo Streetcar</small><span class="meta">24 stops · loop · Nishi-4-chōme–Nishi-15-chōme–Ropeway-iriguchi–Susukino–Tanuki-kōji</span></span></a></li>
+      <li><a class="line" href="hakodate-line/" style="--c:#3fa535;--f:#fff"><span class="tag">A</span><span class="tx"><b>函館本線 (小樽–旭川)</b><small>JR Hakodate Main Line</small><span class="meta">41 stations · Otaru–Teine–Sapporo–Ebetsu–Iwamizawa–Takikawa–Asahikawa</span></span></a></li>
+      <li><a class="line" href="sendai-namboku-line/" style="--c:#009944;--f:#fff"><span class="tag">N</span><span class="tx"><b>仙台市地下鉄南北線</b><small>Sendai Subway Namboku Line</small><span class="meta">17 stations · Izumi-Chūō–Sendai–Tomizawa</span></span></a></li>
+      <li><a class="line" href="sendai-tozai-line/" style="--c:#00a0e9;--f:#fff"><span class="tag">T</span><span class="tx"><b>仙台市地下鉄東西線</b><small>Sendai Subway Tōzai Line</small><span class="meta">13 stations · Yagiyama Zoological Park–Sendai–Arai</span></span></a></li>
+    </ul>
+  </details>
+
+  <details class="group" id="west" open>
+    <summary><span class="gt"><b>中国・九州</b><small>Chūgoku & Kyūshū</small></span><span class="n">6</span></summary>
+    <ul>
+      <li><a class="line" href="sanyo-line-okayama-hiroshima/" style="--c:#0072bc;--f:#fff"><span class="tag">W</span><span class="tx"><b>山陽本線 (岡山–広島) JR San'yō</b><small>Main Line</small><span class="meta">35 stations · Okayama–Kurashiki–Fukuyama–Onomichi–Mihara–Saijō–Hiroshima</span></span></a></li>
+      <li><a class="line" href="hiroden-miyajima-line/" style="--c:#00a040;--f:#fff"><span class="tag">M</span><span class="tx"><b>広島電鉄 2号線</b><small>Hiroden Main Line + Miyajima Line</small><span class="meta">38 stops · Hiroshima Station–Hatchōbori–Genbaku Dome-mae–Nishi-Hiroshima–Miyajimaguchi</span></span></a></li>
+      <li><a class="line" href="fukuoka-kuko-line/" style="--c:#f37021;--f:#fff"><span class="tag">K</span><span class="tx"><b>福岡市地下鉄空港線</b><small>Fukuoka Subway Airport Line</small><span class="meta">13 stations · Meinohama–Tenjin–Hakata–Fukuoka Airport</span></span></a></li>
+      <li><a class="line" href="fukuoka-hakozaki-line/" style="--c:#1d63b8;--f:#fff"><span class="tag">H</span><span class="tx"><b>福岡市地下鉄箱崎線</b><small>Fukuoka Subway Hakozaki Line</small><span class="meta">7 stations · Nakasu-Kawabata–Kaizuka</span></span></a></li>
+      <li><a class="line" href="fukuoka-nanakuma-line/" style="--c:#00a29a;--f:#fff"><span class="tag">N</span><span class="tx"><b>福岡市地下鉄七隈線</b><small>Fukuoka Subway Nanakuma Line</small><span class="meta">18 stations · Hashimoto–Tenjin-minami–Hakata</span></span></a></li>
+      <li><a class="line" href="kagoshima-line/" style="--c:#e60012;--f:#fff"><span class="tag">JA</span><span class="tx"><b>鹿児島本線</b><small>JR Kyūshū Kagoshima Main Line</small><span class="meta">82 stations · Mojikō–Kokura–Hakata–Kumamoto–Yatsushiro</span></span></a></li>
+    </ul>
+  </details>
+
+  <footer class="foot">107 lines · 駅の位置はおおよそです。</footer>
 </main>
+<script>
+// Search: filter every row by its text (Japanese name, English name, line code, route); open groups that match.
+(() => {
+  const q = document.getElementById("q"), groups = [...document.querySelectorAll(".group")], empty = document.getElementById("empty");
+  const norm = (s) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  const rows = groups.flatMap((g) => [...g.querySelectorAll("li")].map((li) => ({ g, li, t: norm(li.textContent) })));
+  const saved = new Map(groups.map((g) => [g, g.open]));
+  q.addEventListener("input", () => {
+    const v = norm(q.value.trim());
+    let any = false;
+    for (const g of groups) {
+      let n = 0;
+      for (const r of rows) if (r.g === g) { const hit = !v || r.t.includes(v); r.li.hidden = !hit; n += hit; }
+      g.hidden = !n; if (v && n) g.open = true; else if (!v) g.open = saved.get(g);
+      any = any || n > 0;
+    }
+    empty.hidden = any;
+  });
+  for (const g of groups) g.addEventListener("toggle", () => { if (!q.value.trim()) saved.set(g, g.open); });
+  // Phones: start with the Tokyo groups open and the rest folded, so the page is short.
+  if (matchMedia("(max-width: 640px)").matches) for (const g of groups) { g.open = g.id.startsWith("tokyo"); saved.set(g, g.open); }
+  // Jump links open the group they point to.
+  for (const a of document.querySelectorAll(".jump a")) a.addEventListener("click", () => { const g = document.querySelector(a.getAttribute("href")); if (g) { g.open = true; saved.set(g, true); } });
+})();
+</script>
 </body>
 </html>
