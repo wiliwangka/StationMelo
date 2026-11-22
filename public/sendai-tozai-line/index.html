@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040407">
+<title>Sendai Subway Tōzai Line Train Sounds &amp; Announcements · 仙台市地下鉄東西線 | Train Explorer</title>
+<meta name="description" content="Ride the Sendai City Subway Tōzai Line from Yagiyama Zoological Park through Sendai Station to Arai: play each station&#39;s platform sound and onboard announcement, on an interactive map of all 13 stations.">
+<meta name="keywords" content="Sendai Subway, Tozai Line, Tōzai Line Sendai, Sendai City Subway, Yagiyama Zoological Park to Arai, Sendai Station, Aobayama, train sounds, approach melody, 接近メロディ, 仙台市地下鉄, 東西線, 仙台市交通局, train announcements, train explorer">
+<link rel="canonical" href="https://train-melody-explorer.pages.dev/sendai-tozai-line/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Train Explorer">
+<meta property="og:title" content="Sendai Subway Tōzai Line Train Sounds · 仙台市地下鉄東西線">
+<meta property="og:description" content="Play the platform sound and announcement for all 13 Sendai Subway Tōzai Line stations, Yagiyama Zoological Park to Arai.">
+<meta property="og:url" content="https://train-melody-explorer.pages.dev/sendai-tozai-line/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/styles.css?v=67">
+<style>
+/* 仙台東西線 sky blue: generated with  python3 tools/theme.py 199 */
+:root {
+  --bg: #040407;
+  --panel: #0a0c11;
+  --g: #4aafe0;
+  --g2: #2e82bf;
+  --g-dim: #1b2f44;
+  --g-deep: #0f1926;
+  --text: #eef4f7;
+  --muted: #7d8794;
+  --t-0a1007: #070b10;
+  --t-0a1405: #050c14;
+  --t-0e160b: #0b0f16;
+  --t-15220f: #0f1822;
+  --t-16260f: #0f1926;
+  --t-1b1f1a: #1a1c1f;
+  --t-1c2a16: #161f2a;
+  --t-1c3314: #142033;
+  --t-1d3113: #132131;
+  --t-22331a: #1a2533;
+  --t-2c4520: #203145;
+  --t-2c4a12: #12334a;
+  --t-36502a: #2a3b50;
+  --t-3c4a36: #363f4a;
+  --t-3c5a2c: #2c425a;
+  --t-5d8c38: #38688c;
+  --t-5f7056: #566270;
+  --t-6b7d62: #626f7d;
+  --t-6f8a62: #62748a;
+  --t-a9bb9f: #9fadbb;
+  --t-aab8a2: #a2adb8;
+  --t-b9d79c: #9cc1d7;
+  --t-cfe9b6: #b6d6e9;
+  --t-d7ee5a: #5aebee;
+  --t-d8f7ae: #aee2f7;
+  --t-dfe8d8: #d8e1e8;
+  --t-e4ecdc: #dce6ec;
+  --t-eaffd0: #d0f0ff;
+  --g-rgb: 74, 175, 224;
+  --g2-rgb: 46, 130, 191;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- phone: page 1 = station + map, page 2 = progress + list (desktop ignores these wrappers) -->
+  <div class="page p1 active" id="page1">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="tag">T</span>
+        <h1>東西線</h1>
+      </div>
+      <p class="sub">仙台市地下鉄 Sendai Tōzai Line · 八木山動物公園–荒井 · 13駅 · 13.9km</p>
+    </div>
+    <div class="pills">
+      <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
+      <button id="sound" class="pill" type="button" aria-pressed="true">♪ 音 ON</button>
+    </div>
+  </header>
+
+  <section class="sign" id="sign" aria-live="polite">
+    <div class="badge">
+      <span class="code" id="code"></span>
+      <div class="num"><b>T</b><strong id="num">01</strong></div>
+    </div>
+    <div class="bar"></div>
+    <div class="name">
+      <div class="ja" id="ja"></div>
+      <div class="en" id="en"></div>
+    </div>
+  </section>
+  <div class="glowline"></div>
+
+  <section class="audio" aria-label="音声">
+    <button id="pMel" type="button"><i>♪</i><span><b>発車メロディ</b><small id="melName"></small></span></button>
+    <button id="pAnn" type="button"><i>🔊</i><span><b>車内放送</b><small id="annName"></small></span></button>
+  </section>
+  
+  <section class="transfer">
+    <div class="transfer-head"><span class="label">乗 換</span><span class="transfer-sub">のりかえ案内 Transfer</span><span class="transfer-count" id="lineCount"></span></div>
+    <div class="lines" id="lines"></div>
+  </section>
+
+  <section class="mapwrap" aria-label="仙台市地下鉄東西線 路線図">
+    <svg id="map" role="img" aria-label="Sendai Subway Tozai Line map"></svg>
+  </section>
+
+  </div>
+
+  <div class="page p2" id="page2">
+
+    <section class="stat">
+      <div class="stat-head">
+        <h2>訪 問 <small>VISITED</small></h2>
+        <div class="stat-actions">
+          <button id="fast" class="ghost" type="button" aria-pressed="false" title="自動運転を2倍速に / 2x speed in auto mode">▸▸ 2x</button>
+          <button id="reset" class="ghost" type="button">↺ リセット</button>
+        </div>
+      </div>
+      <div class="count"><span id="count">0</span><em>/ 13</em></div>
+      <div class="progress">
+        <div class="meter"><i id="meter"></i></div>
+        <p class="pct" id="pct">仙台東西線 0%</p>
+      </div>
+    </section>
+
+    <div class="segs" id="segs" aria-hidden="true"></div>
+
+    <section class="listwrap">
+      <h2>全 13 駅 <small>STATIONS</small></h2>
+      <ul class="list" id="list"></ul>
+    </section>
+
+  <footer class="foot">
+    駅の位置はおおよそです。 Station positions are approximate.
+  </footer>
+
+  </div>
+
+    <nav class="controls" aria-label="駅の移動">
+      <button id="prev" type="button"><span>◀ 八木山</span><small>PREV</small></button>
+      <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
+      <button id="next" type="button"><span>荒井 ▶</span><small>NEXT</small></button>
+    </nav>
+</div>
+
+<script src="../shared/lines.js?v=67"></script>
+<script src="line.js?v=67"></script>
+<script src="../shared/app.js?v=67"></script>
+</body>
+</html>
