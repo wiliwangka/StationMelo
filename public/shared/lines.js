@@ -361,3 +361,15 @@ window.LINES.SKK.page = "../kyushu-shinkansen/";
 // different line from the 東京メトロ東西線 "T"). 烏丸御池 joins them; the 烏丸線 京都 station links to the Shinkansen page.
 window.LINES.KMK.page = "../kyoto-karasuma-line/";
 window.LINES.KTZ = window.LINES.KTZ || { kind: "ring", code: "T", color: "#ee5a24", ja: "京都市営地下鉄東西線", en: "Kyoto Subway Tōzai Line", page: "../kyoto-tozai-line/" };
+
+// Pages for the 神戸市営地下鉄: 北神線 + 西神・山手線 (one through page, KBS: defined by the 東海道・山陽新幹線 block
+// above, whose 新神戸 chip now links to it) and 海岸線 (KBK). 三宮 / 三宮・花時計前 and 新長田 join them.
+window.LINES.KBS.page = "../kobe-seishin-yamate-line/";
+window.LINES.KBK = window.LINES.KBK || { kind: "ring", code: "K", color: "#1e78c8", ja: "神戸市営地下鉄海岸線", en: "Kobe Subway Kaigan Line", page: "../kobe-kaigan-line/" };
+window.STATION_GROUPS.push(
+  ["三宮", "三宮・花時計前", "三ノ宮", "神戸三宮"],
+  ["湊川公園", "湊川"],
+  ["長田", "高速長田"],
+  ["旧居留地・大丸前", "元町"],
+  ["ハーバーランド", "神戸", "高速神戸"]
+);
