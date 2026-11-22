@@ -356,3 +356,8 @@ for (const [k, v] of Object.entries({
   NDK: { kind: "fill", code: "",  color: "#00a0e9", ja: "長崎電気軌道",       en: "Nagasaki Electric Tramway" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 window.LINES.SKK.page = "../kyushu-shinkansen/";
+
+// Pages for the 京都市営地下鉄: 烏丸線 (KMK, defined by the 東海道・山陽新幹線 block above) and 東西線 (KTZ, a
+// different line from the 東京メトロ東西線 "T"). 烏丸御池 joins them; the 烏丸線 京都 station links to the Shinkansen page.
+window.LINES.KMK.page = "../kyoto-karasuma-line/";
+window.LINES.KTZ = window.LINES.KTZ || { kind: "ring", code: "T", color: "#ee5a24", ja: "京都市営地下鉄東西線", en: "Kyoto Subway Tōzai Line", page: "../kyoto-tozai-line/" };
