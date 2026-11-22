@@ -52,7 +52,7 @@ window.STATIONS = [
   { n: 21, ja: "相生",     en: "Aioi",            code: "",    lat: 34.8086, lon: 134.4695, mel: H, tr: ["SYO", "AKO"] },
   { n: 22, ja: "岡山",     en: "Okayama",         code: "OKY", lat: 34.6664, lon: 133.9180, ...G, tr: ["SYO", "AKO", "SET", "HKB", "TYM", "KIB", "OKD"] },
   { n: 23, ja: "新倉敷",   en: "Shin-Kurashiki",  code: "",    lat: 34.5852, lon: 133.7166, mel: H, tr: ["SYO"] },
-  { n: 24, ja: "福山",     en: "Fukuyama",        code: "FKY", lat: 34.4890, lon: 133.3622, ...G, tr: ["SYO", "FKE"] },
+  { n: 24, ja: "福山",     en: "Fukuyama",        code: "FKY", lat: 34.4890, lon: 133.3622, ...G, tr: ["SYO", "FKU"] },
   { n: 25, ja: "新尾道",   en: "Shin-Onomichi",   code: "",    lat: 34.4370, lon: 133.1980, mel: H, tr: [] },
   { n: 26, ja: "三原",     en: "Mihara",          code: "",    lat: 34.3998, lon: 133.0784, mel: H, tr: ["SYO", "KUR"] },
   { n: 27, ja: "東広島",   en: "Higashi-Hiroshima", code: "",  lat: 34.4122, lon: 132.7608, mel: H, tr: [] },
