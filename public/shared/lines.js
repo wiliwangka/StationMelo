@@ -392,3 +392,25 @@ window.LINES.FKK.page = "../fukuoka-kuko-line/";
 window.LINES.FKN.page = "../fukuoka-nanakuma-line/";
 window.LINES.FKH = window.LINES.FKH || { kind: "ring", code: "H", color: "#1d63b8", ja: "福岡市地下鉄箱崎線", en: "Fukuoka Subway Hakozaki Line", page: "../fukuoka-hakozaki-line/" };
 window.STATION_GROUPS.push(["天神", "天神南"]);
+
+// Pages for the 名古屋市営地下鉄 (six lines). NHG 東山線 and NSD 桜通線 were defined by the 東海道・山陽新幹線 block
+// above; NMJ 名城線 (loop), NMK 名港線, NTM 鶴舞線 and NKI 上飯田線 are new, with the private lines they meet.
+// The 名古屋 stations of 東山線 / 桜通線 link to the Shinkansen page and back. Added only where missing.
+for (const [k, v] of Object.entries({
+  NMJ: { kind: "ring", code: "M",  color: "#8b5fa8", ja: "名古屋市営地下鉄名城線", en: "Nagoya Subway Meijō Line" },
+  NMK: { kind: "ring", code: "E",  color: "#8b5fa8", ja: "名古屋市営地下鉄名港線", en: "Nagoya Subway Meikō Line" },
+  NTM: { kind: "ring", code: "T",  color: "#00a0de", ja: "名古屋市営地下鉄鶴舞線", en: "Nagoya Subway Tsurumai Line" },
+  NKI: { kind: "ring", code: "K",  color: "#e85298", ja: "名古屋市営地下鉄上飯田線", en: "Nagoya Subway Kamiiida Line" },
+  MIY: { kind: "fill", code: "IY", color: "#e2001b", ja: "名鉄犬山線",         en: "Meitetsu Inuyama Line" },
+  MTY: { kind: "fill", code: "TT", color: "#e2001b", ja: "名鉄豊田線",         en: "Meitetsu Toyota Line" },
+  MKM: { kind: "fill", code: "KM", color: "#e2001b", ja: "名鉄小牧線",         en: "Meitetsu Komaki Line" },
+  MST: { kind: "fill", code: "ST", color: "#e2001b", ja: "名鉄瀬戸線 (栄町 / 大曽根)", en: "Meitetsu Seto Line" },
+  YTL: { kind: "fill", code: "",   color: "#e60012", ja: "ゆとりーとライン",   en: "Yutorito Line (guideway bus)" },
+  LNM: { kind: "fill", code: "L",  color: "#0068b7", ja: "リニモ (東部丘陵線)", en: "Linimo" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+Object.assign(window.LINES.NHG, { page: "../nagoya-higashiyama-line/" });
+Object.assign(window.LINES.NSD, { page: "../nagoya-sakura-dori-line/" });
+window.LINES.NMJ.page = "../nagoya-meijo-line/";
+window.LINES.NMK.page = "../nagoya-meiko-line/";
+window.LINES.NTM.page = "../nagoya-tsurumai-line/";
+window.LINES.NKI.page = "../nagoya-kamiiida-line/";
