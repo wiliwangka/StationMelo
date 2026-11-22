@@ -144,6 +144,48 @@ for (const [k, v] of Object.entries({
   HKL: { kind: "jr",   code: "H",  color: "#a8a39d", ja: "函館本線",           en: "Hakodate Main Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
+// Lines added for the 山形新幹線 page (its other transfers are in the 東北・北海道新幹線 block above).
+for (const [k, v] of Object.entries({
+  YSK: { kind: "jr",   code: "",   color: "#a8a39d", ja: "米坂線",               en: "Yonesaka Line" },
+  FNL: { kind: "fill", code: "",   color: "#e95d8b", ja: "山形鉄道フラワー長井線", en: "Yamagata Railway Flower Nagai Line" },
+  ATR: { kind: "jr",   code: "",   color: "#a8a39d", ja: "左沢線",               en: "Aterazawa Line" },
+  RUW: { kind: "jr",   code: "",   color: "#a8a39d", ja: "陸羽西線",             en: "Rikuu West Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+
+// Lines added for the 北陸新幹線 page. The six Shinkansen pages share these keys (agreed between them);
+// each page adds them only where missing, so it doesn't matter which page's block lands first.
+// 秩父鉄道, 上越線 (JOL), 信越本線 and 上信電鉄 (JSD) come from the 上越新幹線 block below.
+for (const [k, v] of Object.entries({
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../yamagata-shinkansen/" },
+  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../akita-shinkansen/" },
+  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../joetsu-shinkansen/" },
+  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../hokuriku-shinkansen/" },
+  SNR: { kind: "fill", code: "",   color: "#d6003a", ja: "しなの鉄道",         en: "Shinano Railway" },
+  KUM: { kind: "jr",   code: "",   color: "#4fa64c", ja: "小海線",             en: "Koumi Line" },
+  UDB: { kind: "fill", code: "BE", color: "#1e50a2", ja: "上田電鉄別所線",     en: "Ueda Electric Railway Bessho Line" },
+  SNO: { kind: "jr",   code: "",   color: "#00a7db", ja: "篠ノ井線",           en: "Shinonoi Line" },
+  IIY: { kind: "jr",   code: "",   color: "#f39800", ja: "飯山線",             en: "Iiyama Line" },
+  NGD: { kind: "fill", code: "N",  color: "#e60012", ja: "長野電鉄",           en: "Nagano Electric Railway" },
+  ETR: { kind: "fill", code: "",   color: "#e4007f", ja: "えちごトキめき鉄道", en: "Echigo TOKImeki Railway" },
+  OIT: { kind: "jr",   code: "",   color: "#00a7db", ja: "大糸線",             en: "Ōito Line" },
+  TCR: { kind: "fill", code: "",   color: "#e60012", ja: "富山地方鉄道",       en: "Toyama Chihō Railway" },
+  AIR: { kind: "fill", code: "",   color: "#00a497", ja: "あいの風とやま鉄道", en: "Ainokaze Toyama Railway" },
+  TKH: { kind: "jr",   code: "",   color: "#a0522d", ja: "高山本線",           en: "Takayama Main Line" },
+  TCT: { kind: "fill", code: "",   color: "#e95295", ja: "富山地鉄 市内電車",  en: "Toyama City Tram" },
+  JHN: { kind: "jr",   code: "",   color: "#5a8d3d", ja: "城端線",             en: "Jōhana Line" },
+  IRI: { kind: "fill", code: "",   color: "#1e88c7", ja: "IRいしかわ鉄道",     en: "IR Ishikawa Railway" },
+  NNO: { kind: "jr",   code: "",   color: "#c0392b", ja: "七尾線",             en: "Nanao Line" },
+  HKA: { kind: "fill", code: "",   color: "#f08300", ja: "北陸鉄道浅野川線",   en: "Hokutetsu Asanogawa Line" },
+  HPL: { kind: "fill", code: "",   color: "#f4a6c0", ja: "ハピラインふくい",   en: "Hapi-Line Fukui" },
+  KTB: { kind: "jr",   code: "",   color: "#2e8b57", ja: "越美北線",           en: "Etsumi-Hoku Line" },
+  ECR: { kind: "fill", code: "",   color: "#e4007f", ja: "えちぜん鉄道",       en: "Echizen Railway" },
+  FKR: { kind: "fill", code: "F",  color: "#008e4b", ja: "福井鉄道",           en: "Fukui Railway" },
+  BWK: { kind: "jr",   code: "A",  color: "#0072bc", ja: "北陸本線 (琵琶湖線方面)", en: "Hokuriku Line (to Maibara)" },
+  OBM: { kind: "jr",   code: "",   color: "#2ca9e1", ja: "小浜線",             en: "Obama Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+
 // ── Opening another line's page at the same station ──
 // A transfer link carries the station's name and position (…/chuo-line/#at=東京&lat=…&lon=…), and the
 // page it opens looks the station up with findStation(): same name first (ignoring 〈…〉 / （…） notes and
