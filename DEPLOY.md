@@ -48,6 +48,9 @@ public/
   den-en-toshi-line/  <- same shape (東急田園都市線 DT01 渋谷 – DT27 中央林間)
   saikyo-line/        <- same shape (JR 埼京線 JA08 大崎 – JA26 大宮)
   hakone-tozan-line/  <- same shape (箱根登山鉄道 OH47 小田原 – OH57 強羅)
+  sapporo-namboku-line/ sapporo-tozai-line/ sapporo-toho-line/
+                      <- same shape (札幌市営地下鉄 南北線 N01 麻生 – N16 真駒内, 東西線 T01 宮の沢 – T19 新さっぽろ,
+                       東豊線 H01 栄町 – H14 福住; not the Tokyo / Sendai / Kyoto 南北線・東西線)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```

@@ -498,3 +498,22 @@ window.STATION_GROUPS.push(
   ["秋津", "新秋津"],
   ["八王子", "京王八王子"]
 );
+
+// Pages for the 札幌市営地下鉄 (Sapporo Municipal Subway): 南北線 SPN, 東西線 SPT and 東豊線 SPH (different lines from
+// the Tokyo / Sendai / Kyoto 南北線 and 東西線), with the 市電 and the JR Hokkaidō lines at 札幌 / 新札幌.
+// さっぽろ joins 南北線 / 東豊線 and JR 札幌, 大通 all three lines and the 市電 西4丁目. Added only where missing.
+for (const [k, v] of Object.entries({
+  SPN: { kind: "ring", code: "N", color: "#00a650", ja: "札幌市営地下鉄南北線", en: "Sapporo Subway Namboku Line", page: "../sapporo-namboku-line/" },
+  SPT: { kind: "ring", code: "T", color: "#f39800", ja: "札幌市営地下鉄東西線", en: "Sapporo Subway Tōzai Line", page: "../sapporo-tozai-line/" },
+  SPH: { kind: "ring", code: "H", color: "#0091d7", ja: "札幌市営地下鉄東豊線", en: "Sapporo Subway Tōhō Line", page: "../sapporo-toho-line/" },
+  SPS: { kind: "fill", code: "SC", color: "#3c9a3c", ja: "札幌市電",             en: "Sapporo Streetcar" },
+  CTL: { kind: "jr",   code: "H", color: "#a8a39d", ja: "千歳線",               en: "Chitose Line" },
+  GKT: { kind: "jr",   code: "G", color: "#a8a39d", ja: "学園都市線 (札沼線)",  en: "Gakuentoshi Line (Sasshō Line)" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+window.STATION_GROUPS.push(
+  ["さっぽろ", "札幌"],
+  ["新さっぽろ", "新札幌"],
+  ["大通", "西4丁目"],
+  ["すすきの", "豊水すすきの"],
+  ["西11丁目", "中央区役所前"]
+);
