@@ -39,8 +39,8 @@ public/
   nagoya-higashiyama-line/ nagoya-meiko-line/ nagoya-tsurumai-line/ nagoya-sakura-dori-line/ nagoya-kamiiida-line/
                       <- same shape (名古屋市営地下鉄 東山線 H, 名港線 E, 鶴舞線 T, 桜通線 S, 上飯田線 K)
   nagoya-meijo-line/  <- same shape (名古屋市営地下鉄名城線 M01 金山 – M28 西高蔵, a loop with a geo map like yamanote-line)
-  osaka-*-line/, osaka-new-tram/ <- same shape (大阪メトロ: 御堂筋 M, 谷町 T, 四つ橋 Y, 中央 C, 千日前 S, 堺筋 K,
-                       長堀鶴見緑地 N, 今里筋 I, ニュートラム P; `n` is the real station number, e.g. M11 江坂)
+  osaka-*-line/       <- same shape (大阪メトロ: 御堂筋 M, 谷町 T, 四つ橋 Y, 中央 C, 千日前 S, 堺筋 K,
+                       長堀鶴見緑地 N, 今里筋 I; `n` is the real station number, e.g. M11 江坂)
   jr-osaka-loop-line/ <- same shape (JR大阪環状線 O01 大阪 – O19 福島, a loop with a geo map like yamanote-line)
   jr-kyoto-kobe-line/ <- same shape (JR京都線・神戸線 A31 京都 – A47 大阪 – A85 姫路, one through page)
   hankyu-kobe-line/ hankyu-kyoto-line/ <- same shape (阪急神戸線 HK01 大阪梅田 – HK16 神戸三宮; 京都線 HK01 大阪梅田,
@@ -86,19 +86,11 @@ public/
   seibu-shinjuku-line/ <- same shape (西武新宿線 SS01 西武新宿 – SS29 本川越 + 拝島線 SS30–SS36 from 小平)
   tobu-skytree-line/  <- same shape (東武スカイツリーライン TS01 浅草 – TS30 東武動物公園 + TS03 押上 and 亀戸線 TS41–TS44 from 曳舟, 大師線 TS51 from 西新井)
   tobu-urban-park-line/ <- same shape (東武アーバンパークライン TD01 大宮 – TD35 船橋)
-  tobu-ogose-line/    <- same shape (東武越生線 TJ26 坂戸 – TJ47 越生)
   keisei-chiba-line/  <- same shape (京成千葉線 KS26 京成津田沼 – KS60 千葉中央 + 千原線 to KS65 ちはら台)
-  keisei-kanamachi-line/ <- same shape (京成金町線 KS10 京成高砂 – KS51 京成金町)
   keisei-matsudo-line/ <- same shape (京成松戸線 (ex-新京成) KS26 京成津田沼 – KS66 … KS88 松戸)
   hokuso-line/        <- same shape (北総線 KS10 京成高砂 – HS14 印旛日本医大 + 成田スカイアクセス線 KS43 成田湯川 – KS42 成田空港, per-station `pre`)
   keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
-  keikyu-daishi-line/ <- same shape (京急大師線 KK20 京急川崎 – KK26 小島新田)
-  keikyu-zushi-line/  <- same shape (京急逗子線 KK50 金沢八景 – KK53 逗子・葉山)
-  keikyu-kurihama-line/ <- same shape (京急久里浜線 KK61 堀ノ内 – KK72 三崎口)
   tama-monorail/      <- same shape (多摩モノレール TT01 多摩センター – TT19 上北台)
-  saitama-railway/    <- same shape (埼玉高速鉄道線 SR19 赤羽岩淵 – SR26 浦和美園)
-  toyo-rapid-line/    <- same shape (東葉高速線 TR01 西船橋 – TR09 東葉勝田台)
-  kanazawa-seaside-line/ <- same shape (金沢シーサイドライン SL01 新杉田 – SL14 金沢八景)
   meitetsu-nagoya-line/ <- same shape (名鉄名古屋本線 NH01 豊橋 – NH36 名鉄名古屋 – NH60 名鉄岐阜)
   kintetsu-nagoya-line/ <- same shape (近鉄名古屋線 E01 近鉄名古屋 – E43 桃園 – E61 伊勢中川; 伊勢中川 is 61 on every line)
   chuo-main-line-nagoya/ <- same shape (JR東海 中央本線 CF00 名古屋 – CF19 中津川; not the Tokyo chuo-line/)
@@ -107,14 +99,11 @@ public/
                        per-station `pre`, announcements in ride order)
   hiroden-miyajima-line/ <- same shape (広島電鉄 2号線: 本線 M01 広島駅 (駅前大橋ルート, 2025) – M18 広電西広島 + 宮島線 – M38 広電宮島口)
   sapporo-streetcar/  <- same shape (札幌市電 SC01 西4丁目 – SC24 狸小路, a loop with a geo map like yamanote-line)
-  yui-rail/           <- same shape (沖縄都市モノレール ゆいレール 1 那覇空港 – 19 てだこ浦西; no letter, so LINE.code is "")
   kinokuni-line/      <- same shape (JR西日本 紀勢本線 きのくに線 和歌山–白浜–串本–紀伊勝浦–新宮, the 特急くろしお coast; unnumbered)
   sanin-line-kyoto/   <- same shape (JR 嵯峨野線 E01 京都 – E16 園部, then 山陰本線 (unnumbered) via 福知山 to 城崎温泉)
   kyoto-tango-railway/ <- same shape (京都丹後鉄道: 宮福線 福知山–宮津 + 宮豊線 天橋立–豊岡, 宮舞線 to 西舞鶴 as a `from` branch)
   randen/             <- same shape (嵐電 嵐山本線 A1 四条大宮 – A13 嵐山 + 北野線 B1–B9 from 帷子ノ辻, `pre: "B"`)
   eizan-line/         <- same shape (叡山電車 E01 出町柳 – E06 宝ケ池 – 鞍馬線 E17 鞍馬 + E07–E08 八瀬比叡山口 branch)
-  sagano-scenic-railway/ <- same shape (嵯峨野観光鉄道 トロッコ列車, トロッコ嵯峨 – トロッコ亀岡, 4 stations)
-  hankyu-arashiyama-line/ <- same shape (阪急嵐山線 HK81 桂 – HK98 嵐山)
   nankai-koya-line/   <- same shape (南海高野線 NK01 なんば – NK06 岸里玉出 – NK51 帝塚山 … NK86 極楽橋)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour

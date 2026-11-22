@@ -427,7 +427,7 @@ for (const [k, v] of Object.entries({
   OMSK: { kind: "ring", code: "K",  color: "#814721", ja: "大阪メトロ堺筋線",       en: "Osaka Metro Sakaisuji Line", page: "../osaka-sakaisuji-line/" },
   OMNG: { kind: "ring", code: "N",  color: "#a9cc51", ja: "大阪メトロ長堀鶴見緑地線", en: "Osaka Metro Nagahori Tsurumi-ryokuchi Line", page: "../osaka-nagahori-tsurumi-ryokuchi-line/" },
   OMIM: { kind: "ring", code: "I",  color: "#ee7b1a", ja: "大阪メトロ今里筋線",     en: "Osaka Metro Imazatosuji Line", page: "../osaka-imazatosuji-line/" },
-  OMPT: { kind: "ring", code: "P",  color: "#00a3e0", ja: "ニュートラム 南港ポートタウン線", en: "New Tram Nankō Port Town Line", page: "../osaka-new-tram/" },
+  OMPT: { kind: "ring", code: "P",  color: "#00a3e0", ja: "ニュートラム 南港ポートタウン線", en: "New Tram Nankō Port Town Line" },
   JWO:  { kind: "jr",   code: "O",  color: "#e8422e", ja: "大阪環状線",             en: "Osaka Loop Line" },
   JWH:  { kind: "jr",   code: "H",  color: "#e4007f", ja: "JR東西線・学研都市線",   en: "JR Tōzai / Gakkentoshi Line" },
   JWG:  { kind: "jr",   code: "G",  color: "#f9c000", ja: "JR宝塚線",               en: "JR Takarazuka Line" },
@@ -692,7 +692,6 @@ window.LINES.HKDL.page = "../hakodate-line/";
 window.LINES.SYW.page = "../sanyo-line-okayama-hiroshima/";
 window.LINES.HDN.page = "../hiroden-miyajima-line/";
 window.LINES.SPS.page = "../sapporo-streetcar/";
-window.LINES.YUI.page = "../yui-rail/";
 window.STATION_GROUPS.push(
   ["名古屋", "名鉄名古屋", "近鉄名古屋"],
   ["八田", "近鉄八田"],
@@ -727,7 +726,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
   JWK: "kinokuni-line", JWE: "sanin-line-kyoto", KTR: "kyoto-tango-railway", RDN: "randen", RDK: "randen",
-  EIZ: "eizan-line", SGK: "sagano-scenic-railway", HKAR: "hankyu-arashiyama-line", NANK: "nankai-koya-line"
+  EIZ: "eizan-line", NANK: "nankai-koya-line"
 })) window.LINES[k].page = `../${page}/`;
 window.LINES.JWK.ja = "紀勢本線 (きのくに線)";
 window.LINES.JWK.en = "Kisei Main Line (Kinokuni Line)";
@@ -772,11 +771,11 @@ for (const [k, page] of Object.entries({
   NT: "nippori-toneri-liner", OE: "odakyu-enoshima-line", OT: "odakyu-tama-line", KOS: "keio-sagamihara-line",
   SS: "seibu-shinjuku-line", SSH: "seibu-shinjuku-line",
   TSK: "tobu-skytree-line", TBS: "tobu-skytree-line", TS: "tobu-skytree-line",
-  TDS: "tobu-skytree-line", TD: "tobu-urban-park-line", TJO: "tobu-ogose-line", KSCB: "keisei-chiba-line",
-  KSCH: "keisei-chiba-line", KSKM: "keisei-kanamachi-line", KSMT: "keisei-matsudo-line", KSHS: "hokuso-line",
-  KSSA: "hokuso-line", KKA: "keikyu-airport-line", KKD: "keikyu-daishi-line", KKZ: "keikyu-zushi-line",
-  KKK: "keikyu-kurihama-line", TT: "tama-monorail", SR: "saitama-railway", TR: "toyo-rapid-line",
-  KSL: "kanazawa-seaside-line"
+  TDS: "tobu-skytree-line", TD: "tobu-urban-park-line", KSCB: "keisei-chiba-line",
+  KSCH: "keisei-chiba-line", KSMT: "keisei-matsudo-line", KSHS: "hokuso-line",
+  KSSA: "hokuso-line", KKA: "keikyu-airport-line",
+  TT: "tama-monorail",
+ 
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
 window.STATION_GROUPS.find((g) => g.includes("新宿")).push("西武新宿");
@@ -798,3 +797,6 @@ window.STATION_GROUPS.push(
 // ニューシャトル, 東急池上線 / 多摩川線 / 世田谷線 / こどもの国線 and 西武国分寺線 / 多摩湖線 / 多摩川線 were taken off the site,
 // so their keys (OM ITK KWG JI SG HT NS IK TM TSG KD SKO ST SW) have no page: their chips show grey and do not link.
 window.LINES.JS.page = "../shonan-shinjuku-line/";
+// Also taken off the site (fewer than 3 stations with a transfer): 京急大師線 / 久里浜線 / 逗子線, 京成金町線, 東武越生線,
+// 金沢シーサイドライン, 埼玉高速鉄道線, 東葉高速線, ニュートラム, ゆいレール, 嵯峨野トロッコ and 阪急嵐山線.
+// Their keys (KKD KKK KKZ KSKM TJO KSL SR TR OMPT YUI SGK HKAR) have no page.
