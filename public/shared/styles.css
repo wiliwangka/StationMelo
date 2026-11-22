@@ -506,6 +506,13 @@ li.cur .nm { color: var(--g); }
 a.line.link { color: inherit; text-decoration: none; }
 a.line.link .tx b::after { content: " ›"; color: var(--g); }
 a.line.link:hover { border-color: var(--g); }
+/* transfer chips for lines with no page here: grey icon (colour set in app.js), dimmed text, no arrow, not a link */
+.line.off { --off: #5f6366; cursor: default; }
+.line.off .ic { color: #c9cccd; background: transparent; }
+.line.off .ic.fill, .line.off .ic.sk { background: #3a3d3f; border-color: #3a3d3f; color: #c9cccd; }
+.line.off .ic.sk svg { fill: #c9cccd; }
+.line.off .tx b { color: var(--muted); font-weight: 600; }
+.line.off .tx small { color: var(--muted); opacity: .75; }
 
 /* header buttons (former-melody toggle + sound mode + sound). On narrow screens they wrap onto
    a second row rather than squeezing the line name. */

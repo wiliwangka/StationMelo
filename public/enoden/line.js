@@ -11,7 +11,7 @@ window.MELODIES = {};
 // No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
 // Announcements: "train announcement/NN - <en>.mp3", NN = EN number (01 藤沢 … 15 鎌倉).
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "藤沢",         en: "Fujisawa",           code: "", lat: 35.3389, lon: 139.4875, mel: null, tr: ["JT", "OE"] },
+  { n: 1,  ann: false, ja: "藤沢",         en: "Fujisawa",           code: "", lat: 35.3389, lon: 139.4875, mel: null, tr: ["JT", "JS", "OE"] },
   { n: 2,  ann: false, ja: "石上",         en: "Ishigami",           code: "", lat: 35.3348, lon: 139.4834, mel: null, tr: [] },
   { n: 3,  ann: false, ja: "柳小路",       en: "Yanagikoji",         code: "", lat: 35.3297, lon: 139.4818, mel: null, tr: [] },
   { n: 4,  ann: false, ja: "鵠沼",         en: "Kugenuma",           code: "", lat: 35.3243, lon: 139.4803, mel: null, tr: [] },
@@ -25,5 +25,5 @@ window.STATIONS = [
   { n: 12, ann: false, ja: "長谷",         en: "Hase",               code: "", lat: 35.3124, lon: 139.5359, mel: null, tr: [] },
   { n: 13, ann: false, ja: "由比ヶ浜",     en: "Yuigahama",          code: "", lat: 35.3145, lon: 139.5418, mel: null, tr: [] },
   { n: 14, ann: false, ja: "和田塚",       en: "Wadazuka",           code: "", lat: 35.3163, lon: 139.5458, mel: null, tr: [] },
-  { n: 15, ann: false, ja: "鎌倉",         en: "Kamakura",           code: "", lat: 35.3190, lon: 139.5505, mel: null, tr: ["JO"] }
+  { n: 15, ann: false, ja: "鎌倉",         en: "Kamakura",           code: "", lat: 35.3190, lon: 139.5505, mel: null, tr: ["JO", "JS"] }
 ];

@@ -425,13 +425,15 @@
     if (!s.tr.length) return '<span class="none">乗換なし · No transfers</span>';
     return s.tr.map((k) => {
       const l = window.LINES[k];
+      // lines without a page on this site are drawn in neutral grey (CSS .line.off) so the coloured chips are the clickable ones
+      const c = l.page ? l.color : "var(--off)";
       const ic = l.kind === "sk"
-        ? `<span class="ic sk" style="--c:${l.color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c0-5 5-9 12-9h6v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm9-6.5c-2.6.4-4.6 1.6-5.8 3.5H12zm2 0V12h5V8.5z"/></svg></span>`
-        : `<span class="ic ${l.kind}" style="--c:${l.color}">${l.code}</span>`;
+        ? `<span class="ic sk" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c0-5 5-9 12-9h6v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm9-6.5c-2.6.4-4.6 1.6-5.8 3.5H12zm2 0V12h5V8.5z"/></svg></span>`
+        : `<span class="ic ${l.kind}" style="--c:${c}">${l.code}</span>`;
       const inner = `${ic}<span class="tx"><b${[...l.ja].length > 6 ? ' class="long"' : ""}>${l.ja}</b><small>${l.en}</small></span>`;
       // lines that have their own page on this site link to it
       // (opening at this same station there: see `arrival`)
-      return l.page ? `<a class="line link" href="${l.page}#${hereHash(s)}" title="${l.ja}の${s.ja}駅へ">${inner}</a>` : `<div class="line">${inner}</div>`;
+      return l.page ? `<a class="line link" href="${l.page}#${hereHash(s)}" title="${l.ja}の${s.ja}駅へ">${inner}</a>` : `<div class="line off" title="${l.ja}（ページなし / no page yet）">${inner}</div>`;
     }).join("");
   }
 
