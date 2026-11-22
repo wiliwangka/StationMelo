@@ -36,7 +36,7 @@ window.STATIONS = [
   { n: 78, ann: false, ja: "西向日",      en: "Nishi-muko",          code: "", lat: 34.9393, lon: 135.7000, mel: null, tr: [] },
   { n: 79, ann: false, ja: "東向日",      en: "Higashi-muko",        code: "", lat: 34.9496, lon: 135.7055, mel: null, tr: [] },
   { n: 80, ann: false, ja: "洛西口",      en: "Rakusaiguchi",        code: "", lat: 34.9622, lon: 135.7085, mel: null, tr: [] },
-  { n: 81, ann: false, ja: "桂",          en: "Katsura",             code: "", lat: 34.9790, lon: 135.7105, mel: null, tr: ["HKA"] },
+  { n: 81, ann: false, ja: "桂",          en: "Katsura",             code: "", lat: 34.9790, lon: 135.7105, mel: null, tr: ["HKAR"] },
   { n: 82, ann: false, ja: "西京極",      en: "Nishi-kyogoku",       code: "", lat: 34.9898, lon: 135.7210, mel: null, tr: [] },
   { n: 83, ann: false, ja: "西院",        en: "Saiin",               code: "", lat: 35.0025, lon: 135.7325, mel: null, tr: ["RDN"] },
   { n: 84, ann: false, ja: "大宮",        en: "Omiya",               code: "", lat: 35.0034, lon: 135.7490, mel: null, tr: ["RDN"] },
