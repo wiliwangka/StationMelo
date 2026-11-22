@@ -23,7 +23,7 @@ window.MELODIES = {
 // Announcements: "train announcement/NN - <en>.mp3" in ride order: 01 = after leaving 東京, NN = arriving at that station.
 window.STATIONS = [
   { n: 1,  ja: "東京",   en: "Tokyo",      code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "skbell",
-    tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "JY", "JK", "JC", "JT", "JO", "JE", "JU", "M"] },
+    tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "JY", "JK", "JC", "JT", "JO", "JE", "JU", "M", "JJ"] },
   { n: 2,  ja: "上野",   en: "Ueno",       code: "UEN", lat: 35.7138, lon: 139.7773, mel: "skbell",
     tr: ["SKH", "SKJ", "SKR", "SKY", "JY", "JK", "JU", "JJ", "G", "H", "KS"] },
   { n: 3,  ja: "大宮",   en: "Omiya",      code: "OMY", lat: 35.9064, lon: 139.6237, mel: "skbell",

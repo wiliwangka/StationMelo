@@ -20,9 +20,9 @@ window.MELODIES = {
 // so they play their former melody for now.
 // Announcements: "train announcement/NN - <en>.mp3", numbered 上り (see annNo); 熱海 has none (the recording starts there).
 window.STATIONS = [
-  { n: 1,  ja: "東京",   en: "Tokyo",      code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "dreampark",            tr: ["SK", "JY", "JK", "JC", "JO", "JE", "JU", "M"] },
-  { n: 2,  ja: "新橋",   en: "Shimbashi",  code: "SMB", lat: 35.6663, lon: 139.7583, mel: "harukaze",            tr: ["JY", "JK", "JO", "G", "A", "U"] },
-  { n: 3,  ja: "品川",   en: "Shinagawa",  code: "SGW", lat: 35.6285, lon: 139.7387, mel: "tetsudoshoka", tr: ["SKT", "JY", "JK", "JO", "KK"] },
+  { n: 1,  ja: "東京",   en: "Tokyo",      code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "dreampark",            tr: ["SK", "JY", "JK", "JC", "JO", "JE", "JU", "M", "JJ"] },
+  { n: 2,  ja: "新橋",   en: "Shimbashi",  code: "SMB", lat: 35.6663, lon: 139.7583, mel: "harukaze",            tr: ["JY", "JK", "JO", "G", "A", "U", "JJ"] },
+  { n: 3,  ja: "品川",   en: "Shinagawa",  code: "SGW", lat: 35.6285, lon: 139.7387, mel: "tetsudoshoka", tr: ["SKT", "JY", "JK", "JO", "KK", "JJ"] },
   { n: 4,  ja: "川崎",   en: "Kawasaki",   code: "KWS", lat: 35.5311, lon: 139.6970, mel: "uewomuite1",            tr: ["JK", "JN", "KK"] },
   { n: 5,  ja: "横浜",   en: "Yokohama",   code: "YHM", lat: 35.4658, lon: 139.6223, mel: "sh23",          tr: ["JK", "JO", "JH", "JS", "TY", "MM", "KK", "SO", "YB"] },
   { n: 6,  ja: "戸塚",   en: "Totsuka",    code: "TTK", lat: 35.4011, lon: 139.5343, mel: "cieloestrellado",  tr: ["JO", "JS", "YB"] },

@@ -10,7 +10,6 @@ window.LINE = {
 
 // Transfer lines only this page needs (kept here so parallel line pages don't clash in shared/lines.js).
 Object.assign(window.LINES, {
-  OI:  { kind: "fill", code: "OM", color: "#f18c43", ja: "東急大井町線",         en: "Tōkyū Ōimachi Line" },
   TSK: { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武スカイツリーライン", en: "Tōbu Skytree Line" }
 });
 
@@ -38,14 +37,14 @@ window.STATIONS = [
   { n: 13, ja: "日本橋",     en: "Nihombashi",         code: "", lat: 35.6819, lon: 139.7752, mel: M, tr: ["G", "T"] },
   { n: 12, ja: "宝町",       en: "Takaracho",          code: "", lat: 35.6754, lon: 139.7718, mel: M, tr: [] },
   { n: 11, ja: "東銀座",     en: "Higashi-ginza",      code: "", lat: 35.6696, lon: 139.7672, mel: M, tr: ["H"] },
-  { n: 10, ja: "新橋",       en: "Shimbashi",          code: "", lat: 35.6655, lon: 139.7586, mel: M, tr: ["G", "JY", "JK", "JT", "JO", "U"] },
+  { n: 10, ja: "新橋",       en: "Shimbashi",          code: "", lat: 35.6655, lon: 139.7586, mel: M, tr: ["G", "JY", "JK", "JT", "JO", "U", "JJ"] },
   { n: 9,  ja: "大門",       en: "Daimon",             code: "", lat: 35.6566, lon: 139.7549, mel: M, tr: ["E", "JY", "JK", "MO"] },
   { n: 8,  ja: "三田",       en: "Mita",               code: "", lat: 35.6481, lon: 139.7468, mel: M, tr: ["I", "JY", "JK"] },
   { n: 7,  ja: "泉岳寺",     en: "Sengakuji",          code: "", lat: 35.6386, lon: 139.7401, mel: M, tr: ["KK"] },
   { n: 6,  ja: "高輪台",     en: "Takanawadai",        code: "", lat: 35.6318, lon: 139.7301, mel: M, ann: false, tr: [] },
   { n: 5,  ja: "五反田",     en: "Gotanda",            code: "", lat: 35.6259, lon: 139.7236, mel: M, ann: false, tr: ["JY", "IK"] },
   { n: 4,  ja: "戸越",       en: "Togoshi",            code: "", lat: 35.6146, lon: 139.7166, mel: M, ann: false, tr: ["IK"] },
-  { n: 3,  ja: "中延",       en: "Nakanobu",           code: "", lat: 35.6057, lon: 139.7127, mel: M, ann: false, tr: ["OI"] },
+  { n: 3,  ja: "中延",       en: "Nakanobu",           code: "", lat: 35.6057, lon: 139.7127, mel: M, ann: false, tr: ["OMT"] },
   { n: 2,  ja: "馬込",       en: "Magome",             code: "", lat: 35.5963, lon: 139.7118, mel: M, ann: false, tr: [] },
   { n: 1,  ja: "西馬込",     en: "Nishi-magome",       code: "", lat: 35.5868, lon: 139.7059, mel: null, ann: false, tr: [] }
 ];

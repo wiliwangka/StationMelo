@@ -61,6 +61,22 @@ public/
   kagoshima-line/     <- same shape (JR九州 鹿児島本線 JA31 門司港 – JA00 博多 – JB28 荒尾 – 熊本 – 八代, 82 stations;
                          stations south of 荒尾 have no number: `n: null`)
   kagoshima-line-south/ <- same shape (鹿児島本線 southern section 川内 – 鹿児島中央 – 鹿児島, unnumbered)
+  joban-line/         <- same shape (JR 常磐線 品川 – JJ01 上野 – JJ10 取手: 快速 JJ stops, 各停-only stops use `pre: "JL"`,
+                         品川–東京 (上野東京ライン) use `pre: "JT"`)
+  utsunomiya-takasaki-line/ <- same shape (JU01 東京 – JU07 大宮, then 宇都宮線 to 宇都宮 and the 高崎線 branch (`from`)
+                         to 高崎; stations past 大宮 have no number: `n: null`)
+  musashino-line/     <- same shape (JR 武蔵野線 JM10 西船橋 – JM35 府中本町)
+  nambu-line/         <- same shape (JR 南武線 JN01 川崎 – JN26 立川)
+  yokohama-line/      <- same shape (JR 横浜線 JH13 東神奈川 – JH32 八王子)
+  sotetsu-line/       <- same shape (相鉄本線 SO01 横浜 – SO18 海老名 + いずみ野線 SO31–SO37 and 新横浜線 SO51–SO52 branches)
+  tsukuba-express/    <- same shape (つくばエクスプレス TX01 秋葉原 – TX20 つくば)
+  yurikamome/         <- same shape (ゆりかもめ U01 新橋 – U16 豊洲)
+  rinkai-line/        <- same shape (りんかい線 R01 新木場 – R08 大崎)
+  tokyo-monorail/     <- same shape (東京モノレール MO01 モノレール浜松町 – MO11 羽田空港第2ターミナル)
+  toden-arakawa-line/ <- same shape (都電荒川線 SA01 三ノ輪橋 – SA30 早稲田)
+  inokashira-line/    <- same shape (京王井の頭線 IN01 渋谷 – IN17 吉祥寺)
+  meguro-line/        <- same shape (東急目黒線 MG01 目黒 – MG13 日吉 + 東急新横浜線 SH01 新綱島 – SH02 新横浜, `pre: "SH"`)
+  oimachi-line/       <- same shape (東急大井町線 OM01 大井町 – OM16 溝の口; 二子新地 / 高津 use `pre: "DT"`)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
