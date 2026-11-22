@@ -106,6 +106,32 @@ for (const [k, v] of Object.entries({
   KSL: { kind: "fill", code: "SL", color: "#00a4c9", ja: "金沢シーサイドライン", en: "Kanazawa Seaside Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
+// Lines added for the 山形新幹線 page. Added only where missing, so the other Shinkansen pages' blocks
+// can define the same keys (SKT / SKH / SKY / SKA / SKJ / SKR) without clashing.
+for (const [k, v] of Object.entries({
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線",   en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線",   en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",           en: "Yamagata Shinkansen", page: "../yamagata-shinkansen/" },
+  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",           en: "Akita Shinkansen", page: "../akita-shinkansen/" },
+  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",           en: "Jōetsu Shinkansen", page: "../joetsu-shinkansen/" },
+  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",           en: "Hokuriku Shinkansen", page: "../hokuriku-shinkansen/" },
+  NKO: { kind: "jr",   code: "",   color: "#a5243d", ja: "日光線",               en: "Nikkō Line" },
+  ULR: { kind: "fill", code: "",   color: "#f3c200", ja: "芳賀・宇都宮LRT",      en: "Haga-Utsunomiya LRT" },
+  THK: { kind: "jr",   code: "",   color: "#3cb371", ja: "東北本線",             en: "Tōhoku Main Line" },
+  BTW: { kind: "jr",   code: "",   color: "#e4007f", ja: "磐越西線",             en: "Ban'etsu West Line" },
+  BTE: { kind: "jr",   code: "",   color: "#00a7db", ja: "磐越東線",             en: "Ban'etsu East Line" },
+  SUG: { kind: "jr",   code: "",   color: "#3a8b3c", ja: "水郡線",               en: "Suigun Line" },
+  ABK: { kind: "fill", code: "",   color: "#1e88c8", ja: "阿武隈急行",           en: "Abukuma Express" },
+  IZK: { kind: "fill", code: "",   color: "#e85298", ja: "福島交通飯坂線",       en: "Fukushima Kōtsū Iizaka Line" },
+  YSK: { kind: "jr",   code: "",   color: "#0081c8", ja: "米坂線",               en: "Yonesaka Line" },
+  FNL: { kind: "fill", code: "",   color: "#e95d8b", ja: "山形鉄道フラワー長井線", en: "Yamagata Railway Flower Nagai Line" },
+  SZN: { kind: "jr",   code: "",   color: "#00a650", ja: "仙山線",               en: "Senzan Line" },
+  ATR: { kind: "jr",   code: "",   color: "#f08300", ja: "左沢線",               en: "Aterazawa Line" },
+  OUN: { kind: "jr",   code: "",   color: "#7b2d8e", ja: "奥羽本線",             en: "Ōu Main Line" },
+  RUE: { kind: "jr",   code: "",   color: "#d7a100", ja: "陸羽東線",             en: "Rikuu East Line" },
+  RUW: { kind: "jr",   code: "",   color: "#00a0a0", ja: "陸羽西線",             en: "Rikuu West Line" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+
 // ── Opening another line's page at the same station ──
 // A transfer link carries the station's name and position (…/chuo-line/#at=東京&lat=…&lon=…), and the
 // page it opens looks the station up with findStation(): same name first (ignoring 〈…〉 / （…） notes and
