@@ -62,7 +62,7 @@ window.STATIONS = [
   { n: 31, ja: "新山口",   en: "Shin-Yamaguchi",  code: "",    lat: 34.0937, lon: 131.3967, ...G, tr: ["SYO", "YMG", "UBE"] },
   { n: 32, ja: "厚狭",     en: "Asa",             code: "",    lat: 34.0533, lon: 131.1594, mel: H, tr: ["SYO", "MIN"] },
   { n: 33, ja: "新下関",   en: "Shin-Shimonoseki", code: "",   lat: 34.0094, lon: 130.9475, side: "l", mel: H, tr: ["SYO"] },
-  { n: 34, ja: "小倉",     en: "Kokura",          code: "KKR", lat: 33.8866, lon: 130.8826, ...G, tr: ["KGS", "NPO", "HHK", "KTM"] },
+  { n: 34, ja: "小倉",     en: "Kokura",          code: "KKR", lat: 33.8866, lon: 130.8826, ...G, tr: ["KGS", "NPO", "HTH", "KTM"] },
   { n: 35, ja: "博多",     en: "Hakata",          code: "HKT", lat: 33.5897, lon: 130.4207, mel: "ginga999b", back: "ginga999sabi", tr: ["SKK", "KGS", "FKY", "FKK", "FKN"] }
 ];
 }

@@ -147,9 +147,9 @@ window.findStation = (stations, name, lat, lon) => {
   return near >= 0 && isFinite(lat) && km(stations[near]) <= 1 ? near : -1;
 };
 
-// Lines added for the 東海道・山陽新幹線 page. The SK* Shinkansen keys are shared by the six Shinkansen pages
-// (SKT 東海道・山陽, SKH 東北・北海道, SKY 山形, SKA 秋田, SKJ 上越, SKR 北陸), so each is added only where missing.
-// Colours and codes of the Chūbu / Kansai / Chūgoku / Kyūshū lines are a first draft.
+// Lines added for the 上越新幹線 page. The Shinkansen keys are shared by all six Shinkansen pages
+// (SKT 東海道・山陽, SKH 東北・北海道, SKY 山形, SKA 秋田, SKJ 上越, SKR 北陸); added only where missing.
+// Also used by the 東海道・山陽新幹線 page (SKK and the Chūbu / Kansai / Chūgoku / Kyūshū lines, a first draft).
 for (const [k, v] of Object.entries({
   SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
   SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
@@ -200,9 +200,18 @@ for (const [k, v] of Object.entries({
   MIN: { kind: "jr",   code: "",   color: "#a8a39d", ja: "美祢線",             en: "Mine Line" },
   KGS: { kind: "jr",   code: "",   color: "#e60012", ja: "鹿児島本線",         en: "Kagoshima Main Line" },
   NPO: { kind: "jr",   code: "",   color: "#e60012", ja: "日豊本線",           en: "Nippō Main Line" },
-  HHK: { kind: "jr",   code: "",   color: "#a8a39d", ja: "日田彦山線",         en: "Hitahikosan Line" },
+  HTH: { kind: "jr",   code: "",   color: "#a8a39d", ja: "日田彦山線",         en: "Hitahikosan Line" },
   KTM: { kind: "fill", code: "",   color: "#00a0e9", ja: "北九州モノレール",   en: "Kitakyūshū Monorail" },
   FKY: { kind: "jr",   code: "",   color: "#a8a39d", ja: "福北ゆたか線",       en: "Fukuhoku Yutaka Line" },
   FKK: { kind: "ring", code: "K",  color: "#f37021", ja: "福岡市地下鉄空港線", en: "Fukuoka Subway Airport Line" },
-  FKN: { kind: "ring", code: "N",  color: "#00a29a", ja: "福岡市地下鉄七隈線", en: "Fukuoka Subway Nanakuma Line" }
+  FKN: { kind: "ring", code: "N",  color: "#00a29a", ja: "福岡市地下鉄七隈線", en: "Fukuoka Subway Nanakuma Line" },
+  JOL: { kind: "jr",   code: "",   color: "#0f8fd8", ja: "上越線",             en: "Jōetsu Line" },
+  SNE: { kind: "jr",   code: "",   color: "#2f9a48", ja: "信越本線",           en: "Shin'etsu Main Line" },
+  RYM: { kind: "jr",   code: "",   color: "#f8a10d", ja: "両毛線",             en: "Ryōmō Line" },
+  JSD: { kind: "fill", code: "",   color: "#d7282f", ja: "上信電鉄",           en: "Jōshin Electric Railway" },
+  CHC: { kind: "fill", code: "",   color: "#00a497", ja: "秩父鉄道",           en: "Chichibu Railway" },
+  HHK: { kind: "fill", code: "",   color: "#1d2088", ja: "北越急行ほくほく線", en: "Hokuetsu Express Hokuhoku Line" },
+  YHK: { kind: "jr",   code: "",   color: "#e5007f", ja: "弥彦線",             en: "Yahiko Line" },
+  HSN: { kind: "jr",   code: "",   color: "#d2287a", ja: "白新線",             en: "Hakushin Line" },
+  ESG: { kind: "jr",   code: "",   color: "#0082c6", ja: "越後線",             en: "Echigo Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
