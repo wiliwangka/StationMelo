@@ -362,6 +362,12 @@ window.LINES.SKK.page = "../kyushu-shinkansen/";
 window.LINES.KMK.page = "../kyoto-karasuma-line/";
 window.LINES.KTZ = window.LINES.KTZ || { kind: "ring", code: "T", color: "#ee5a24", ja: "京都市営地下鉄東西線", en: "Kyoto Subway Tōzai Line", page: "../kyoto-tozai-line/" };
 
+// Pages for the 横浜市営地下鉄: ブルーライン (YB, defined by the 東海道線 block above) and グリーンライン (YG, first
+// defined by the 東横線 page; defined here too so every page's chip links). センター南 / センター北 join them.
+window.LINES.YB.page = "../yokohama-blue-line/";
+window.LINES.YG = window.LINES.YG || { kind: "ring", code: "G", color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" };
+window.LINES.YG.page = "../yokohama-green-line/";
+
 // Pages for the 仙台市地下鉄: 南北線 (SDN) and 東西線 (SDT), both defined by the 東北・北海道新幹線 block above
 // (different lines from the 東京メトロ南北線 "N" / 東西線 "T"). 仙台 joins them and links to the 東北新幹線 page.
 window.LINES.SDN.page = "../sendai-namboku-line/";
