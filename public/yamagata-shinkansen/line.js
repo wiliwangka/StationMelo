@@ -19,7 +19,7 @@ window.MELODIES = {
 window.STATIONS = [
   { n: 1,  ja: "東京",           en: "Tokyo",           code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "skbell",                tr: ["SKH", "SKT", "SKJ", "SKR", "SKA", "JY", "JK", "JC", "JT", "JO", "JE", "JU", "M", "JJ"] },
   { n: 2,  ja: "上野",           en: "Ueno",            code: "UEN", lat: 35.7138, lon: 139.7773, mel: "skbell",                tr: ["SKH", "SKJ", "SKR", "SKA", "JY", "JK", "JU", "JJ", "G", "H", "KS"] },
-  { n: 3,  ja: "大宮",           en: "Omiya",           code: "OMY", lat: 35.9063, lon: 139.6237, side: "l", mel: "skbell",                tr: ["SKH", "SKJ", "SKR", "SKA", "JK", "JU", "JA", "JS", "TD", "NS"] },
+  { n: 3,  ja: "大宮",           en: "Omiya",           code: "OMY", lat: 35.9063, lon: 139.6237, side: "l", mel: "skbell",                tr: ["SKH", "SKJ", "SKR", "SKA", "JK", "JU", "JA", "KWG", "JS", "TD", "NS"] },
   { n: 4,  ja: "宇都宮",         en: "Utsunomiya",      code: "UTM", lat: 36.5590, lon: 139.8986, mel: "skbell",                tr: ["SKH", "JU", "NKL", "ULR"] },
   { n: 5,  ja: "郡山",           en: "Koriyama",        code: "KYM", lat: 37.3983, lon: 140.3887, mel: "kiseki",                tr: ["SKH", "THL", "BWL", "BEL", "SUL"] },
   { n: 6,  ja: "福島",           en: "Fukushima",       code: "FKS", lat: 37.7543, lon: 140.4597, mel: "eikanwakiminikagayaku", tr: ["SKH", "THL", "AB", "FKE"] },

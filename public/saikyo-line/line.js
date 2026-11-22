@@ -37,5 +37,5 @@ window.STATIONS = [
   { n: 23,   ann: false, ja: "南与野",   en: "Minami-yono",    code: "",     lat: 35.8685, lon: 139.6337, mel: null, tr: [] },
   { n: 24,   ann: false, ja: "与野本町",  en: "Yono-hommachi",  code: "",     lat: 35.8803, lon: 139.6280, mel: null, tr: [] },
   { n: 25,   ann: false, ja: "北与野",   en: "Kita-yono",      code: "",     lat: 35.8913, lon: 139.6286, mel: null, tr: [] },
-  { n: 26,   ann: false, ja: "大宮",    en: "Omiya",          code: "OMY",  lat: 35.9063, lon: 139.6237, mel: null, tr: ["SKH", "SKJ", "SKR", "JK", "JU", "JS", "KWG", "TD", "NS"] }
+  { n: 26,   ann: false, ja: "大宮",    en: "Omiya",          code: "OMY",  lat: 35.9063, lon: 139.6237, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JS", "KWG", "TD", "NS"] }
 ];

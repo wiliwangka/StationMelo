@@ -46,7 +46,7 @@ window.STATIONS = [
   { n: 19, ann: false, ja: "浅草",       en: "Asakusa",         code: "", lat: 35.7115, lon: 139.7976, mel: "hana",           tr: ["A", "TBS"] },
   { n: 18, ja: "田原町",     en: "Tawaramachi",     code: "", lat: 35.7099, lon: 139.7905, mel: "tawaramachi",    tr: [] },
   { n: 17, ja: "稲荷町",     en: "Inaricho",        code: "", lat: 35.7114, lon: 139.7826, mel: "inaricho",       tr: [] },
-  { n: 16, ja: "上野",       en: "Ueno",            code: "", lat: 35.7114, lon: 139.7766, mel: "sakuradokushosabi",  tr: ["SK", "JY", "JK", "JU", "JJ", "H", "KS"] },
+  { n: 16, ja: "上野",       en: "Ueno",            code: "", lat: 35.7114, lon: 139.7766, mel: "sakuradokushosabi",  tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JJ", "H", "KS"] },
   { n: 15, ja: "上野広小路", en: "Ueno-hirokoji",   code: "", lat: 35.7077, lon: 139.7728, mel: "uenohirokoji",              tr: ["E", "H", "JY", "JK"] },
   { n: 14, ja: "末広町",     en: "Suehirocho",      code: "", lat: 35.7027, lon: 139.7717, mel: "suehirocho",                tr: [] },
   { n: 13, ja: "神田",       en: "Kanda",           code: "", lat: 35.6936, lon: 139.7710, mel: "omatsurimamboa",             tr: ["JC", "JY", "JK"] },

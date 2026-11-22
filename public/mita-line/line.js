@@ -82,7 +82,7 @@ window.STATIONS = [
   { n: 6,  ja: "御成門",       en: "Onarimon",              code: "",    lat: 35.6610, lon: 139.7514, mel: "mitaf06", tr: [] },
   { n: 7,  ja: "内幸町",       en: "Uchisaiwaicho",         code: "",    lat: 35.6698, lon: 139.7555, mel: "mitaf07", tr: [] },
   { n: 8,  ja: "日比谷",       en: "Hibiya",                code: "",    lat: 35.6753, lon: 139.7598, mel: "mitaf08", tr: ["H", "C", "Y", "JY", "JK"] },
-  { n: 9,  ja: "大手町",       en: "Otemachi",              code: "",    lat: 35.6862, lon: 139.7633, mel: "mitaf09", tr: ["M", "T", "C", "Z", "JY", "JK", "JC", "JT", "JO", "SK"] },
+  { n: 9,  ja: "大手町",       en: "Otemachi",              code: "",    lat: 35.6862, lon: 139.7633, mel: "mitaf09", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "M", "T", "C", "Z", "JY", "JK", "JC", "JT", "JO"] },
   { n: 10, ja: "神保町",       en: "Jimbocho",              code: "",    lat: 35.6959, lon: 139.7578, mel: "mitaf10", tr: ["Z", "S"] },
   { n: 11, ja: "水道橋",       en: "Suidobashi",            code: "",    lat: 35.7036, lon: 139.7525, mel: "mitaf11", tr: ["JB"] },
   { n: 12, ja: "春日",         en: "Kasuga",                code: "",    lat: 35.7093, lon: 139.7533, mel: "mitaf12", tr: ["E", "M", "N"] },

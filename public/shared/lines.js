@@ -2,7 +2,7 @@
 // Transfer lines. kind: "jr" (white square, coloured border), "ring" (subway circle),
 // "fill" (private railway, coloured square), "sk" (Shinkansen).
 window.LINES = {
-  SK: { kind: "sk",   code: "",   color: "#1b5fae", ja: "新幹線",             en: "Shinkansen" },
+  SK: { kind: "sk",   code: "",   color: "#1b5fae", ja: "新幹線",             en: "Shinkansen" },  // generic, unused: use the per-line SKT SKH SKJ SKR SKY SKA SKK SKN keys below, which link to each page
   JC: { kind: "jr",   code: "JC", color: "#f15a22", ja: "中央線",             en: "Chūō Line", page: "../chuo-line/" },
   JB: { kind: "jr",   code: "JB", color: "#ffd400", ja: "中央・総武線",       en: "Chūō-Sōbu Line", page: "../chuo-sobu-line/" },
   JK: { kind: "jr",   code: "JK", color: "#00b2e5", ja: "京浜東北線",         en: "Keihin-Tōhoku Line", page: "../keihin-tohoku-line/" },

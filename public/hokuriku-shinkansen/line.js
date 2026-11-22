@@ -25,7 +25,7 @@ window.MELODIES = {
 window.STATIONS = [
   { n: 1,  ja: "東京",           en: "Tokyo",              code: "TYO", lat: 35.6812, lon: 139.7671, side: "b", mel: "hs-jrebell", tr: ["SKT", "SKH", "SKJ", "SKY", "SKA", "JY", "JK", "JC", "JT", "JO", "JE", "JU", "M", "JJ"] },
   { n: 2,  ja: "上野",           en: "Ueno",               code: "UEN", lat: 35.7138, lon: 139.7773, mel: "hs-jrebell", tr: ["SKH", "SKJ", "SKY", "SKA", "JY", "JK", "JU", "JJ", "G", "H", "KS"] },
-  { n: 3,  ja: "大宮",           en: "Omiya",              code: "OMY", lat: 35.9064, lon: 139.6237, mel: "hs-jrebell", tr: ["SKH", "SKJ", "SKY", "SKA", "JK", "JU", "JA", "JS", "TD", "NS"] },
+  { n: 3,  ja: "大宮",           en: "Omiya",              code: "OMY", lat: 35.9064, lon: 139.6237, mel: "hs-jrebell", tr: ["SKH", "SKJ", "SKY", "SKA", "JK", "JU", "JA", "KWG", "JS", "TD", "NS"] },
   { n: 4,  ja: "熊谷",           en: "Kumagaya",           code: "",    lat: 36.1393, lon: 139.3900, mel: "hs-jrebell", tr: ["SKJ", "JU", "CHC"] },
   { n: 5,  ja: "本庄早稲田",     en: "Honjo-Waseda",       code: "",    lat: 36.2185, lon: 139.1795, mel: "hs-jrebell", tr: ["SKJ"] },
   { n: 6,  ja: "高崎",           en: "Takasaki",           code: "TKS", lat: 36.3229, lon: 139.0127, mel: "hs-sarabaseishun", back: "hs-greatmessenger", tr: ["SKJ", "JU", "JOL", "SNE", "HC", "JSD"] },

@@ -20,14 +20,14 @@ window.MELODIES = {
 // 木古内, 新函館北斗) have no melody yet: we couldn't confirm what plays there.
 // Announcements: "train announcement/NN - <en>.mp3", numbered 下り (01 = the opening announcement leaving Tokyo).
 window.STATIONS = [
-  { n: 1,  ja: "東京",         en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "skbell",  tr: ["SKT", "SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JC", "JT", "JO", "JU", "JJ"] },
-  { n: 2,  ja: "上野",         en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "skbell",            tr: ["SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JU", "JJ", "G", "H"] },
-  { n: 3,  ja: "大宮",         en: "Omiya",            code: "OMY", lat: 35.9063, lon: 139.6238, mel: "skbell",            tr: ["SKY", "SKA", "SKJ", "SKR", "JK", "JU", "JA", "JS", "TD", "NS"] },
+  { n: 1,  ja: "東京",         en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "skbell",  tr: ["SKT", "SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JC", "JT", "JO", "JE", "M", "JU", "JJ"] },
+  { n: 2,  ja: "上野",         en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "skbell",            tr: ["SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JU", "JJ", "G", "H", "KS"] },
+  { n: 3,  ja: "大宮",         en: "Omiya",            code: "OMY", lat: 35.9063, lon: 139.6238, mel: "skbell",            tr: ["SKY", "SKA", "SKJ", "SKR", "JK", "JU", "JA", "KWG", "JS", "TD", "NS"] },
   { n: 4,  ja: "小山",         en: "Oyama",            code: "OYM", lat: 36.3132, lon: 139.8063, mel: "skbell",            tr: ["JU", "MTL", "RML"] },
-  { n: 5,  ja: "宇都宮",       en: "Utsunomiya",       code: "UTM", lat: 36.5590, lon: 139.8984, mel: "skbell",            tr: ["JU", "NKL", "ULR"] },
+  { n: 5,  ja: "宇都宮",       en: "Utsunomiya",       code: "UTM", lat: 36.5590, lon: 139.8984, mel: "skbell",            tr: ["SKY", "JU", "NKL", "ULR"] },
   { n: 6,  ja: "那須塩原",     en: "Nasushiobara",     code: "NSH", lat: 36.9311, lon: 140.0204, mel: "skbell",            tr: ["THL"] },
   { n: 7,  ja: "新白河",       en: "Shin-Shirakawa",   code: "SSK", lat: 37.1233, lon: 140.1883, mel: "skbell",            tr: ["THL"] },
-  { n: 8,  ja: "郡山",         en: "Koriyama",         code: "KRY", lat: 37.3983, lon: 140.3887, mel: "kiseki",            tr: ["THL", "BWL", "BEL", "SUL"] },
+  { n: 8,  ja: "郡山",         en: "Koriyama",         code: "KRY", lat: 37.3983, lon: 140.3887, mel: "kiseki",            tr: ["SKY", "THL", "BWL", "BEL", "SUL"] },
   { n: 9,  ja: "福島",         en: "Fukushima",        code: "FKS", lat: 37.7542, lon: 140.4596, mel: "eikanwakiminikagayaku", tr: ["SKY", "THL", "OUL", "AB", "FKE"] },
   { n: 10, ja: "白石蔵王",     en: "Shiroishi-Zao",    code: "SRZ", lat: 37.9961, lon: 140.6346, mel: "skbell",            tr: [] },
   { n: 11, ja: "仙台",         en: "Sendai",           code: "SND", lat: 38.2601, lon: 140.8822, mel: "aobajokoiuta",      tr: ["SKA", "THL", "JJ", "SSL", "SZL", "SAA", "SDN", "SDT"] },
