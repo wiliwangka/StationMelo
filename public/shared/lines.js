@@ -463,3 +463,38 @@ window.STATION_GROUPS.push(
   ["扇町", "天満"],
   ["なかもず", "中百舌鳥"]
 );
+
+// Pages for the Tokyo-area lines 小田急小田原線 (OH), 京王線 + 高尾線 (KO), 西武池袋線 + 秩父線 (SI), 東武東上線 (TJ),
+// 東急田園都市線 (DT), JR 埼京線 (JA) and 箱根登山鉄道 (HT). Their keys were defined above without a page; the lines
+// they meet that had no key yet are added only where missing (STM / SY are first defined by the 大江戸線 / 副都心線 pages).
+window.LINES.OH.page = "../odakyu-odawara-line/";
+window.LINES.KO.page = "../keio-line/";
+window.LINES.SI.page = "../seibu-ikebukuro-line/";
+window.LINES.TJ.page = "../tobu-tojo-line/";
+window.LINES.DT.page = "../den-en-toshi-line/";
+window.LINES.JA.page = "../saikyo-line/";
+window.LINES.HT.page = "../hakone-tozan-line/";
+for (const [k, v] of Object.entries({
+  OT:  { kind: "fill", code: "OT", color: "#2288cc", ja: "小田急多摩線",         en: "Odakyū Tama Line" },
+  TSG: { kind: "fill", code: "SG", color: "#fcc800", ja: "東急世田谷線",         en: "Tōkyū Setagaya Line" },
+  KD:  { kind: "fill", code: "KD", color: "#0168b7", ja: "東急こどもの国線",     en: "Tōkyū Kodomonokuni Line" },
+  KOS: { kind: "fill", code: "KO", color: "#dd0077", ja: "京王相模原線",         en: "Keiō Sagamihara Line" },
+  KOK: { kind: "fill", code: "KO", color: "#dd0077", ja: "京王競馬場線",         en: "Keiō Keibajō Line" },
+  KOD: { kind: "fill", code: "KO", color: "#dd0077", ja: "京王動物園線",         en: "Keiō Dōbutsuen Line" },
+  STM: { kind: "fill", code: "SI", color: "#ef810f", ja: "西武豊島線",           en: "Seibu Toshima Line" },
+  SY:  { kind: "fill", code: "SI", color: "#ef810f", ja: "西武有楽町線",         en: "Seibu Yūrakuchō Line" },
+  SIS: { kind: "fill", code: "SI", color: "#ef810f", ja: "西武狭山線",           en: "Seibu Sayama Line" },
+  TJO: { kind: "fill", code: "TJ", color: "#004098", ja: "東武越生線",           en: "Tōbu Ogose Line" },
+  KWG: { kind: "jr",   code: "",   color: "#00ac9a", ja: "川越線",               en: "Kawagoe Line" },
+  HTC: { kind: "fill", code: "OH", color: "#c8102e", ja: "箱根登山ケーブルカー", en: "Hakone Tozan Cable Car" },
+  CHC: { kind: "fill", code: "",   color: "#00a497", ja: "秩父鉄道",             en: "Chichibu Railway" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+// Stations joined to these lines under another name (official transfers, mostly a short walk).
+window.STATION_GROUPS.push(
+  ["板橋", "新板橋"],
+  ["成増", "地下鉄成増"],
+  ["下赤塚", "地下鉄赤塚"],
+  ["朝霞台", "北朝霞"],
+  ["秋津", "新秋津"],
+  ["八王子", "京王八王子"]
+);

@@ -41,6 +41,13 @@ public/
   nagoya-meijo-line/  <- same shape (名古屋市営地下鉄名城線 M01 金山 – M28 西高蔵, a loop with a geo map like yamanote-line)
   osaka-*-line/, osaka-new-tram/ <- same shape (大阪メトロ: 御堂筋 M, 谷町 T, 四つ橋 Y, 中央 C, 千日前 S, 堺筋 K,
                        長堀鶴見緑地 N, 今里筋 I, ニュートラム P; `n` is the real station number, e.g. M11 江坂)
+  odakyu-odawara-line/ <- same shape (小田急小田原線 OH01 新宿 – OH47 小田原)
+  keio-line/          <- same shape (京王線 KO01 新宿 – KO34 京王八王子 + 高尾線 branch to KO53 高尾山口, uses station `from`)
+  seibu-ikebukuro-line/ <- same shape (西武池袋線 SI01 池袋 – SI31 吾野 + 西武秩父線 to SI36 西武秩父, one through page)
+  tobu-tojo-line/     <- same shape (東武東上線 TJ01 池袋 – TJ39 寄居)
+  den-en-toshi-line/  <- same shape (東急田園都市線 DT01 渋谷 – DT27 中央林間)
+  saikyo-line/        <- same shape (JR 埼京線 JA08 大崎 – JA26 大宮)
+  hakone-tozan-line/  <- same shape (箱根登山鉄道 OH47 小田原 – OH57 強羅)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
