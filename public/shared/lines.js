@@ -463,3 +463,76 @@ window.STATION_GROUPS.push(
   ["扇町", "天満"],
   ["なかもず", "中百舌鳥"]
 );
+
+// Pages for the Kansai JR and private lines: JR大阪環状線 (JWO), JR京都線・神戸線 (JWA, A31 京都 – A85 姫路), 阪急神戸線
+// (HKKB) and 京都線 (HKK), 京阪本線 (KHL), 近鉄奈良線 (KNR) and 南海本線 (NAN). JWO / JWA / NAN / KHL / HKK were defined by
+// the blocks above (or by the Kobe / Kyoto subway pages, as HKKB was) and now link to their pages, so every chip for them
+// across the site opens the new page. The other lines here are the ones these pages transfer to (added only where missing).
+for (const [k, v] of Object.entries({
+  JWO:  { kind: "jr",   code: "O",  color: "#e8422e", ja: "大阪環状線",             en: "Osaka Loop Line" },
+  JWA:  { kind: "jr",   code: "A",  color: "#0072bc", ja: "JR京都・神戸線 / 琵琶湖線", en: "JR Kyōto / Kōbe / Biwako Line" },
+  JWBW: { kind: "jr",   code: "A",  color: "#0072bc", ja: "琵琶湖線",               en: "Biwako Line" },
+  JWG:  { kind: "jr",   code: "G",  color: "#f9c000", ja: "JR宝塚線",               en: "JR Takarazuka Line" },
+  JWH:  { kind: "jr",   code: "H",  color: "#e4007f", ja: "JR東西線・学研都市線",   en: "JR Tōzai / Gakkentoshi Line" },
+  JWP:  { kind: "jr",   code: "P",  color: "#e86aa0", ja: "JRゆめ咲線 (桜島線)",    en: "JR Yumesaki Line" },
+  JWQ:  { kind: "jr",   code: "Q",  color: "#009944", ja: "大和路線",               en: "Yamatoji Line" },
+  JWR:  { kind: "jr",   code: "R",  color: "#f39800", ja: "阪和線",                 en: "Hanwa Line" },
+  JWK:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "紀勢本線",               en: "Kisei Main Line" },
+  KGW:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "加古川線",               en: "Kakogawa Line" },
+  WDM:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "和田岬線",               en: "Wadamisaki Line" },
+  HKKB: { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急神戸線",             en: "Hankyū Kōbe Line" },
+  HKK:  { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急京都線",             en: "Hankyū Kyōto Line" },
+  HKT:  { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急宝塚線",             en: "Hankyū Takarazuka Line" },
+  HKS:  { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急千里線",             en: "Hankyū Senri Line" },
+  HKI:  { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急今津線・伊丹線",     en: "Hankyū Imazu / Itami Line" },
+  HKH:  { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急甲陽線",             en: "Hankyū Kōyō Line" },
+  HKA:  { kind: "fill", code: "HK", color: "#8c1d2f", ja: "阪急嵐山線",             en: "Hankyū Arashiyama Line" },
+  HSM:  { kind: "fill", code: "HS", color: "#0068b7", ja: "阪神本線",               en: "Hanshin Main Line" },
+  HNB:  { kind: "fill", code: "HS", color: "#0068b7", ja: "阪神なんば線",           en: "Hanshin Namba Line" },
+  KKO:  { kind: "fill", code: "",   color: "#7a7a7a", ja: "神戸高速線",             en: "Kōbe Kōsoku Line" },
+  PL:   { kind: "fill", code: "P",  color: "#1e8fd4", ja: "ポートライナー",         en: "Port Liner" },
+  RKL:  { kind: "fill", code: "R",  color: "#00a0de", ja: "六甲ライナー",           en: "Rokkō Liner" },
+  SYM:  { kind: "fill", code: "SY", color: "#e60012", ja: "山陽電鉄本線",           en: "San'yō Electric Railway Main Line" },
+  KHL:  { kind: "fill", code: "KH", color: "#0f3d8f", ja: "京阪本線",               en: "Keihan Main Line" },
+  KHN:  { kind: "fill", code: "KH", color: "#0f3d8f", ja: "京阪中之島線",           en: "Keihan Nakanoshima Line" },
+  KHU:  { kind: "fill", code: "KH", color: "#0f3d8f", ja: "京阪宇治線",             en: "Keihan Uji Line" },
+  KHO:  { kind: "fill", code: "KH", color: "#0f3d8f", ja: "京阪交野線",             en: "Keihan Katano Line" },
+  EIZ:  { kind: "fill", code: "E",  color: "#d6006f", ja: "叡山電車",               en: "Eizan Electric Railway" },
+  RDN:  { kind: "fill", code: "A",  color: "#7b2d6b", ja: "嵐電 嵐山本線",          en: "Randen Arashiyama Line" },
+  KNR:  { kind: "fill", code: "A",  color: "#d7003a", ja: "近鉄奈良線",             en: "Kintetsu Nara Line" },
+  KIO:  { kind: "fill", code: "D",  color: "#d7003a", ja: "近鉄大阪線",             en: "Kintetsu Osaka Line" },
+  KKY:  { kind: "fill", code: "B",  color: "#d7003a", ja: "近鉄京都線・橿原線",     en: "Kintetsu Kyōto / Kashihara Line" },
+  KIG:  { kind: "fill", code: "G",  color: "#d7003a", ja: "近鉄生駒線",             en: "Kintetsu Ikoma Line" },
+  KIM:  { kind: "fill", code: "F",  color: "#d7003a", ja: "近鉄南大阪線 (大阪阿部野橋)", en: "Kintetsu Minami-Osaka Line" },
+  NAN:  { kind: "fill", code: "NK", color: "#e9530e", ja: "南海線",                 en: "Nankai Line" },
+  NKA:  { kind: "fill", code: "NK", color: "#e9530e", ja: "南海空港線",             en: "Nankai Airport Line" },
+  NKT:  { kind: "fill", code: "NK", color: "#e9530e", ja: "南海高師浜線",           en: "Nankai Takashinohama Line" },
+  NKD:  { kind: "fill", code: "NK", color: "#e9530e", ja: "南海多奈川線",           en: "Nankai Tanagawa Line" },
+  NKK:  { kind: "fill", code: "NK", color: "#e9530e", ja: "南海加太線",             en: "Nankai Kada Line" },
+  NKW:  { kind: "fill", code: "NK", color: "#e9530e", ja: "南海和歌山港線",         en: "Nankai Wakayamakō Line" },
+  NKS:  { kind: "fill", code: "NK", color: "#e9530e", ja: "南海汐見橋線",           en: "Nankai Shiomibashi Line" },
+  MZM:  { kind: "fill", code: "",   color: "#0068b7", ja: "水間鉄道",               en: "Mizuma Railway" }
+})) if (!window.LINES[k]) window.LINES[k] = v;
+window.LINES.JWO.page = "../jr-osaka-loop-line/";
+window.LINES.JWA.page = "../jr-kyoto-kobe-line/";
+// The A line page runs 京都–姫路; 山科 and 米原 (琵琶湖線, east of 京都) use JWBW, which has no page yet.
+window.LINES.HKKB.page = "../hankyu-kobe-line/";
+window.LINES.HKK.page = "../hankyu-kyoto-line/";
+window.LINES.KHL.page = "../keihan-main-line/";
+window.LINES.KNR.page = "../kintetsu-nara-line/";
+window.LINES.NAN.page = "../nankai-main-line/";
+window.LINES.NAN.ja = "南海本線";
+window.LINES.NAN.en = "Nankai Main Line";
+// The 阪急 stations at 大阪梅田 are one station for the 神戸線, 宝塚線 and 京都線 (HKU on the Osaka Metro pages): its chip
+// opens the 神戸線 page, which links on to the 京都線.
+window.LINES.HKU.page = "../hankyu-kobe-line/";
+window.STATION_GROUPS.push(
+  ["野田", "玉川"],
+  ["南方", "西中島南方"],
+  ["烏丸", "四条"],
+  ["京都河原町", "祇園四条"],
+  ["三条", "三条京阪"],
+  ["関目", "関目成育"],
+  ["守口市", "守口"],
+  ["岸里玉出", "岸里"]
+);

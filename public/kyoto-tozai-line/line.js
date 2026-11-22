@@ -28,7 +28,7 @@ window.STATIONS = [
   { n: 4,  ann: false, ja: "小野",         en: "Ono",                code: "", lat: 34.9680, lon: 135.8129, mel: null, tr: [] },
   { n: 5,  ann: false, ja: "椥辻",         en: "Nagitsuji",          code: "", lat: 34.9770, lon: 135.8135, mel: null, tr: [] },
   { n: 6,  ann: false, ja: "東野",         en: "Higashino",          code: "", lat: 34.9852, lon: 135.8140, mel: null, tr: [] },
-  { n: 7,  ann: false, ja: "山科",         en: "Yamashina",          code: "", lat: 34.9928, lon: 135.8143, mel: null, tr: ["JWA", "JWB", "KHK"] },
+  { n: 7,  ann: false, ja: "山科",         en: "Yamashina",          code: "", lat: 34.9928, lon: 135.8143, mel: null, tr: ["JWBW", "JWB", "KHK"] },
   { n: 8,  ann: false, ja: "御陵",         en: "Misasagi",           code: "", lat: 34.9966, lon: 135.8011, mel: null, tr: ["KHK"] },
   { n: 9,  ann: false, ja: "蹴上",         en: "Keage",              code: "", lat: 35.0067, lon: 135.7896, mel: null, tr: [] },
   { n: 10, ann: false, ja: "東山",         en: "Higashiyama",        code: "", lat: 35.0091, lon: 135.7788, mel: null, tr: [] },
