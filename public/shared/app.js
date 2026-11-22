@@ -231,6 +231,23 @@
       dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
     });
 
+    // LINE.map.vThin (opt-in, for very long lines): on the tall (desktop) layout, a label that would touch
+    // another label (or, for a station with less than two transfers, another station's dot) shows only while
+    // it's current. The ends and the stations with most transfers are placed first; `side` moves a label.
+    if (ORIENT === "v" && MC.vThin && !LOOP) {
+      const box = (t) => { const b = t.getBBox(); return b.width ? [b.x - 2, b.y + 2, b.x + b.width + 2, b.y + b.height - 2] : null; };
+      const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      const rank = S.map((s, i) => i).sort((a, b) => (b === 0 || b === N - 1) - (a === 0 || a === N - 1) || S[b].tr.length - S[a].tr.length || a - b);
+      const kept = [];
+      for (const i of rank) {
+        const b = box(labels[i]);
+        if (!b) continue;
+        const free = i === 0 || i === N - 1 || S[i].tr.length > 1; // ends and junctions may cross the track
+        const clash = kept.some((k) => hit(b, k)) || (!free && P.some(([x, y], j) => j !== i && hit(b, [x - 6, y - 6, x + 6, y + 6])));
+        if (clash) labels[i].classList.add("minor"); else kept.push(b);
+      }
+    }
+
     marker = el("g", { class: "marker" }, map);
     el("circle", { cx: 0, cy: 0, r: 10 }, marker);
     el("rect", { x: -9, y: -9, width: 18, height: 18, rx: 5 }, marker);
@@ -341,10 +358,27 @@
         if (L[k].x < left) { const room = (k < L.length - 1 ? L[k + 1].x - 5 : hi) - left; L[k].f *= Math.max(0.7, room / L[k].w); L[k].w = wOf(L[k].name, L[k].f); L[k].x = left; }
       }
     }
+    // LINE.map.sThin (opt-in, for very long lines): when the rows are too close for every name, labels that
+    // would still touch another one (in their own lane or the facing lane across the gap) show only while
+    // they're current, keeping the ends and the stations with most transfers first
+    const hide = new Set();
+    if (MC.sThin) {
+      const all = [...lanes.values()].flat().map((l) => {
+        const y = l.q.y + (l.up ? -10 : 10 + l.f * 0.85);
+        return { l, x0: l.x - 2, x1: l.x + l.w + 2, y0: y - l.f * 0.9, y1: y + l.f * 0.2 };
+      });
+      const pri = (b) => b.l.q.i < 0 ? 99 : (b.l.q.i === 0 || b.l.q.i === N - 1 ? 50 : 0) + S[b.l.q.i].tr.length;
+      all.sort((a, b) => pri(b) - pri(a) || a.l.q.i - b.l.q.i);
+      const kept = [];
+      for (const b of all) {
+        if (kept.some((k) => b.x0 < k.x1 && k.x0 < b.x1 && b.y0 < k.y1 && k.y0 < b.y1)) hide.add(b.l);
+        else kept.push(b);
+      }
+    }
     const gl = el("g", {}, map), gd = el("g", {}, map);
     labels = new Array(N); dots = new Array(N);
     for (const L of lanes.values()) for (const l of L) {
-      const t = el("text", { class: "lb sn" + (l.q.i < 0 ? " jn" : ""), x: l.x.toFixed(1), y: (l.q.y + (l.up ? -10 : 10 + l.f * 0.85)).toFixed(1) }, gl);
+      const t = el("text", { class: "lb sn" + (l.q.i < 0 ? " jn" : "") + (hide.has(l) ? " minor" : ""), x: l.x.toFixed(1), y: (l.q.y + (l.up ? -10 : 10 + l.f * 0.85)).toFixed(1) }, gl);
       t.style.fontSize = l.f.toFixed(1) + "px";
       t.textContent = l.name;
       if (l.q.i >= 0) labels[l.q.i] = t;
@@ -374,7 +408,7 @@
       const li = document.createElement("li");
       const st = document.createElement("button");
       st.type = "button"; st.className = "st";
-      st.innerHTML = `<span class="chk" aria-hidden="true"></span><span class="nm${[...s.ja].length > 5 ? " long" : ""}">${s.ja}</span><span class="no">${s.pre || LINE.code}${String(s.n).padStart(2, "0")}</span>`;
+      st.innerHTML = `<span class="chk" aria-hidden="true"></span><span class="nm${[...s.ja].length > 5 ? " long" : ""}">${s.ja}</span><span class="no">${numOf(s).join("")}</span>`;
       st.addEventListener("click", () => goManual(i));
       li.append(st);
       listEl.appendChild(li);
@@ -437,11 +471,16 @@
     box.style.minHeight = max + "px";
   }
   
+  // Station number as [prefix, digits]: `pre` replaces the line code, and `n: null` marks a station without a
+  // number (鹿児島本線 south of 荒尾), which shows "—" on the sign and nothing in the list.
+  function numOf(s) { return s.n == null ? ["", ""] : [s.pre || LINE.code, String(s.n).padStart(2, "0")]; }
+
   function renderSign(animate) {
     const s = S[cur];
     $("code").textContent = s.code;
-    $("num").textContent = String(s.n).padStart(2, "0");
-    $("num").previousElementSibling.textContent = s.pre || LINE.code; // e.g. "Mb" on 丸ノ内線's branch, "MM" past 横浜 on 東横線
+    const [pre, no] = numOf(s);
+    $("num").textContent = no || "—";
+    $("num").previousElementSibling.textContent = pre; // e.g. "Mb" on 丸ノ内線's branch, "MM" past 横浜 on 東横線
     const ja = $("ja");
     ja.style.setProperty("--n", Math.max(2, [...s.ja].length));
     ja.innerHTML = spans(s.ja);
