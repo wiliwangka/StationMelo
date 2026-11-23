@@ -2,20 +2,25 @@
 /trainexplorer/* /:splat 301
 /trainexplorer /  301
 
-# The eight Shinkansen pages became one: /shinkansen/?line=<slug> (a #at=… station hash is kept by the browser)
+# The eight Shinkansen pages became one: /shinkansen/?line=<group> (a #at=… station hash is kept by the browser).
+# 東北・北海道, 上越, 北陸, 山形 and 秋田 share 東京–大宮, so they are one group: east.
 /tokaido-sanyo-shinkansen/* /shinkansen/?line=tokaido-sanyo 301
 /tokaido-sanyo-shinkansen /shinkansen/?line=tokaido-sanyo 301
-/tohoku-hokkaido-shinkansen/* /shinkansen/?line=tohoku-hokkaido 301
-/tohoku-hokkaido-shinkansen /shinkansen/?line=tohoku-hokkaido 301
-/joetsu-shinkansen/* /shinkansen/?line=joetsu 301
-/joetsu-shinkansen /shinkansen/?line=joetsu 301
-/hokuriku-shinkansen/* /shinkansen/?line=hokuriku 301
-/hokuriku-shinkansen /shinkansen/?line=hokuriku 301
-/yamagata-shinkansen/* /shinkansen/?line=yamagata 301
-/yamagata-shinkansen /shinkansen/?line=yamagata 301
-/akita-shinkansen/* /shinkansen/?line=akita 301
-/akita-shinkansen /shinkansen/?line=akita 301
+/tohoku-hokkaido-shinkansen/* /shinkansen/?line=east 301
+/tohoku-hokkaido-shinkansen /shinkansen/?line=east 301
+/joetsu-shinkansen/* /shinkansen/?line=east 301
+/joetsu-shinkansen /shinkansen/?line=east 301
+/hokuriku-shinkansen/* /shinkansen/?line=east 301
+/hokuriku-shinkansen /shinkansen/?line=east 301
+/yamagata-shinkansen/* /shinkansen/?line=east 301
+/yamagata-shinkansen /shinkansen/?line=east 301
+/akita-shinkansen/* /shinkansen/?line=east 301
+/akita-shinkansen /shinkansen/?line=east 301
 /kyushu-shinkansen/* /shinkansen/?line=kyushu 301
 /kyushu-shinkansen /shinkansen/?line=kyushu 301
 /nishi-kyushu-shinkansen/* /shinkansen/?line=nishi-kyushu 301
 /nishi-kyushu-shinkansen /shinkansen/?line=nishi-kyushu 301
+
+# 箱崎線 became a branch on the 空港線 page (from 中洲川端)
+/fukuoka-hakozaki-line/* /fukuoka-kuko-line/ 301
+/fukuoka-hakozaki-line /fukuoka-kuko-line/ 301

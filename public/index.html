@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#040704">
 <title>Train Explorer · Japanese Train Station Melodies &amp; Announcements</title>
-<meta name="description" content="Train Explorer: listen to Japanese train station departure melodies (発車メロディ) and announcements, line by line: 80 lines across Japan, from Tokyo's Yamanote Line to the Shinkansen.">
+<meta name="description" content="Train Explorer: listen to Japanese train station departure melodies (発車メロディ) and announcements, line by line: 83 lines across Japan, from Tokyo's Yamanote Line to the Shinkansen.">
 <link rel="canonical" href="https://train-melody-explorer.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Train Explorer">
@@ -174,9 +174,13 @@
   </details>
 
   <details class="group" id="shinkansen" open>
-    <summary><span class="gt"><b>新幹線</b><small>Shinkansen</small></span><span class="n">1</span></summary>
+    <summary><span class="gt"><b>新幹線</b><small>Shinkansen</small></span><span class="n">4</span></summary>
     <ul>
-      <li style="grid-column: 1 / -1; min-width: 0"><a class="line" href="shinkansen/" style="--c:#1b5fae;--f:#fff"><span class="tag">SK</span><span class="tx"><b>新幹線ネットワーク</b><small>Shinkansen network · Tōkaidō / San'yō, Tōhoku / Hokkaidō, Jōetsu, Hokuriku, Yamagata, Akita (Komachi), Kyūshū, Nishi-Kyūshū (Kamome)</small><span class="meta">8 lines on one map · 東海道・山陽 · 東北・北海道 · 上越 · 北陸 · 山形 · 秋田 · 九州 · 西九州</span></span></a></li>
+      <li style="grid-column: 1 / -1; min-width: 0"><a class="line" href="shinkansen/" style="--c:#1b5fae;--f:#fff"><span class="tag">SK</span><span class="tx"><b>新幹線ネットワーク</b><small>Shinkansen network · every line on one map</small><span class="meta">8 lines in 4 groups · pick one on the map</span></span></a></li>
+      <li><a class="line" href="shinkansen/?line=east" style="--c:#00a95f;--f:#fff"><span class="tag">SH</span><span class="tx"><b>東北・上越・北陸新幹線</b><small>Tōhoku / Hokkaidō, Yamagata, Akita, Jōetsu, Hokuriku Shinkansen</small><span class="meta">69 stations · Tokyo–Shin-Hakodate-Hokuto, Shinjō, Akita, Niigata, Tsuruga</span></span></a></li>
+      <li><a class="line" href="shinkansen/?line=tokaido-sanyo" style="--c:#1b5fae;--f:#fff"><span class="tag">新</span><span class="tx"><b>東海道・山陽新幹線</b><small>Tōkaidō / San'yō Shinkansen</small><span class="meta">35 stations · Tokyo–Shin-Osaka–Hakata</span></span></a></li>
+      <li><a class="line" href="shinkansen/?line=kyushu" style="--c:#e60012;--f:#fff"><span class="tag">KY</span><span class="tx"><b>九州新幹線</b><small>Kyūshū Shinkansen</small><span class="meta">12 stations · Hakata–Kagoshima-Chūō</span></span></a></li>
+      <li><a class="line" href="shinkansen/?line=nishi-kyushu" style="--c:#e8380d;--f:#fff"><span class="tag">NK</span><span class="tx"><b>西九州新幹線</b><small>Nishi-Kyūshū Shinkansen (Kamome)</small><span class="meta">5 stations · Takeo-Onsen–Nagasaki</span></span></a></li>
     </ul>
   </details>
 
@@ -234,15 +238,14 @@
   </details>
 
   <details class="group" id="west" open>
-    <summary><span class="gt"><b>中国・九州</b><small>Chūgoku & Kyūshū</small></span><span class="n">3</span></summary>
+    <summary><span class="gt"><b>中国・九州</b><small>Chūgoku & Kyūshū</small></span><span class="n">2</span></summary>
     <ul>
-      <li><a class="line" href="fukuoka-kuko-line/" style="--c:#f37021;--f:#fff"><span class="tag">K</span><span class="tx"><b>福岡市地下鉄空港線</b><small>Fukuoka Subway Airport Line</small><span class="meta">13 stations · Meinohama–Tenjin–Hakata–Fukuoka Airport</span></span></a></li>
-      <li><a class="line" href="fukuoka-hakozaki-line/" style="--c:#1d63b8;--f:#fff"><span class="tag">H</span><span class="tx"><b>福岡市地下鉄箱崎線</b><small>Fukuoka Subway Hakozaki Line</small><span class="meta">7 stations · Nakasu-Kawabata–Kaizuka</span></span></a></li>
+      <li><a class="line" href="fukuoka-kuko-line/" style="--c:#f37021;--f:#fff"><span class="tag">K</span><span class="tx"><b>福岡市地下鉄空港線・箱崎線</b><small>Fukuoka Subway Airport / Hakozaki Line</small><span class="meta">19 stations · Meinohama–Hakata–Fukuoka Airport + Nakasu-Kawabata–Kaizuka</span></span></a></li>
       <li><a class="line" href="fukuoka-nanakuma-line/" style="--c:#00a29a;--f:#fff"><span class="tag">N</span><span class="tx"><b>福岡市地下鉄七隈線</b><small>Fukuoka Subway Nanakuma Line</small><span class="meta">18 stations · Hashimoto–Tenjin-minami–Hakata</span></span></a></li>
     </ul>
   </details>
 
-  <footer class="foot">80 lines · 駅の位置はおおよそです。</footer>
+  <footer class="foot">83 lines · 駅の位置はおおよそです。</footer>
 </main>
 <script>
 // Search: filter every row by its text (Japanese name, English name, line code, route); open groups that match.

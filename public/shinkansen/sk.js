@@ -1,4 +1,5 @@
-// One page for every Shinkansen line: ?line=<slug> picks the line (window.SK_LINES in data.js).
+// One page for every Shinkansen group: ?line=<slug> picks the group (window.SK_LINES in data.js). Lines that share
+// more than one station are one group drawn as one line with branches (east: 東北・北海道, 山形, 秋田, 上越, 北陸).
 // Runs in <head> to set the line's colours before anything is drawn; SK.boot() at the end of <body> fills in
 // the line's names, builds the network map / line picker, then loads ../shared/lines.js, lines/<slug>.js and
 // ../shared/app.js in order, exactly as a single-line page would. Switching lines reloads the page with the
@@ -12,7 +13,9 @@ window.SK = (() => {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
   };
-  const bySlug = (s) => LS.find((l) => l.slug === s);
+  // the former one-line slugs now open their group (old links, bookmarks and the last line saved below)
+  const ALIAS = { "tohoku-hokkaido": "east", yamagata: "east", akita: "east", joetsu: "east", hokuriku: "east" };
+  const bySlug = (s) => LS.find((l) => l.slug === (ALIAS[s] || s));
   const url = (l, hash) => `?line=${l.slug}${hash || ""}`;
 
   // ?line= wins; otherwise the line last opened here, otherwise the first (東海道・山陽).
@@ -20,6 +23,9 @@ window.SK = (() => {
   const L = bySlug(asked) || bySlug(store.get("sk.line")) || LS[0];
   if (asked && asked !== L.slug) { try { history.replaceState(null, "", location.pathname + url(L, location.hash)); } catch (e) { /* ignore */ } }
   store.set("sk.line", L.slug);
+  // Arrived from a transfer chip (#at=<station>…): the picker's links carry it on, so choosing a group from the
+  // network map still opens it at that station (app.js clears the hash once it has read it).
+  const ARR = /(^|[#&])at=/.test(location.hash) ? location.hash : "";
 
   const style = document.createElement("style");
   style.textContent = L.theme;
@@ -59,7 +65,7 @@ window.SK = (() => {
     const groups = {};
     for (const l of order) {
       const g = el(opts.links ? "a" : "g", { class: "sk-net-line" + (l === L ? " cur" : ""), "data-slug": l.slug, style: `--c:${l.color}` }, svg);
-      if (opts.links) { g.setAttribute("href", url(l)); el("title", {}, g).textContent = `${l.ja}  ${l.route}`; }
+      if (opts.links) { g.setAttribute("href", url(l, l === L ? "" : ARR)); el("title", {}, g).textContent = `${l.ja}  ${l.route}`; }
       for (const r of runs(l)) {
         if (opts.links) el("polyline", { class: "hit", points: pts(r) }, g);
         el("polyline", { class: "ln", points: pts(r) }, g);
@@ -97,7 +103,7 @@ window.SK = (() => {
     for (const l of LS) {
       const li = document.createElement("li");
       const a = document.createElement("a");
-      a.href = url(l);
+      a.href = url(l, l === L ? "" : ARR); // (this group is already at that station)
       a.className = "sk-item" + (l === L ? " cur" : "");
       a.style.setProperty("--c", l.color);
       if (l === L) a.setAttribute("aria-current", "page");
@@ -121,8 +127,8 @@ window.SK = (() => {
       else if (opener) { opener.focus(); opener = null; }
     };
     pick.addEventListener("click", () => open(menu.hidden, pick));
-    // Arriving without a line (the home page's 新幹線ネットワーク card, or a bare /shinkansen/ link): start on the
-    // network map so the line is chosen there. The last-used line sits behind it, and ✕ / Esc goes to it.
+    // Arriving without a line (the home page's 新幹線ネットワーク card, a bare /shinkansen/ link, or a 新幹線 chip at a
+    // station on more than one group, such as 東京): start on the network map so the group is chosen there. The last-used line sits behind it, and ✕ / Esc goes to it.
     if (!asked) open(true, pick);
     inset.addEventListener("click", () => open(true, inset));
     $("skClose").addEventListener("click", () => open(false));
