@@ -16,12 +16,12 @@ public/
   oedo-line/          <- same shape (E, Hikarigaoka–Tochōmae + loop, uses LINE.loopTo)
   fukutoshin-line/    <- same shape (F, Wakōshi–Shibuya)
   marunouchi-line/    <- same shape (M, Ogikubo–Ikebukuro + Hōnanchō branch, uses station `from`)
-  shinkansen/         <- ONE page for all 8 Shinkansen lines in 4 groups: ?line=<group> picks one (tokaido-sanyo, east, kyushu,
-                         nishi-kyushu). Lines sharing more than one station are one group: east = 東北・北海道 + 山形 (from 福島)
-                         + 秋田 (from 盛岡) + 上越 (from 大宮) + 北陸 (from 高崎), one line with branches (`from`). lines/<group>.js =
-                         that group's line.js; data.js = names, colours and station coordinates for the network map / picker
-                         (sk.js, sk.css). Old /<slug>-shinkansen/ URLs 301 to it (_redirects), old ?line= slugs map to their
-                         group in sk.js. Transfer panels show one 新幹線 chip per station (app.js + window.SK_GROUPS in lines.js).
+  shinkansen/         <- ONE page for all 8 Shinkansen lines: ?line=<slug> picks the line (tokaido-sanyo, tohoku-hokkaido,
+                         joetsu, hokuriku, yamagata, akita, kyushu, nishi-kyushu). lines/<slug>.js = that line's line.js;
+                         data.js = names, colours and station coordinates for the network map / line picker (sk.js, sk.css).
+                         The old /<slug>-shinkansen/ URLs 301 to it (_redirects). Transfer panels show one 新幹線 chip per
+                         station (app.js + window.SK_GROUPS in lines.js): it opens that line, or the network map where a
+                         station has several Shinkansen lines.
   toyoko-line/        <- same shape (東急東横線 渋谷–横浜 + みなとみらい線 to 元町・中華街, MM stations use `pre`)
   keikyu-line/        <- same shape (京急本線 泉岳寺–浦賀, gaps in the KK numbers are the 空港線 / 大師線 / 逗子線)
   enoden/             <- same shape (江ノ電 EN01 藤沢 – EN15 鎌倉)

@@ -2,7 +2,7 @@
 // Transfer lines. kind: "jr" (white square, coloured border), "ring" (subway circle),
 // "fill" (private railway, coloured square), "sk" (Shinkansen).
 window.LINES = {
-  SK: { kind: "sk",   code: "",   color: "#1b5fae", ja: "新幹線",             en: "Shinkansen" },  // the one 新幹線 chip on transfer panels (app.js); stations list the per-line SKT SKH SKJ SKR SKY SKA SKK SKN keys below, grouped by window.SK_GROUPS at the end
+  SK: { kind: "sk",   code: "",   color: "#1b5fae", ja: "新幹線",             en: "Shinkansen" },  // the one 新幹線 chip on transfer panels (app.js); stations list the per-line SKT SKH SKJ SKR SKY SKA SKK SKN keys below, mapped to their ?line= slug by window.SK_GROUPS at the end
   JC: { kind: "jr",   code: "JC", color: "#f15a22", ja: "中央線",             en: "Chūō Line", page: "../chuo-line/" },
   JB: { kind: "jr",   code: "JB", color: "#ffd400", ja: "中央・総武線",       en: "Chūō-Sōbu Line", page: "../chuo-sobu-line/" },
   JK: { kind: "jr",   code: "JK", color: "#00b2e5", ja: "京浜東北線",         en: "Keihin-Tōhoku Line", page: "../keihin-tohoku-line/" },
@@ -790,10 +790,8 @@ window.LINES.JS.page = "../shonan-shinjuku-line/";
 // Also taken off the site later by request: 近鉄名古屋線 and JR東海 中央本線 (名古屋–中津川). Keys KNG CFC have no page.
 // Also taken off the site later by request: 広島電鉄 2号線, 京阪本線, 南海本線 and 南海高野線. Keys HDN KHL NAN NANK have no page.
 
-// Shinkansen groups on ../shinkansen/ (?line=<group>): lines that share more than one station are one group.
-// The JR East lines (東北・北海道, 山形, 秋田, 上越, 北陸) all run 東京–上野–大宮, so they are one page with branches;
-// 東海道・山陽, 九州 (meets it only at 博多) and 西九州 stay on their own. Transfer panels show these as a single
-// 新幹線 chip (app.js), and every per-line key links to its group.
-window.SK_GROUPS = { SKT: "tokaido-sanyo", SKH: "east", SKY: "east", SKA: "east", SKJ: "east", SKR: "east", SKK: "kyushu", SKN: "nishi-kyushu" };
+// Shinkansen lines on ../shinkansen/ (?line=<slug>). Transfer panels show them as a single 新幹線 chip (app.js):
+// it opens the one line a station has, or the network map to pick one where a station has several (東京, 大宮 …).
+window.SK_GROUPS = { SKT: "tokaido-sanyo", SKH: "tohoku-hokkaido", SKY: "yamagata", SKA: "akita", SKJ: "joetsu", SKR: "hokuriku", SKK: "kyushu", SKN: "nishi-kyushu" };
 for (const [k, g] of Object.entries(window.SK_GROUPS)) if (window.LINES[k]) window.LINES[k].page = `../shinkansen/?line=${g}`;
 window.LINES.SK.page = "../shinkansen/";

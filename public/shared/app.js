@@ -442,9 +442,9 @@
 
   const hereHash = (s) => new URLSearchParams({ at: s.ja, lat: s.lat, lon: s.lon }).toString();
   // Shinkansen: however many Shinkansen lines a station has (SKT, SKH, SKJ … in `tr`), the panel shows one
-  // 新幹線 chip. It opens the Shinkansen page on the group those lines belong to (window.SK_GROUPS in lines.js),
-  // or on the network map to pick one when they belong to more than one group (東京: 東海道 and the East group).
-  // On the Shinkansen page itself (window.LINE_SLUG) the group being shown is left out.
+  // 新幹線 chip. It opens the Shinkansen page on that line (window.SK_GROUPS in lines.js maps key → ?line= slug),
+  // or on the network map to pick one when the station has several (東京, 大宮 …).
+  // On the Shinkansen page itself (window.LINE_SLUG) the line being shown is left out.
   function chips(s) {
     const out = []; let sk = null;
     for (const k of s.tr) {
