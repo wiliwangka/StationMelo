@@ -516,9 +516,7 @@ for (const [k, v] of Object.entries({
 window.LINES.JWO.page = "../jr-osaka-loop-line/";
 // The A line page runs 京都–姫路; 山科 and 米原 (琵琶湖線, east of 京都) use JWBW, which has no page yet.
 window.LINES.HKKB.page = "../hankyu-kobe-line/";
-window.LINES.KHL.page = "../keihan-main-line/";
 window.LINES.KNR.page = "../kintetsu-nara-line/";
-window.LINES.NAN.page = "../nankai-main-line/";
 window.LINES.NAN.ja = "南海本線";
 window.LINES.NAN.en = "Nankai Main Line";
 // The 阪急 stations at 大阪梅田 are one station for the 神戸線, 宝塚線 and 京都線 (HKU on the Osaka Metro pages): its chip
@@ -681,7 +679,6 @@ for (const [k, v] of Object.entries({
   HDE:  { kind: "fill", code: "E",  color: "#00a040", ja: "広電 江波線",          en: "Hiroden Eba Line" },
   MJF:  { kind: "fill", code: "",   color: "#1b5fae", ja: "宮島航路 (フェリー)",   en: "Miyajima ferry" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
-window.LINES.HDN.page = "../hiroden-miyajima-line/";
 window.STATION_GROUPS.push(
   ["名古屋", "名鉄名古屋", "近鉄名古屋"],
   ["八田", "近鉄八田"],
@@ -716,7 +713,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
   JWE: "sanin-line-kyoto", RDN: "randen", RDK: "randen",
-  EIZ: "eizan-line", NANK: "nankai-koya-line"
+  EIZ: "eizan-line"
 })) window.LINES[k].page = `../${page}/`;
 window.LINES.JWK.ja = "紀勢本線 (きのくに線)";
 window.LINES.JWK.en = "Kisei Main Line (Kinokuni Line)";
@@ -790,3 +787,4 @@ window.LINES.JS.page = "../shonan-shinjuku-line/";
 // and 鹿児島本線. Keys SS SSH TSK TBS TS TDS SO SOI JWA HKK MNH HKDL SPS SYW KGS have no page.
 // Also taken off the site later by request: 紀勢本線 きのくに線 and 京都丹後鉄道. Keys JWK KTR have no page.
 // Also taken off the site later by request: 近鉄名古屋線 and JR東海 中央本線 (名古屋–中津川). Keys KNG CFC have no page.
+// Also taken off the site later by request: 広島電鉄 2号線, 京阪本線, 南海本線 and 南海高野線. Keys HDN KHL NAN NANK have no page.

@@ -42,9 +42,7 @@ public/
                        長堀鶴見緑地 N, 今里筋 I; `n` is the real station number, e.g. M11 江坂)
   jr-osaka-loop-line/ <- same shape (JR大阪環状線 O01 大阪 – O19 福島, a loop with a geo map like yamanote-line)
   hankyu-kobe-line/   <- same shape (阪急神戸線 HK01 大阪梅田 – HK16 神戸三宮)
-  keihan-main-line/   <- same shape (京阪本線 KH01 淀屋橋 – KH40 三条 + 鴨東線 to KH42 出町柳)
   kintetsu-nara-line/ <- same shape (近鉄難波線 + 奈良線 A01 大阪難波 – A28 近鉄奈良)
-  nankai-main-line/   <- same shape (南海本線 NK01 難波 – NK45 和歌山市; gaps are 高野線-only and 空港線 stations)
   odakyu-odawara-line/ <- same shape (小田急小田原線 OH01 新宿 – OH47 小田原)
   keio-line/          <- same shape (京王線 KO01 新宿 – KO34 京王八王子 + 高尾線 branch to KO53 高尾山口, uses station `from`)
   seibu-ikebukuro-line/ <- same shape (西武池袋線 SI01 池袋 – SI31 吾野 + 西武秩父線 to SI36 西武秩父, one through page)
@@ -74,11 +72,9 @@ public/
   nippori-toneri-liner/ <- same shape (日暮里・舎人ライナー NT01 日暮里 – NT13 見沼代親水公園)
   odakyu-enoshima-line/ <- same shape (小田急江ノ島線 OH28 相模大野 (`pre: "OH"`) – OE16 片瀬江ノ島)
   keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
-  hiroden-miyajima-line/ <- same shape (広島電鉄 2号線: 本線 M01 広島駅 (駅前大橋ルート, 2025) – M18 広電西広島 + 宮島線 – M38 広電宮島口)
   sanin-line-kyoto/   <- same shape (JR 嵯峨野線 E01 京都 – E16 園部, then 山陰本線 (unnumbered) via 福知山 to 城崎温泉)
   randen/             <- same shape (嵐電 嵐山本線 A1 四条大宮 – A13 嵐山 + 北野線 B1–B9 from 帷子ノ辻, `pre: "B"`)
   eizan-line/         <- same shape (叡山電車 E01 出町柳 – E06 宝ケ池 – 鞍馬線 E17 鞍馬 + E07–E08 八瀬比叡山口 branch)
-  nankai-koya-line/   <- same shape (南海高野線 NK01 なんば – NK06 岸里玉出 – NK51 帝塚山 … NK86 極楽橋)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```
