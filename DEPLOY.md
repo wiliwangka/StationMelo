@@ -55,7 +55,7 @@ public/
   sapporo-namboku-line/ sapporo-tozai-line/ sapporo-toho-line/
                       <- same shape (札幌市営地下鉄 南北線 N01 麻生 – N16 真駒内, 東西線 T01 宮の沢 – T19 新さっぽろ,
                        東豊線 H01 栄町 – H14 福住; not the Tokyo / Sendai / Kyoto 南北線・東西線)
-  joban-line/         <- same shape (JR 常磐線 品川 – JJ01 上野 – JJ10 取手: 快速 JJ stops, 各停-only stops use `pre: "JL"`,
+  joban-line/         <- same shape (JR 常磐線 品川 – JJ01 上野 – JJ10 取手 – 水戸 – いわき – 仙台: 快速 JJ stops, 各停-only stops use `pre: "JL"`,
                          品川–東京 (上野東京ライン) use `pre: "JT"`)
   utsunomiya-takasaki-line/ <- same shape (JU01 東京 – JU07 大宮, then 宇都宮線 to 宇都宮 and the 高崎線 branch (`from`)
                          to 高崎; stations past 大宮 have no number: `n: null`)

@@ -1,6 +1,6 @@
 // 仙台市地下鉄南北線 N01 泉中央 → N17 富沢 (south-bound order). Not the 東京メトロ南北線 (../namboku-line/, key n).
 // Read by ../shared/app.js. Coordinates are approximate. Transfers follow the 仙台市交通局 station table:
-// 仙台 joins the 東西線 and the JR lines / 東北新幹線, 北仙台 the 仙山線, 長町 the 東北本線 and 仙台空港アクセス線.
+// 仙台 joins the 東西線 and the JR lines / 東北新幹線, 北仙台 the 仙山線, 長町 the 東北本線 (and 常磐線 through trains) and 仙台空港アクセス線.
 window.LINE = {
   code: "N", ja: "南北線", key: "sdn", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.9, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
@@ -28,7 +28,7 @@ window.STATIONS = [
   { n: 12, ann: false, ja: "愛宕橋",     en: "Atagobashi",        code: "", lat: 38.2463, lon: 140.8778, mel: null, tr: [] },
   { n: 13, ann: false, ja: "河原町",     en: "Kawaramachi",       code: "", lat: 38.2404, lon: 140.8787, mel: null, tr: [] },
   { n: 14, ann: false, ja: "長町一丁目", en: "Nagamachi-Itchome", code: "", lat: 38.2327, lon: 140.8800, mel: null, tr: [] },
-  { n: 15, ann: false, ja: "長町",       en: "Nagamachi",         code: "", lat: 38.2259, lon: 140.8832, mel: null, tr: ["THL", "SAA"] },
+  { n: 15, ann: false, ja: "長町",       en: "Nagamachi",         code: "", lat: 38.2259, lon: 140.8832, mel: null, tr: ["THL", "JJ", "SAA"] },
   { n: 16, ann: false, ja: "長町南",     en: "Nagamachi-Minami",  code: "", lat: 38.2183, lon: 140.8794, mel: null, tr: [] },
   { n: 17, ann: false, ja: "富沢",       en: "Tomizawa",          code: "", lat: 38.2063, lon: 140.8718, mel: null, tr: [] }
 ];

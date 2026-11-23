@@ -591,7 +591,7 @@ window.STATION_GROUPS.push(
 // 肥薩おれんじ鉄道). The 九州新幹線 page's 川内 and 鹿児島中央 use KGSS.
 window.LINES.KGSS = window.LINES.KGSS || { kind: "jr", code: "", color: "#e60012", ja: "鹿児島本線 (川内–鹿児島)", en: "Kagoshima Main Line (Sendai–Kagoshima)" };
 
-// Pages for more Tokyo-area lines: JR 常磐線 (JJ 快速 + JL 各駅停車, one page 上野–取手), 宇都宮線・高崎線 (JU), 武蔵野線 (JM),
+// Pages for more Tokyo-area lines: JR 常磐線 (JJ 快速 + JL 各駅停車, one page 品川–上野–取手–仙台), 宇都宮線・高崎線 (JU), 武蔵野線 (JM),
 // 南武線 (JN), 横浜線 (JH), 相鉄線 (SO 本線 + SOI いずみ野線 + 新横浜線), つくばエクスプレス (TX), ゆりかもめ (U), りんかい線 (R),
 // 東京モノレール (MO), 都電荒川線 (SA), 京王井の頭線 (IN), 東急目黒線 + 新横浜線 (MG, TSH) and 東急大井町線 (OMT).
 // Most keys were defined above without a page; the ones that were only in some pages' line.js are added here where missing.
@@ -607,6 +607,9 @@ for (const [k, v] of Object.entries({
   JNR:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "成田線",                 en: "Narita Line" },
   KTD:  { kind: "fill", code: "",   color: "#0068b7", ja: "関東鉄道常総線",         en: "Kantō Railway Jōsō Line" },
   RT:   { kind: "fill", code: "",   color: "#f39800", ja: "流鉄流山線",             en: "Ryūtetsu Nagareyama Line" },
+  KRG:  { kind: "fill", code: "",   color: "#0068b7", ja: "関東鉄道竜ヶ崎線",       en: "Kantō Railway Ryūgasaki Line" },  // 常磐線 north of 取手
+  KRT:  { kind: "fill", code: "",   color: "#1e88c7", ja: "鹿島臨海鉄道大洗鹿島線", en: "Kashima Rinkai Ōarai-Kashima Line" },
+  HTM:  { kind: "fill", code: "",   color: "#e95504", ja: "ひたちなか海浜鉄道湊線", en: "Hitachinaka Seaside Railway Minato Line" },
   TSH:  { kind: "fill", code: "SH", color: "#00a0e9", ja: "東急新横浜線",           en: "Tōkyū Shin-Yokohama Line" },
   SOI:  { kind: "fill", code: "SO", color: "#0a3d8f", ja: "相鉄いずみ野線",         en: "Sōtetsu Izumino Line" },
   YG:   { kind: "ring", code: "G",  color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" }
