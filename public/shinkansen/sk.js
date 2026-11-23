@@ -80,8 +80,6 @@ window.SK = (() => {
   function boot() {
     const $ = (id) => document.getElementById(id);
     const N = L.st.length;
-    $("skTag").textContent = L.tag;
-    if ([...L.tag].length > 2) $("skTag").style.whiteSpace = "nowrap";
     $("skName").textContent = L.ja;
     $("skSub").textContent = L.sub;
     $("skCode").textContent = L.code || "";
