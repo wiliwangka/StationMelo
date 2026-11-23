@@ -29,9 +29,13 @@
   };
 
   // ── saved state ───────────────────────────
+  // Every visit starts fresh: visited stations and settings live in sessionStorage, so they carry over
+  // between line pages in the same tab but are gone once the tab is closed. Older versions saved them
+  // in localStorage (kept forever), so clear that on load.
+  try { localStorage.clear(); } catch { /* private mode */ }
   const store = {
-    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }
+    get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }
   };
   const visited = new Set(store.get(K_("visited"), []).filter((i) => i >= 0 && i < N));
   let cur = Math.min(N - 1, Math.max(0, store.get(K_("cur"), 0) | 0));
