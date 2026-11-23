@@ -73,10 +73,17 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 /* ── top bar ─────────────────────────────── */
 .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .brand-row { display: flex; align-items: center; gap: 10px; }
-.tag {
-  background: var(--g); color: var(--t-0a1405); font-weight: 900; font-size: 13px;
-  padding: 2px 8px; border-radius: 4px; letter-spacing: .04em;
+/* site logo: links back to the list of lines (../) */
+.home {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
+  background: var(--g); text-decoration: none; transition: transform .15s, box-shadow .15s;
+  box-shadow: 0 0 0 0 rgba(var(--g-rgb), 0);
 }
+.home svg { width: 24px; height: 24px; display: block; }
+.home .hb { fill: var(--t-0a1405); }
+.home .hw { fill: var(--g); }
+.home:hover { transform: translateY(-1px); box-shadow: 0 0 0 3px rgba(var(--g-rgb), .25); }
+.home:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06em; line-height: 1.2; }
 .sub { color: var(--g); font-size: 12px; letter-spacing: .06em; margin-top: 4px; opacity: .9; }
 .pill {
@@ -419,7 +426,8 @@ li.cur .nm { color: var(--g); }
   /* page 1: compact everything above the map so the map gets more room */
   .p1 { gap: 8px; }
   h1 { font-size: 19px; }
-  .tag { font-size: 11px; padding: 1px 6px; }
+  .home { width: 28px; height: 28px; border-radius: 7px; }
+  .home svg { width: 20px; height: 20px; }
   .sub { font-size: 10.5px; margin-top: 2px; }
   .pill { padding: 5px 10px; font-size: 12px; }
   .sign { gap: 10px; }
