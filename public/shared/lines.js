@@ -2,7 +2,7 @@
 // Transfer lines. kind: "jr" (white square, coloured border), "ring" (subway circle),
 // "fill" (private railway, coloured square), "sk" (Shinkansen).
 window.LINES = {
-  SK: { kind: "sk",   code: "",   color: "#1b5fae", ja: "新幹線",             en: "Shinkansen" },  // the one 新幹線 chip on transfer panels (app.js); stations list the per-line SKT SKH SKJ SKR SKY SKA SKK SKN keys below, mapped to their ?line= slug by window.SK_GROUPS at the end
+  SK: { kind: "sk",   code: "",   color: "#1b5fae", ja: "新幹線",             en: "Shinkansen" },  // generic, unused: stations list the per-line SKT SKH … keys below (see the end of this file)
   JC: { kind: "jr",   code: "JC", color: "#f15a22", ja: "中央線",             en: "Chūō Line", page: "../chuo-line/" },
   JB: { kind: "jr",   code: "JB", color: "#ffd400", ja: "中央・総武線",       en: "Chūō-Sōbu Line", page: "../chuo-sobu-line/" },
   JK: { kind: "jr",   code: "JK", color: "#00b2e5", ja: "京浜東北線",         en: "Keihin-Tōhoku Line", page: "../keihin-tohoku-line/" },
@@ -109,12 +109,12 @@ for (const [k, v] of Object.entries({
 // Lines added for the 東北・北海道新幹線 page. The six Shinkansen pages share these SK* keys (agreed between them);
 // added only where missing, so each page's block can define the same ones.
 for (const [k, v] of Object.entries({
-  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../shinkansen/?line=tokaido-sanyo" },
-  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../shinkansen/?line=tohoku-hokkaido" },
-  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../shinkansen/?line=yamagata" },
-  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../shinkansen/?line=akita" },
-  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../shinkansen/?line=joetsu" },
-  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../shinkansen/?line=hokuriku" },
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen" },
+  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen" },
+  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen" },
+  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen" },
   MTL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "水戸線",             en: "Mito Line" },
   RML: { kind: "jr",   code: "",   color: "#a8a39d", ja: "両毛線",             en: "Ryōmō Line" },
   NKL: { kind: "jr",   code: "",   color: "#a8a39d", ja: "日光線",             en: "Nikkō Line" },
@@ -156,12 +156,12 @@ for (const [k, v] of Object.entries({
 // each page adds them only where missing, so it doesn't matter which page's block lands first.
 // 秩父鉄道, 上越線 (JOL), 信越本線 and 上信電鉄 (JSD) come from the 上越新幹線 block below.
 for (const [k, v] of Object.entries({
-  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../shinkansen/?line=tokaido-sanyo" },
-  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../shinkansen/?line=tohoku-hokkaido" },
-  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../shinkansen/?line=yamagata" },
-  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../shinkansen/?line=akita" },
-  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../shinkansen/?line=joetsu" },
-  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../shinkansen/?line=hokuriku" },
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen" },
+  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen" },
+  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen" },
+  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen" },
   SNR: { kind: "fill", code: "",   color: "#d6003a", ja: "しなの鉄道",         en: "Shinano Railway" },
   KUM: { kind: "jr",   code: "",   color: "#4fa64c", ja: "小海線",             en: "Koumi Line" },
   UDB: { kind: "fill", code: "BE", color: "#1e50a2", ja: "上田電鉄別所線",     en: "Ueda Electric Railway Bessho Line" },
@@ -248,12 +248,12 @@ window.findStation = (stations, name, lat, lon) => {
 // (SKT 東海道・山陽, SKH 東北・北海道, SKY 山形, SKA 秋田, SKJ 上越, SKR 北陸); added only where missing.
 // Also used by the 東海道・山陽新幹線 page (SKK and the Chūbu / Kansai / Chūgoku / Kyūshū lines, a first draft).
 for (const [k, v] of Object.entries({
-  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../shinkansen/?line=tokaido-sanyo" },
-  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../shinkansen/?line=tohoku-hokkaido" },
-  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../shinkansen/?line=yamagata" },
-  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../shinkansen/?line=akita" },
-  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../shinkansen/?line=joetsu" },
-  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../shinkansen/?line=hokuriku" },
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen" },
+  SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen" },
+  SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen" },
+  SKR: { kind: "sk",   code: "",   color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen" },
   SKK: { kind: "sk",   code: "",   color: "#e60012", ja: "九州新幹線",         en: "Kyūshū Shinkansen" },
   IZ:  { kind: "fill", code: "IS", color: "#0068b7", ja: "伊豆箱根駿豆線",     en: "Izuhakone Sunzu Line" },
   SZR: { kind: "fill", code: "SZ", color: "#f39800", ja: "静岡鉄道 (新静岡)",  en: "Shizuoka Railway" },
@@ -316,12 +316,12 @@ for (const [k, v] of Object.entries({
 // Lines added for the 秋田新幹線 page. Added only where missing, like the 京浜東北線 block, so the other
 // Shinkansen pages can define the same SK* keys (agreed scheme: SKT SKH SKY SKA SKJ SKR).
 for (const [k, v] of Object.entries({
-  SKT: { kind: "sk",   code: "",  color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../shinkansen/?line=tokaido-sanyo" },
-  SKH: { kind: "sk",   code: "",  color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../shinkansen/?line=tohoku-hokkaido" },
-  SKY: { kind: "sk",   code: "",  color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen", page: "../shinkansen/?line=yamagata" },
-  SKA: { kind: "sk",   code: "",  color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen", page: "../shinkansen/?line=akita" },
-  SKJ: { kind: "sk",   code: "",  color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen", page: "../shinkansen/?line=joetsu" },
-  SKR: { kind: "sk",   code: "",  color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen", page: "../shinkansen/?line=hokuriku" },
+  SKT: { kind: "sk",   code: "",  color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
+  SKH: { kind: "sk",   code: "",  color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKY: { kind: "sk",   code: "",  color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen" },
+  SKA: { kind: "sk",   code: "",  color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen" },
+  SKJ: { kind: "sk",   code: "",  color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen" },
+  SKR: { kind: "sk",   code: "",  color: "#b4975a", ja: "北陸新幹線",         en: "Hokuriku Shinkansen" },
   JTH: { kind: "jr",   code: "",  color: "#3eb370", ja: "東北本線",           en: "Tōhoku Main Line" },
   JSS: { kind: "jr",   code: "",  color: "#00a7db", ja: "仙石線",             en: "Senseki Line" },
   JSZ: { kind: "jr",   code: "",  color: "#72b84f", ja: "仙山線",             en: "Senzan Line" },
@@ -340,8 +340,8 @@ for (const [k, v] of Object.entries({
 // Lines added for the 九州新幹線 and 西九州新幹線 pages. SKK was defined (without a page) by the 東海道・山陽 block;
 // it now links to the 九州新幹線 page. SKN is the 西九州新幹線. Added only where missing, like the other blocks.
 for (const [k, v] of Object.entries({
-  SKK: { kind: "sk",   code: "",  color: "#e60012", ja: "九州新幹線",         en: "Kyūshū Shinkansen", page: "../shinkansen/?line=kyushu" },
-  SKN: { kind: "sk",   code: "",  color: "#e8380d", ja: "西九州新幹線",       en: "Nishi-Kyūshū Shinkansen", page: "../shinkansen/?line=nishi-kyushu" },
+  SKK: { kind: "sk",   code: "",  color: "#e60012", ja: "九州新幹線",         en: "Kyūshū Shinkansen" },
+  SKN: { kind: "sk",   code: "",  color: "#e8380d", ja: "西九州新幹線",       en: "Nishi-Kyūshū Shinkansen" },
   NAG: { kind: "jr",   code: "",  color: "#a8a39d", ja: "長崎本線",           en: "Nagasaki Main Line" },
   KYD: { kind: "jr",   code: "",  color: "#a8a39d", ja: "久大本線",           en: "Kyūdai Main Line" },
   HHI: { kind: "jr",   code: "",  color: "#a8a39d", ja: "豊肥本線",           en: "Hōhi Main Line" },
@@ -355,7 +355,7 @@ for (const [k, v] of Object.entries({
   SBR: { kind: "fill", code: "",  color: "#e60012", ja: "島原鉄道",           en: "Shimabara Railway" },
   NDK: { kind: "fill", code: "",  color: "#00a0e9", ja: "長崎電気軌道",       en: "Nagasaki Electric Tramway" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
-window.LINES.SKK.page = "../shinkansen/?line=kyushu";
+
 
 // Pages for the 京都市営地下鉄: 烏丸線 (KMK, defined by the 東海道・山陽新幹線 block above) and 東西線 (KTZ, a
 // different line from the 東京メトロ東西線 "T"). 烏丸御池 joins them; the 烏丸線 京都 station links to the Shinkansen page.
@@ -790,8 +790,8 @@ window.LINES.JS.page = "../shonan-shinjuku-line/";
 // Also taken off the site later by request: 近鉄名古屋線 and JR東海 中央本線 (名古屋–中津川). Keys KNG CFC have no page.
 // Also taken off the site later by request: 広島電鉄 2号線, 京阪本線, 南海本線 and 南海高野線. Keys HDN KHL NAN NANK have no page.
 
-// Shinkansen lines on ../shinkansen/ (?line=<slug>). Transfer panels show them as a single 新幹線 chip (app.js):
-// it opens the one line a station has, or the network map to pick one where a station has several (東京, 大宮 …).
-window.SK_GROUPS = { SKT: "tokaido-sanyo", SKH: "tohoku-hokkaido", SKY: "yamagata", SKA: "akita", SKJ: "joetsu", SKR: "hokuriku", SKK: "kyushu", SKN: "nishi-kyushu" };
-for (const [k, g] of Object.entries(window.SK_GROUPS)) if (window.LINES[k]) window.LINES[k].page = `../shinkansen/?line=${g}`;
-window.LINES.SK.page = "../shinkansen/";
+// Shinkansen: only 東海道・山陽 (SKT) and 東北・北海道 (SKH) have pages. 山形, 秋田, 上越, 北陸, 九州 and 西九州 were taken off
+// the site by request: their keys (SKY SKA SKJ SKR SKK SKN) have no page, and app.js leaves them off transfer panels.
+window.LINES.SKT.page = "../tokaido-sanyo-shinkansen/";
+window.LINES.SKH.page = "../tohoku-hokkaido-shinkansen/";
+for (const k of ["SKY", "SKA", "SKJ", "SKR", "SKK", "SKN"]) if (window.LINES[k]) delete window.LINES[k].page;
