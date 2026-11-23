@@ -461,7 +461,8 @@
       sk.page = gs.length === 1 ? `../shinkansen/?line=${gs[0]}` : gs.length ? "../shinkansen/" : null;
       sk.tip = sk.names.join("・");
     }
-    return out;
+    // lines with their own page (the coloured, clickable chips) go first, keeping the order within each group
+    return [...out.filter((l) => l && l.page), ...out.filter((l) => !(l && l.page))];
   }
   function linesHTML(s) {
     const cs = chips(s);
