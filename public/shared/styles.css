@@ -76,14 +76,14 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 /* site logo: links back to the list of lines (../) */
 .home {
   flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
-  background: var(--g); text-decoration: none; transition: transform .15s, box-shadow .15s;
-  box-shadow: 0 0 0 0 rgba(var(--g-rgb), 0);
+  background: #ececec; text-decoration: none; transition: transform .15s, box-shadow .15s;
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
 }
 .home svg { width: 24px; height: 24px; display: block; }
-.home .hb { fill: var(--t-0a1405); }
-.home .hw { fill: var(--g); }
-.home:hover { transform: translateY(-1px); box-shadow: 0 0 0 3px rgba(var(--g-rgb), .25); }
-.home:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.home .hb { fill: #141414; }
+.home .hw { fill: #ececec; }
+.home:hover { transform: translateY(-1px); box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
+.home:focus-visible { outline: 2px solid #ececec; outline-offset: 2px; }
 h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06em; line-height: 1.2; }
 .sub { color: var(--g); font-size: 12px; letter-spacing: .06em; margin-top: 4px; opacity: .9; }
 .pill {
