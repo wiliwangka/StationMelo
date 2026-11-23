@@ -74,8 +74,6 @@ public/
   nippori-toneri-liner/ <- same shape (日暮里・舎人ライナー NT01 日暮里 – NT13 見沼代親水公園)
   odakyu-enoshima-line/ <- same shape (小田急江ノ島線 OH28 相模大野 (`pre: "OH"`) – OE16 片瀬江ノ島)
   keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
-  kintetsu-nagoya-line/ <- same shape (近鉄名古屋線 E01 近鉄名古屋 – E43 桃園 – E61 伊勢中川; 伊勢中川 is 61 on every line)
-  chuo-main-line-nagoya/ <- same shape (JR東海 中央本線 CF00 名古屋 – CF19 中津川; not the Tokyo chuo-line/)
   hiroden-miyajima-line/ <- same shape (広島電鉄 2号線: 本線 M01 広島駅 (駅前大橋ルート, 2025) – M18 広電西広島 + 宮島線 – M38 広電宮島口)
   sanin-line-kyoto/   <- same shape (JR 嵯峨野線 E01 京都 – E16 園部, then 山陰本線 (unnumbered) via 福知山 to 城崎温泉)
   randen/             <- same shape (嵐電 嵐山本線 A1 四条大宮 – A13 嵐山 + 北野線 B1–B9 from 帷子ノ辻, `pre: "B"`)
