@@ -35,8 +35,9 @@
   };
   const visited = new Set(store.get(K_("visited"), []).filter((i) => i >= 0 && i < N));
   let cur = Math.min(N - 1, Math.max(0, store.get(K_("cur"), 0) | 0));
-  // Opened from another line's transfer panel (#at=<station>&lat=…&lon=…[&auto=1]): start at the same
-  // station on this line (matched by name, see findStation in lines.js), and keep riding if that page was.
+  // Opened from another line's transfer panel (#at=<station>&lat=…&lon=…): start at the same
+  // station on this line (matched by name, see findStation in lines.js). Auto play never carries over:
+  // it starts only from the auto play button.
   const arrival = (() => {
     const h = new URLSearchParams(location.hash.slice(1));
     if (!h.has("at")) return null;
@@ -44,7 +45,7 @@
     const i = window.findStation ? window.findStation(S, h.get("at"), parseFloat(h.get("lat")), parseFloat(h.get("lon"))) : -1;
     if (i < 0) return null;
     cur = i; visited.add(i);
-    return { auto: h.get("auto") === "1" };
+    return true;
   })();
   let soundOn = store.get(K_("sound"), true);
   // What each station plays: "both" (melody, then announcement), "mel" (melody only) or "ann"
@@ -620,22 +621,15 @@
 
   // ── audio: departure melody, then the train announcement ──
   const player = new Audio();
-  let tok = 0, part = null, chain = false, onDone = null, audioLocked = false, arrivedAuto = false;
+  let tok = 0, part = null, chain = false, onDone = null, audioLocked = false;
   // Browsers block sound until the first tap: end this station quietly after a pause instead.
   function blocked(my) {
     if (my !== tok) return;
-    // Arrived from another line while it was riding, but this page may not play sound before a tap:
-    // wait at the station with 出発進行 showing (the first tap rides on from here) rather than ride silently.
-    if (arrivedAuto) {
-      arrivedAuto = false; autoOn = false; started = false;
-      clearTimeout(autoTimer); autoTimer = null; stopAudio(); renderMode();
-      return;
-    }
     const d = onDone;
     onDone = null; chain = false; tok++; setPart(null);
     if (d) autoTimer = setTimeout(d, 3200);
   }
-  const unlock = () => { audioLocked = false; arrivedAuto = false; };
+  const unlock = () => { audioLocked = false; };
   document.addEventListener("pointerdown", unlock, true);
   document.addEventListener("keydown", unlock, true);
   // Melodies are shared by every line (many stations use the same tune): ../shared/melodies/<mel>.mp3
@@ -688,7 +682,6 @@
     onDone = null; tok++; setPart(null);
     if (d) d();
   }
-  player.addEventListener("playing", () => { arrivedAuto = false; });
   player.addEventListener("ended", () => finishPart(tok));
   player.addEventListener("error", () => finishPart(tok));
 
@@ -713,9 +706,10 @@
     startPart("ann");
   }
 
-  // ── auto ride: goes round the loop forever (or back and forth along a line), waiting for each station's audio ──
-  // Nothing plays on page load. The first tap on a station, ◀ / ▶, a play button or the
-  // mode button starts auto mode (that tap also lets the browser play sound).
+  // ── auto ride: rides station to station, waiting for each station's audio ──
+  // Only the auto play (mode) button starts it; tapping a station, ◀ / ▶, a play button or any other
+  // control never does. It stops by itself at the end of the line (a terminus in the riding direction;
+  // the tour's end at station 0 on branched lines; back at the starting station after one lap on a loop).
   let autoOn = false, started = false;
   // 2x: audio plays at double speed and the pauses between stations are halved (auto mode only).
   const speed = () => (fast && autoOn ? 2 : 1);
@@ -766,10 +760,14 @@
     }
     TOUR.pop(); // the tour ends at station 0 and starts again from it
   }
+  let autoFrom = 0, autoMoves = 0; // where this ride started, and how many stations it has moved
+  function endRide() { stopAuto(); stopAudio(); }
   function autoStep() {
     if (!autoOn) return;
     if (TOUR) {
       if (TOUR[tourAt] !== cur) tourAt = Math.max(0, TOUR.indexOf(cur));
+      if (autoMoves > 0 && tourAt === 0) { endRide(); return; } // back at station 0: the tour is done
+      autoMoves++;
       tourAt = (tourAt + 1) % TOUR.length;
       const to = TOUR[tourAt];
       dir = to === trk(cur) ? -1 : 1;
@@ -777,12 +775,16 @@
       autoWait();
       return;
     }
-    if (!LOOP && (cur + dir < 0 || cur + dir > N - 1)) dir = -dir; // turn back at the terminus
+    if (LOOP ? autoMoves > 0 && cur === autoFrom : cur + dir < 0 || cur + dir > N - 1) { endRide(); return; }
+    autoMoves++;
     select(cur + dir, false);
     autoWait();
   }
   function startAuto() {
     started = true; audioLocked = false;
+    autoFrom = cur; autoMoves = 0;
+    // Starting at a terminus that faces off the end of the line: ride the other way.
+    if (!LOOP && !TOUR && (cur + dir < 0 || cur + dir > N - 1)) dir = -dir;
     autoOn = true; renderMode();
     visited.add(cur); renderState();
     autoWait();
@@ -792,17 +794,9 @@
     autoOn = false; clearTimeout(autoTimer); autoTimer = null; onDone = null;
     renderMode();
   }
-  // The very first tap starts auto mode from the chosen station; after that, moving by hand switches to manual.
+  // Moving by hand (station tap, ◀ / ▶) plays that station and switches auto mode off.
   function goManual(i) {
-    if (!started) { select(i, false); startAuto(); return; }
     stopAuto(); select(i, true);
-  }
-  // First tap on a play button also starts auto mode.
-  function firstStart() {
-    if (started) return false;
-    if (!soundOn) setSound(true);
-    startAuto();
-    return true;
   }
 
   // ── wiring ────────────────────────────────
@@ -859,12 +853,10 @@
     });
   }
   $("pMel").addEventListener("click", () => {
-    if (firstStart()) return;
     if (part === "mel") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playSeq(null, true);
   });
   $("pAnn").addEventListener("click", () => {
-    if (firstStart()) return;
     if (part === "ann") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playAnnOnly();
   });
@@ -915,11 +907,6 @@
     if (w !== linesW) { linesW = w; lastLinesW = 0; renderLines(); }
   }).observe($("lines"));
   phoneMQ.addEventListener("change", renderLines);
-  // Leaving through a transfer link while riding: the next line's page picks the ride up at this station.
-  $("lines").addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest("a.link");
-    if (a && autoOn) a.href = a.getAttribute("href").replace(/&auto=1$/, "") + "&auto=1";
-  });
   calmMQ.addEventListener("change", renderLines);
   if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); });
   renderState();
@@ -944,5 +931,4 @@
 
   renderFast();
   renderMode();
-  if (arrival && arrival.auto) { arrivedAuto = true; startAuto(); }
 })();
