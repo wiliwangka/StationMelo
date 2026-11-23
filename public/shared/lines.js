@@ -681,8 +681,6 @@ for (const [k, v] of Object.entries({
   HDE:  { kind: "fill", code: "E",  color: "#00a040", ja: "広電 江波線",          en: "Hiroden Eba Line" },
   MJF:  { kind: "fill", code: "",   color: "#1b5fae", ja: "宮島航路 (フェリー)",   en: "Miyajima ferry" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
-window.LINES.KNG.page = "../kintetsu-nagoya-line/";
-window.LINES.CFC.page = "../chuo-main-line-nagoya/";
 window.LINES.HDN.page = "../hiroden-miyajima-line/";
 window.STATION_GROUPS.push(
   ["名古屋", "名鉄名古屋", "近鉄名古屋"],
@@ -791,3 +789,4 @@ window.LINES.JS.page = "../shonan-shinjuku-line/";
 // 西武新宿線・拝島線, 東武スカイツリーライン, 相鉄線, JR京都線・神戸線, 阪急京都線, 名鉄名古屋本線, 函館本線, 札幌市電, 山陽本線 (岡山–広島)
 // and 鹿児島本線. Keys SS SSH TSK TBS TS TDS SO SOI JWA HKK MNH HKDL SPS SYW KGS have no page.
 // Also taken off the site later by request: 紀勢本線 きのくに線 and 京都丹後鉄道. Keys JWK KTR have no page.
+// Also taken off the site later by request: 近鉄名古屋線 and JR東海 中央本線 (名古屋–中津川). Keys KNG CFC have no page.
