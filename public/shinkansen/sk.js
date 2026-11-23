@@ -18,7 +18,7 @@ window.SK = (() => {
   // ?line= wins; otherwise the line last opened here, otherwise the first (東海道・山陽).
   const asked = new URLSearchParams(location.search).get("line");
   const L = bySlug(asked) || bySlug(store.get("sk.line")) || LS[0];
-  if (asked !== L.slug) { try { history.replaceState(null, "", location.pathname + url(L, location.hash)); } catch (e) { /* ignore */ } }
+  if (asked && asked !== L.slug) { try { history.replaceState(null, "", location.pathname + url(L, location.hash)); } catch (e) { /* ignore */ } }
   store.set("sk.line", L.slug);
 
   const style = document.createElement("style");
@@ -123,6 +123,9 @@ window.SK = (() => {
       else if (opener) { opener.focus(); opener = null; }
     };
     pick.addEventListener("click", () => open(menu.hidden, pick));
+    // Arriving without a line (the home page's 新幹線ネットワーク card, or a bare /shinkansen/ link): start on the
+    // network map so the line is chosen there. The last-used line sits behind it, and ✕ / Esc goes to it.
+    if (!asked) open(true, pick);
     inset.addEventListener("click", () => open(true, inset));
     $("skClose").addEventListener("click", () => open(false));
     menu.addEventListener("click", (e) => { if (e.target === menu) open(false); });
