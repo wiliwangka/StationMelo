@@ -2,123 +2,23 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070704">
-<title>Shinkansen Melodies &amp; Announcements · 新幹線 発車メロディ | Train Explorer</title>
-<meta name="description" content="Every Shinkansen line on one page: pick 東海道・山陽, 東北・北海道, 上越, 北陸, 山形, 秋田, 九州 or 西九州 on the network map, then play each station's departure melody (発車メロディ) and onboard announcement.">
-<meta name="keywords" content="Shinkansen, 新幹線, Shinkansen melody, departure melody, hassha melody, 発車メロディ, Tokaido Shinkansen, Tohoku Shinkansen, Joetsu, Hokuriku, Yamagata, Akita Komachi, Kyushu, Nishi-Kyushu, train explorer">
-<link rel="canonical" href="https://train-melody-explorer.pages.dev/shinkansen/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Train Explorer">
-<meta property="og:title" content="Shinkansen Melodies · 新幹線 発車メロディ">
-<meta property="og:description" content="All eight Shinkansen lines on one network map, with each station's departure melody and announcement.">
-<meta property="og:url" content="https://train-melody-explorer.pages.dev/shinkansen/">
-<meta name="twitter:card" content="summary">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/styles.css?v=96">
-<link rel="stylesheet" href="sk.css?v=96">
-<script src="data.js?v=96"></script>
-<script src="sk.js?v=96"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shinkansen · 新幹線 | Train Explorer</title>
+<!-- The old one-page Shinkansen network (/shinkansen/?line=<slug>) is gone: the site keeps two Shinkansen pages,
+     東北・北海道新幹線 and 東海道・山陽新幹線. Old ?line= links (query strings can't be matched in _redirects) are sent
+     to the page that line shares its Tokyo or Hakata end with, keeping a #at=<station> hash. -->
+<script>
+(() => {
+  const east = ["tohoku-hokkaido", "east", "yamagata", "akita", "joetsu", "hokuriku"];
+  const line = new URLSearchParams(location.search).get("line");
+  const to = east.includes(line) ? "../tohoku-hokkaido-shinkansen/" : "../tokaido-sanyo-shinkansen/";
+  location.replace(to + location.hash);
+})();
+</script>
+<style>body { background: #070704; color: #eee; font-family: sans-serif; padding: 24px; } a { color: #8cf; }</style>
 </head>
 <body>
-<div class="app">
-
-  <!-- phone: page 1 = station + map, page 2 = progress + list (desktop ignores these wrappers) -->
-  <div class="page p1 active" id="page1">
-
-  <header class="top">
-    <div class="brand">
-      <div class="brand-row">
-        <a class="home" href="../" title="Train Explorer · 路線一覧へ  All lines" aria-label="Train Explorer: all lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hb" d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><rect class="hw" x="6.5" y="5.5" width="11" height="5.5" rx="1"/><circle class="hw" cx="8" cy="14.5" r="1.3"/><circle class="hw" cx="16" cy="14.5" r="1.3"/><path class="hb" d="M7.5 18 5 21.5h2.2L9.4 18zM16.5 18l2.5 3.5h-2.2L14.6 18z"/></svg></a>
-        <h1><button id="skPick" class="sk-pick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="skMenu" title="路線を選ぶ  Choose a Shinkansen line"><span id="skName">新幹線</span><i aria-hidden="true">▾</i></button></h1>
-      </div>
-      <p class="sub" id="skSub">Shinkansen Explorer</p>
-    </div>
-    <div class="pills">
-      <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
-      <button id="sound" class="pill" type="button" aria-pressed="true">♪ 音 ON</button>
-    </div>
-  </header>
-
-  <section class="sign" id="sign" aria-live="polite">
-    <div class="badge">
-      <span class="code" id="code"></span>
-      <div class="num"><b id="skCode"></b><strong id="num">01</strong></div>
-    </div>
-    <div class="bar"></div>
-    <div class="name">
-      <div class="ja" id="ja"></div>
-      <div class="en" id="en"></div>
-    </div>
-  </section>
-  <div class="glowline"></div>
-
-  <section class="audio" aria-label="音声">
-    <button id="pMel" type="button"><i>♪</i><span><b>発車メロディ</b><small id="melName"></small></span></button>
-    <button id="pAnn" type="button"><i>🔊</i><span><b>車内放送</b><small id="annName"></small></span></button>
-  </section>
-  
-  <section class="transfer">
-    <div class="transfer-head"><span class="label">乗 換</span><span class="transfer-sub">のりかえ案内 Transfer</span><span class="transfer-count" id="lineCount"></span></div>
-    <div class="lines" id="lines"></div>
-  </section>
-
-  <section class="mapwrap" id="skMapwrap" aria-label="路線図">
-    <svg id="map" role="img" aria-label="Shinkansen line map"></svg>
-    <button id="skInset" class="sk-inset" type="button" aria-controls="skMenu" title="新幹線ネットワーク  Shinkansen network: choose a line"><svg id="skInsetMap" aria-hidden="true"></svg><span>全路線 ▾</span></button>
-  </section>
-
-  </div>
-
-  <div class="page p2" id="page2">
-
-    <section class="stat">
-      <div class="stat-head">
-        <h2>訪 問 <small>VISITED</small></h2>
-        <div class="stat-actions">
-          <button id="fast" class="ghost" type="button" aria-pressed="false" title="自動運転を2倍速に / 2x speed in auto mode">▸▸ 2x</button>
-          <button id="reset" class="ghost" type="button">↺ リセット</button>
-        </div>
-      </div>
-      <div class="count"><span id="count">0</span><em id="skTotal">/ 0</em></div>
-      <div class="progress">
-        <div class="meter"><i id="meter"></i></div>
-        <p class="pct" id="pct"></p>
-      </div>
-    </section>
-
-    <div class="segs" id="segs" aria-hidden="true"></div>
-
-    <section class="listwrap">
-      <h2>全 <span id="skN"></span> 駅 <small>STATIONS</small></h2>
-      <ul class="list" id="list"></ul>
-    </section>
-
-  <footer class="foot">
-    駅の位置はおおよそです。 Station positions are approximate.
-  </footer>
-
-  </div>
-
-    <nav class="controls" aria-label="駅の移動">
-      <button id="prev" type="button"><span>◀ 上り</span><small>PREV</small></button>
-      <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
-      <button id="next" type="button"><span>下り ▶</span><small>NEXT</small></button>
-    </nav>
-</div>
-
-<!-- line picker: the whole network on one map, then the chosen line's stations (sk.js loads lines.js, lines/<slug>.js, app.js) -->
-<div class="sk-menu" id="skMenu" role="dialog" aria-modal="false" aria-label="新幹線を選ぶ  Choose a Shinkansen line" hidden>
-  <div class="sk-menu-in">
-    <div class="sk-menu-head"><b>新幹線ネットワーク</b><small>SHINKANSEN NETWORK · 路線を選ぶ</small><button id="skClose" class="ghost" type="button" aria-label="閉じる Close">✕</button></div>
-    <div class="sk-menu-body">
-      <svg id="skNet" role="img" aria-label="Shinkansen network map"></svg>
-      <ul class="sk-list" id="skList"></ul>
-    </div>
-  </div>
-</div>
-<script>SK.boot();</script>
+<p>新幹線: <a href="../tokaido-sanyo-shinkansen/">東海道・山陽新幹線</a> · <a href="../tohoku-hokkaido-shinkansen/">東北・北海道新幹線</a></p>
 </body>
 </html>

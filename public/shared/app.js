@@ -441,25 +441,15 @@
   const spans = (text) => [...text].map((c) => c === " " || c === "-" ? '<span class="gap"></span>' : `<span>${c}</span>`).join("");
 
   const hereHash = (s) => new URLSearchParams({ at: s.ja, lat: s.lat, lon: s.lon }).toString();
-  // Shinkansen: however many Shinkansen lines a station has (SKT, SKH, SKJ … in `tr`), the panel shows one
-  // 新幹線 chip. It opens the Shinkansen page on that line (window.SK_GROUPS in lines.js maps key → ?line= slug),
-  // or on the network map to pick one when the station has several (東京, 大宮 …).
-  // On the Shinkansen page itself (window.LINE_SLUG) the line being shown is left out.
+  // Shinkansen: the panel names them just 新幹線 (the line goes underneath). Only the two Shinkansen with a page here,
+  // 東海道・山陽 (SKT) and 東北・北海道 (SKH), get a chip, one each, linking to their page; the Shinkansen lines taken off
+  // the site (SKY SKA SKJ SKR SKK SKN) are left off the panel.
   function chips(s) {
-    const out = []; let sk = null;
+    const out = [];
     for (const k of s.tr) {
       const l = window.LINES[k];
       if (!l || l.kind !== "sk") { out.push(l); continue; }
-      const g = (window.SK_GROUPS || {})[k];
-      if (g && g === window.LINE_SLUG) continue;
-      if (!sk) { sk = { kind: "sk", code: "", color: window.LINES.SK.color, ja: "新幹線", en: "Shinkansen", groups: new Set(), names: [] }; out.push(sk); }
-      if (g) sk.groups.add(g);
-      sk.names.push(l.ja);
-    }
-    if (sk) {
-      const gs = [...sk.groups];
-      sk.page = gs.length === 1 ? `../shinkansen/?line=${gs[0]}` : gs.length ? "../shinkansen/" : null;
-      sk.tip = sk.names.join("・");
+      if (l.page) out.push({ ...l, ja: "新幹線", en: l.en.replace(/ Shinkansen$/, ""), tip: l.ja });
     }
     // lines with their own page (the coloured, clickable chips) go first, keeping the order within each group
     return [...out.filter((l) => l && l.page), ...out.filter((l) => !(l && l.page))];
