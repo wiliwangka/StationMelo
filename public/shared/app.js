@@ -441,10 +441,32 @@
   const spans = (text) => [...text].map((c) => c === " " || c === "-" ? '<span class="gap"></span>' : `<span>${c}</span>`).join("");
 
   const hereHash = (s) => new URLSearchParams({ at: s.ja, lat: s.lat, lon: s.lon }).toString();
-  function linesHTML(s) {
-    if (!s.tr.length) return '<span class="none">乗換なし · No transfers</span>';
-    return s.tr.map((k) => {
+  // Shinkansen: however many Shinkansen lines a station has (SKT, SKH, SKJ … in `tr`), the panel shows one
+  // 新幹線 chip. It opens the Shinkansen page on the group those lines belong to (window.SK_GROUPS in lines.js),
+  // or on the network map to pick one when they belong to more than one group (東京: 東海道 and the East group).
+  // On the Shinkansen page itself (window.LINE_SLUG) the group being shown is left out.
+  function chips(s) {
+    const out = []; let sk = null;
+    for (const k of s.tr) {
       const l = window.LINES[k];
+      if (!l || l.kind !== "sk") { out.push(l); continue; }
+      const g = (window.SK_GROUPS || {})[k];
+      if (g && g === window.LINE_SLUG) continue;
+      if (!sk) { sk = { kind: "sk", code: "", color: window.LINES.SK.color, ja: "新幹線", en: "Shinkansen", groups: new Set(), names: [] }; out.push(sk); }
+      if (g) sk.groups.add(g);
+      sk.names.push(l.ja);
+    }
+    if (sk) {
+      const gs = [...sk.groups];
+      sk.page = gs.length === 1 ? `../shinkansen/?line=${gs[0]}` : gs.length ? "../shinkansen/" : null;
+      sk.tip = sk.names.join("・");
+    }
+    return out;
+  }
+  function linesHTML(s) {
+    const cs = chips(s);
+    if (!cs.length) return '<span class="none">乗換なし · No transfers</span>';
+    return cs.map((l) => {
       // lines without a page on this site are drawn in neutral grey (CSS .line.off) so the coloured chips are the clickable ones
       const c = l.page ? l.color : "var(--off)";
       const ic = l.kind === "sk"
@@ -453,7 +475,7 @@
       const inner = `${ic}<span class="tx"><b${[...l.ja].length > 6 ? ' class="long"' : ""}>${l.ja}</b><small>${l.en}</small></span>`;
       // lines that have their own page on this site link to it
       // (opening at this same station there: see `arrival`)
-      return l.page ? `<a class="line link" href="${l.page}#${hereHash(s)}" title="${l.ja}の${s.ja}駅へ">${inner}</a>` : `<div class="line off" title="${l.ja}（ページなし / no page yet）">${inner}</div>`;
+      return l.page ? `<a class="line link" href="${l.page}#${hereHash(s)}" title="${l.tip || l.ja}の${s.ja}駅へ">${inner}</a>` : `<div class="line off" title="${l.ja}（ページなし / no page yet）">${inner}</div>`;
     }).join("");
   }
 
@@ -501,7 +523,7 @@
     box.innerHTML = `<div class="track">${one}</div>`;
     box.scrollLeft = 0;
     const setW = box.firstElementChild.scrollWidth;
-    if (!s.tr.length || calmMQ.matches || setW <= box.clientWidth - 24) return;
+    if (!chips(s).length || calmMQ.matches || setW <= box.clientWidth - 24) return;
     const dup = `<div class="dup" aria-hidden="true">${one.replace(/<a /g, '<a tabindex="-1" ')}</div>`;
     box.innerHTML = `<div class="track">${dup}${one}${dup}</div>`;
     box.classList.add("marquee");
@@ -578,7 +600,8 @@
     ja.innerHTML = spans(s.ja);
     $("en").innerHTML = spans(s.en.toUpperCase());
     renderLines();
-    $("lineCount").textContent = s.tr.length > 1 ? `${s.tr.length}路線` : "";
+    const nl = chips(s).length;
+    $("lineCount").textContent = nl > 1 ? `${nl}路線` : "";
     $("melName").textContent = melLabel(s);
     $("annName").textContent = s.ann === false ? "—" : s.en;
     if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -750,13 +773,22 @@
     TOUR = [];
     for (let k = 0; k <= legs[0][1]; k++) TOUR.push(k); // main line out
     for (let k = legs[0][1] - 1; k >= 0; k--) TOUR.push(k); // and back, branching off at each junction on the way
-    for (let L = legs.length - 1; L >= 1; L--) {
-      const [a, b] = legs[L], j = S[a].from, at = TOUR.lastIndexOf(j);
-      const side = [];
-      for (let k = a; k <= b; k++) side.push(k);
-      for (let k = b - 1; k >= a; k--) side.push(k);
-      side.push(j);
-      TOUR.splice(at + 1, 0, ...side);
+    // A branch can start on another branch (北陸 from 高崎 on the 上越 branch of the Shinkansen page): it waits
+    // until the branch holding its junction is in the tour, then goes in at that junction's last visit.
+    let todo = legs.slice(1).reverse();
+    while (todo.length) {
+      const later = [];
+      for (const [a, b] of todo) {
+        const j = S[a].from, at = TOUR.lastIndexOf(j);
+        if (at < 0) { later.push([a, b]); continue; }
+        const side = [];
+        for (let k = a; k <= b; k++) side.push(k);
+        for (let k = b - 1; k >= a; k--) side.push(k);
+        side.push(j);
+        TOUR.splice(at + 1, 0, ...side);
+      }
+      if (later.length === todo.length) break; // junction never reached (bad data): leave those legs out
+      todo = later;
     }
     TOUR.pop(); // the tour ends at station 0 and starts again from it
   }
