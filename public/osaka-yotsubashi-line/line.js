@@ -11,18 +11,18 @@ window.LINE = {
 // so every `mel` is null.
 window.MELODIES = {};
 
-// No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
+// Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = Y number (11 西梅田 … 21 住之江公園).
 window.STATIONS = [
-  { n: 11, ann: false, ja: "西梅田",     en: "Nishi-Umeda", code: "", lat: 34.6998, lon: 135.4955, mel: null, tr: ["OMM", "OMTN", "JWA", "JWO", "JWG", "JWH", "HKU", "HSM"] },
-  { n: 12, ann: false, ja: "肥後橋",     en: "Higobashi",   code: "", lat: 34.6916, lon: 135.4963, mel: null, tr: ["KHN"] },
-  { n: 13, ann: false, ja: "本町",      en: "Hommachi",    code: "", lat: 34.6826, lon: 135.4972, mel: null, tr: ["OMM", "OMCH"] },
-  { n: 14, ann: false, ja: "四ツ橋",     en: "Yotsubashi",  code: "", lat: 34.6745, lon: 135.4970, mel: null, tr: ["OMM", "OMNG"] },
-  { n: 15, ann: false, ja: "なんば",     en: "Namba",       code: "", lat: 34.6655, lon: 135.4980, mel: null, tr: ["OMM", "OMSN", "NAN", "KNR", "HNB", "JWQ"] },
-  { n: 16, ann: false, ja: "大国町",     en: "Daikokucho",  code: "", lat: 34.6527, lon: 135.4972, mel: null, tr: ["OMM"] },
-  { n: 17, ann: false, ja: "花園町",     en: "Hanazonocho", code: "", lat: 34.6420, lon: 135.4935, mel: null, tr: [] },
-  { n: 18, ann: false, ja: "岸里",      en: "Kishinosato", code: "", lat: 34.6330, lon: 135.4930, mel: null, tr: ["NAN"] },
-  { n: 19, ann: false, ja: "玉出",      en: "Tamade",      code: "", lat: 34.6240, lon: 135.4920, mel: null, tr: [] },
-  { n: 20, ann: false, ja: "北加賀屋",    en: "Kitakagaya",  code: "", lat: 34.6160, lon: 135.4845, mel: null, tr: [] },
-  { n: 21, ann: false, ja: "住之江公園",   en: "Suminoekoen", code: "", lat: 34.6090, lon: 135.4810, mel: null, tr: ["OMPT"] }
+  { n: 11, ja: "西梅田",     en: "Nishi-Umeda", code: "", lat: 34.6998, lon: 135.4955, mel: null, tr: ["OMM", "OMTN", "JWA", "JWO", "JWG", "JWH", "HKU", "HSM"] },
+  { n: 12, ja: "肥後橋",     en: "Higobashi",   code: "", lat: 34.6916, lon: 135.4963, mel: null, tr: ["KHN"] },
+  { n: 13, ja: "本町",      en: "Hommachi",    code: "", lat: 34.6826, lon: 135.4972, mel: null, tr: ["OMM", "OMCH"] },
+  { n: 14, ja: "四ツ橋",     en: "Yotsubashi",  code: "", lat: 34.6745, lon: 135.4970, mel: null, tr: ["OMM", "OMNG"] },
+  { n: 15, ja: "なんば",     en: "Namba",       code: "", lat: 34.6655, lon: 135.4980, mel: null, tr: ["OMM", "OMSN", "NAN", "KNR", "HNB", "JWQ"] },
+  { n: 16, ja: "大国町",     en: "Daikokucho",  code: "", lat: 34.6527, lon: 135.4972, mel: null, tr: ["OMM"] },
+  { n: 17, ja: "花園町",     en: "Hanazonocho", code: "", lat: 34.6420, lon: 135.4935, mel: null, tr: [] },
+  { n: 18, ja: "岸里",      en: "Kishinosato", code: "", lat: 34.6330, lon: 135.4930, mel: null, tr: ["NAN"] },
+  { n: 19, ja: "玉出",      en: "Tamade",      code: "", lat: 34.6240, lon: 135.4920, mel: null, tr: [] },
+  { n: 20, ja: "北加賀屋",    en: "Kitakagaya",  code: "", lat: 34.6160, lon: 135.4845, mel: null, tr: [] },
+  { n: 21, ja: "住之江公園",   en: "Suminoekoen", code: "", lat: 34.6090, lon: 135.4810, mel: null, tr: ["OMPT"] }
 ];

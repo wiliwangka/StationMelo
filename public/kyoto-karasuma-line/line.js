@@ -20,22 +20,22 @@ for (const [k, v] of Object.entries({
   RDN: { kind: "fill", code: "A",  color: "#7b2d6b", ja: "嵐電 嵐山本線",        en: "Randen Arashiyama Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
+// Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = K number (01 国際会館 … 15 竹田).
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "国際会館",   en: "Kokusaikaikan",  code: "", lat: 35.0646, lon: 135.7838, mel: null, tr: [] },
-  { n: 2,  ann: false, ja: "松ヶ崎",     en: "Matsugasaki",    code: "", lat: 35.0522, lon: 135.7743, mel: null, tr: [] },
-  { n: 3,  ann: false, ja: "北山",       en: "Kitayama",       code: "", lat: 35.0516, lon: 135.7621, mel: null, tr: [] },
-  { n: 4,  ann: false, ja: "北大路",     en: "Kitaoji",        code: "", lat: 35.0440, lon: 135.7588, mel: null, tr: [] },
-  { n: 5,  ann: false, ja: "鞍馬口",     en: "Kuramaguchi",    code: "", lat: 35.0372, lon: 135.7590, mel: null, tr: [] },
-  { n: 6,  ann: false, ja: "今出川",     en: "Imadegawa",      code: "", lat: 35.0299, lon: 135.7597, mel: null, tr: [] },
-  { n: 7,  ann: false, ja: "丸太町",     en: "Marutamachi",    code: "", lat: 35.0178, lon: 135.7596, mel: null, tr: [] },
-  { n: 8,  ann: false, ja: "烏丸御池",   en: "Karasuma Oike",  code: "", lat: 35.0109, lon: 135.7597, mel: null, tr: ["KTZ"] },
-  { n: 9,  ann: false, ja: "四条",       en: "Shijo",          code: "", lat: 35.0036, lon: 135.7596, mel: null, tr: ["HKK"] },
-  { n: 10, ann: false, ja: "五条",       en: "Gojo",           code: "", lat: 34.9962, lon: 135.7597, mel: null, tr: [] },
-  { n: 11, ann: false, ja: "京都",       en: "Kyoto",          code: "", lat: 34.9858, lon: 135.7588, mel: null, tr: ["SKT", "JWA", "JWB", "JWE", "JWD", "KIN"] },
-  { n: 12, ann: false, ja: "九条",       en: "Kujo",           code: "", lat: 34.9806, lon: 135.7593, mel: null, tr: [] },
-  { n: 13, ann: false, ja: "十条",       en: "Jujo",           code: "", lat: 34.9724, lon: 135.7592, mel: null, tr: [] },
-  { n: 14, ann: false, ja: "くいな橋",   en: "Kuinabashi",     code: "", lat: 34.9638, lon: 135.7604, mel: null, tr: [] },
-  { n: 15, ann: false, ja: "竹田",       en: "Takeda",         code: "", lat: 34.9545, lon: 135.7577, mel: null, tr: ["KIN"] }
+  { n: 1,  ja: "国際会館",   en: "Kokusaikaikan",  code: "", lat: 35.0646, lon: 135.7838, mel: null, tr: [] },
+  { n: 2,  ja: "松ヶ崎",     en: "Matsugasaki",    code: "", lat: 35.0522, lon: 135.7743, mel: null, tr: [] },
+  { n: 3,  ja: "北山",       en: "Kitayama",       code: "", lat: 35.0516, lon: 135.7621, mel: null, tr: [] },
+  { n: 4,  ja: "北大路",     en: "Kitaoji",        code: "", lat: 35.0440, lon: 135.7588, mel: null, tr: [] },
+  { n: 5,  ja: "鞍馬口",     en: "Kuramaguchi",    code: "", lat: 35.0372, lon: 135.7590, mel: null, tr: [] },
+  { n: 6,  ja: "今出川",     en: "Imadegawa",      code: "", lat: 35.0299, lon: 135.7597, mel: null, tr: [] },
+  { n: 7,  ja: "丸太町",     en: "Marutamachi",    code: "", lat: 35.0178, lon: 135.7596, mel: null, tr: [] },
+  { n: 8,  ja: "烏丸御池",   en: "Karasuma Oike",  code: "", lat: 35.0109, lon: 135.7597, mel: null, tr: ["KTZ"] },
+  { n: 9,  ja: "四条",       en: "Shijo",          code: "", lat: 35.0036, lon: 135.7596, mel: null, tr: ["HKK"] },
+  { n: 10, ja: "五条",       en: "Gojo",           code: "", lat: 34.9962, lon: 135.7597, mel: null, tr: [] },
+  { n: 11, ja: "京都",       en: "Kyoto",          code: "", lat: 34.9858, lon: 135.7588, mel: null, tr: ["SKT", "JWA", "JWB", "JWE", "JWD", "KIN"] },
+  { n: 12, ja: "九条",       en: "Kujo",           code: "", lat: 34.9806, lon: 135.7593, mel: null, tr: [] },
+  { n: 13, ja: "十条",       en: "Jujo",           code: "", lat: 34.9724, lon: 135.7592, mel: null, tr: [] },
+  { n: 14, ja: "くいな橋",   en: "Kuinabashi",     code: "", lat: 34.9638, lon: 135.7604, mel: null, tr: [] },
+  { n: 15, ja: "竹田",       en: "Takeda",         code: "", lat: 34.9545, lon: 135.7577, mel: null, tr: ["KIN"] }
 ];

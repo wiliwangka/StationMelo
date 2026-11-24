@@ -6,9 +6,9 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
-// so every `mel` is null.
-window.MELODIES = {};
+// Display names for melody files in ../shared/melodies/. Only 谷上 has one so far: the 北神線 approach melody
+// 「森のさざめき」. Every other `mel` is null.
+window.MELODIES = Object.assign(window.MELODIES || {}, { morinosazameki: "森のさざめき" });
 
 // Transfer lines only the two 神戸市営地下鉄 pages use (both pages define them, added only where missing).
 // KBS (西神・山手線) is defined by the 東海道・山陽新幹線 block in ../shared/lines.js; its page is set there.
@@ -25,24 +25,24 @@ for (const [k, v] of Object.entries({
   WDM: { kind: "jr",   code: "",   color: "#a8a39d", ja: "和田岬線",                   en: "Wadamisaki Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
+// Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = S number (01 谷上 … 17 西神中央).
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "谷上", side: "l",         en: "Tanigami",          code: "", lat: 34.7595, lon: 135.1772, mel: null, tr: ["SHT"] },
-  { n: 2,  ann: false, ja: "新神戸", side: "t",       en: "Shin-Kobe",         code: "", lat: 34.7066, lon: 135.1955, mel: null, tr: ["SKT"] },
-  { n: 3,  ann: false, ja: "三宮",         en: "Sannomiya",         code: "", lat: 34.6946, lon: 135.1958, mel: null, tr: ["KBK", "JWA", "HKKB", "HSM", "PL"] },
-  { n: 4,  ann: false, ja: "県庁前",       en: "Kenchomae",         code: "", lat: 34.6905, lon: 135.1840, mel: null, tr: [] },
-  { n: 5,  ann: false, ja: "大倉山",       en: "Okurayama",         code: "", lat: 34.6838, lon: 135.1735, mel: null, tr: [] },
-  { n: 6,  ann: false, ja: "湊川公園",     en: "Minatogawa-koen",   code: "", lat: 34.6797, lon: 135.1652, mel: null, tr: ["SHT"] },
-  { n: 7,  ann: false, ja: "上沢",         en: "Kamisawa",          code: "", lat: 34.6745, lon: 135.1580, mel: null, tr: [] },
-  { n: 8,  ann: false, ja: "長田",         en: "Nagata",            code: "", lat: 34.6680, lon: 135.1517, mel: null, tr: ["KKO"] },
-  { n: 9,  ann: false, ja: "新長田",       en: "Shin-Nagata",       code: "", lat: 34.6583, lon: 135.1450, mel: null, tr: ["KBK", "JWA"] },
-  { n: 10, ann: false, ja: "板宿",         en: "Itayado",           code: "", lat: 34.6595, lon: 135.1293, mel: null, tr: ["SYM"] },
-  { n: 11, ann: false, ja: "妙法寺",       en: "Myohoji",           code: "", lat: 34.6733, lon: 135.1087, mel: null, tr: [] },
-  { n: 12, ann: false, ja: "名谷",         en: "Myodani",           code: "", lat: 34.6745, lon: 135.0925, mel: null, tr: [] },
-  { n: 13, ann: false, ja: "総合運動公園", en: "Sogo Undo Koen",    code: "", lat: 34.6797, lon: 135.0778, mel: null, tr: [] },
-  { n: 14, ann: false, ja: "学園都市",     en: "Gakuen Toshi",      code: "", lat: 34.6870, lon: 135.0655, mel: null, tr: [] },
-  { n: 15, ann: false, ja: "伊川谷",       en: "Ikawadani",         code: "", lat: 34.6887, lon: 135.0485, mel: null, tr: [] },
-  { n: 16, ann: false, ja: "西神南",       en: "Seishin-minami",    code: "", lat: 34.6993, lon: 135.0337, mel: null, tr: [] },
-  { n: 17, ann: false, ja: "西神中央", side: "b",     en: "Seishin-chuo",      code: "", lat: 34.7140, lon: 135.0285, mel: null, tr: [] }
+  { n: 1,  ja: "谷上", side: "l",         en: "Tanigami",          code: "", lat: 34.7595, lon: 135.1772, mel: "morinosazameki", tr: ["SHT"] },
+  { n: 2,  ja: "新神戸", side: "t",       en: "Shin-Kobe",         code: "", lat: 34.7066, lon: 135.1955, mel: null, tr: ["SKT"] },
+  { n: 3,  ja: "三宮",         en: "Sannomiya",         code: "", lat: 34.6946, lon: 135.1958, mel: null, tr: ["KBK", "JWA", "HKKB", "HSM", "PL"] },
+  { n: 4,  ja: "県庁前",       en: "Kenchomae",         code: "", lat: 34.6905, lon: 135.1840, mel: null, tr: [] },
+  { n: 5,  ja: "大倉山",       en: "Okurayama",         code: "", lat: 34.6838, lon: 135.1735, mel: null, tr: [] },
+  { n: 6,  ja: "湊川公園",     en: "Minatogawa-koen",   code: "", lat: 34.6797, lon: 135.1652, mel: null, tr: ["SHT"] },
+  { n: 7,  ja: "上沢",         en: "Kamisawa",          code: "", lat: 34.6745, lon: 135.1580, mel: null, tr: [] },
+  { n: 8,  ja: "長田",         en: "Nagata",            code: "", lat: 34.6680, lon: 135.1517, mel: null, tr: ["KKO"] },
+  { n: 9,  ja: "新長田",       en: "Shin-Nagata",       code: "", lat: 34.6583, lon: 135.1450, mel: null, tr: ["KBK", "JWA"] },
+  { n: 10, ja: "板宿",         en: "Itayado",           code: "", lat: 34.6595, lon: 135.1293, mel: null, tr: ["SYM"] },
+  { n: 11, ja: "妙法寺",       en: "Myohoji",           code: "", lat: 34.6733, lon: 135.1087, mel: null, tr: [] },
+  { n: 12, ja: "名谷",         en: "Myodani",           code: "", lat: 34.6745, lon: 135.0925, mel: null, tr: [] },
+  { n: 13, ja: "総合運動公園", en: "Sogo Undo Koen",    code: "", lat: 34.6797, lon: 135.0778, mel: null, tr: [] },
+  { n: 14, ja: "学園都市",     en: "Gakuen Toshi",      code: "", lat: 34.6870, lon: 135.0655, mel: null, tr: [] },
+  { n: 15, ja: "伊川谷",       en: "Ikawadani",         code: "", lat: 34.6887, lon: 135.0485, mel: null, tr: [] },
+  { n: 16, ja: "西神南",       en: "Seishin-minami",    code: "", lat: 34.6993, lon: 135.0337, mel: null, tr: [] },
+  { n: 17, ja: "西神中央", side: "b",     en: "Seishin-chuo",      code: "", lat: 34.7140, lon: 135.0285, mel: null, tr: [] }
 ];

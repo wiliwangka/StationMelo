@@ -11,18 +11,18 @@ window.LINE = {
 // so every `mel` is null.
 window.MELODIES = {};
 
-// No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
+// Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = I number (11 井高野 … 21 今里).
 window.STATIONS = [
-  { n: 11, ann: false, ja: "井高野",      en: "Itakano",             code: "", lat: 34.7585, lon: 135.5480, mel: null, tr: [] },
-  { n: 12, ann: false, ja: "瑞光四丁目",    en: "Zuiko Yonchome",      code: "", lat: 34.7470, lon: 135.5480, mel: null, tr: [] },
-  { n: 13, ann: false, ja: "だいどう豊里",   en: "Daido-Toyosato",      code: "", lat: 34.7380, lon: 135.5500, mel: null, tr: [] },
-  { n: 14, ann: false, ja: "太子橋今市",    en: "Taishibashi-Imaichi", code: "", lat: 34.7270, lon: 135.5585, mel: null, tr: ["OMTN"] },
-  { n: 15, ann: false, ja: "清水",       en: "Shimizu",             code: "", lat: 34.7175, lon: 135.5580, mel: null, tr: [] },
-  { n: 16, ann: false, ja: "新森古市",     en: "Shinmori-Furuichi",   code: "", lat: 34.7100, lon: 135.5560, mel: null, tr: [] },
-  { n: 17, ann: false, ja: "関目成育",     en: "Sekime-Seiiku",       code: "", lat: 34.7080, lon: 135.5470, mel: null, tr: [] },
-  { n: 18, ann: false, ja: "蒲生四丁目",    en: "Gamo Yonchome",       code: "", lat: 34.7000, lon: 135.5450, mel: null, tr: ["OMNG"] },
-  { n: 19, ann: false, ja: "鴫野",       en: "Shigino",             code: "", lat: 34.6885, lon: 135.5440, mel: null, tr: ["JWH", "JWF"] },
-  { n: 20, ann: false, ja: "緑橋",       en: "Midoribashi",         code: "", lat: 34.6794, lon: 135.5468, mel: null, tr: ["OMCH"] },
-  { n: 21, ann: false, ja: "今里",       en: "Imazato",             code: "", lat: 34.6663, lon: 135.5450, mel: null, tr: ["OMSN"] }
+  { n: 11, ja: "井高野",      en: "Itakano",             code: "", lat: 34.7585, lon: 135.5480, mel: null, tr: [] },
+  { n: 12, ja: "瑞光四丁目",    en: "Zuiko Yonchome",      code: "", lat: 34.7470, lon: 135.5480, mel: null, tr: [] },
+  { n: 13, ja: "だいどう豊里",   en: "Daido-Toyosato",      code: "", lat: 34.7380, lon: 135.5500, mel: null, tr: [] },
+  { n: 14, ja: "太子橋今市",    en: "Taishibashi-Imaichi", code: "", lat: 34.7270, lon: 135.5585, mel: null, tr: ["OMTN"] },
+  { n: 15, ja: "清水",       en: "Shimizu",             code: "", lat: 34.7175, lon: 135.5580, mel: null, tr: [] },
+  { n: 16, ja: "新森古市",     en: "Shinmori-Furuichi",   code: "", lat: 34.7100, lon: 135.5560, mel: null, tr: [] },
+  { n: 17, ja: "関目成育",     en: "Sekime-Seiiku",       code: "", lat: 34.7080, lon: 135.5470, mel: null, tr: [] },
+  { n: 18, ja: "蒲生四丁目",    en: "Gamo Yonchome",       code: "", lat: 34.7000, lon: 135.5450, mel: null, tr: ["OMNG"] },
+  { n: 19, ja: "鴫野",       en: "Shigino",             code: "", lat: 34.6885, lon: 135.5440, mel: null, tr: ["JWH", "JWF"] },
+  { n: 20, ja: "緑橋",       en: "Midoribashi",         code: "", lat: 34.6794, lon: 135.5468, mel: null, tr: ["OMCH"] },
+  { n: 21, ja: "今里",       en: "Imazato",             code: "", lat: 34.6663, lon: 135.5450, mel: null, tr: ["OMSN"] }
 ];

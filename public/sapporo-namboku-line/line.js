@@ -11,24 +11,24 @@ window.LINE = {
 // so every `mel` is null.
 window.MELODIES = {};
 
-// No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
+// Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = N number (01 麻生 … 16 真駒内).
 // SPN / SPT / SPH (the three 札幌市営地下鉄 lines), SPS (市電) and the JR keys come from ../shared/lines.js.
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "麻生",     en: "Asabu",            code: "", lat: 43.1093, lon: 141.3389, mel: null, tr: [] },
-  { n: 2,  ann: false, ja: "北34条", en: "Kita-34-jo",       code: "", lat: 43.1014, lon: 141.3388, mel: null, tr: [] },
-  { n: 3,  ann: false, ja: "北24条", en: "Kita-24-jo",       code: "", lat: 43.0905, lon: 141.3402, mel: null, tr: [] },
-  { n: 4,  ann: false, ja: "北18条", en: "Kita-18-jo",       code: "", lat: 43.0812, lon: 141.3432, mel: null, tr: [] },
-  { n: 5,  ann: false, ja: "北12条", en: "Kita-12-jo",       code: "", lat: 43.0752, lon: 141.3455, mel: null, tr: [] },
-  { n: 6,  ann: false, ja: "さっぽろ", en: "Sapporo",          code: "", lat: 43.0683, lon: 141.3508, mel: null, tr: ["SPH", "HKDL", "CTL", "GKT"] },
-  { n: 7,  ann: false, ja: "大通",     en: "Odori",            code: "", lat: 43.0604, lon: 141.3541, mel: null, tr: ["SPT", "SPH", "SPS"] },
-  { n: 8,  ann: false, ja: "すすきの", en: "Susukino",         code: "", lat: 43.0556, lon: 141.3532, mel: null, tr: ["SPS"] },
-  { n: 9,  ann: false, ja: "中島公園", en: "Nakajima-koen",    code: "", lat: 43.0478, lon: 141.3546, mel: null, tr: ["SPS"] },
-  { n: 10, ann: false, ja: "幌平橋",   en: "Horohirabashi",    code: "", lat: 43.0406, lon: 141.3551, mel: null, tr: ["SPS"] },
-  { n: 11, ann: false, ja: "中の島",   en: "Nakanoshima",      code: "", lat: 43.0353, lon: 141.3571, mel: null, tr: [] },
-  { n: 12, ann: false, ja: "平岸",     en: "Hiragishi",        code: "", lat: 43.0303, lon: 141.3636, mel: null, tr: [] },
-  { n: 13, ann: false, ja: "南平岸",   en: "Minami-Hiragishi", code: "", lat: 43.0209, lon: 141.3679, mel: null, tr: [] },
-  { n: 14, ann: false, ja: "澄川",     en: "Sumikawa",         code: "", lat: 43.0103, lon: 141.3611, mel: null, tr: [] },
-  { n: 15, ann: false, ja: "自衛隊前", en: "Jieitai-mae",      code: "", lat: 42.9997, lon: 141.3525, mel: null, tr: [] },
-  { n: 16, ann: false, ja: "真駒内",   en: "Makomanai",        code: "", lat: 42.9912, lon: 141.3528, mel: null, tr: [] }
+  { n: 1,  ja: "麻生",     en: "Asabu",            code: "", lat: 43.1093, lon: 141.3389, mel: null, tr: [] },
+  { n: 2,  ja: "北34条", en: "Kita-34-jo",       code: "", lat: 43.1014, lon: 141.3388, mel: null, tr: [] },
+  { n: 3,  ja: "北24条", en: "Kita-24-jo",       code: "", lat: 43.0905, lon: 141.3402, mel: null, tr: [] },
+  { n: 4,  ja: "北18条", en: "Kita-18-jo",       code: "", lat: 43.0812, lon: 141.3432, mel: null, tr: [] },
+  { n: 5,  ja: "北12条", en: "Kita-12-jo",       code: "", lat: 43.0752, lon: 141.3455, mel: null, tr: [] },
+  { n: 6,  ja: "さっぽろ", en: "Sapporo",          code: "", lat: 43.0683, lon: 141.3508, mel: null, tr: ["SPH", "HKDL", "CTL", "GKT"] },
+  { n: 7,  ja: "大通",     en: "Odori",            code: "", lat: 43.0604, lon: 141.3541, mel: null, tr: ["SPT", "SPH", "SPS"] },
+  { n: 8,  ja: "すすきの", en: "Susukino",         code: "", lat: 43.0556, lon: 141.3532, mel: null, tr: ["SPS"] },
+  { n: 9,  ja: "中島公園", en: "Nakajima-koen",    code: "", lat: 43.0478, lon: 141.3546, mel: null, tr: ["SPS"] },
+  { n: 10, ja: "幌平橋",   en: "Horohirabashi",    code: "", lat: 43.0406, lon: 141.3551, mel: null, tr: ["SPS"] },
+  { n: 11, ja: "中の島",   en: "Nakanoshima",      code: "", lat: 43.0353, lon: 141.3571, mel: null, tr: [] },
+  { n: 12, ja: "平岸",     en: "Hiragishi",        code: "", lat: 43.0303, lon: 141.3636, mel: null, tr: [] },
+  { n: 13, ja: "南平岸",   en: "Minami-Hiragishi", code: "", lat: 43.0209, lon: 141.3679, mel: null, tr: [] },
+  { n: 14, ja: "澄川",     en: "Sumikawa",         code: "", lat: 43.0103, lon: 141.3611, mel: null, tr: [] },
+  { n: 15, ja: "自衛隊前", en: "Jieitai-mae",      code: "", lat: 42.9997, lon: 141.3525, mel: null, tr: [] },
+  { n: 16, ja: "真駒内",   en: "Makomanai",        code: "", lat: 42.9912, lon: 141.3528, mel: null, tr: [] }
 ];
