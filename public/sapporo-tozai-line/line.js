@@ -11,27 +11,27 @@ window.LINE = {
 // so every `mel` is null.
 window.MELODIES = {};
 
-// No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
+// Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = T number (01 宮の沢 … 19 新さっぽろ).
 // SPN / SPT / SPH (the three 札幌市営地下鉄 lines), SPS (市電) and the JR keys come from ../shared/lines.js.
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "宮の沢",         en: "Miyanosawa",      code: "", lat: 43.0896, lon: 141.2775, mel: null, tr: [] },
-  { n: 2,  ann: false, ja: "発寒南",         en: "Hassamu-minami",  code: "", lat: 43.0834, lon: 141.2885, mel: null, tr: [] },
-  { n: 3,  ann: false, ja: "琴似",           en: "Kotoni",          code: "", lat: 43.0785, lon: 141.3016, mel: null, tr: [] },
-  { n: 4,  ann: false, ja: "二十四軒",       en: "Nijuyon-ken",     code: "", lat: 43.0717, lon: 141.3104, mel: null, tr: [] },
-  { n: 5,  ann: false, ja: "西28丁目",     en: "Nishi-28-chome",  code: "", lat: 43.0614, lon: 141.3117, side: "l", mel: null, tr: [] },
-  { n: 6,  ann: false, ja: "円山公園",       en: "Maruyama-koen",   code: "", lat: 43.0570, lon: 141.3190, mel: null, tr: [] },
-  { n: 7,  ann: false, ja: "西18丁目",     en: "Nishi-18-chome",  code: "", lat: 43.0576, lon: 141.3305, mel: null, tr: ["SPS"] },
-  { n: 8,  ann: false, ja: "西11丁目",     en: "Nishi-11-chome",  code: "", lat: 43.0583, lon: 141.3428, mel: null, tr: ["SPS"] },
-  { n: 9,  ann: false, ja: "大通",           en: "Odori",           code: "", lat: 43.0600, lon: 141.3545, mel: null, tr: ["SPN", "SPH", "SPS"] },
-  { n: 10, ann: false, ja: "バスセンター前", en: "Bus Center-mae",  code: "", lat: 43.0609, lon: 141.3631, mel: null, tr: [] },
-  { n: 11, ann: false, ja: "菊水",           en: "Kikusui",         code: "", lat: 43.0578, lon: 141.3747, mel: null, tr: [] },
-  { n: 12, ann: false, ja: "東札幌",         en: "Higashi-Sapporo", code: "", lat: 43.0500, lon: 141.3837, mel: null, tr: [] },
-  { n: 13, ann: false, ja: "白石",           en: "Shiroishi",       code: "", lat: 43.0454, lon: 141.3930, mel: null, tr: [] },
-  { n: 14, ann: false, ja: "南郷7丁目",     en: "Nango-7-chome",   code: "", lat: 43.0412, lon: 141.4029, mel: null, tr: [] },
-  { n: 15, ann: false, ja: "南郷13丁目",   en: "Nango-13-chome",  code: "", lat: 43.0369, lon: 141.4131, mel: null, tr: [] },
-  { n: 16, ann: false, ja: "南郷18丁目",   en: "Nango-18-chome",  code: "", lat: 43.0330, lon: 141.4238, mel: null, tr: [] },
-  { n: 17, ann: false, ja: "大谷地",         en: "Oyachi",          code: "", lat: 43.0302, lon: 141.4360, mel: null, tr: [] },
-  { n: 18, ann: false, ja: "ひばりが丘",     en: "Hibarigaoka",     code: "", lat: 43.0340, lon: 141.4581, mel: null, tr: [] },
-  { n: 19, ann: false, ja: "新さっぽろ",     en: "Shin-Sapporo",    code: "", lat: 43.0388, lon: 141.4730, mel: null, tr: ["CTL"] }
+  { n: 1,  ja: "宮の沢",         en: "Miyanosawa",      code: "", lat: 43.0896, lon: 141.2775, mel: null, tr: [] },
+  { n: 2,  ja: "発寒南",         en: "Hassamu-minami",  code: "", lat: 43.0834, lon: 141.2885, mel: null, tr: [] },
+  { n: 3,  ja: "琴似",           en: "Kotoni",          code: "", lat: 43.0785, lon: 141.3016, mel: null, tr: [] },
+  { n: 4,  ja: "二十四軒",       en: "Nijuyon-ken",     code: "", lat: 43.0717, lon: 141.3104, mel: null, tr: [] },
+  { n: 5,  ja: "西28丁目",     en: "Nishi-28-chome",  code: "", lat: 43.0614, lon: 141.3117, side: "l", mel: null, tr: [] },
+  { n: 6,  ja: "円山公園",       en: "Maruyama-koen",   code: "", lat: 43.0570, lon: 141.3190, mel: null, tr: [] },
+  { n: 7,  ja: "西18丁目",     en: "Nishi-18-chome",  code: "", lat: 43.0576, lon: 141.3305, mel: null, tr: ["SPS"] },
+  { n: 8,  ja: "西11丁目",     en: "Nishi-11-chome",  code: "", lat: 43.0583, lon: 141.3428, mel: null, tr: ["SPS"] },
+  { n: 9,  ja: "大通",           en: "Odori",           code: "", lat: 43.0600, lon: 141.3545, mel: null, tr: ["SPN", "SPH", "SPS"] },
+  { n: 10, ja: "バスセンター前", en: "Bus Center-mae",  code: "", lat: 43.0609, lon: 141.3631, mel: null, tr: [] },
+  { n: 11, ja: "菊水",           en: "Kikusui",         code: "", lat: 43.0578, lon: 141.3747, mel: null, tr: [] },
+  { n: 12, ja: "東札幌",         en: "Higashi-Sapporo", code: "", lat: 43.0500, lon: 141.3837, mel: null, tr: [] },
+  { n: 13, ja: "白石",           en: "Shiroishi",       code: "", lat: 43.0454, lon: 141.3930, mel: null, tr: [] },
+  { n: 14, ja: "南郷7丁目",     en: "Nango-7-chome",   code: "", lat: 43.0412, lon: 141.4029, mel: null, tr: [] },
+  { n: 15, ja: "南郷13丁目",   en: "Nango-13-chome",  code: "", lat: 43.0369, lon: 141.4131, mel: null, tr: [] },
+  { n: 16, ja: "南郷18丁目",   en: "Nango-18-chome",  code: "", lat: 43.0330, lon: 141.4238, mel: null, tr: [] },
+  { n: 17, ja: "大谷地",         en: "Oyachi",          code: "", lat: 43.0302, lon: 141.4360, mel: null, tr: [] },
+  { n: 18, ja: "ひばりが丘",     en: "Hibarigaoka",     code: "", lat: 43.0340, lon: 141.4581, mel: null, tr: [] },
+  { n: 19, ja: "新さっぽろ",     en: "Shin-Sapporo",    code: "", lat: 43.0388, lon: 141.4730, mel: null, tr: ["CTL"] }
 ];

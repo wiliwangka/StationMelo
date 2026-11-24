@@ -5,9 +5,10 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
-// so every `mel` is null.
-window.MELODIES = {};
+// Display names for melody files in ../shared/melodies/. Only 御陵 has melodies so far, one per direction:
+// trains toward 太秦天神川 (this page's ▶ direction) play 「春開き」, trains toward 六地蔵 / びわ湖浜大津 (◀) play
+// 「詩仙堂猪脅し」 (`back`). Every other `mel` is null.
+window.MELODIES = Object.assign(window.MELODIES || {}, { harubiraki: "春開き", shisendoshishiodoshi: "詩仙堂猪脅し" });
 
 // Transfer lines only the two 京都市営地下鉄 pages use (both pages define them, added only where missing).
 for (const [k, v] of Object.entries({
@@ -19,24 +20,24 @@ for (const [k, v] of Object.entries({
   RDN: { kind: "fill", code: "A",  color: "#7b2d6b", ja: "嵐電 嵐山本線",        en: "Randen Arashiyama Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
+// Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = T number (01 六地蔵 … 17 太秦天神川).
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "六地蔵",       en: "Rokujizo",           code: "", lat: 34.9473, lon: 135.7969, mel: null, tr: ["JWD", "KHU"] },
-  { n: 2,  ann: false, ja: "石田",         en: "Ishida",             code: "", lat: 34.9553, lon: 135.8028, mel: null, tr: [] },
-  { n: 3,  ann: false, ja: "醍醐",         en: "Daigo",              code: "", lat: 34.9587, lon: 135.8112, mel: null, tr: [] },
-  { n: 4,  ann: false, ja: "小野",         en: "Ono",                code: "", lat: 34.9680, lon: 135.8129, mel: null, tr: [] },
-  { n: 5,  ann: false, ja: "椥辻",         en: "Nagitsuji",          code: "", lat: 34.9770, lon: 135.8135, mel: null, tr: [] },
-  { n: 6,  ann: false, ja: "東野",         en: "Higashino",          code: "", lat: 34.9852, lon: 135.8140, mel: null, tr: [] },
-  { n: 7,  ann: false, ja: "山科",         en: "Yamashina",          code: "", lat: 34.9928, lon: 135.8143, mel: null, tr: ["JWBW", "JWB", "KHK"] },
-  { n: 8,  ann: false, ja: "御陵",         en: "Misasagi",           code: "", lat: 34.9966, lon: 135.8011, mel: null, tr: ["KHK"] },
-  { n: 9,  ann: false, ja: "蹴上",         en: "Keage",              code: "", lat: 35.0067, lon: 135.7896, mel: null, tr: [] },
-  { n: 10, ann: false, ja: "東山",         en: "Higashiyama",        code: "", lat: 35.0091, lon: 135.7788, mel: null, tr: [] },
-  { n: 11, ann: false, ja: "三条京阪",     en: "Sanjo Keihan",       code: "", lat: 35.0093, lon: 135.7724, mel: null, tr: ["KHL"] },
-  { n: 12, ann: false, ja: "京都市役所前", en: "Kyoto Shiyakusho-mae", code: "", lat: 35.0109, lon: 135.7679, mel: null, tr: [] },
-  { n: 13, ann: false, ja: "烏丸御池",     en: "Karasuma Oike",      code: "", lat: 35.0109, lon: 135.7597, mel: null, tr: ["KMK"] },
-  { n: 14, ann: false, ja: "二条城前",     en: "Nijojo-mae",         code: "", lat: 35.0106, lon: 135.7488, mel: null, tr: [] },
-  { n: 15, ann: false, ja: "二条",         en: "Nijo",               code: "", lat: 35.0104, lon: 135.7416, mel: null, tr: ["JWE"] },
-  { n: 16, ann: false, ja: "西大路御池",   en: "Nishioji Oike",      code: "", lat: 35.0106, lon: 135.7314, mel: null, tr: [] },
-  { n: 17, ann: false, ja: "太秦天神川",   en: "Uzumasa Tenjingawa", code: "", lat: 35.0128, lon: 135.7172, mel: null, tr: ["RDN"] }
+  { n: 1,  ja: "六地蔵",       en: "Rokujizo",           code: "", lat: 34.9473, lon: 135.7969, mel: null, tr: ["JWD", "KHU"] },
+  { n: 2,  ja: "石田",         en: "Ishida",             code: "", lat: 34.9553, lon: 135.8028, mel: null, tr: [] },
+  { n: 3,  ja: "醍醐",         en: "Daigo",              code: "", lat: 34.9587, lon: 135.8112, mel: null, tr: [] },
+  { n: 4,  ja: "小野",         en: "Ono",                code: "", lat: 34.9680, lon: 135.8129, mel: null, tr: [] },
+  { n: 5,  ja: "椥辻",         en: "Nagitsuji",          code: "", lat: 34.9770, lon: 135.8135, mel: null, tr: [] },
+  { n: 6,  ja: "東野",         en: "Higashino",          code: "", lat: 34.9852, lon: 135.8140, mel: null, tr: [] },
+  { n: 7,  ja: "山科",         en: "Yamashina",          code: "", lat: 34.9928, lon: 135.8143, mel: null, tr: ["JWBW", "JWB", "KHK"] },
+  { n: 8,  ja: "御陵",         en: "Misasagi",           code: "", lat: 34.9966, lon: 135.8011, mel: "harubiraki", back: "shisendoshishiodoshi", tr: ["KHK"] },
+  { n: 9,  ja: "蹴上",         en: "Keage",              code: "", lat: 35.0067, lon: 135.7896, mel: null, tr: [] },
+  { n: 10, ja: "東山",         en: "Higashiyama",        code: "", lat: 35.0091, lon: 135.7788, mel: null, tr: [] },
+  { n: 11, ja: "三条京阪",     en: "Sanjo Keihan",       code: "", lat: 35.0093, lon: 135.7724, mel: null, tr: ["KHL"] },
+  { n: 12, ja: "京都市役所前", en: "Kyoto Shiyakusho-mae", code: "", lat: 35.0109, lon: 135.7679, mel: null, tr: [] },
+  { n: 13, ja: "烏丸御池",     en: "Karasuma Oike",      code: "", lat: 35.0109, lon: 135.7597, mel: null, tr: ["KMK"] },
+  { n: 14, ja: "二条城前",     en: "Nijojo-mae",         code: "", lat: 35.0106, lon: 135.7488, mel: null, tr: [] },
+  { n: 15, ja: "二条",         en: "Nijo",               code: "", lat: 35.0104, lon: 135.7416, mel: null, tr: ["JWE"] },
+  { n: 16, ja: "西大路御池",   en: "Nishioji Oike",      code: "", lat: 35.0106, lon: 135.7314, mel: null, tr: [] },
+  { n: 17, ja: "太秦天神川",   en: "Uzumasa Tenjingawa", code: "", lat: 35.0128, lon: 135.7172, mel: null, tr: ["RDN"] }
 ];
