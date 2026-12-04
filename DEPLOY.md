@@ -73,9 +73,6 @@ public/
   nippori-toneri-liner/ <- same shape (日暮里・舎人ライナー NT01 日暮里 – NT13 見沼代親水公園)
   odakyu-enoshima-line/ <- same shape (小田急江ノ島線 OH28 相模大野 (`pre: "OH"`) – OE16 片瀬江ノ島)
   keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
-  sanin-line-kyoto/   <- same shape (JR 嵯峨野線 E01 京都 – E16 園部, then 山陰本線 (unnumbered) via 福知山 to 城崎温泉)
-  randen/             <- same shape (嵐電 嵐山本線 A1 四条大宮 – A13 嵐山 + 北野線 B1–B9 from 帷子ノ辻, `pre: "B"`)
-  eizan-line/         <- same shape (叡山電車 E01 出町柳 – E06 宝ケ池 – 鞍馬線 E17 鞍馬 + E07–E08 八瀬比叡山口 branch)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 ```

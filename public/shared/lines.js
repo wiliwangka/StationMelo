@@ -715,10 +715,7 @@ for (const [k, v] of Object.entries({
   KNN:  { kind: "fill", code: "O",  color: "#d7003a", ja: "近鉄長野線",             en: "Kintetsu Nagano Line" },
   KYC:  { kind: "fill", code: "NK", color: "#00995a", ja: "南海高野山ケーブル",     en: "Nankai Kōyasan Cable" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
-for (const [k, page] of Object.entries({
-  JWE: "sanin-line-kyoto", RDN: "randen", RDK: "randen",
-  EIZ: "eizan-line"
-})) window.LINES[k].page = `../${page}/`;
+// Their pages were taken down, so these chips stay grey and unlinked.
 window.LINES.JWK.ja = "紀勢本線 (きのくに線)";
 window.LINES.JWK.en = "Kisei Main Line (Kinokuni Line)";
 window.LINES.JWE.ja = "嵯峨野線・山陰本線";
