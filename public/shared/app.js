@@ -102,6 +102,56 @@
       o.start(t); o.stop(t + 0.13);
     } catch (e) { /* no Web Audio: walk on in silence */ }
   }
+  // The gate close-up (see .xf-gate in styles.css): looking down at the top of the right-hand cabinet of the
+  // lane, with the IC reader, its little display, the ✕ / ↑ lamp, the ticket slot and the flap doors. A
+  // generic transit IC card (not any real card's design) comes in, taps, ピッ, the display shows the fare and
+  // balance, the lamp turns to ↑ and the flaps fold back into the cabinets.
+  const XF_TAP = `<svg viewBox="0 0 400 320">
+    <defs>
+      <linearGradient id="xfTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd4d8"/><stop offset="1" stop-color="#eef1f3"/></linearGradient>
+      <linearGradient id="xfGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262d33"/><stop offset=".55" stop-color="#14191d"/><stop offset="1" stop-color="#1c2227"/></linearGradient>
+      <linearGradient id="xfFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f15b77"/><stop offset="1" stop-color="#c31d40"/></linearGradient>
+      <linearGradient id="xfCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36c48a"/><stop offset="1" stop-color="#0d8a8f"/></linearGradient>
+      <radialGradient id="xfRing" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1f4f8c"/><stop offset="1" stop-color="#3d8bf0"/></radialGradient>
+    </defs>
+    <path class="nb" d="M0 56 H26 L6 320 H0Z"/>
+    <path class="flap nl" d="M0 178 H22 Q32 179 32 192 V210 Q32 224 22 225 L0 227Z"/>
+    <path class="wall" d="M118 40 H132 L86 320 H64Z"/>
+    <path class="flap mr" d="M101 172 L46 176 Q34 177 34 192 V210 Q34 225 46 226 L95 232Z"/>
+    <path d="M132 40 H400 V320 H86Z" fill="url(#xfTop)"/>
+    <path d="M132 40 L86 320" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M136 40 L90 320" stroke="#f0c419" stroke-width="4"/>
+    <path d="M152 54 H388 V302 H116Z" fill="url(#xfGlass)"/>
+    <path d="M152 54 H388 V70 H149Z" fill="#fff" opacity=".06"/>
+    <g class="lcd">
+      <path d="M180 66 H332 L336 120 H172Z" fill="#07090b"/>
+      <path class="scr" d="M184 70 H328 L331 116 H177Z"/>
+      <g class="before"><text x="254" y="89" text-anchor="middle">ICカードを</text><text x="254" y="106" text-anchor="middle">タッチしてください</text></g>
+      <g class="after"><text x="190" y="90">IC運賃</text><text x="322" y="90" text-anchor="end">178円</text>
+        <text x="188" y="108">残額</text><text x="324" y="108" text-anchor="end">1,842円</text></g>
+    </g>
+    <g class="lamp"><path d="M122 236 H162 L159 268 H116Z" fill="#07090b"/>
+      <path class="no" d="M131 244 L149 260 M149 244 L131 260" stroke-width="4" stroke-linecap="round"/>
+      <path class="ok" d="M140 241 L151 252 H145 V263 H135 V252 H129Z"/></g>
+    <ellipse cx="256" cy="198" rx="88" ry="52" fill="#0b0f12" stroke="#2f363c" stroke-width="2"/>
+    <ellipse class="ring" cx="256" cy="198" rx="64" ry="37" fill="url(#xfRing)"/>
+    <ellipse class="ring-ok" cx="256" cy="198" rx="64" ry="37"/>
+    <ellipse class="ring-line" cx="256" cy="198" rx="64" ry="37"/>
+    <g class="mark"><rect x="236" y="186" width="30" height="22" rx="5"/><text x="251" y="203" text-anchor="middle">IC</text>
+      <path d="M272 190 q6 7 0 14 M278 186 q10 11 0 22" fill="none"/></g>
+    <ellipse class="ripple" cx="256" cy="198" rx="64" ry="37"/>
+    <ellipse class="ripple two" cx="256" cy="198" rx="64" ry="37"/>
+    <path d="M290 274 H374 L377 288 H287Z" fill="#050708" stroke="#d8c23a" stroke-width="1.5"/>
+    <text class="tiny" x="332" y="303" text-anchor="middle">きっぷ</text>
+    <ellipse class="shadow" cx="250" cy="206" rx="70" ry="30"/>
+    <g transform="translate(252 188) skewX(-14) scale(1.22 .8) rotate(-6)"><g class="card">
+      <rect x="-64" y="-40" width="128" height="80" rx="9" fill="url(#xfCard)"/>
+      <path d="M-64 14 L64 -18 V2 L-64 34Z" fill="#fff" opacity=".85"/>
+      <rect x="-52" y="-30" width="26" height="18" rx="4" fill="#fff"/><text class="ct" x="-39" y="-16" text-anchor="middle">IC</text>
+      <path d="M-20 -26 q5 5 0 10 M-14 -29 q9 8 0 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <text class="cn" x="52" y="32" text-anchor="end">TRANSIT IC</text>
+    </g></g>
+  </svg>`;
   function xfGo(a, e) {
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
     if (!href || !l || xfCalm() || document.querySelector(".xfer")) return;
@@ -119,7 +169,6 @@
     ov.style.setProperty("--cl", xfLift(l.color));
     ov.setAttribute("role", "status");
     ov.innerHTML = `
-      <div class="xf-floor" aria-hidden="true"><i class="xf-plane"></i></div>
       <div class="xf-walk">
         <div class="xf-sign"><i class="xf-wire l"></i><i class="xf-wire r"></i>
           <div class="xf-board">
@@ -127,22 +176,19 @@
             <div class="xf-row">${icHTML(l, l.color)}<span class="tx"><b>${xfEsc(name)}</b><small>${xfEsc(en)}</small></span><span class="xf-arrow" aria-hidden="true">→</span></div>
           </div>
         </div>
-        <div class="xf-gate" aria-hidden="true">
-          <i class="xf-lid l"></i><i class="xf-lid r"><em></em></i><i class="xf-side l"></i><i class="xf-side r"></i>
-          <i class="xf-flap l"></i><i class="xf-flap r"></i><i class="xf-cab l"></i><i class="xf-cab r"></i>
-        </div>
+        <div class="xf-gate" aria-hidden="true">${XF_TAP}</div>
       </div>
       <div class="xf-wipe"><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
       <div class="xf-skip" aria-hidden="true">タップでスキップ · tap to skip</div>`;
     document.body.appendChild(ov);
-    if (soundOn) xfBeep(560);
+    if (soundOn) xfBeep(500);
     let gone = false;
     const go = () => {
       if (gone) return; gone = true;
       clearTimeout(timer); removeEventListener("keydown", go, true);
       location.href = href;
     };
-    const timer = setTimeout(go, 1150);
+    const timer = setTimeout(go, 1350);
     ov.addEventListener("pointerdown", go);
     addEventListener("keydown", go, true);
   }
