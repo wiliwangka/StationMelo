@@ -190,7 +190,6 @@ for (const [k, v] of Object.entries({
 window.LINES.TY.page = "../toyoko-line/";
 window.LINES.MM.page = "../toyoko-line/";
 window.LINES.KK.page = "../keikyu-line/";
-window.LINES.EN.page = "../enoden/";
 window.LINES.KS.page = "../keisei-line/"; // 京成本線 + 押上線; the 千葉線 stations use KSCB (no page yet)
 window.LINES.KSCB = window.LINES.KSCB || { kind: "fill", code: "KS", color: "#005aaa", ja: "京成千葉線", en: "Keisei Chiba Line" };
 
@@ -617,7 +616,7 @@ for (const [k, v] of Object.entries({
 for (const [k, page] of Object.entries({
   JJ: "joban-line", JL: "joban-line", JU: "utsunomiya-takasaki-line", JM: "musashino-line", JN: "nambu-line",
   JH: "yokohama-line", TX: "tsukuba-express", U: "yurikamome", R: "rinkai-line",
-  MO: "tokyo-monorail", SA: "toden-arakawa-line", IN: "inokashira-line", MG: "meguro-line", TSH: "meguro-line", OMT: "oimachi-line"
+  MO: "tokyo-monorail", IN: "inokashira-line", MG: "meguro-line", TSH: "meguro-line", OMT: "oimachi-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
 window.STATION_GROUPS.find((g) => g.includes("浜松町")).push("モノレール浜松町");
@@ -715,10 +714,7 @@ for (const [k, v] of Object.entries({
   KNN:  { kind: "fill", code: "O",  color: "#d7003a", ja: "近鉄長野線",             en: "Kintetsu Nagano Line" },
   KYC:  { kind: "fill", code: "NK", color: "#00995a", ja: "南海高野山ケーブル",     en: "Nankai Kōyasan Cable" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
-for (const [k, page] of Object.entries({
-  JWE: "sanin-line-kyoto", RDN: "randen", RDK: "randen",
-  EIZ: "eizan-line"
-})) window.LINES[k].page = `../${page}/`;
+// Their pages were taken down, so these chips stay grey and unlinked.
 window.LINES.JWK.ja = "紀勢本線 (きのくに線)";
 window.LINES.JWK.en = "Kisei Main Line (Kinokuni Line)";
 window.LINES.JWE.ja = "嵯峨野線・山陰本線";
@@ -758,7 +754,7 @@ for (const [k, v] of Object.entries({
   SBY:  { kind: "fill", code: "SR", color: "#2ca9e1", ja: "芝山鉄道", en: "Shibayama Railway" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
-  NT: "nippori-toneri-liner", OE: "odakyu-enoshima-line",
+  OE: "odakyu-enoshima-line",
   KKA: "keikyu-airport-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
