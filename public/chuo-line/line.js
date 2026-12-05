@@ -47,5 +47,5 @@ window.STATIONS = [
   { n: 21, ja: "豊田",       en: "Toyoda",          code: "",    lat: 35.6600, lon: 139.3812, mel: "takibia", tr: [] },
   { n: 22, ja: "八王子",     en: "Hachioji",        code: "HJJ", lat: 35.6556, lon: 139.3389, mel: "yuyake1", tr: ["JH", "HC", "KO"] },
   { n: 23, ja: "西八王子",   en: "Nishi-Hachioji",  code: "",    lat: 35.6566, lon: 139.3125, mel: "watercrown", tr: [] },
-  { n: 24, ja: "高尾",       en: "Takao",           code: "",    lat: 35.6423, lon: 139.2823, mel: "vivaldiharu", tr: ["KO"] }
+  { n: 24, ja: "高尾",       en: "Takao",           code: "",    lat: 35.6423, lon: 139.2823, mel: "vivaldiharu", tr: ["KO"], thru: ["CHE"] }
 ];

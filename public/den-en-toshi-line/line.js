@@ -14,7 +14,7 @@ window.MELODIES = {};
 // Once William's files are in, set `mel` to the file name and drop `ann: false`.
 // Announcements: "train announcement/NN - <en>.mp3", NN = DT number (01 渋谷 … 27 中央林間).
 window.STATIONS = [
-  { n: 1,    ann: false, ja: "渋谷",            en: "Shibuya",                         code: "SBY",  lat: 35.6590, lon: 139.7016, mel: null, tr: ["JY", "JA", "JS", "G", "Z", "F", "TY", "IN"] },
+  { n: 1,    ann: false, ja: "渋谷",            en: "Shibuya",                         code: "SBY",  lat: 35.6590, lon: 139.7016, mel: null, tr: ["JY", "JA", "JS", "G", "Z", "F", "TY", "IN"], thru: ["Z"] },
   { n: 2,    ann: false, ja: "池尻大橋",          en: "Ikejiri-ohashi",                  code: "",     lat: 35.6505, lon: 139.6844, mel: null, tr: [] },
   { n: 3,    ann: false, ja: "三軒茶屋",          en: "Sangen-jaya",                     code: "",     lat: 35.6436, lon: 139.6704, mel: null, tr: ["TSG"] },
   { n: 4,    ann: false, ja: "駒沢大学",          en: "Komazawa-daigaku",                code: "",     lat: 35.6334, lon: 139.6614, mel: null, tr: [] },

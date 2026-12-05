@@ -41,7 +41,7 @@ Object.assign(window.MELODIES, {
 // The ride predates 虎ノ門ヒルズ (2020), so it has no announcement and 神谷町's follows straight from 霞ケ関.
 // The file is "train announcement/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 22, ann: false, ja: "北千住",       en: "Kita-senju",       code: "",    lat: 35.7497, lon: 139.8048, mel: null, tr: ["JJ", "C", "TSK", "TX"] },
+  { n: 22, ann: false, ja: "北千住",       en: "Kita-senju",       code: "",    lat: 35.7497, lon: 139.8048, mel: null, tr: ["JJ", "C", "TSK", "TX"], thru: ["TSK"] },
   { n: 21, ja: "南千住",       en: "Minami-senju",     code: "",    lat: 35.7330, lon: 139.7990, mel: "sakuranokawazutsumi", tr: ["JJ", "TX"] },
   { n: 20, ja: "三ノ輪",       en: "Minowa",           code: "",    lat: 35.7294, lon: 139.7914, mel: "timemachine", tr: ["SA"] },
   { n: 19, ja: "入谷",         en: "Iriya",            code: "",    lat: 35.7203, lon: 139.7843, mel: "ginsen", tr: [] },

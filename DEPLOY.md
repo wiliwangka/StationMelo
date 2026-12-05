@@ -123,6 +123,10 @@ north), the map is turned round so the last station is on top, station `side`s a
 snake starts from the last station. `LINE.map.flip: true / false` overrides that choice.
 A station's `back: "<file>"` is the melody for the ◀ direction (Toei lines play one tune per direction).
 
+Through-running (直通) past an end: give the end station `thru: ["<key>", …]` (keys from `shared/lines.js`). The map
+draws a dotted line past that end in each line's colour with a tag naming the line it carries on onto, linked to its
+page at the same station when it has one (desktop: the line keeps room for it; phones: the tag sits in the snake's lane).
+
 Branches (opt-in, used by 丸ノ内線): list the main line first, then each branch in riding order; the branch's first
 station gets `from: <index of its junction>`. The map draws a "Y", ◀ / ▶ follow the track, and auto mode rides out
 to each end and back. A station's `pre` replaces the line code on its number (Mb03), and on ordinary (non-loop)

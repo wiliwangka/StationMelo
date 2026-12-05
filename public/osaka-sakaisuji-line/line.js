@@ -15,7 +15,7 @@ window.MELODIES = {};
 // Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = K number (11 天神橋筋六丁目 … 20 天下茶屋).
 window.STATIONS = [
-  { n: 11, ja: "天神橋筋六丁目",   en: "Tenjimbashisuji Rokuchome", code: "", lat: 34.7100, lon: 135.5110, mel: null, tr: ["OMTN", "HKS"] },
+  { n: 11, ja: "天神橋筋六丁目",   en: "Tenjimbashisuji Rokuchome", code: "", lat: 34.7100, lon: 135.5110, mel: null, tr: ["OMTN", "HKS"], thru: ["HKS"] },
   { n: 12, ja: "扇町",        en: "Ogimachi",                  code: "", lat: 34.7040, lon: 135.5110, mel: null, tr: ["JWO"] },
   { n: 13, ja: "南森町",       en: "Minami-morimachi",          code: "", lat: 34.6967, lon: 135.5110, mel: null, tr: ["OMTN", "JWH"] },
   { n: 14, ja: "北浜",        en: "Kitahama",                  code: "", lat: 34.6905, lon: 135.5070, mel: null, tr: ["KHL"] },

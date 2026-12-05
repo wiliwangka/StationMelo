@@ -29,5 +29,5 @@ window.STATIONS = [
   { n: 13, ann: false, ja: "六甲",      en: "Rokko",                  code: "", lat: 34.7209, lon: 135.2340, mel: null, tr: [] },
   { n: 14, ann: false, ja: "王子公園",  en: "Oji-koen",               code: "", lat: 34.7131, lon: 135.2156, mel: null, tr: [] },
   { n: 15, ann: false, ja: "春日野道",  en: "Kasuganomichi",          code: "", lat: 34.7051, lon: 135.2073, mel: null, tr: [] },
-  { n: 16, ann: false, ja: "神戸三宮",  en: "Kobe-sannomiya",         code: "", lat: 34.6943, lon: 135.1958, mel: null, tr: ["JWA", "KBS", "KBK", "HSM", "PL"] }
+  { n: 16, ann: false, ja: "神戸三宮",  en: "Kobe-sannomiya",         code: "", lat: 34.6943, lon: 135.1958, mel: null, tr: ["JWA", "KBS", "KBK", "HSM", "PL"], thru: ["KKO"] }
 ];

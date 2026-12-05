@@ -42,7 +42,7 @@ Object.assign(window.MELODIES, {
 // Announcement for a station = William's 赤羽岩淵→白金高輪 recording arriving there ("次は…"); 赤羽岩淵 has none of its
 // own, and the video stops at 白金高輪, so 白金台 and 目黒 have none yet. The file is "train announcement/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 19, ann: false, ja: "赤羽岩淵",     en: "Akabane-iwabuchi",  code: "",    lat: 35.7834, lon: 139.7222, mel: "nb-rhythmgarden", tr: ["SR"] },
+  { n: 19, ann: false, ja: "赤羽岩淵",     en: "Akabane-iwabuchi",  code: "",    lat: 35.7834, lon: 139.7222, mel: "nb-rhythmgarden", tr: ["SR"], thru: ["SR"] },
   { n: 18, ja: "志茂",         en: "Shimo",             code: "",    lat: 35.7786, lon: 139.7323, mel: "nb-tsukiwaminamini", tr: [] },
   { n: 17, ja: "王子神谷",     en: "Oji-kamiya",        code: "",    lat: 35.7652, lon: 139.7360, mel: "nb-itsumonoekide", tr: [] },
   { n: 16, ja: "王子",         en: "Oji",               code: "",    lat: 35.7536, lon: 139.7375, mel: "nb-knocker", tr: ["JK", "SA"] },
@@ -60,5 +60,5 @@ window.STATIONS = [
   { n: 4,  ja: "麻布十番",     en: "Azabu-juban",       code: "",    lat: 35.6547, lon: 139.7370, mel: "nb-karinnomi", tr: ["E"] },
   { n: 3,  ja: "白金高輪",     en: "Shirokane-takanawa", code: "",   lat: 35.6429, lon: 139.7343, mel: "nb-emeraldgreen", tr: ["I"] },
   { n: 2,  ann: false, ja: "白金台",       en: "Shirokanedai",      code: "",    lat: 35.6378, lon: 139.7263, mel: "nb-terracotta", tr: ["I"] },
-  { n: 1,  ann: false, ja: "目黒",         en: "Meguro",            code: ""   , lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "I", "MG"] }
+  { n: 1,  ann: false, ja: "目黒",         en: "Meguro",            code: ""   , lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "I", "MG"], thru: ["MG"] }
 ];

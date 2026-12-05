@@ -14,7 +14,7 @@ window.MELODIES = {};
 // No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
 // Announcements: "train announcement/NN - <en>.mp3", NN = A number (01 大阪難波 … 21 菖蒲池, 26 大和西大寺 … 28 近鉄奈良).
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "大阪難波",    en: "Osaka-Namba",           code: "", lat: 34.6667, lon: 135.5000, mel: null, tr: ["HNB", "OMM", "OMYB", "OMSN", "NAN", "NANK", "JWQ"] },
+  { n: 1,  ann: false, ja: "大阪難波",    en: "Osaka-Namba",           code: "", lat: 34.6667, lon: 135.5000, mel: null, tr: ["HNB", "OMM", "OMYB", "OMSN", "NAN", "NANK", "JWQ"], thru: ["HNB"] },
   { n: 2,  ann: false, ja: "近鉄日本橋",  en: "Kintetsu-Nippombashi",  code: "", lat: 34.6665, lon: 135.5060, mel: null, tr: ["OMSN", "OMSK"] },
   { n: 3,  ann: false, ja: "大阪上本町",  en: "Osaka-Uehommachi",      code: "", lat: 34.6655, lon: 135.5205, mel: null, tr: ["KIO", "OMTN", "OMSN"] },
   { n: 4,  ann: false, ja: "鶴橋",        en: "Tsuruhashi",            code: "", lat: 34.6656, lon: 135.5300, mel: null, tr: ["JWO", "KIO", "OMSN"] },

@@ -42,7 +42,7 @@ Object.assign(window.MELODIES, {
 // The announcement file is "train announcement/NN - <en>.mp3": William's 押上→渋谷 recording approaching station NN.
 // 押上 has none of its own (its departure announcement is at the start of 13 - Kinshicho).
 window.STATIONS = [
-  { n: 14, ann: false, ja: "押上",       en: "Oshiage",            code: "",    lat: 35.7104, lon: 139.8133, mel: "shiden", tr: ["A", "KS", "TSK"] },
+  { n: 14, ann: false, ja: "押上",       en: "Oshiage",            code: "",    lat: 35.7104, lon: 139.8133, mel: "shiden", tr: ["A", "KS", "TSK"], thru: ["TSK"] },
   { n: 13, ja: "錦糸町",     en: "Kinshicho",          code: "",    lat: 35.6969, lon: 139.8139, mel: "kosaitoshi", tr: ["JB", "JO"] },
   { n: 12, ja: "住吉",       en: "Sumiyoshi",          code: "",    lat: 35.6894, lon: 139.8157, mel: "shinkokyu", tr: ["S"] },
   { n: 11, ja: "清澄白河",   en: "Kiyosumi-shirakawa", code: "",    lat: 35.6818, lon: 139.7990, mel: "cutglass", tr: ["E"] },
@@ -55,5 +55,5 @@ window.STATIONS = [
   { n: 4,  ja: "永田町",     en: "Nagatacho",          code: "",    lat: 35.6786, lon: 139.7404, mel: "kyomodokokade", tr: ["Y", "N", "G", "M"] },
   { n: 3,  ja: "青山一丁目", en: "Aoyama-itchome",     code: "",    lat: 35.6727, lon: 139.7240, mel: "savarin", tr: ["G", "E"] },
   { n: 2,  ja: "表参道",     en: "Omote-sando",        code: "",    lat: 35.6652, lon: 139.7123, mel: "kunpu", tr: ["G", "C"] },
-  { n: 1,  ja: "渋谷",       en: "Shibuya",            code: "",    lat: 35.6590, lon: 139.7016, mel: null, tr: ["JY", "JA", "JS", "G", "F", "TY", "DT", "IN"] }
+  { n: 1,  ja: "渋谷",       en: "Shibuya",            code: "",    lat: 35.6590, lon: 139.7016, mel: null, tr: ["JY", "JA", "JS", "G", "F", "TY", "DT", "IN"], thru: ["DT"] }
 ];

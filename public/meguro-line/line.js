@@ -13,7 +13,7 @@ window.MELODIES = {};
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
 // Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 目黒 … 15 新横浜).
 window.STATIONS = [
-  { n: 1,    ann: false, ja: "目黒",     en: "Meguro",          code: "",     lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "N", "I"] },
+  { n: 1,    ann: false, ja: "目黒",     en: "Meguro",          code: "",     lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "N", "I"], thru: ["N", "I"] },
   { n: 2,    ann: false, ja: "不動前",    en: "Fudomae",         code: "",     lat: 35.6257, lon: 139.7133, mel: null, tr: [] },
   { n: 3,    ann: false, ja: "武蔵小山",   en: "Musashi-koyama",  code: "",     lat: 35.6206, lon: 139.7043, mel: null, tr: [] },
   { n: 4,    ann: false, ja: "西小山",    en: "Nishi-koyama",    code: "",     lat: 35.6157, lon: 139.6990, mel: null, tr: [] },
@@ -27,5 +27,5 @@ window.STATIONS = [
   { n: 12,   ann: false, ja: "元住吉",    en: "Motosumiyoshi",   code: "",     lat: 35.5643, lon: 139.6537, mel: null, tr: ["TY"] },
   { n: 13,   ann: false, ja: "日吉",     en: "Hiyoshi",         code: "",     lat: 35.5535, lon: 139.6466, mel: null, tr: ["TY", "YG"] },
   { n: 1,    ann: false, pre: "SH", ja: "新綱島",    en: "Shin-tsunashima", code: "",     lat: 35.5375, lon: 139.6355, mel: null, tr: ["TY"] },
-  { n: 2,    ann: false, pre: "SH", ja: "新横浜",    en: "Shin-yokohama",   code: "SYH",  lat: 35.5075, lon: 139.6176, mel: null, tr: ["SKT", "JH", "YB", "SO"] }
+  { n: 2,    ann: false, pre: "SH", ja: "新横浜",    en: "Shin-yokohama",   code: "SYH",  lat: 35.5075, lon: 139.6176, mel: null, tr: ["SKT", "JH", "YB", "SO"], thru: ["SO"] }
 ];

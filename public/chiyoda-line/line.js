@@ -57,5 +57,5 @@ window.STATIONS = [
   { n: 4,  ja: "表参道",       en: "Omote-Sando", side: "l",        code: "",    lat: 35.6652, lon: 139.7123, mel: "highheelparade", tr: ["G", "Z"] },
   { n: 3,  ja: "明治神宮前",   en: "Meiji-Jingumae",       code: "",    lat: 35.6686, lon: 139.7056, mel: "tsukiyonocarnival", tr: ["F", "JY"] },
   { n: 2,  ja: "代々木公園",   en: "Yoyogi-Koen",          code: "",    lat: 35.6693, lon: 139.6900, mel: "tokiwagi", tr: [] },
-  { n: 1,  ja: "代々木上原", en: "Yoyogi-Uehara",       code: "",    lat: 35.6690, lon: 139.6797, mel: null, tr: ["OH"] }
+  { n: 1,  ja: "代々木上原", en: "Yoyogi-Uehara",       code: "",    lat: 35.6690, lon: 139.6797, mel: null, tr: ["OH"], thru: ["OH"] }
 ];

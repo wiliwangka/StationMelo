@@ -13,7 +13,7 @@ window.MELODIES = {};
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
 // Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 西船橋 … 26 府中本町).
 window.STATIONS = [
-  { n: 10,   ann: false, ja: "西船橋",        en: "Nishi-funabashi",    code: "NFB",  lat: 35.7074, lon: 139.9590, mel: null, tr: ["JB", "JE", "T", "TR"] },
+  { n: 10,   ann: false, ja: "西船橋",        en: "Nishi-funabashi",    code: "NFB",  lat: 35.7074, lon: 139.9590, mel: null, tr: ["JB", "JE", "T", "TR"], thru: ["JE"] },
   { n: 11,   ann: false, ja: "船橋法典",       en: "Funabashi-hoten",    code: "",     lat: 35.7278, lon: 139.9578, mel: null, tr: [] },
   { n: 12,   ann: false, ja: "市川大野",       en: "Ichikawa-ono",       code: "",     lat: 35.7526, lon: 139.9524, mel: null, tr: [] },
   { n: 13,   ann: false, ja: "東松戸",        en: "Higashi-matsudo",    code: "",     lat: 35.7704, lon: 139.9437, mel: null, tr: ["KSHS", "KSSA"] },

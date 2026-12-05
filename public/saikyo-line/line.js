@@ -19,7 +19,7 @@ window.MELODIES = {
 // Once William's files are in, set `mel` (北行) and `old` (南行) with LINE.melTags, and drop `ann: false`.
 // Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 大崎 … 19 大宮).
 window.STATIONS = [
-  { n: 8,    ann: false, ja: "大崎",    en: "Osaki",          code: "OSK",  lat: 35.6197, lon: 139.7286, mel: null, tr: ["JY", "JS", "R"] },
+  { n: 8,    ann: false, ja: "大崎",    en: "Osaki",          code: "OSK",  lat: 35.6197, lon: 139.7286, mel: null, tr: ["JY", "JS", "R"], thru: ["R", "SO"] },
   { n: 9,    ann: false, ja: "恵比寿",   en: "Ebisu",          code: "EBS",  lat: 35.6467, lon: 139.7101, mel: null, tr: ["JY", "JS", "H"] },
   { n: 10,   ann: false, ja: "渋谷",    en: "Shibuya",        code: "SBY",  lat: 35.6580, lon: 139.7016, mel: null, tr: ["JY", "JS", "G", "Z", "F", "TY", "DT", "IN"] },
   { n: 11,   ann: false, ja: "新宿",    en: "Shinjuku",       code: "SJK",  lat: 35.6896, lon: 139.7006, mel: null, tr: ["JY", "JC", "JB", "JS", "OH", "KO", "M", "S", "E"] },
@@ -37,5 +37,5 @@ window.STATIONS = [
   { n: 23,   ann: false, ja: "南与野",   en: "Minami-yono",    code: "",     lat: 35.8685, lon: 139.6337, mel: null, tr: [] },
   { n: 24,   ann: false, ja: "与野本町",  en: "Yono-hommachi",  code: "",     lat: 35.8803, lon: 139.6280, mel: null, tr: [] },
   { n: 25,   ann: false, ja: "北与野",   en: "Kita-yono",      code: "",     lat: 35.8913, lon: 139.6286, mel: null, tr: [] },
-  { n: 26,   ann: false, ja: "大宮",    en: "Omiya",          code: "OMY",  lat: 35.9063, lon: 139.6237, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JS", "KWG", "TD", "NS"] }
+  { n: 26,   ann: false, ja: "大宮",    en: "Omiya",          code: "OMY",  lat: 35.9063, lon: 139.6237, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JS", "KWG", "TD", "NS"], thru: ["KWG"] }
 ];

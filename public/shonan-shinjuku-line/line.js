@@ -25,7 +25,7 @@ window.MELODIES = {
 // Announcements: none yet, so every `ann` is false. Once in: "train announcement/NN - <en>.mp3", NN = position in this
 // list (01 大宮 … 25 小田原, 26 北鎌倉 … 28 逗子).
 window.STATIONS = [
-  { n: 24, ann: false, ja: "大宮",     en: "Omiya",           code: "OMY", lat: 35.9064, lon: 139.6237, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JA", "KWG", "TD", "NS"] },
+  { n: 24, ann: false, ja: "大宮",     en: "Omiya",           code: "OMY", lat: 35.9064, lon: 139.6237, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JA", "KWG", "TD", "NS"], thru: ["JU"] },
   { n: 23, ann: false, ja: "浦和",     en: "Urawa",           code: "URW", lat: 35.8585, lon: 139.6572, mel: null, tr: ["JK", "JU"] },
   { n: 22, ann: false, ja: "赤羽",     en: "Akabane",         code: "ABN", lat: 35.7779, lon: 139.7209, mel: null, tr: ["JK", "JU", "JA"] },
   { n: 21, ann: false, ja: "池袋",     en: "Ikebukuro",       code: "IKB", lat: 35.7295, lon: 139.7109, mel: null, tr: ["JY", "JA", "TJ", "SI", "M", "Y", "F"] },

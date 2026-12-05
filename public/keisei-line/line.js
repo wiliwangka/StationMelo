@@ -79,5 +79,5 @@ window.STATIONS = [
   { n: 48, ann: false, side: "l", ja: "四ツ木",       en: "Yotsugi",            code: "", lat: 35.7330, lon: 139.8360, mel: null, tr: [] },
   { n: 47, ann: false, side: "l", ja: "八広",         en: "Yahiro",             code: "", lat: 35.7265, lon: 139.8287, mel: null, tr: [] },
   { n: 46, ann: false, side: "l", ja: "京成曳舟",     en: "Keisei Hikifune",    code: "", lat: 35.7195, lon: 139.8186, mel: null, tr: [] },
-  { n: 45, ann: false, side: "l", ja: "押上",         en: "Oshiage",            code: "", lat: 35.7104, lon: 139.8130, mel: null, tr: ["A", "Z", "TSK"] }
+  { n: 45, ann: false, side: "l", ja: "押上",         en: "Oshiage",            code: "", lat: 35.7104, lon: 139.8130, mel: null, tr: ["A", "Z", "TSK"], thru: ["A"] }
 ];

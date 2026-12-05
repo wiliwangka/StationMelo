@@ -14,6 +14,6 @@ window.MELODIES = {};
 // No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
 // Announcements: "train announcement/NN - <en>.mp3", NN = K number (上飯田 01 … 平安通 02).
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "上飯田",  en: "Kamiiida",   code: "", lat: 35.2086, lon: 136.9305, mel: null, tr: ["MKM"] },
+  { n: 1,  ann: false, ja: "上飯田",  en: "Kamiiida",   code: "", lat: 35.2086, lon: 136.9305, mel: null, tr: ["MKM"], thru: ["MKM"] },
   { n: 2,  ann: false, ja: "平安通",  en: "Heian-dori", code: "", lat: 35.2027, lon: 136.9268, mel: null, tr: ["NMJ"] }
 ];

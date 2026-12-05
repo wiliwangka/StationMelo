@@ -50,7 +50,7 @@ Object.assign(window.MELODIES, {
 // Announcement for a station = William's westbound (西船橋→中野) recording arriving there ("次は…");
 // 西船橋 has none of its own (its departure announcement is at the start of 22 - Baraki-nakayama). The file is "train announcement/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 23, ann: false, ja: "西船橋",     en: "Nishi-funabashi", code: "", lat: 35.7074, lon: 139.9590, mel: "tozai23b", old: "tozai23a", tr: ["JB", "JM", "TR"] },
+  { n: 23, ann: false, ja: "西船橋",     en: "Nishi-funabashi", code: "", lat: 35.7074, lon: 139.9590, mel: "tozai23b", old: "tozai23a", tr: ["JB", "JM", "TR"], thru: ["TR", "JB"] },
   { n: 22, ja: "原木中山",   en: "Baraki-nakayama", code: "", lat: 35.7031, lon: 139.9393, mel: "tozai22b", old: "tozai22a", tr: [] },
   { n: 21, ja: "妙典",       en: "Myoden",          code: "", lat: 35.6907, lon: 139.9248, mel: "tozai21b", old: "tozai21a", tr: [] },
   { n: 20, ja: "行徳",       en: "Gyotoku",         code: "", lat: 35.6826, lon: 139.9139, mel: "tozai20b", old: "tozai20a", tr: [] },
@@ -72,5 +72,5 @@ window.STATIONS = [
   { n: 4,  ja: "早稲田",     en: "Waseda",          code: "", lat: 35.7058, lon: 139.7214, mel: "tozai04b", old: "tozai04a", tr: [] },
   { n: 3,  ja: "高田馬場",   en: "Takadanobaba",    code: "", lat: 35.7128, lon: 139.7038, mel: "tozai03b", old: "tozai03a", tr: ["JY", "SS"] },
   { n: 2,  ja: "落合",       en: "Ochiai",          code: "", lat: 35.7109, lon: 139.6869, mel: "tozai02b", old: "tozai02a", tr: [] },
-  { n: 1,  ja: "中野",       en: "Nakano",          code: "", lat: 35.7056, lon: 139.6657, mel: null, tr: ["JC", "JB"] }
+  { n: 1,  ja: "中野",       en: "Nakano",          code: "", lat: 35.7056, lon: 139.6657, mel: null, tr: ["JC", "JB"], thru: ["JB"] }
 ];

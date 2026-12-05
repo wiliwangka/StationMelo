@@ -37,7 +37,7 @@ Object.assign(window.MELODIES, {
 // start of 06 - Kotake-mukaihara. 和光市's TOA chime is not recorded, so it plays its former きらめくホーム.
 // Melodies are cut from William's 全発車メロディ集 recording (地下鉄成増–小竹向原 from the 有楽町線 新木場方面 platforms). File: "train announcement/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "和光市",         en: "Wakoshi",            code: "", lat: 35.7880, lon: 139.6124, mel: null, old: "kiramekuhome", tr: ["Y", "TJ"] },
+  { n: 1,  ann: false, ja: "和光市",         en: "Wakoshi",            code: "", lat: 35.7880, lon: 139.6124, mel: null, old: "kiramekuhome", tr: ["Y", "TJ"], thru: ["TJ"] },
   { n: 2,  ann: false, ja: "地下鉄成増",     en: "Chikatetsu-narimasu", code: "", lat: 35.7766, lon: 139.6314, mel: "denshalight", tr: ["Y", "TJ"] },
   { n: 3,  ann: false, ja: "地下鉄赤塚",     en: "Chikatetsu-akatsuka", code: "", lat: 35.7700, lon: 139.6443, mel: "letstrain", tr: ["Y", "TJ"] },
   { n: 4,  ann: false, ja: "平和台",         en: "Heiwadai",           code: "", lat: 35.7579, lon: 139.6538, mel: "waninatte", tr: ["Y"] },
@@ -52,5 +52,5 @@ window.STATIONS = [
   { n: 13, ja: "新宿三丁目",     en: "Shinjuku-sanchome",  code: "", lat: 35.6906, lon: 139.7048, mel: "fushiginowaltz", tr: ["M", "S"] },
   { n: 14, ann: false, ja: "北参道",         en: "Kita-sando",         code: "", lat: 35.6782, lon: 139.7054, mel: "guruguru", tr: [] },
   { n: 15, ja: "明治神宮前〈原宿〉", en: "Meiji-jingumae",  code: "", lat: 35.6695, lon: 139.7034, mel: "tentomushi", tr: ["C", "JY"] },
-  { n: 16, ja: "渋谷",           en: "Shibuya",            code: "", lat: 35.6590, lon: 139.7016, mel: "otoginowaltz", tr: ["JY", "JA", "JS", "G", "Z", "TY", "DT", "IN"] }
+  { n: 16, ja: "渋谷",           en: "Shibuya",            code: "", lat: 35.6590, lon: 139.7016, mel: "otoginowaltz", tr: ["JY", "JA", "JS", "G", "Z", "TY", "DT", "IN"], thru: ["TY"] }
 ];

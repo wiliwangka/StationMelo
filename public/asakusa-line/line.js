@@ -27,7 +27,7 @@ window.MELODIES = {
 // Announcements were recorded on a train from 押上 that ran through to Keikyu at 泉岳寺, so A06–A01 have none yet.
 const M = "sunaonakokoro";
 window.STATIONS = [
-  { n: 20, ja: "押上",       en: "Oshiage", code: "", lat: 35.7104, lon: 139.8130, mel: M, ann: false, tr: ["Z", "KS", "TSK"] },
+  { n: 20, ja: "押上",       en: "Oshiage", code: "", lat: 35.7104, lon: 139.8130, mel: M, ann: false, tr: ["Z", "KS", "TSK"], thru: ["KSOS"] },
   { n: 19, ja: "本所吾妻橋", en: "Honjo-azumabashi", side: "b", code: "", lat: 35.7086, lon: 139.8046, mel: M, tr: [] },
   { n: 18, ja: "浅草",       en: "Asakusa", side: "l", code: "", lat: 35.7107, lon: 139.7971, mel: M, tr: ["G", "TSK"] },
   { n: 17, ja: "蔵前",       en: "Kuramae",            code: "", lat: 35.7031, lon: 139.7909, mel: M, tr: ["E"] },

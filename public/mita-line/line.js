@@ -74,7 +74,7 @@ window.MELODIES = {
 // The announcement file is "train announcement/NN - <en>.mp3": the approach to station NN from the one before
 // (目黒 has none, as the ride starts there).
 window.STATIONS = [
-  { n: 1,  ja: "目黒",         en: "Meguro", side: "r",                code: "",    lat: 35.6337, lon: 139.7158, mel: null, ann: false, tr: ["JY", "N", "MG"] },
+  { n: 1,  ja: "目黒",         en: "Meguro", side: "r",                code: "",    lat: 35.6337, lon: 139.7158, mel: null, ann: false, tr: ["JY", "N", "MG"], thru: ["MG"] },
   { n: 2,  ja: "白金台",       en: "Shirokanedai", side: "t",          code: "",    lat: 35.6378, lon: 139.7262, mel: null, tr: ["N"] },
   { n: 3,  ja: "白金高輪",     en: "Shirokane-takanawa", side: "b",    code: "",    lat: 35.6428, lon: 139.7343, mel: null, tr: ["N"] },
   { n: 4,  ja: "三田",         en: "Mita", side: "l",                  code: "",    lat: 35.6485, lon: 139.7466, mel: "mitaf04", tr: ["A", "JY", "JK"] },

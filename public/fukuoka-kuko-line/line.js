@@ -27,7 +27,7 @@ for (const [k, v] of Object.entries({
 // Announcements: "train announcement/NN - <en>.mp3", NN = K number (01 姪浜 … 13 福岡空港); 箱崎線 stations would need
 // LINE.annNo (their H numbers clash with the K numbers).
 window.STATIONS = [
-  { n: 1,  ja: "姪浜",       en: "Meinohama",       code: "", lat: 33.5838, lon: 130.3243, mel: null, tr: ["JCH"] },
+  { n: 1,  ja: "姪浜",       en: "Meinohama",       code: "", lat: 33.5838, lon: 130.3243, mel: null, tr: ["JCH"], thru: ["JCH"] },
   { n: 2,  ja: "室見",       en: "Muromi",          code: "", lat: 33.5826, lon: 130.3393, mel: null, tr: [] },
   { n: 3,  ja: "藤崎",       en: "Fujisaki",        code: "", lat: 33.5823, lon: 130.3488, mel: null, tr: [] },
   { n: 4,  ja: "西新",       en: "Nishijin",        code: "", lat: 33.5832, lon: 130.3594, mel: null, tr: [] },
