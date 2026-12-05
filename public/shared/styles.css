@@ -549,7 +549,7 @@ a.line.link:hover { border-color: var(--g); }
 .xf-plane {
   position: absolute; left: -60%; right: -60%; top: 0; height: 240%; transform-origin: 50% 0; transform: rotateX(68deg);
   background:
-    linear-gradient(90deg, transparent calc(50% - 11px), var(--c) calc(50% - 11px), var(--c) calc(50% + 11px), transparent calc(50% + 11px)),
+    linear-gradient(90deg, transparent calc(50% - max(11px, 1.8vh)), var(--c) calc(50% - max(11px, 1.8vh)), var(--c) calc(50% + max(11px, 1.8vh)), transparent calc(50% + max(11px, 1.8vh))),
     repeating-linear-gradient(0deg, rgba(255,255,255,.16) 0 2px, transparent 2px 90px),
     repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 90px),
     linear-gradient(#2b2f33, #3a3e42);
@@ -581,7 +581,7 @@ a.line.link:hover { border-color: var(--g); }
 /* transfer gate (自動改札機), seen from the lane you walk into: dark grey cabinets with green panels,
    a ← / ↑ indicator and caution sticker on the end faces, yellow trim, an IC reader (blue disc) on top,
    and the tactile mat between them. At ~0.55 s the reader flashes, the display turns green and the flaps fold. */
-.xf-gate { position: absolute; left: 50%; bottom: calc(5% + 34px); width: min(88vw, 420px); transform: translateX(-50%); animation: xf-rise .35s ease-out .12s both; }
+.xf-gate { position: absolute; left: 50%; bottom: calc(5% + 34px); width: min(88vw, 72vh, 760px); transform: translateX(-50%); animation: xf-rise .35s ease-out .12s both; }
 .xf-gate svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); }
 @keyframes xf-rise { from { opacity: 0; transform: translate(-50%, 30px); } }
 .xf-gate .rd { fill: #5b73d9; animation: xf-read .5s ease-out .54s both; }
@@ -614,5 +614,19 @@ a.line.link:hover { border-color: var(--g); }
 @keyframes xf-part { to { transform: translateX(calc(var(--dir) * 101%)); } }
 .xfer.in .xf-name { position: absolute; inset: 0; display: grid; place-content: center; animation: xf-gone .18s ease-in .05s both; }
 @keyframes xf-gone { to { opacity: 0; transform: scale(.96); } }
+
+/* big screens: the sign grows with the screen like the gate does */
+@media (min-width: 700px) and (min-height: 560px) {
+  .xf-sign { width: min(84vw, 76vh, 820px); top: 7%; }
+  .xf-top { font-size: 2.3vh; padding: 1vh 2.2vh; }
+  .xf-row { gap: 2vh; padding: 2.2vh 2.6vh; border-bottom-width: 1vh; }
+  .xf-row .ic { width: 7.4vh; height: 7.4vh; font-size: 2.9vh; border-width: .75vh; }
+  .xf-row .ic.ring { border-width: .9vh; }
+  .xf-row .ic.sk svg { width: 4.6vh; height: 4.6vh; }
+  .xf-row .tx b { font-size: 4.2vh; }
+  .xf-row .tx small { font-size: 2.2vh; }
+  .xf-arrow { font-size: 6vh; }
+  .xf-skip { font-size: 13px; }
+}
 
 @media (prefers-reduced-motion: reduce) { .xfer { display: none; } }
