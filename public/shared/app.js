@@ -78,6 +78,12 @@
     const h = hex.replace("#", ""), [r, g, b] = [0, 2, 4].map((o) => parseInt(h.slice(o, o + 2), 16) / 255);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55;
   };
+  // dark line colours (東上線 navy …) are lifted toward white so outlines and glows show on the dark scene
+  const xfLift = (hex) => {
+    const h = hex.replace("#", ""), rgb = [0, 2, 4].map((o) => parseInt(h.slice(o, o + 2), 16));
+    const m = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.18 ? 0.45 : 0;
+    return `rgb(${rgb.map((v) => Math.round(v + (255 - v) * m)).join(",")})`;
+  };
   const xfEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const xfCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   // a soft IC-card ピッ, made on the spot (no file to load)
@@ -96,36 +102,25 @@
       o.start(t); o.stop(t + 0.13);
     } catch (e) { /* no Web Audio: walk on in silence */ }
   }
-  // the gate drawing (see .xf-gate in styles.css): left and right cabinets of one lane, mirrored
+  // the gate drawing (see .xf-gate in styles.css): the two cabinets of one lane, drawn flat like the rest of
+  // the site (dark panels, thin glowing outlines in the new line's colour), the right one mirrored
   const XF_CAB = (m) => `<g${m ? ' transform="translate(360 0) scale(-1 1)"' : ""}>
-    <path d="M40 72 L56 22 H122 L130 24 L122 72Z" fill="#2b2f33"/>
-    <path d="M122 72 L130 24 V176 L122 214Z" fill="#23272b"/><path d="M123 92 L129 62 V160 L123 196Z" fill="#1c8a43"/>
-    <path d="M122 72 L130 24" stroke="#f0c419" stroke-width="3" stroke-linecap="round"/>
-    <path d="M40 214 V84 Q40 72 52 72 H110 Q122 72 122 84 V214Z" fill="url(#xfBody)"/>
-    <path d="M44 74 H118" stroke="#f0c419" stroke-width="2.5" stroke-linecap="round"/>
-    <rect x="58" y="80" width="46" height="10" rx="3" fill="#15181b" stroke="#d8c23a" stroke-width="1.5"/>
-    <rect x="64" y="84" width="34" height="2" fill="#000"/>
-    <rect x="56" y="96" width="50" height="112" rx="5" fill="#1f9a4a"/><rect x="56" y="96" width="50" height="112" rx="5" fill="url(#xfShine)"/>
-    <rect x="63" y="104" width="36" height="36" rx="3" fill="#0d1110"/>
-    <path d="M81 110 L92 122 H85 V134 H77 V122 H70Z" fill="#3ee07a"/>
-    <rect x="67" y="148" width="28" height="22" rx="2" fill="#f2c200"/>
-    <path d="M76 166 l5-9 l4 3 l3-6 M84 152 a2 2 0 1 0 .1 0" stroke="#111" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path class="top" d="M42 74 L58 26 H124 L130 28 L122 74Z"/>
+    <path class="side" d="M122 74 L130 28 V178 L122 212Z"/>
+    <rect class="face" x="42" y="74" width="80" height="138" rx="12"/>
+    <rect class="slot" x="62" y="88" width="40" height="7" rx="3.5"/>
+    <rect class="ind" x="64" y="108" width="36" height="36" rx="9"/>
+    <path class="arw" d="M82 116 L92 127 H86 V137 H78 V127 H72Z"/>
+    <path class="dash" d="M58 166 H106 M58 178 H94"/>
   </g>`;
   const XF_GATE = `<svg viewBox="0 0 360 224">
-    <defs>
-      <linearGradient id="xfBody" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a5057"/><stop offset="1" stop-color="#30353a"/></linearGradient>
-      <linearGradient id="xfShine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    </defs>
     ${XF_CAB(false)}${XF_CAB(true)}
-    <ellipse class="rd-glow" cx="268" cy="44" rx="18" ry="8"/>
-    <ellipse class="rd" cx="268" cy="44" rx="13" ry="5.5"/>
-    <path d="M262 44 h12 M268 41.5 v5" stroke="#1d2b6b" stroke-width="1.2" opacity=".6"/>
-    <rect class="disp" x="290" y="50" width="20" height="8" rx="1.5" transform="skewX(-14)"/>
-    <ellipse cx="92" cy="44" rx="13" ry="5.5" fill="#2e3a73" opacity=".8"/>
-    <g>
-      <path class="flap l" d="M130 118 H174 Q178 118 178 124 V142 Q178 148 174 148 H130Z" fill="#555c63" stroke="#7b838b" stroke-width="1"/>
-      <path class="flap r" d="M230 118 H186 Q182 118 182 124 V142 Q182 148 186 148 H230Z" fill="#555c63" stroke="#7b838b" stroke-width="1"/>
-    </g>
+    <ellipse class="rd-glow" cx="268" cy="47" rx="19" ry="8.5"/>
+    <ellipse class="rd" cx="268" cy="47" rx="13" ry="5.5"/>
+    <rect class="disp" x="291" y="52" width="18" height="6" rx="2" transform="skewX(-14)"/>
+    <ellipse class="rd-off" cx="92" cy="47" rx="13" ry="5.5"/>
+    <rect class="flap l" x="131" y="118" width="45" height="28" rx="8"/>
+    <rect class="flap r" x="184" y="118" width="45" height="28" rx="8"/>
   </svg>`;
   function xfGo(a, e) {
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
@@ -141,6 +136,7 @@
     const ov = document.createElement("div");
     ov.className = "xfer out" + (light ? " light" : "");
     ov.style.setProperty("--c", l.color);
+    ov.style.setProperty("--cl", xfLift(l.color));
     ov.setAttribute("role", "status");
     ov.innerHTML = `
       <div class="xf-floor" aria-hidden="true"><i class="xf-plane"></i></div>
