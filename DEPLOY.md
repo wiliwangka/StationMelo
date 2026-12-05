@@ -23,7 +23,6 @@ public/
                          Transfer panels label both just 新幹線 (app.js).
   toyoko-line/        <- same shape (東急東横線 渋谷–横浜 + みなとみらい線 to 元町・中華街, MM stations use `pre`)
   keikyu-line/        <- same shape (京急本線 泉岳寺–浦賀, gaps in the KK numbers are the 空港線 / 大師線 / 逗子線)
-  enoden/             <- same shape (江ノ電 EN01 藤沢 – EN15 鎌倉)
   keisei-line/        <- same shape (京成本線 京成上野–成田空港 + 押上線 branch from 青砥, uses station `from`)
   kyoto-karasuma-line/ <- same shape (京都市営地下鉄烏丸線 K01 国際会館 – K15 竹田)
   kyoto-tozai-line/   <- same shape (京都市営地下鉄東西線 T01 六地蔵 – T17 太秦天神川; not the Tokyo tozai-line/)
@@ -66,11 +65,9 @@ public/
   yurikamome/         <- same shape (ゆりかもめ U01 新橋 – U16 豊洲)
   rinkai-line/        <- same shape (りんかい線 R01 新木場 – R08 大崎)
   tokyo-monorail/     <- same shape (東京モノレール MO01 モノレール浜松町 – MO11 羽田空港第2ターミナル)
-  toden-arakawa-line/ <- same shape (都電荒川線 SA01 三ノ輪橋 – SA30 早稲田)
   inokashira-line/    <- same shape (京王井の頭線 IN01 渋谷 – IN17 吉祥寺)
   meguro-line/        <- same shape (東急目黒線 MG01 目黒 – MG13 日吉 + 東急新横浜線 SH01 新綱島 – SH02 新横浜, `pre: "SH"`)
   oimachi-line/       <- same shape (東急大井町線 OM01 大井町 – OM16 溝の口; 二子新地 / 高津 use `pre: "DT"`)
-  nippori-toneri-liner/ <- same shape (日暮里・舎人ライナー NT01 日暮里 – NT13 見沼代親水公園)
   odakyu-enoshima-line/ <- same shape (小田急江ノ島線 OH28 相模大野 (`pre: "OH"`) – OE16 片瀬江ノ島)
   keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
   sitemap.xml, robots.txt, _headers, _redirects
