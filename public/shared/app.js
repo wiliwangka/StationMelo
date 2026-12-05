@@ -102,26 +102,6 @@
       o.start(t); o.stop(t + 0.13);
     } catch (e) { /* no Web Audio: walk on in silence */ }
   }
-  // the gate drawing (see .xf-gate in styles.css): the two cabinets of one lane, drawn flat like the rest of
-  // the site (dark panels, thin glowing outlines in the new line's colour), the right one mirrored
-  const XF_CAB = (m) => `<g${m ? ' transform="translate(360 0) scale(-1 1)"' : ""}>
-    <path class="top" d="M42 74 L58 26 H124 L130 28 L122 74Z"/>
-    <path class="side" d="M122 74 L130 28 V178 L122 212Z"/>
-    <rect class="face" x="42" y="74" width="80" height="138" rx="12"/>
-    <rect class="slot" x="62" y="88" width="40" height="7" rx="3.5"/>
-    <rect class="ind" x="64" y="108" width="36" height="36" rx="9"/>
-    <path class="arw" d="M82 116 L92 127 H86 V137 H78 V127 H72Z"/>
-    <path class="dash" d="M58 166 H106 M58 178 H94"/>
-  </g>`;
-  const XF_GATE = `<svg viewBox="0 0 360 224">
-    ${XF_CAB(false)}${XF_CAB(true)}
-    <ellipse class="rd-glow" cx="268" cy="47" rx="19" ry="8.5"/>
-    <ellipse class="rd" cx="268" cy="47" rx="13" ry="5.5"/>
-    <rect class="disp" x="291" y="52" width="18" height="6" rx="2" transform="skewX(-14)"/>
-    <ellipse class="rd-off" cx="92" cy="47" rx="13" ry="5.5"/>
-    <rect class="flap l" x="131" y="118" width="45" height="28" rx="8"/>
-    <rect class="flap r" x="184" y="118" width="45" height="28" rx="8"/>
-  </svg>`;
   function xfGo(a, e) {
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
     if (!href || !l || xfCalm() || document.querySelector(".xfer")) return;
@@ -147,7 +127,9 @@
             <div class="xf-row">${icHTML(l, l.color)}<span class="tx"><b>${xfEsc(name)}</b><small>${xfEsc(en)}</small></span><span class="xf-arrow" aria-hidden="true">→</span></div>
           </div>
         </div>
-        <div class="xf-gate" aria-hidden="true">${XF_GATE}</div>
+        <div class="xf-gate" aria-hidden="true">
+          <i class="xf-cab l"><em></em></i><i class="xf-flap l"></i><i class="xf-flap r"></i><i class="xf-cab r"><em></em></i>
+        </div>
       </div>
       <div class="xf-wipe"><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
       <div class="xf-skip" aria-hidden="true">タップでスキップ · tap to skip</div>`;
