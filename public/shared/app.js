@@ -128,7 +128,8 @@
           </div>
         </div>
         <div class="xf-gate" aria-hidden="true">
-          <i class="xf-cab l"><em></em></i><i class="xf-flap l"></i><i class="xf-flap r"></i><i class="xf-cab r"><em></em></i>
+          <i class="xf-lid l"></i><i class="xf-lid r"><em></em></i><i class="xf-side l"></i><i class="xf-side r"></i>
+          <i class="xf-flap l"></i><i class="xf-flap r"></i><i class="xf-cab l"></i><i class="xf-cab r"></i>
         </div>
       </div>
       <div class="xf-wipe"><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
