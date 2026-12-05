@@ -625,6 +625,55 @@ a.line.link:hover { border-color: var(--g); }
 .xfer.in .xf-name { position: absolute; inset: 0; display: grid; place-content: center; animation: xf-gone .18s ease-in .05s both; }
 @keyframes xf-gone { to { opacity: 0; transform: scale(.96); } }
 
+/* trial gate designs (?gate=1 / 2 / 4, see XF_GATES in app.js) */
+.xfer.gate1 .xf-floor, .xfer.gate2 .xf-floor, .xfer.gate4 .xf-floor { display: none; }
+.xfer.gate1 .xf-gate { width: min(80vw, 50vh, 520px); bottom: calc(6% + 30px); }
+.gate1 .frame { fill: #0b1213; stroke: var(--cl); stroke-width: 3; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--cl) 60%, transparent)); }
+.gate1 .cab, .gate1 .man { fill: #fff; }
+.gate1 .man { animation: xf-man 1.1s cubic-bezier(.3, 0, .5, 1) both; }
+@keyframes xf-man { 0% { transform: translateY(36px); opacity: 0; } 15% { opacity: 1; } 30% { transform: translateY(26px); } 45% { transform: translateY(18px); } 60% { transform: translateY(10px); } 100% { transform: translateY(-4px); } }
+.gate1 .pad { fill: #fff; animation: xf-g-ok .01s step-end .54s both; }
+.gate1 .wave { fill: none; stroke: #3ddc84; stroke-width: 4; stroke-linecap: round; opacity: 0; filter: drop-shadow(0 0 6px #3ddc84); animation: xf-wave .35s ease-out .54s both; }
+.gate1 text { fill: #cfe; font-size: 16px; font-weight: 700; letter-spacing: 6px; }
+.gate1 .cab.l { animation: xf-slide-l .22s ease-in .6s both; }
+.gate1 .cab.r { animation: xf-slide-r .22s ease-in .6s both; }
+@keyframes xf-slide-l { to { transform: translateX(-10px); } }
+@keyframes xf-slide-r { to { transform: translateX(10px); } }
+@keyframes xf-g-ok { to { fill: #3ddc84; filter: drop-shadow(0 0 6px #3ddc84); } }
+@keyframes xf-wave { 0% { opacity: 0; transform: translateX(-4px); } 40% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+
+.xfer.gate2 .xf-gate { width: min(80vw, 46vh, 460px); bottom: 3%; }
+.gate2 .lane { stroke: color-mix(in srgb, var(--cl) 85%, transparent); stroke-width: 10; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--cl)); }
+.gate2 .cab { fill: #0f1819; stroke: #2c3a3c; stroke-width: 2; }
+.gate2 .cab.on { stroke: var(--cl); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--cl) 70%, transparent)); }
+.gate2 .node { fill: none; stroke: #2c3a3c; stroke-width: 2; }
+.gate2 .node.rd { stroke: var(--cl); animation: xf-node-ok .15s ease-out .54s both; }
+@keyframes xf-node-ok { to { fill: #3ddc84; stroke: #3ddc84; filter: drop-shadow(0 0 6px #3ddc84); } }
+.gate2 .flap { stroke: var(--cl); stroke-width: 5; stroke-linecap: round; transform-box: view-box; }
+.gate2 .flap.dim { stroke: #2c3a3c; stroke-width: 4; }
+.gate2 .flap.l { transform-origin: 152px 215px; animation: xf-flap-l .2s ease-in .6s both; }
+.gate2 .flap.r { transform-origin: 208px 215px; animation: xf-flap-r .2s ease-in .6s both; }
+@keyframes xf-flap-l { to { transform: rotate(-55deg); } }
+@keyframes xf-flap-r { to { transform: rotate(55deg); } }
+.gate2 .me { fill: #e9fff4; stroke: var(--cl); stroke-width: 5; filter: drop-shadow(0 0 6px var(--cl)); animation: xf-me 1.1s linear both; }
+@keyframes xf-me { 0% { transform: translateY(120px); } 50% { transform: translateY(-20px); } 58% { transform: translateY(-28px); } 70% { transform: translateY(-40px); } 100% { transform: translateY(-200px); } }
+
+.xfer.gate4 .xf-gate { width: min(88vw, 64vh, 680px); bottom: calc(8% + 30px); }
+.gate4 .cab { animation: xf-pass 1.1s cubic-bezier(.5, 0, .7, 1) both; }
+@keyframes xf-pass { 0%, 52% { transform: translateX(0); } 100% { transform: translateX(-90px); } }
+.gate4 .body { fill: #0d1516; stroke: var(--cl); stroke-width: 2; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--cl) 60%, transparent)); }
+.gate4 .rim { fill: none; stroke: var(--cl); stroke-width: 5; }
+.gate4 .base { fill: var(--cl); opacity: .8; }
+.gate4 .panel { fill: none; stroke: #2c3a3c; stroke-width: 2; }
+.gate4 .rd { fill: #0d1516; stroke: var(--cl); stroke-width: 2; animation: xf-node-ok .15s ease-out .54s both; }
+.gate4 .disp { fill: rgba(255,255,255,.14); animation: xf-disp .01s step-end .56s both; }
+.gate4 .flap { stroke: var(--cl); stroke-width: 10; stroke-linecap: round; opacity: .5; transform-box: fill-box; transform-origin: 100% 50%; animation: xf-open .2s ease-in .62s both; }
+.gate4 .card { fill: var(--cl); filter: drop-shadow(0 0 6px var(--cl)); animation: xf-card 1.1s cubic-bezier(.3, 0, .3, 1) both; }
+.gate4 .chip { fill: #0b1213; opacity: .5; }
+@keyframes xf-card { 0% { transform: translate(250px, -70px) rotate(-8deg); opacity: 0; } 15% { opacity: 1; } 45% { transform: translate(246px, 26px) rotate(-8deg); opacity: 1; } 60% { transform: translate(246px, 22px) rotate(-8deg); opacity: 1; } 100% { transform: translate(200px, -40px) rotate(-14deg); opacity: 0; } }
+.gate4 .wave { fill: none; stroke: #3ddc84; stroke-width: 3; stroke-linecap: round; opacity: 0; filter: drop-shadow(0 0 6px #3ddc84); animation: xf-wave .3s ease-out .54s both; }
+.gate4 svg, .gate1 svg, .gate2 svg { overflow: visible; }
+
 /* big screens: the sign grows with the screen like the gate does */
 @media (min-width: 700px) and (min-height: 560px) {
   .xf-sign { width: min(84vw, 76vh, 820px); top: 7%; }
