@@ -66,6 +66,102 @@
     return true;
   })();
   let soundOn = store.get(K_("sound"), true);
+
+  // ── transfer walk ─────────────────────────
+  // Tapping a transfer chip (or a 直通 tag on the map) plays a short walk to the other line before the page
+  // changes, the way a real 乗換 feels: a hanging のりかえ sign, the floor's guide stripe in the new line's
+  // colour sliding by, a ピッ at the transfer gate, then the new colour sweeps across. The next page opens
+  // with that colour and slides it apart like platform doors. ~1.1 s out, ~0.6 s in; a tap, click or key
+  // skips it, and with reduced motion the page just changes. Modified clicks (new tab …) are left alone.
+  const XF_KEY = "xfer";
+  const xfLight = (hex) => {
+    const h = hex.replace("#", ""), [r, g, b] = [0, 2, 4].map((o) => parseInt(h.slice(o, o + 2), 16) / 255);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55;
+  };
+  const xfEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const xfCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // a soft IC-card ピッ, made on the spot (no file to load)
+  function xfBeep(when) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ac = xfBeep.ac || (xfBeep.ac = new AC());
+      if (ac.state === "suspended") ac.resume();
+      const t = ac.currentTime + when / 1000, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = 2350;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.12, t + 0.008);
+      g.gain.setValueAtTime(0.12, t + 0.085);
+      g.gain.linearRampToValueAtTime(0, t + 0.11);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t + 0.13);
+    } catch (e) { /* no Web Audio: walk on in silence */ }
+  }
+  function xfGo(a, e) {
+    const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
+    if (!href || !l || xfCalm() || document.querySelector(".xfer")) return;
+    e.preventDefault();
+    const s = S[cur], light = xfLight(l.color);
+    const sk = l.kind === "sk";
+    const name = sk ? "新幹線" : l.ja, en = sk ? l.en.replace(/ Shinkansen$/, "") : l.en;
+    try { sessionStorage.setItem(XF_KEY, JSON.stringify({ k: a.getAttribute("data-k"), ja: name, en, at: s.ja, t: Date.now() })); } catch (err) { /* private mode */ }
+    // fetch the next page while the walk plays
+    const pf = document.createElement("link"); pf.rel = "prefetch"; pf.href = href.split("#")[0]; document.head.appendChild(pf);
+    stopAuto(); stopAudio();
+    const ov = document.createElement("div");
+    ov.className = "xfer out" + (light ? " light" : "");
+    ov.style.setProperty("--c", l.color);
+    ov.setAttribute("role", "status");
+    ov.innerHTML = `
+      <div class="xf-floor" aria-hidden="true"><i class="xf-plane"></i></div>
+      <div class="xf-walk">
+        <div class="xf-sign"><i class="xf-wire l"></i><i class="xf-wire r"></i>
+          <div class="xf-board">
+            <div class="xf-top"><span>のりかえ</span><span>Transfer</span></div>
+            <div class="xf-row">${icHTML(l, l.color)}<span class="tx"><b>${xfEsc(name)}</b><small>${xfEsc(en)}</small></span><span class="xf-arrow" aria-hidden="true">→</span></div>
+          </div>
+        </div>
+        <div class="xf-gate" aria-hidden="true">
+          <i class="xf-cab l"><em></em></i><i class="xf-flap l"></i><i class="xf-flap r"></i><i class="xf-cab r"><em></em></i>
+        </div>
+      </div>
+      <div class="xf-wipe"><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
+      <div class="xf-skip" aria-hidden="true">タップでスキップ · tap to skip</div>`;
+    document.body.appendChild(ov);
+    if (soundOn) xfBeep(560);
+    let gone = false;
+    const go = () => {
+      if (gone) return; gone = true;
+      clearTimeout(timer); removeEventListener("keydown", go, true);
+      location.href = href;
+    };
+    const timer = setTimeout(go, 1150);
+    ov.addEventListener("pointerdown", go);
+    addEventListener("keydown", go, true);
+  }
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest("a.line.link, a.thru-t.link");
+    if (a) xfGo(a, e);
+  });
+  // Back / forward can bring this page back from the browser's cache with the walk still on it.
+  addEventListener("pageshow", (e) => { if (e.persisted) document.querySelectorAll(".xfer.out").forEach((n) => n.remove()); });
+  // Arriving: start on the new line's colour and open it like platform doors.
+  (() => {
+    let x = null;
+    try { x = JSON.parse(sessionStorage.getItem(XF_KEY)); sessionStorage.removeItem(XF_KEY); } catch (e) { /* none */ }
+    const l = x && window.LINES[x.k];
+    if (!arrival || !l || Date.now() - x.t > 8000 || xfCalm()) return;
+    const ov = document.createElement("div");
+    ov.className = "xfer in" + (xfLight(l.color) ? " light" : "");
+    ov.style.setProperty("--c", l.color);
+    ov.setAttribute("aria-hidden", "true");
+    ov.innerHTML = `<i class="xf-door l"></i><i class="xf-door r"></i><div class="xf-name"><b>${xfEsc(x.ja)}</b><small>${xfEsc(x.en)} · ${xfEsc(x.at)}駅</small></div>`;
+    document.body.appendChild(ov);
+    const done = () => ov.remove();
+    ov.addEventListener("animationend", (e) => { if (e.target.classList.contains("r")) done(); });
+    ov.addEventListener("pointerdown", done);
+    setTimeout(done, 1500); // in case the animation never runs (background tab)
+  })();
   // What each station plays: "both" (melody, then announcement), "mel" (melody only) or "ann"
   // (announcement only). A listening preference, so it is shared by every line page.
   const SND_MODES = ["both", "mel", "ann"];
@@ -194,7 +290,7 @@
   function thruTag(parent, k, i, x, y, anchor, f) {
     const l = window.LINES[k], s = S[i], w = textW(l.ja, f) + 10, h = f + 6;
     const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
-    const g = l.page ? el("a", { class: "thru-t link", href: `${l.page}#${hereHash(s)}` }, parent) : el("g", { class: "thru-t" }, parent);
+    const g = l.page ? el("a", { class: "thru-t link", "data-k": k, href: `${l.page}#${hereHash(s)}` }, parent) : el("g", { class: "thru-t" }, parent);
     el("title", {}, g).textContent = `${s.ja}から${l.ja}へ直通 · through service onto the ${l.en}` + (l.page ? "" : "（ページなし / no page yet）");
     const hex = l.color.replace("#", ""), [r, gg, b] = [0, 2, 4].map((o) => parseInt(hex.slice(o, o + 2), 16) / 255);
     const light = 0.2126 * r + 0.7152 * gg + 0.0722 * b > 0.55;
@@ -537,11 +633,17 @@
     const out = [];
     for (const k of s.tr) {
       const l = window.LINES[k];
-      if (!l || l.kind !== "sk") { out.push(l); continue; }
-      if (l.page) out.push({ ...l, ja: "新幹線", en: l.en.replace(/ Shinkansen$/, ""), tip: l.ja });
+      if (!l || l.kind !== "sk") { out.push(l && { ...l, k }); continue; }
+      if (l.page) out.push({ ...l, k, ja: "新幹線", en: l.en.replace(/ Shinkansen$/, ""), tip: l.ja });
     }
     // lines with their own page (the coloured, clickable chips) go first, keeping the order within each group
     return [...out.filter((l) => l && l.page), ...out.filter((l) => !(l && l.page))];
+  }
+  // a line's symbol: JR square, subway ring, private railway tile, or the Shinkansen nose
+  function icHTML(l, c) {
+    return l.kind === "sk"
+      ? `<span class="ic sk" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c0-5 5-9 12-9h6v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm9-6.5c-2.6.4-4.6 1.6-5.8 3.5H12zm2 0V12h5V8.5z"/></svg></span>`
+      : `<span class="ic ${l.kind}" style="--c:${c}">${l.code}</span>`;
   }
   function linesHTML(s) {
     const cs = chips(s);
@@ -549,13 +651,10 @@
     return cs.map((l) => {
       // lines without a page on this site are drawn in neutral grey (CSS .line.off) so the coloured chips are the clickable ones
       const c = l.page ? l.color : "var(--off)";
-      const ic = l.kind === "sk"
-        ? `<span class="ic sk" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c0-5 5-9 12-9h6v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm9-6.5c-2.6.4-4.6 1.6-5.8 3.5H12zm2 0V12h5V8.5z"/></svg></span>`
-        : `<span class="ic ${l.kind}" style="--c:${c}">${l.code}</span>`;
-      const inner = `${ic}<span class="tx"><b${[...l.ja].length > 6 ? ' class="long"' : ""}>${l.ja}</b><small>${l.en}</small></span>`;
+      const inner = `${icHTML(l, c)}<span class="tx"><b${[...l.ja].length > 6 ? ' class="long"' : ""}>${l.ja}</b><small>${l.en}</small></span>`;
       // lines that have their own page on this site link to it
       // (opening at this same station there: see `arrival`)
-      return l.page ? `<a class="line link" href="${l.page}#${hereHash(s)}" title="${l.tip || l.ja}の${s.ja}駅へ">${inner}</a>` : `<div class="line off" title="${l.ja}（ページなし / no page yet）">${inner}</div>`;
+      return l.page ? `<a class="line link" data-k="${l.k}" href="${l.page}#${hereHash(s)}" title="${l.tip || l.ja}の${s.ja}駅へ">${inner}</a>` : `<div class="line off" title="${l.ja}（ページなし / no page yet）">${inner}</div>`;
     }).join("");
   }
 
