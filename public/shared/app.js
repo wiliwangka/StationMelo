@@ -114,10 +114,13 @@
       <linearGradient id="xfCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36c48a"/><stop offset="1" stop-color="#0d8a8f"/></linearGradient>
       <radialGradient id="xfRing" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1f4f8c"/><stop offset="1" stop-color="#3d8bf0"/></radialGradient>
     </defs>
-    <path class="nb" d="M0 56 H26 L6 320 H0Z"/>
-    <path class="flap nl" d="M0 178 H22 Q32 179 32 192 V210 Q32 224 22 225 L0 227Z"/>
+    <clipPath id="xfLane"><path d="M-80 0 H118 L64 320 H-80Z"/></clipPath>
+    <g clip-path="url(#xfLane)"><g class="flap">
+      <path d="M116 166 L-60 170 V226 L106 234Z" fill="url(#xfFlap)"/>
+      <path d="M116 166 L-60 170 V176 L115 173Z" fill="#fff" opacity=".35"/>
+      <path d="M106 234 L-60 226 V222 L107 229Z" fill="#000" opacity=".25"/>
+    </g></g>
     <path class="wall" d="M118 40 H132 L86 320 H64Z"/>
-    <path class="flap mr" d="M101 172 L46 176 Q34 177 34 192 V210 Q34 225 46 226 L95 232Z"/>
     <path d="M132 40 H400 V320 H86Z" fill="url(#xfTop)"/>
     <path d="M132 40 L86 320" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
     <path d="M136 40 L90 320" stroke="#f0c419" stroke-width="4"/>
@@ -130,9 +133,9 @@
       <g class="after"><text x="190" y="90">IC運賃</text><text x="322" y="90" text-anchor="end">178円</text>
         <text x="188" y="108">残額</text><text x="324" y="108" text-anchor="end">1,842円</text></g>
     </g>
-    <g class="lamp"><path d="M122 236 H162 L159 268 H116Z" fill="#07090b"/>
-      <path class="no" d="M131 244 L149 260 M149 244 L131 260" stroke-width="4" stroke-linecap="round"/>
-      <path class="ok" d="M140 241 L151 252 H145 V263 H135 V252 H129Z"/></g>
+    <g class="lamp"><rect x="146" y="128" width="30" height="30" rx="7" fill="#07090b" stroke="#2f363c" stroke-width="1.5" transform="skewX(-8)"/>
+      <path class="no" d="M144 136 L156 150 M156 136 L144 150" stroke-width="3.5" stroke-linecap="round"/>
+      <path class="ok" d="M150 133 L158 142 H153.5 V152 H146.5 V142 H142Z"/></g>
     <ellipse cx="256" cy="198" rx="88" ry="52" fill="#0b0f12" stroke="#2f363c" stroke-width="2"/>
     <ellipse class="ring" cx="256" cy="198" rx="64" ry="37" fill="url(#xfRing)"/>
     <ellipse class="ring-ok" cx="256" cy="198" rx="64" ry="37"/>
@@ -141,8 +144,6 @@
       <path d="M272 190 q6 7 0 14 M278 186 q10 11 0 22" fill="none"/></g>
     <ellipse class="ripple" cx="256" cy="198" rx="64" ry="37"/>
     <ellipse class="ripple two" cx="256" cy="198" rx="64" ry="37"/>
-    <path d="M290 274 H374 L377 288 H287Z" fill="#050708" stroke="#d8c23a" stroke-width="1.5"/>
-    <text class="tiny" x="332" y="303" text-anchor="middle">きっぷ</text>
     <ellipse class="shadow" cx="250" cy="206" rx="70" ry="30"/>
     <g transform="translate(252 188) skewX(-14) scale(1.22 .8) rotate(-6)"><g class="card">
       <rect x="-64" y="-40" width="128" height="80" rx="9" fill="url(#xfCard)"/>

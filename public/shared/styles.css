@@ -568,15 +568,13 @@ a.line.link:hover { border-color: var(--g); }
 /* IC card tap (XF_TAP in app.js). Tap at ~0.5 s: ピッ, the ring and ripples go green, the display shows the
    fare and balance, the lamp turns from ✕ to ↑, then the flaps fold away and the card lifts off. Sized in % of
    its box, which grows with the screen (phones keep their size). */
-.xf-gate { position: absolute; left: 50%; bottom: -3%; width: min(112vw, 80vh, 820px); aspect-ratio: 400 / 320; transform: translateX(-50%); animation: xf-rise .3s ease-out .08s both; }
-.xf-gate svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 86%, transparent 100%); }
+.xf-gate { position: absolute; left: 50%; bottom: calc(4% + 34px); width: min(112vw, 72vh, 780px); aspect-ratio: 400 / 320; transform: translateX(-50%); animation: xf-rise .3s ease-out .08s both; }
+.xf-gate svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); --m1: linear-gradient(90deg, transparent 0, #000 12%, #000 86%, transparent 100%); --m2: linear-gradient(#000 72%, transparent 100%); -webkit-mask-image: var(--m1), var(--m2); -webkit-mask-composite: source-in; mask-image: var(--m1), var(--m2); mask-composite: intersect; }
 @keyframes xf-rise { from { opacity: 0; transform: translate(-50%, 24px); } }
 .xf-gate .nb { fill: #9aa2a8; }
 .xf-gate .wall { fill: #7c858b; }
-.xf-gate .flap { fill: url(#xfFlap); transform-box: fill-box; animation: xf-open .24s ease-in .66s both; }
-.xf-gate .flap.mr { transform-origin: 100% 50%; }
-.xf-gate .flap.nl { transform-origin: 0 50%; }
-@keyframes xf-open { to { transform: scaleX(0); } }
+.xf-gate .flap { animation: xf-open .28s cubic-bezier(.5, 0, .7, 1) .64s both; }
+@keyframes xf-open { to { transform: translateX(190px); } }
 .xf-gate .scr { fill: #0f2a33; animation: xf-scr .01s step-end .52s both; }
 @keyframes xf-scr { to { fill: #b9f5c9; } }
 .xf-gate .lcd text { font-size: 13px; font-weight: 700; }
