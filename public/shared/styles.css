@@ -579,19 +579,30 @@ a.line.link:hover { border-color: var(--g); }
 .xf-arrow { font-size: 34px; font-weight: 900; color: var(--cl); text-shadow: 0 0 12px var(--cl); animation: xf-nudge .5s ease-in-out .3s 2 alternate both; }
 @keyframes xf-nudge { to { transform: translateX(6px); } }
 
-/* transfer gate: two cabinets, the flaps fold away with the ピッ (~0.56 s). Sized in % of its box,
-   which grows with the screen (phones keep their size). */
-.xf-gate { position: absolute; left: 50%; bottom: 20%; width: min(70vw, 60vh, 640px); aspect-ratio: 320 / 92; transform: translateX(-50%); animation: xf-rise .35s ease-out .15s both; }
+/* transfer gate (自動改札機), seen from the lane you walk into, drawn in the site's style: dark flat panels
+   with thin outlines in the new line's colour, a ↑ indicator, a card slot, and an IC reader on top. At ~0.55 s
+   the reader flashes and turns green, the little display follows, and the flaps fold away. */
+.xf-gate { position: absolute; left: 50%; bottom: calc(5% + 34px); width: min(88vw, 72vh, 760px); transform: translateX(-50%); animation: xf-rise .35s ease-out .12s both; }
+.xf-gate svg { display: block; width: 100%; height: auto; overflow: visible; }
 @keyframes xf-rise { from { opacity: 0; transform: translate(-50%, 30px); } }
-.xf-cab { position: absolute; bottom: 0; width: 30%; height: 100%; border-radius: 9% 9% 2% 2% / 9% 9% 2% 2%; background: linear-gradient(#d8dde1, #9aa2a8); box-shadow: 0 8px 18px rgba(0,0,0,.5); }
-.xf-cab.l { left: 0; } .xf-cab.r { right: 0; }
-/* card reader on top: blue, then green when it reads */
-.xf-cab em { position: absolute; top: 10.9%; left: 50%; width: 46%; height: 13%; transform: translateX(-50%); border-radius: 3px; background: #2d7dd2; box-shadow: 0 0 10px #2d7dd2; animation: xf-ok .01s step-end .54s both; }
-.xf-cab.r em { display: none; }
-@keyframes xf-ok { to { background: #36d15e; box-shadow: 0 0 16px #36d15e; } }
-.xf-flap { position: absolute; top: 37%; width: 20%; height: 28%; background: #e2264d; animation: xf-open .22s ease-in .58s both; }
-.xf-flap.l { left: 30%; transform-origin: 0 50%; border-radius: 0 999px 999px 0; }
-.xf-flap.r { right: 30%; transform-origin: 100% 50%; border-radius: 999px 0 0 999px; }
+.xf-gate .face, .xf-gate .top, .xf-gate .side, .xf-gate .flap { stroke: var(--cl); stroke-width: 1.6; stroke-linejoin: round; }
+.xf-gate .face { fill: #0d1516; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--cl) 55%, transparent)); }
+.xf-gate .top { fill: #142021; stroke-opacity: .55; }
+.xf-gate .side { fill: #091011; stroke-opacity: .4; }
+.xf-gate .slot { fill: #050909; stroke: rgba(255,255,255,.22); stroke-width: 1; }
+.xf-gate .ind { fill: #050909; stroke: rgba(255,255,255,.12); stroke-width: 1; }
+.xf-gate .arw { fill: var(--cl); filter: drop-shadow(0 0 4px var(--cl)); }
+.xf-gate .dash { stroke: rgba(255,255,255,.12); stroke-width: 3; stroke-linecap: round; }
+.xf-gate .rd-off { fill: none; stroke: rgba(255,255,255,.18); stroke-width: 1.2; }
+.xf-gate .rd { fill: #0d1516; stroke: var(--cl); stroke-width: 1.6; animation: xf-read .5s ease-out .54s both; }
+.xf-gate .rd-glow { fill: var(--cl); opacity: .18; animation: xf-read-glow .5s ease-out .54s both; }
+@keyframes xf-read { 0% { fill: #0d1516; } 15% { fill: #fff; stroke: #fff; } 100% { fill: #3ddc84; stroke: #3ddc84; } }
+@keyframes xf-read-glow { 0% { opacity: .18; } 15% { opacity: .9; fill: #fff; } 100% { opacity: .45; fill: #3ddc84; } }
+.xf-gate .disp { fill: rgba(255,255,255,.14); animation: xf-disp .01s step-end .56s both; }
+@keyframes xf-disp { to { fill: #3ddc84; } }
+.xf-gate .flap { fill: #0d1516; stroke-opacity: .8; transform-box: fill-box; animation: xf-open .22s ease-in .6s both; }
+.xf-gate .flap.l { transform-origin: 0 50%; }
+.xf-gate .flap.r { transform-origin: 100% 50%; }
 @keyframes xf-open { to { transform: scaleX(0); } }
 
 /* the new line's colour sweeps in from the right (where the arrow points) */
