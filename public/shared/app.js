@@ -102,69 +102,6 @@
       o.start(t); o.stop(t + 0.13);
     } catch (e) { /* no Web Audio: walk on in silence */ }
   }
-  // the gate drawing (see .xf-gate in styles.css): the two cabinets of one lane, drawn flat like the rest of
-  // the site (dark panels, thin glowing outlines in the new line's colour), the right one mirrored
-  const XF_CAB = (m) => `<g${m ? ' transform="translate(360 0) scale(-1 1)"' : ""}>
-    <path class="top" d="M42 74 L58 26 H124 L130 28 L122 74Z"/>
-    <path class="side" d="M122 74 L130 28 V178 L122 212Z"/>
-    <rect class="face" x="42" y="74" width="80" height="138" rx="12"/>
-    <rect class="slot" x="62" y="88" width="40" height="7" rx="3.5"/>
-    <rect class="ind" x="64" y="108" width="36" height="36" rx="9"/>
-    <path class="arw" d="M82 116 L92 127 H86 V137 H78 V127 H72Z"/>
-    <path class="dash" d="M58 166 H106 M58 178 H94"/>
-  </g>`;
-  const XF_GATE = `<svg viewBox="0 0 360 224">
-    ${XF_CAB(false)}${XF_CAB(true)}
-    <ellipse class="rd-glow" cx="268" cy="47" rx="19" ry="8.5"/>
-    <ellipse class="rd" cx="268" cy="47" rx="13" ry="5.5"/>
-    <rect class="disp" x="291" y="52" width="18" height="6" rx="2" transform="skewX(-14)"/>
-    <ellipse class="rd-off" cx="92" cy="47" rx="13" ry="5.5"/>
-    <rect class="flap l" x="131" y="118" width="45" height="28" rx="8"/>
-    <rect class="flap r" x="184" y="118" width="45" height="28" rx="8"/>
-  </svg>`;
-  // Trial gate designs (picked by link while choosing one): ?gate=1 pictogram, ?gate=2 top-down map, ?gate=4 side view.
-  // The choice is kept for the tab so it carries across transfers; anything else draws the outlined gate above.
-  const XF_GATES = {
-    "1": `<svg viewBox="0 0 360 300">
-      <rect class="frame" x="50" y="10" width="260" height="260" rx="36"/>
-      <rect class="cab l" x="88" y="120" width="48" height="110" rx="10"/><rect class="cab r" x="224" y="120" width="48" height="110" rx="10"/>
-      <rect class="pad" x="232" y="112" width="20" height="5" rx="2"/>
-      <g class="man"><circle cx="180" cy="78" r="15"/>
-        <path d="M168 98 h24 l10 52 l-12 2 l-6 -30 l-4 0 l4 34 l12 46 h-14 l-12 -40 l-10 40 h-14 l10 -48 l2 -34 l-6 28 l-12 -2z"/></g>
-      <g class="wave"><path d="M240 96 q10 8 0 16"/><path d="M250 90 q16 14 0 28"/></g>
-      <text x="180" y="296" text-anchor="middle">改 札 · TICKET GATE</text>
-    </svg>`,
-    "2": `<svg viewBox="0 0 360 400">
-      <path class="lane" d="M180 396 V4"/>
-      <rect class="cab" x="16" y="120" width="48" height="190" rx="20"/><rect class="cab on" x="104" y="120" width="48" height="190" rx="20"/>
-      <rect class="cab on" x="208" y="120" width="48" height="190" rx="20"/><rect class="cab" x="296" y="120" width="48" height="190" rx="20"/>
-      <circle class="node" cx="40" cy="150" r="8"/><circle class="node" cx="128" cy="150" r="8"/><circle class="node" cx="320" cy="150" r="8"/>
-      <circle class="node rd" cx="232" cy="150" r="8"/>
-      <path class="flap dim" d="M64 215 H82 M104 215 H86 M256 215 H274 M296 215 H278"/>
-      <path class="flap l" d="M152 215 H178"/><path class="flap r" d="M208 215 H182"/>
-      <circle class="me" cx="180" cy="262" r="14"/>
-    </svg>`,
-    "4": `<svg viewBox="0 0 360 240">
-      <g class="cab">
-        <path class="body" d="M20 90 Q20 60 50 60 H300 Q340 60 340 100 V220 H20Z"/>
-        <path class="rim" d="M20 90 Q20 60 50 60 H300 Q340 60 340 100"/>
-        <rect class="base" x="20" y="212" width="320" height="8"/>
-        <rect class="disp" x="200" y="57" width="40" height="6" rx="2"/>
-        <ellipse class="rd" cx="270" cy="62" rx="26" ry="6"/>
-        <rect class="panel" x="60" y="100" width="30" height="80" rx="8"/><rect class="panel" x="110" y="100" width="70" height="80" rx="8"/>
-        <path class="flap" d="M40 126 H20"/>
-      </g>
-      <g class="card"><rect width="52" height="34" rx="5"/><rect class="chip" x="6" y="6" width="14" height="10" rx="2"/></g>
-      <g class="wave"><path d="M306 14 q8 8 0 16"/><path d="M314 8 q14 14 0 28"/></g>
-    </svg>`
-  };
-  const xfGatePick = (() => {
-    try {
-      const q = new URLSearchParams(location.search).get("gate");
-      if (q != null) sessionStorage.setItem("xfGate", q);
-      return sessionStorage.getItem("xfGate") || "";
-    } catch (e) { return ""; }
-  })();
   function xfGo(a, e) {
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
     if (!href || !l || xfCalm() || document.querySelector(".xfer")) return;
@@ -177,8 +114,7 @@
     const pf = document.createElement("link"); pf.rel = "prefetch"; pf.href = href.split("#")[0]; document.head.appendChild(pf);
     stopAuto(); stopAudio();
     const ov = document.createElement("div");
-    const gk = XF_GATES[xfGatePick] ? xfGatePick : "";
-    ov.className = "xfer out" + (light ? " light" : "") + (gk ? ` gate${gk}` : "");
+    ov.className = "xfer out" + (light ? " light" : "");
     ov.style.setProperty("--c", l.color);
     ov.style.setProperty("--cl", xfLift(l.color));
     ov.setAttribute("role", "status");
@@ -191,7 +127,9 @@
             <div class="xf-row">${icHTML(l, l.color)}<span class="tx"><b>${xfEsc(name)}</b><small>${xfEsc(en)}</small></span><span class="xf-arrow" aria-hidden="true">→</span></div>
           </div>
         </div>
-        <div class="xf-gate" aria-hidden="true">${gk ? XF_GATES[gk] : XF_GATE}</div>
+        <div class="xf-gate" aria-hidden="true">
+          <i class="xf-cab l"><em></em></i><i class="xf-flap l"></i><i class="xf-flap r"></i><i class="xf-cab r"><em></em></i>
+        </div>
       </div>
       <div class="xf-wipe"><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
       <div class="xf-skip" aria-hidden="true">タップでスキップ · tap to skip</div>`;
