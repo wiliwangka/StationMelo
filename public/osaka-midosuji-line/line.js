@@ -15,7 +15,7 @@ window.MELODIES = {};
 // Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = M number (11 江坂 … 30 なかもず).
 window.STATIONS = [
-  { n: 11, ja: "江坂",      en: "Esaka",                    code: "", lat: 34.7577, lon: 135.4971, mel: null, tr: ["KTQ"] },
+  { n: 11, ja: "江坂",      en: "Esaka",                    code: "", lat: 34.7577, lon: 135.4971, mel: null, tr: ["KTQ"], thru: ["KTQ"] },
   { n: 12, ja: "東三国",     en: "Higashi-Mikuni",           code: "", lat: 34.7453, lon: 135.4985, mel: null, tr: [] },
   { n: 13, ja: "新大阪",     en: "Shin-Osaka",               code: "", lat: 34.7335, lon: 135.5002, mel: null, tr: ["SKT", "JWA", "JWF"] },
   { n: 14, ja: "西中島南方",   en: "Nishinakajima-Minamigata", code: "", lat: 34.7262, lon: 135.4988, mel: null, tr: ["HKK"] },

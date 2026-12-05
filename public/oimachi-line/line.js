@@ -30,5 +30,5 @@ window.STATIONS = [
   { n: 15,   ann: false, ja: "二子玉川",   en: "Futako-tamagawa", code: "",     lat: 35.6118, lon: 139.6267, mel: null, tr: ["DT"] },
   { n: 8,    ann: false, pre: "DT", ja: "二子新地",   en: "Futako-shinchi",  code: "",     lat: 35.6075, lon: 139.6227, mel: null, tr: ["DT"] },
   { n: 9,    ann: false, pre: "DT", ja: "高津",     en: "Takatsu",         code: "",     lat: 35.6033, lon: 139.6176, mel: null, tr: ["DT"] },
-  { n: 16,   ann: false, ja: "溝の口",    en: "Mizonokuchi",     code: "",     lat: 35.5998, lon: 139.6107, mel: null, tr: ["DT", "JN"] }
+  { n: 16,   ann: false, ja: "溝の口",    en: "Mizonokuchi",     code: "",     lat: 35.5998, lon: 139.6107, mel: null, tr: ["DT", "JN"], thru: ["DT"] }
 ];

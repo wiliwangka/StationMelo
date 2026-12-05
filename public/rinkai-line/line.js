@@ -20,5 +20,5 @@ window.STATIONS = [
   { n: 5,    ann: false, ja: "天王洲アイル",    en: "Tennozu Isle",      code: "",     lat: 35.6220, lon: 139.7497, mel: null, tr: ["MO"] },
   { n: 6,    ann: false, ja: "品川シーサイド",   en: "Shinagawa Seaside", code: "",     lat: 35.6087, lon: 139.7497, mel: null, tr: [] },
   { n: 7,    ann: false, ja: "大井町",       en: "Oimachi",           code: "",     lat: 35.6065, lon: 139.7349, mel: null, tr: ["JK", "OMT"] },
-  { n: 8,    ann: false, ja: "大崎",        en: "Osaki",             code: "OSK",  lat: 35.6197, lon: 139.7286, mel: null, tr: ["JY", "JA", "JS"] }
+  { n: 8,    ann: false, ja: "大崎",        en: "Osaki",             code: "OSK",  lat: 35.6197, lon: 139.7286, mel: null, tr: ["JY", "JA", "JS"], thru: ["JA"] }
 ];

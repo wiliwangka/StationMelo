@@ -69,5 +69,5 @@ window.STATIONS = [
   { n: 4,  ja: "平和台",       en: "Heiwadai",           code: "", lat: 35.7578, lon: 139.6541, mel: "swkoorogi", tr: ["F"] },
   { n: 3,  ja: "地下鉄赤塚",   en: "Chikatetsu-Akatsuka", code: "", lat: 35.7699, lon: 139.6443, mel: "swhajimaruyo", tr: ["F", "TJ"] },
   { n: 2,  ja: "地下鉄成増",   en: "Chikatetsu-Narimasu", code: "", lat: 35.7765, lon: 139.6315, mel: "swharari", tr: ["F", "TJ"] },
-  { n: 1,  ja: "和光市",   en: "Wakoshi",            code: "", lat: 35.7880, lon: 139.6127, mel: null, tr: ["F", "TJ"] }
+  { n: 1,  ja: "和光市",   en: "Wakoshi",            code: "", lat: 35.7880, lon: 139.6127, mel: null, tr: ["F", "TJ"], thru: ["TJ"] }
 ];

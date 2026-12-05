@@ -40,5 +40,5 @@ window.STATIONS = [
   { n: 15, ja: "検見川浜",     en: "Kemigawahama",      code: "",    lat: 35.6337, lon: 140.0688, mel: "ikst00102", old: "midorinoshasou", tr: [] },
   { n: 16, ja: "稲毛海岸",     en: "Inagekaigan",       code: "",    lat: 35.6236, lon: 140.0807, mel: "ikst00102", old: "dreamtime", tr: [] },
   { n: 17, ja: "千葉みなと",   en: "Chiba-Minato",      code: "",    lat: 35.6062, lon: 140.1035, mel: "ikst00102", old: "kugatsunokaze", tr: ["CM"] },
-  { n: 18, ja: "蘇我",         en: "Soga",              code: "",    lat: 35.5822, lon: 140.1305, mel: "overa", old: "cieloestrellado", tr: ["UC"] }
+  { n: 18, ja: "蘇我",         en: "Soga",              code: "",    lat: 35.5822, lon: 140.1305, mel: "overa", old: "cieloestrellado", tr: ["UC"], thru: ["UC"] }
 ];

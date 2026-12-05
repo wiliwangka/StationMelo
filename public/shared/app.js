@@ -18,6 +18,20 @@
   const isBr = (i) => i > 0 && i < N && Number.isInteger(S[i].from);
   const BR = !LOOP && TO == null && S.some((s, i) => isBr(i));
   const trk = (i) => BR && isBr(i) ? S[i].from : i - 1;
+  // `thru: [keys]` (opt-in, on an end station): lines in window.LINES that the trains run on onto past this end
+  // (直通 / shared track). The map draws a dotted line past the end for each, labelled with that line's name and
+  // linked to its page (opening at this station). nb is the station the line reaches the end from.
+  const THRU = LOOP || TO != null ? [] : S.map((s, i) => ({ i, keys: (s.thru || []).filter((k) => window.LINES[k]) }))
+    .filter((t) => t.keys.length).map((t) => ({ ...t, nb: t.i === 0 ? 1 : trk(t.i) }));
+  const textW = (t, f) => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e7f ? 1 : 0.6), 0) * f;
+  const THRU_F = 13, THRU_H = THRU_F + 6, THRU_LEN = { v: 46, h: 40 }, THRU_FAN = 0.32; // tag font / height, dotted length (map units), fan (rad)
+  const fanOf = (n, k) => (k - (n - 1) / 2) * THRU_FAN;
+  const turnBy = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  const unit = (a, b) => { const x = a[0] - b[0], y = a[1] - b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+  // how far past the end the dotted line and its label reach, in map units (so the layout keeps room for them)
+  // (tags of one end stack in a column: below / above the tip on a line that ends up / down, else beside it)
+  const thruReach = (u, t, orient) => THRU_LEN[orient] + 8 + Math.abs(u[0]) * (Math.max(...t.keys.map((k) => textW(window.LINES[k].ja, THRU_F))) + 12) +
+    Math.abs(u[1]) * (THRU_H + 4) * t.keys.length;
   const K_ = (k) => `${LINE.key}.${k}`;
   const $ = (id) => document.getElementById(id);
   const SVG = "http://www.w3.org/2000/svg";
@@ -131,20 +145,28 @@
       const c = Math.cos(-ROT), sn = Math.sin(-ROT);
       const turn = ([x, y]) => [x * c - y * sn, x * sn + y * c];
       const T = F.map(turn);
-      const xs = T.map((t) => t[0]), ys = T.map((t) => t[1]);
-      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      let minX, maxX, minY, maxY;
+      const bounds = (pts) => {
+        const xs = pts.map((t) => t[0]), ys = pts.map((t) => t[1]);
+        minX = Math.min(...xs); maxX = Math.max(...xs); minY = Math.min(...ys); maxY = Math.max(...ys);
+      };
       let padL, padT;
-      if (orient === "v") {
-        H = MC.H || 826; padT = MC.padT || 40; padL = MC.padX || 150;
-        K = (H - padT - (MC.padB || 56)) / (maxY - minY);
-        W = Math.round((maxX - minX) * K + padL * 2);
-      } else {
-        W = MC.hW || 600; padL = MC.hPadX || 26;
-        K = (W - padL * 2) / (maxX - minX);
-        const lab = MC.hLabel || 92; // room for the slanted labels above and below
-        padT = lab;
-        H = Math.round((maxY - minY) * K + lab * 2 + 26);
+      const lab = MC.hLabel || 92; // phones / wide: room for the slanted labels above and below
+      if (orient === "v") { H = MC.H || 826; padT = MC.padT || 40; padL = MC.padX || 150; }
+      else { W = MC.hW || 600; padL = MC.hPadX || 26; padT = lab; }
+      const fitK = () => orient === "v" ? (H - padT - (MC.padB || 56)) / (maxY - minY) : (W - padL * 2) / (maxX - minX);
+      bounds(T); K = fitK();
+      // through-running lines: keep room for their dotted lines and labels past the ends (the reach is in
+      // map units, so it depends on the scale; a few rounds settle it)
+      for (let it = 0; it < 4 && THRU.length; it++) {
+        const tips = THRU.flatMap((t) => t.keys.map((k, j) => {
+          const u = turnBy(unit(T[t.i], T[t.nb]), fanOf(t.keys.length, j)), d = thruReach(u, t, orient) / K;
+          return [T[t.i][0] + u[0] * d, T[t.i][1] + u[1] * d];
+        }));
+        bounds([...T, ...tips]); K = fitK();
       }
+      if (orient === "v") W = Math.round((maxX - minX) * K + padL * 2);
+      else H = Math.round((maxY - minY) * K + lab * 2 + 26);
       proj = (lat, lon) => { const [x, y] = turn(flat(lat, lon)); return [padL + (x - minX) * K, padT + (y - minY) * K]; };
       P = T.map(([x, y]) => [padL + (x - minX) * K, padT + (y - minY) * K]);
     } else {
@@ -159,6 +181,27 @@
   const map = $("map");
   let dots = [], labels = [], segs = [];
   let marker;
+
+  // through-running: a dotted line in the other line's colour, and a tag in its colour with its name
+  // (centred on y, anchored at x like an SVG text), linking to its page at this station when it has one
+  function thruLine(x1, y1, x2, y2, k) {
+    // dark colours (東上線 navy …) are lifted toward white so the dots show on the dark map
+    const c = window.LINES[k].color.replace("#", ""), rgb = [0, 2, 4].map((o) => parseInt(c.slice(o, o + 2), 16));
+    const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255, m = lum < 0.3 ? 0.4 : 0;
+    const col = `rgb(${rgb.map((v) => Math.round(v + (255 - v) * m)).join(",")})`;
+    el("line", { class: "thru", x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), style: `stroke:${col}` }, map);
+  }
+  function thruTag(parent, k, i, x, y, anchor, f) {
+    const l = window.LINES[k], s = S[i], w = textW(l.ja, f) + 10, h = f + 6;
+    const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+    const g = l.page ? el("a", { class: "thru-t link", href: `${l.page}#${hereHash(s)}` }, parent) : el("g", { class: "thru-t" }, parent);
+    el("title", {}, g).textContent = `${s.ja}から${l.ja}へ直通 · through service onto the ${l.en}` + (l.page ? "" : "（ページなし / no page yet）");
+    const hex = l.color.replace("#", ""), [r, gg, b] = [0, 2, 4].map((o) => parseInt(hex.slice(o, o + 2), 16) / 255);
+    const light = 0.2126 * r + 0.7152 * gg + 0.0722 * b > 0.55;
+    el("rect", { x: x0.toFixed(1), y: (y - h / 2).toFixed(1), width: w.toFixed(1), height: h, rx: h / 2, style: `fill:${l.color}` }, g);
+    const t = el("text", { x: (x0 + w / 2).toFixed(1), y: (y + f * 0.36).toFixed(1), "text-anchor": "middle", style: `font-size:${f}px;fill:${light ? "#10140c" : "#fff"}` }, g);
+    t.textContent = l.ja;
+  }
 
   function buildMap(orient) {
     map.replaceChildren();
@@ -200,6 +243,20 @@
     for (let i = 0; i < (LOOP || TO != null ? N : N - 1); i++) {
       const a = P[BR ? trk(i + 1) : i], b = P[nextOf(i)];
       segs.push(el("line", { class: "seg", x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, map));
+    }
+    const thruTags = [];
+    for (const t of THRU) {
+      const u0 = unit(P[t.i], P[t.nb]), L = THRU_LEN[ORIENT] || 40, [x, y] = P[t.i], n = t.keys.length;
+      t.keys.forEach((k, j) => {
+        const u = turnBy(u0, fanOf(n, j));
+        thruLine(x, y, x + u[0] * L, y + u[1] * L, k);
+      });
+      // the tags: a column past the tip, centred on it when the line ends sideways
+      const lx = x + u0[0] * (L + 8), ly = y + u0[1] * (L + 8), side = Math.abs(u0[0]) > Math.abs(u0[1]);
+      const anchor = !side ? "middle" : u0[0] > 0 ? "start" : "end", sy = u0[1] > 0 ? 1 : -1;
+      // order the column so each tag sits nearest its own dotted line
+      const order = t.keys.map((k, j) => [k, turnBy(u0, fanOf(n, j))]).sort((a, b) => side ? a[1][1] - b[1][1] : sy * (Math.abs(a[1][0]) - Math.abs(b[1][0])));
+      order.forEach(([k], j) => thruTags.push([k, t.i, lx, side ? ly + (j - (n - 1) / 2) * (THRU_H + 4) : ly + sy * (THRU_H / 2 + 2 + j * (THRU_H + 4)), anchor]));
     }
 
     // labels point away from the centre of the loop; on a line they go to the side in LINE.map.side ("r" default)
@@ -270,6 +327,8 @@
         if (clash) labels[i].classList.add("minor"); else kept.push(b);
       }
     }
+
+    for (const [k, i, x, y, anchor] of thruTags) thruTag(map, k, i, x, y, anchor, THRU_F);
 
     marker = el("g", { class: "marker" }, map);
     el("circle", { cx: 0, cy: 0, r: 10 }, marker);
@@ -349,7 +408,7 @@
     }
     // labels: above on even columns, below on odd; kept inside the box and clear of the turns, and nudged
     // apart (then shrunk) where two in the same lane would touch
-    const wOf = (t, f) => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e7f ? 1 : 0.6), 0) * f;
+    const wOf = textW;
     const lanes = new Map();
     for (const q of place) {
       const up = q.col % 2 === 0, name = q.i >= 0 ? S[q.i].ja : S[-1 - q.i].ja;
@@ -358,6 +417,27 @@
       const key = q.row * 2 + (up ? 0 : 1);
       if (!lanes.has(key)) lanes.set(key, []);
       lanes.get(key).push(lab);
+    }
+    // through-running: a dotted line on past the end, along its row (into the margin when the end sits at the
+    // row's end), and a tag per line in the lane on the other side of the row from the end station's own name
+    const TF = 10.5;
+    for (const t of THRU) {
+      const q = at.get(t.i), r = seq[q.run], j = r.indexOf(q), rowDir = q.rr % 2 ? -1 : 1;
+      const dir = j === 0 ? -rowDir : rowDir, edge = dir > 0 ? q.col === C - 1 : q.col === 0;
+      const len = edge ? SN.ext + 6 : Math.min(34, sp * 0.45), up = q.col % 2 === 1;
+      t.keys.forEach((k, n) => {
+        const dy = (n - (t.keys.length - 1) / 2) * 7;
+        thruLine(q.x, q.y, q.x + dir * len, q.y + dy, k);
+      });
+      let x = q.x + dir * len;
+      for (const k of t.keys) {
+        const w = wOf(window.LINES[k].ja, TF) + 10;
+        const lab = { q: { ...q, x: x + dir * w / 2 }, up, name: window.LINES[k].ja, f: TF, w, thru: { k, i: t.i } };
+        x += dir * (w + 4);
+        const key = q.row * 2 + (up ? 0 : 1);
+        if (!lanes.has(key)) lanes.set(key, []);
+        lanes.get(key).push(lab);
+      }
     }
     const turnX = (row, below) => { // the turn in this lane's gap, if any: its side and the x of its outer edge
       const gr = below ? row : row - 1;
@@ -379,7 +459,7 @@
       }
       for (let k = 0; k < L.length; k++) { // still squeezed: shrink to fit the room left
         const left = k ? L[k - 1].x + L[k - 1].w + 5 : lo;
-        if (L[k].x < left) { const room = (k < L.length - 1 ? L[k + 1].x - 5 : hi) - left; L[k].f *= Math.max(0.7, room / L[k].w); L[k].w = wOf(L[k].name, L[k].f); L[k].x = left; }
+        if (L[k].x < left) { const room = (k < L.length - 1 ? L[k + 1].x - 5 : hi) - left; L[k].f *= Math.max(0.7, room / L[k].w); L[k].w = wOf(L[k].name, L[k].f) + (L[k].thru ? 10 : 0); L[k].x = left; }
       }
     }
     // LINE.map.sThin (opt-in, for very long lines): when the rows are too close for every name, labels that
@@ -391,7 +471,7 @@
         const y = l.q.y + (l.up ? -10 : 10 + l.f * 0.85);
         return { l, x0: l.x - 2, x1: l.x + l.w + 2, y0: y - l.f * 0.9, y1: y + l.f * 0.2 };
       });
-      const pri = (b) => b.l.q.i < 0 ? 99 : (b.l.q.i === 0 || b.l.q.i === N - 1 ? 50 : 0) + S[b.l.q.i].tr.length;
+      const pri = (b) => b.l.q.i < 0 || b.l.thru ? 99 : (b.l.q.i === 0 || b.l.q.i === N - 1 ? 50 : 0) + S[b.l.q.i].tr.length;
       all.sort((a, b) => pri(b) - pri(a) || a.l.q.i - b.l.q.i);
       const kept = [];
       for (const b of all) {
@@ -399,9 +479,14 @@
         else kept.push(b);
       }
     }
-    const gl = el("g", {}, map), gd = el("g", {}, map);
+    const gl = el("g", {}, map), gd = el("g", {}, map), gt = el("g", {}, map);
     labels = new Array(N); dots = new Array(N);
     for (const L of lanes.values()) for (const l of L) {
+      if (l.thru) { // centred on the line where a name of this lane would sit
+        const yb = l.q.y + (l.up ? -10 : 10 + l.f * 0.85);
+        thruTag(gt, l.thru.k, l.thru.i, l.x, yb - l.f * 0.36, "start", l.f);
+        continue;
+      }
       const t = el("text", { class: "lb sn" + (l.q.i < 0 ? " jn" : "") + (hide.has(l) ? " minor" : ""), x: l.x.toFixed(1), y: (l.q.y + (l.up ? -10 : 10 + l.f * 0.85)).toFixed(1) }, gl);
       t.style.fontSize = l.f.toFixed(1) + "px";
       t.textContent = l.name;

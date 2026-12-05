@@ -794,3 +794,11 @@ window.LINES.JS.page = "../shonan-shinjuku-line/";
 window.LINES.SKT.page = "../tokaido-sanyo-shinkansen/";
 window.LINES.SKH.page = "../tohoku-hokkaido-shinkansen/";
 for (const k of ["SKY", "SKA", "SKJ", "SKR", "SKK", "SKN"]) if (window.LINES[k]) delete window.LINES[k].page;
+
+// Through-running (直通) past a line's end: a station's `thru: [keys]` draws a dotted line past that end of the
+// map, in each key's colour, labelled with the line the trains carry on onto (linked when it has a page).
+// Keys only used there:
+Object.assign(window.LINES, {
+  CHE: { kind: "jr", code: "",   color: "#f15a22", ja: "中央本線",   en: "Chūō Main Line" },
+  NGS: { kind: "jr", code: "JK", color: "#00b2e5", ja: "根岸線",     en: "Negishi Line" }
+});

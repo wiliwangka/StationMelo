@@ -14,7 +14,7 @@ window.MELODIES = {};
 // No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
 // Announcements: "train announcement/NN - <en>.mp3", NN = T number (上小田井 01 … 赤池 20).
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "上小田井",      en: "Kami Otai",            code: "", lat: 35.2128, lon: 136.8705, mel: null, tr: ["MIY"] },
+  { n: 1,  ann: false, ja: "上小田井",      en: "Kami Otai",            code: "", lat: 35.2128, lon: 136.8705, mel: null, tr: ["MIY"], thru: ["MIY"] },
   { n: 2,  ann: false, ja: "庄内緑地公園",  en: "Shonai Ryokuchi Koen", code: "", lat: 35.2035, lon: 136.8762, mel: null, tr: [] },
   { n: 3,  ann: false, ja: "庄内通",        en: "Shonai-dori",          code: "", lat: 35.1967, lon: 136.8858, mel: null, tr: [] },
   { n: 4,  ann: false, ja: "浄心",          en: "Joshin",               code: "", lat: 35.1872, lon: 136.8920, mel: null, tr: [] },
@@ -33,5 +33,5 @@ window.STATIONS = [
   { n: 17, ann: false, ja: "植田",          en: "Ueda",                 code: "", lat: 35.1298, lon: 136.9858, mel: null, tr: [] },
   { n: 18, ann: false, ja: "原",            en: "Hara",                 code: "", lat: 35.1258, lon: 136.9978, mel: null, tr: [] },
   { n: 19, ann: false, ja: "平針",          en: "Hirabari",             code: "", lat: 35.1205, lon: 137.0094, mel: null, tr: [] },
-  { n: 20, ann: false, ja: "赤池",          en: "Akaike",               code: "", lat: 35.1153, lon: 137.0225, mel: null, tr: ["MTY"] }
+  { n: 20, ann: false, ja: "赤池",          en: "Akaike",               code: "", lat: 35.1153, lon: 137.0225, mel: null, tr: ["MTY"], thru: ["MTY"] }
 ];
