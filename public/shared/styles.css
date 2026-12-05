@@ -580,7 +580,7 @@ a.line.link:hover { border-color: var(--g); }
 
 /* transfer gate (自動改札機), seen from the lane you walk into: dark grey cabinets with green panels,
    a ← / ↑ indicator and caution sticker on the end faces, yellow trim, an IC reader (blue disc) on top,
-   and the tactile mat between them. At ~0.55 s the reader flashes, the display turns green and the flaps fold. */
+  . At ~0.55 s the reader flashes, the display turns green and the flaps fold. */
 .xf-gate { position: absolute; left: 50%; bottom: calc(5% + 34px); width: min(88vw, 72vh, 760px); transform: translateX(-50%); animation: xf-rise .35s ease-out .12s both; }
 .xf-gate svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); }
 @keyframes xf-rise { from { opacity: 0; transform: translate(-50%, 30px); } }

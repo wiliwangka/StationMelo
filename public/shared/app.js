@@ -115,9 +115,7 @@
     <defs>
       <linearGradient id="xfBody" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a5057"/><stop offset="1" stop-color="#30353a"/></linearGradient>
       <linearGradient id="xfShine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <pattern id="xfMat" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#3a3e42"/><rect x="1" y="1" width="4" height="4" fill="#1d2023"/></pattern>
     </defs>
-    <path d="M114 224 H246 L236 140 H124Z" fill="url(#xfMat)" opacity=".9"/>
     ${XF_CAB(false)}${XF_CAB(true)}
     <ellipse class="rd-glow" cx="268" cy="44" rx="18" ry="8"/>
     <ellipse class="rd" cx="268" cy="44" rx="13" ry="5.5"/>
