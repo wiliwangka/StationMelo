@@ -96,6 +96,39 @@
       o.start(t); o.stop(t + 0.13);
     } catch (e) { /* no Web Audio: walk on in silence */ }
   }
+  // the gate drawing (see .xf-gate in styles.css): left and right cabinets of one lane, mirrored
+  const XF_CAB = (m) => `<g${m ? ' transform="translate(360 0) scale(-1 1)"' : ""}>
+    <path d="M40 72 L56 22 H122 L130 24 L122 72Z" fill="#2b2f33"/>
+    <path d="M122 72 L130 24 V176 L122 214Z" fill="#23272b"/><path d="M123 92 L129 62 V160 L123 196Z" fill="#1c8a43"/>
+    <path d="M122 72 L130 24" stroke="#f0c419" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 214 V84 Q40 72 52 72 H110 Q122 72 122 84 V214Z" fill="url(#xfBody)"/>
+    <path d="M44 74 H118" stroke="#f0c419" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="58" y="80" width="46" height="10" rx="3" fill="#15181b" stroke="#d8c23a" stroke-width="1.5"/>
+    <rect x="64" y="84" width="34" height="2" fill="#000"/>
+    <rect x="56" y="96" width="50" height="112" rx="5" fill="#1f9a4a"/><rect x="56" y="96" width="50" height="112" rx="5" fill="url(#xfShine)"/>
+    <rect x="63" y="104" width="36" height="36" rx="3" fill="#0d1110"/>
+    <path d="M81 110 L92 122 H85 V134 H77 V122 H70Z" fill="#3ee07a"/>
+    <rect x="67" y="148" width="28" height="22" rx="2" fill="#f2c200"/>
+    <path d="M76 166 l5-9 l4 3 l3-6 M84 152 a2 2 0 1 0 .1 0" stroke="#111" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </g>`;
+  const XF_GATE = `<svg viewBox="0 0 360 224">
+    <defs>
+      <linearGradient id="xfBody" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a5057"/><stop offset="1" stop-color="#30353a"/></linearGradient>
+      <linearGradient id="xfShine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <pattern id="xfMat" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#3a3e42"/><rect x="1" y="1" width="4" height="4" fill="#1d2023"/></pattern>
+    </defs>
+    <path d="M114 224 H246 L236 140 H124Z" fill="url(#xfMat)" opacity=".9"/>
+    ${XF_CAB(false)}${XF_CAB(true)}
+    <ellipse class="rd-glow" cx="268" cy="44" rx="18" ry="8"/>
+    <ellipse class="rd" cx="268" cy="44" rx="13" ry="5.5"/>
+    <path d="M262 44 h12 M268 41.5 v5" stroke="#1d2b6b" stroke-width="1.2" opacity=".6"/>
+    <rect class="disp" x="290" y="50" width="20" height="8" rx="1.5" transform="skewX(-14)"/>
+    <ellipse cx="92" cy="44" rx="13" ry="5.5" fill="#2e3a73" opacity=".8"/>
+    <g>
+      <path class="flap l" d="M130 118 H174 Q178 118 178 124 V142 Q178 148 174 148 H130Z" fill="#555c63" stroke="#7b838b" stroke-width="1"/>
+      <path class="flap r" d="M230 118 H186 Q182 118 182 124 V142 Q182 148 186 148 H230Z" fill="#555c63" stroke="#7b838b" stroke-width="1"/>
+    </g>
+  </svg>`;
   function xfGo(a, e) {
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
     if (!href || !l || xfCalm() || document.querySelector(".xfer")) return;
@@ -120,9 +153,7 @@
             <div class="xf-row">${icHTML(l, l.color)}<span class="tx"><b>${xfEsc(name)}</b><small>${xfEsc(en)}</small></span><span class="xf-arrow" aria-hidden="true">→</span></div>
           </div>
         </div>
-        <div class="xf-gate" aria-hidden="true">
-          <i class="xf-cab l"><em></em></i><i class="xf-flap l"></i><i class="xf-flap r"></i><i class="xf-cab r"><em></em></i>
-        </div>
+        <div class="xf-gate" aria-hidden="true">${XF_GATE}</div>
       </div>
       <div class="xf-wipe"><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
       <div class="xf-skip" aria-hidden="true">タップでスキップ · tap to skip</div>`;
