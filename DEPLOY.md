@@ -59,8 +59,6 @@ public/
   utsunomiya-takasaki-line/ <- same shape (JU01 東京 – JU07 大宮, then 宇都宮線 to 宇都宮 and the 高崎線 branch (`from`)
                          to 高崎; stations past 大宮 have no number: `n: null`)
   musashino-line/     <- same shape (JR 武蔵野線 JM10 西船橋 – JM35 府中本町)
-  nambu-line/         <- same shape (JR 南武線 JN01 川崎 – JN26 立川)
-  yokohama-line/      <- same shape (JR 横浜線 JH13 東神奈川 – JH32 八王子)
   tsukuba-express/    <- same shape (つくばエクスプレス TX01 秋葉原 – TX20 つくば)
   yurikamome/         <- same shape (ゆりかもめ U01 新橋 – U16 豊洲)
   rinkai-line/        <- same shape (りんかい線 R01 新木場 – R08 大崎)
