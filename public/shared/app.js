@@ -298,7 +298,7 @@
   //         wider than tall (phones) it stays north-up, fills the width, and labels slant above/below.
   const MC = LINE.map;
   const KX = Math.cos(35.68 * Math.PI / 180);
-  let K, W, H, ROT = 0, proj, P, KM, ORIENT = "geo";
+  let K, W, H, ROT = 0, proj, projF, P, KM, ORIENT = "geo";
 
   const flat = (lat, lon) => [lon * KX, -lat]; // x east, y south, in degrees of latitude
   function flatPts() {
@@ -369,13 +369,26 @@
         }));
         bounds([...T, ...tips]); K = fitK();
       }
-      if (orient === "v") W = Math.round((maxX - minX) * K + padL * 2);
+      if (orient === "v") {
+        W = Math.round((maxX - minX) * K + padL * 2);
+        // a wide shape (a U or a loop) in the tall box: the map would be scaled down to fit the box's width and the
+        // names with it, to unreadable sizes. Draw the line smaller instead, so the map is at most 0.75 as wide as
+        // tall at the usual height, and let the map get shorter.
+        const maxW = Math.round(H * 0.75);
+        if (W > maxW) {
+          K *= (maxW - padL * 2) / (W - padL * 2);
+          W = maxW;
+          H = Math.round((maxY - minY) * K + padT + (MC.padB || 56));
+        }
+      }
       else H = Math.round((maxY - minY) * K + lab * 2 + 26);
-      proj = (lat, lon) => { const [x, y] = turn(flat(lat, lon)); return [padL + (x - minX) * K, padT + (y - minY) * K]; };
+      projF = (f) => { const [x, y] = turn(f); return [padL + (x - minX) * K, padT + (y - minY) * K]; };
+      proj = (lat, lon) => projF(flat(lat, lon));
       P = T.map(([x, y]) => [padL + (x - minX) * K, padT + (y - minY) * K]);
     } else {
       K = MC.K || 6000; W = MC.W || 600; H = MC.H || 826;
       const LON0 = MC.lon0, LAT1 = MC.lat1, PADL = MC.padL || 0, PADT = MC.padT || 0;
+      projF = ([x, y]) => [PADL + (x - LON0 * KX) * K, PADT + (LAT1 + y) * K];
       proj = (lat, lon) => [PADL + (lon - LON0) * KX * K, PADT + (LAT1 - lat) * K];
     }
     if (MC.type !== "fit") P = S.map((s) => proj(s.lat, s.lon));
@@ -448,6 +461,243 @@
     t.textContent = l.ja;
   }
 
+  // ── scenery (shared/scenery.js, plus LINE.map.scene for a line's own extras) ──
+  // Coasts, lakes, parks and rivers are drawn under the 1 km grid; landmark pictograms and the names go just under
+  // the track. All of it is static: drawn once per buildMap and never touched while the marker moves. A pictogram or
+  // name that would cover a station, its name, the track or another pictogram is left out, and smaller places only
+  // show on maps zoomed in far enough (rank). On maps with schematic spacing (LINE.map.even) each point moves with
+  // the stations near it, so a landmark stays between the same stations.
+  // Flat line pictograms on a 24-unit grid, in the page once each (<symbol>) and drawn with <use>.
+  const ICONS = {
+    tower: "M12 1.5v4M9.6 5.5h4.8M8.6 22.5 11 5.5h2l2.4 17M10 13.5h4M7 22.5h10M10.6 9.5h2.8",
+    skytree: "M12 1v3M10.8 4h2.4M10.2 22.5 11.2 4h1.6l1 18.5M9.5 9h5M9.8 12h4.4M8 22.5h8",
+    torii: "M2.5 5.5c4 1.4 15 1.4 19 0M5 9.5h14M7 5.8v16.7M17 5.8v16.7M12 6.7v2.8",
+    shrine: "M2 11 12 4l10 7M5 10v11M19 10v11M3 21h18M9.5 21v-6h5v6",
+    temple: "M12 1.5v3M6 7.5q6-4 12 0M7.5 7.5v3M16.5 7.5v3M4.5 13q7.5-4.5 15 0M6.5 13v3.5M17.5 13v3.5M3 19.5q9-4.5 18 0M5.5 19.5v3M18.5 19.5v3",
+    castle: "M8 3.5h8M10 3.5V2M14 3.5V2M7 8q5-3.5 10 0M8.5 8v3M15.5 8v3M5 14q7-4.5 14 0M6.5 14v8.5M17.5 14v8.5M4 22.5h16M10.5 22.5V18h3v4.5",
+    palace: "M3 10q9-6 18 0M6 10v10M18 10v10M2.5 20h19M4.5 14.5q7.5-4.5 15 0M10 20v-4h4v4",
+    park: "M8.5 2.5a5.5 5.5 0 0 1 4.3 9H4.2a5.5 5.5 0 0 1 4.3-9zM8.5 11.5v10M16.5 8a4 4 0 0 1 3.2 6.6h-6.4A4 4 0 0 1 16.5 8zM16.5 14.6v6.9M3 21.5h18",
+    city: "M3.5 22.5V10h5v12.5M8.5 22.5V3.5h7v19M15.5 22.5V12h5v10.5M2 22.5h20M10.5 7h3M10.5 10.5h3M10.5 14h3",
+    dome: "M2.5 18.5a9.5 8 0 0 1 19 0zM2 18.5h20M7 18.5v3M17 18.5v3M12 10.5v8",
+    bridge: "M1.5 15h21M4 15V6M20 15V6M4 7q8 9 16 0M8 10.6V15M12 11.8V15M16 10.6V15M4 15v4M20 15v4",
+    mountain: "M1.5 21.5 9 8l3.5 5.5L15.5 9l7 12.5zM6.8 12.2 9 13.4l2-1.4",
+    wheel: "M12 3.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM12 3.5v15M4.5 11h15M6.7 5.7l10.6 10.6M17.3 5.7 6.7 16.3M12 18.5 8 22.5M12 18.5l4 4",
+    plane: "M12 2.5c1 0 1.5 1 1.5 2.5v4.5l8 4.5v2l-8-2.5v5l2.5 2v1.5l-4-1-4 1V21l2.5-2v-5l-8 2.5v-2l8-4.5V5c0-1.5.5-2.5 1.5-2.5z",
+    ship: "M2 16.5h20l-3 5H5zM6 16.5V12h12v4.5M9 12V8h6v4M12 8V3.5",
+    beach: "M3 21.5q9-3 18 0M12 21V6M12 6q-5 0-8 4h16q-3-4-8-4zM12 6V4",
+    stadium: "M2.5 10.5a9.5 4 0 1 0 19 0 9.5 4 0 1 0-19 0zM2.5 10.5v6a9.5 4 0 0 0 19 0v-6M7 14v4.2M12 14.5v5M17 14v4.2",
+    onsen: "M4 14.5a8 5 0 0 0 16 0zM3 14.5h18M8.5 11c-1.5-2 1.5-3.5 0-6M12 11c-1.5-2 1.5-3.5 0-6M15.5 11c-1.5-2 1.5-3.5 0-6",
+    diet: "M2.5 21.5h19M4 21.5v-8h16v8M10 13.5V9h4v4.5M11 9l1-5 1 5M7 16.5v3M17 16.5v3M12 16.5v3",
+    train: "M6 3.5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM4 11h16M8.5 15h.01M15.5 15h.01M7 18.5 5 21.5M17 18.5l2 3",
+    lighthouse: "M9.5 6.5h5l1.5 15h-8zM10 6.5v-2l2-2 2 2v2M8.8 12h6.4M7 21.5h10M4.5 3.5l3 1.5M19.5 3.5l-3 1.5",
+    kofun: "M12 2.5a5 5 0 0 1 3.2 8.8l3.3 10.2h-13l3.3-10.2A5 5 0 0 1 12 2.5z",
+    rocket: "M12 2c3 2.5 4 6 4 10v5H8v-5c0-4 1-7.5 4-10zM8 13l-3 3v4l3-2M16 13l3 3v4l-3-2M10.5 20h3M12 8.5h.01"
+  };
+  const SC_ICON = 24, SC_F = 11; // pictogram size and name size, map units
+  const SC = window.SCENERY || {};
+  const scRank = () => (KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
+  // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
+  function scProj() {
+    // (LINE.map.sceneWarp: 0 keeps the scenery where it really is, for maps with few, far-apart stations)
+    if (MC.type !== "fit" || !MC.even || MC.sceneWarp === 0) return (la, lo) => projF(flat(la, lo));
+    const F0 = S.map((s) => flat(s.lat, s.lon)), F = flatPts(), D = F.map((f, i) => [f[0] - F0[i][0], f[1] - F0[i][1]]);
+    const FAR = 3 * F0.slice(1).reduce((t, f, i) => t + Math.hypot(f[0] - F0[i][0], f[1] - F0[i][1]), 0) / Math.max(1, N - 1);
+    return (la, lo) => {
+      const [x, y] = flat(la, lo), near = [];
+      for (let i = 0; i < N; i++) {
+        const d = (F0[i][0] - x) ** 2 + (F0[i][1] - y) ** 2;
+        if (near.length < 4 || d < near[3][0]) { near.push([d, i]); near.sort((a, b) => a[0] - b[0]); if (near.length > 4) near.pop(); }
+      }
+      let wx = 0, wy = 0, ws = 0;
+      for (const [d, i] of near) { const w = 1 / (d + 1e-9); wx += w * D[i][0]; wy += w * D[i][1]; ws += w; }
+      // far from the line the pull fades, so distant coasts don't fold over the near ones
+      const k = 1 / (1 + near[0][0] / (FAR * FAR));
+      return projF([x + wx / ws * k, y + wy / ws * k]);
+    };
+  }
+  // rounded outlines: a Catmull-Rom curve through the points, as cubic Béziers
+  const f1 = (v) => v.toFixed(1);
+  function scPath(pts, close) {
+    const n = pts.length, at = (i) => close ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+    let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+    for (let i = 0; i < (close ? n : n - 1); i++) {
+      const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+      d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
+    }
+    return d + (close ? "Z" : "");
+  }
+  const inView = (p, m = 0) => p[0] >= -m && p[0] <= W + m && p[1] >= -m && p[1] <= H + m;
+  const bbOf = (pts) => {
+    let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    for (const [x, y] of pts) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; }
+    return [a, b, c, d];
+  };
+  let scPick = null; // what buildSceneAreas chose for placeScene: { icons, spare, names, budget }
+  const SC_MAX = 5; // at most this many scenery items per map (the sea counts as one)
+  // Chooses the map's scenery (at most SC_MAX items: the sea, then the most famous places nearest the line),
+  // draws its coasts, lakes, parks and rivers (under the grid) and returns the (still detached) group that the
+  // pictograms and names go in.
+  function buildSceneAreas() {
+    const top = document.createElementNS(SVG, "g");
+    top.setAttribute("class", "scene top");
+    top.setAttribute("aria-hidden", "true");
+    const pj = scProj(), R = scRank(), own = MC.scene || [];
+    const g = el("g", { class: "scene area", "aria-hidden": "true" }, map);
+    const centre = [W / 2, H / 2], byCentre = (a, b) => Math.hypot(a[0] - centre[0], a[1] - centre[1]) - Math.hypot(b[0] - centre[0], b[1] - centre[1]);
+    const near = (p) => { let m = Infinity; for (const q of P) m = Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])); return m; };
+    // only near the line: famous places up to ~25 km away (or 45 units), others closer
+    const reach = (r) => Math.max([0, 45, 40, 30][r], [0, 25, 5, 2.5][r] * KM);
+    const visible = (bb) => !(bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20);
+    const nameSpots = (x, pts, bb) => { // where a lake's or park's name can go
+      const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
+      if (x.at) return at;
+      if (bb[2] - bb[0] < textW(x.n, SC_F) * 0.7 && bb[3] - bb[1] < 30) return [];
+      return [[(Math.max(bb[0], 0) + Math.min(bb[2], W)) / 2, (Math.max(bb[1], 0) + Math.min(bb[3], H)) / 2]];
+    };
+    const cand = [];
+    // the sea: every big water outline on the map, as one item, named by the first free name spot
+    const water = [...(SC.water || []), ...own.filter((x) => x.t === "water").map((x) => ({ c: x.coords, h: x.holes, n: x.label, at: x.at && [x.at] }))];
+    const sea = { kind: "sea", shapes: [], names: [] };
+    for (const x of water) {
+      if (x.c.length && x.c.length < 12) continue; // lakes and ponds come below
+      const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
+      if (x.n && at.length) sea.names.push({ text: x.n, cls: "water", spots: at });
+      if (!x.c.length) continue;
+      const pts = x.c.map((q) => pj(q[0], q[1]));
+      if (visible(bbOf(pts))) sea.shapes.push({ pts, holes: (x.h || []).map((c) => c.map((q) => pj(q[0], q[1]))) });
+    }
+    if (sea.shapes.length) cand.push({ ...sea, r: 0, o: 0, d: 0 });
+    const icons = [...own.filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]), ...(SC.icons || [])]
+      .filter((x) => x[4] <= R && ICONS[x[2]]).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
+      .map((o) => ({ kind: "icon", x: o.x, p: o.p, r: o.x[4], o: 0, d: near(o.p) })).filter((o) => o.d <= reach(o.r));
+    const iconNames = new Set(icons.map((o) => o.x[3]));
+    cand.push(...icons);
+    // a park with a pictogram of the same name goes with that pictogram; other named lakes and parks are items
+    const parks = [];
+    const areas = [...water.filter((x) => x.c.length && x.c.length < 12 && x.n).map((x) => ({ ...x, t: "water", r: 1 })),
+      ...[...(SC.parks || []), ...own.filter((x) => x.t === "park").map((x) => ({ c: x.coords, n: x.label, r: x.rank || 1, at: x.at && [x.at] }))].map((x) => ({ ...x, t: "park" }))];
+    for (const x of areas) {
+      if ((x.r || 1) > R) continue;
+      const pts = x.c.map((q) => pj(q[0], q[1])), bb = bbOf(pts);
+      if (!visible(bb) || Math.max(bb[2] - bb[0], bb[3] - bb[1]) < 7) continue;
+      if (x.t === "park" && iconNames.has(x.n)) { parks.push({ name: x.n, pts }); continue; }
+      if (!x.n) continue;
+      const d = Math.min(...pts.filter((p) => inView(p, 20)).map(near), Infinity);
+      if (d > reach(x.r || 1)) continue;
+      cand.push({ kind: "area", t: x.t, pts, r: x.r || 1, o: 1, d, names: [{ text: x.n, cls: x.t, spots: nameSpots(x, pts, bb) }] });
+    }
+    for (const x of [...(SC.rivers || []), ...own.filter((x) => x.t === "river").map((x) => ({ ...x, c: x.coords, n: x.label }))]) {
+      // zoomed far out (rank 1 only), just the big rivers, thinner and without names
+      if ((x.r || 1) > R || (R === 1 && (x.w || 4) < 6)) continue;
+      const pts = x.c.map((q) => pj(q[0], q[1])), vis = pts.filter((p) => inView(p, 10));
+      if (!vis.length) continue;
+      const mids = pts.slice(1).map((p, i) => [(p[0] + pts[i][0]) / 2, (p[1] + pts[i][1]) / 2]).filter((p) => inView(p, -20)).sort(byCentre);
+      const d = Math.min(...[...vis, ...mids].map(near));
+      if (d > reach(x.r || 1)) continue;
+      cand.push({ kind: "river", pts, w: x.w || 4, r: x.r || 1, o: 2, d, names: x.n && R > 1 && mids.length ? [{ text: x.n, cls: "water", spots: mids, river: x.w || 4 }] : [] });
+    }
+    cand.sort((a, b) => a.r - b.r || a.o - b.o || a.d - b.d);
+    const pick = cand.slice(0, SC_MAX);
+    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(SC_MAX).filter((c) => c.kind === "icon"), names: [], parks };
+    for (const c of pick) {
+      if (c.kind === "sea") {
+        for (const s of c.shapes) {
+          // islands are cut out of the same path, wound the other way round (no separate fill to match the background)
+          const area2 = (c) => c.reduce((t, p, i) => { const q = c[(i + 1) % c.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0);
+          const sg = Math.sign(area2(s.pts));
+          el("path", { class: "sc-water", d: [s.pts, ...s.holes.map((h) => Math.sign(area2(h)) === sg ? [...h].reverse() : h)].map((c) => scPath(c, true)).join("") }, g);
+        }
+        if (c.names.length) scPick.names.push({ alt: c.names }); // one sea name: the first that fits
+      } else if (c.kind === "area") {
+        el("path", { class: "sc-" + c.t, d: scPath(c.pts, true) }, g);
+        scPick.names.push({ alt: c.names });
+      } else if (c.kind === "river") {
+        el("path", { class: "sc-river", d: scPath(c.pts), style: `stroke-width:${f1(c.w * Math.min(1, Math.max(0.45, KM / 10)))}` }, g);
+        scPick.names.push({ alt: c.names });
+      }
+    }
+    scPick.areaG = g;
+    return top;
+  }
+  // Pictograms and names, placed after the stations' names exist so nothing lands on them.
+  function placeScene(top, thruTags) {
+    // obstacles in a coarse grid: [x0, y0, x1, y1] boxes
+    const CELL = 40, cells = new Map();
+    const keys = (b) => { const r = []; for (let i = Math.floor(b[0] / CELL); i <= Math.floor(b[2] / CELL); i++) for (let j = Math.floor(b[1] / CELL); j <= Math.floor(b[3] / CELL); j++) r.push(i + "," + j); return r; };
+    const add = (b) => { for (const k of keys(b)) (cells.get(k) || cells.set(k, []).get(k)).push(b); };
+    const hit = (b) => b[0] < 2 || b[1] < 2 || b[2] > W - 2 || b[3] > H - 2 ||
+      keys(b).some((k) => (cells.get(k) || []).some((o) => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3]));
+    const line = (x1, y1, x2, y2, r) => { // a stroke as a row of small boxes
+      const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 6));
+      for (let k = 0; k <= n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; add([x - r, y - r, x + r, y + r]); }
+    };
+    for (const s of segs) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 7);
+    for (const s of map.querySelectorAll("line.thru")) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 5);
+    for (const [x, y] of P) add([x - 9, y - 9, x + 9, y + 9]);
+    const boxes = labels.map((t) => t.classList.contains("minor") ? null : t.getBBox()); // one layout for all
+    labels.forEach((t, i) => {
+      const b = boxes[i];
+      if (!b || !b.width) return;
+      const tr = t.getAttribute("transform");
+      if (!tr) { add([b.x - 3, b.y - 1, b.x + b.width + 3, b.y + b.height + 1]); return; }
+      // slanted (phone-width) names: a row of boxes along the turned text
+      const m = /rotate\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)/.exec(tr), a = +m[1] * Math.PI / 180, ox = +m[2], oy = +m[3];
+      const turn = (x, y) => [ox + (x - ox) * Math.cos(a) - (y - oy) * Math.sin(a), oy + (x - ox) * Math.sin(a) + (y - oy) * Math.cos(a)];
+      const cy = b.y + b.height / 2, n = Math.ceil(b.width / 10);
+      for (let k = 0; k <= n; k++) { const [x, y] = turn(b.x + b.width * k / n, cy); add([x - 10, y - 10, x + 10, y + 10]); }
+    });
+    for (const [k, , x, y, anchor] of thruTags) {
+      const w = textW(window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      add([x0 - 3, y - THRU_H / 2 - 3, x0 + w + 3, y + THRU_H / 2 + 3]);
+    }
+    for (const sel of [".scale", ".north"]) {
+      const g = map.querySelector(sel);
+      if (!g || g.style.display === "none") continue;
+      const b = g.getBBox(), m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute("transform") || ""), dx = m ? +m[1] : 0;
+      add([b.x + dx - 6, b.y - 6, b.x + b.width + dx + 6, b.y + b.height + 6]);
+    }
+    for (const t of map.querySelectorAll("text.palace-t, text.chuo-t")) { const b = t.getBBox(); add([b.x - 2, b.y - 1, b.x + b.width + 2, b.y + b.height + 1]); }
+
+    const nameBox = (x, y, text, anchor) => { // y is the baseline
+      const w = textW(text, SC_F), x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      return [x0 - 2, y - SC_F + 1, x0 + w + 2, y + 3];
+    };
+    const name = (cls, x, y, text, anchor) => {
+      el("text", { class: "sc-t " + cls, x: f1(x), y: f1(y), "text-anchor": anchor }, top).textContent = text;
+    };
+    // the chosen pictograms; one that can't be placed gives its slot to the next one in line
+    const used = new Set(), placed = new Set(), s = SC_ICON, h = s / 2;
+    const defs = el("defs", {}, top);
+    const tryIcon = ({ x, p }) => {
+      const [px, py] = p, ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
+      if (placed.has(x[3]) || hit(ib)) return false;
+      const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
+      const ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
+      if (!ok) return false;
+      if (!used.has(x[2])) { used.add(x[2]); el("path", { d: ICONS[x[2]] }, el("symbol", { id: "sym-" + x[2], viewBox: "0 0 24 24" }, defs)); }
+      el("use", { class: "sc-ic", href: "#sym-" + x[2], x: f1(px - h), y: f1(py - h), width: s, height: s }, top);
+      name("ic", ok[0], ok[1], x[3], ok[2]);
+      add(ib); add(nameBox(...ok.slice(0, 2), x[3], ok[2]));
+      placed.add(x[3]);
+      // its park, if it has one, is drawn with it (under the grid, with the other areas)
+      for (const pk of scPick.parks) if (pk.name === x[3]) el("path", { class: "sc-park", d: scPath(pk.pts, true) }, scPick.areaG);
+      return true;
+    };
+    const spare = [...scPick.spare];
+    for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
+    // names of the sea, lakes, rivers and parks
+    for (const nm of scPick.names) {
+      done: for (const alt of nm.alt) for (const [x, y] of alt.spots) {
+        const tries = alt.river ? [[x, y - alt.river / 2 - 4], [x, y + alt.river / 2 + SC_F + 1]] : [[x, y + 4], [x, y - 8], [x, y + 16]];
+        const ok = tries.find(([lx, ly]) => !hit(nameBox(lx, ly, alt.text, "middle")));
+        if (!ok) continue;
+        name(alt.cls, ok[0], ok[1], alt.text, "middle");
+        add(nameBox(ok[0], ok[1], alt.text, "middle"));
+        break done;
+      }
+    }
+  }
+
   function buildMap(orient) {
     map.replaceChildren();
     dots = []; labels = []; segs = [];
@@ -455,6 +705,7 @@
     if (orient === "s") { ORIENT = "s"; buildSnake(); return; }
     layout(orient);
     map.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const scTop = buildSceneAreas();
     // 1 km grid (turned with the map): one path per direction, not a <line> per km (that was up to 7,000
     // elements on the longest lines, all redrawn whenever the map was). Where the lines are under 2 units apart
     // (the long Shinkansen maps) they only add up to an even tint, so that tint is drawn as one rectangle
@@ -489,6 +740,8 @@
       }
     }
 
+    map.appendChild(scTop); // pictograms and names: under the track, filled in at the end (placeScene)
+
     // track
     const xy = (p) => p.map((v) => v.toFixed(1)).join(",");
     if (BR) { // one polyline per run; a branch run starts at its junction
@@ -521,7 +774,7 @@
     const LP = TO != null ? P.slice(TO) : P;
     const cx = LP.reduce((t, p) => t + p[0], 0) / LP.length, cy = LP.reduce((t, p) => t + p[1], 0) / LP.length;
     const defSide = LOOP ? null : (MC.side || "r");
-    const gl = el("g", {}, map), gd = el("g", {}, map);
+    const gl = el("g", {}, map), gd = el("g", {}, map), lbDir = [];
     // LINE.map.hGap: on the wide (phone) layout, only label stations at least this far apart, picking
     // the ones with the most transfers first; the others show their name only while they're current.
     let shown = null, upOf = (i) => i % 2 === 0;
@@ -559,6 +812,7 @@
       if (FLIP && ORIENT === "v" && side) side = FLIPSIDE[side];
       const SIDES = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
       const [ux, uy] = side ? SIDES[side] : [dx / len, dy / len];
+      lbDir[i] = [ux, uy];
       const t = el("text", {
         class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + ux * 15, y: y + uy * 15 + 6 + uy * 6,
         "text-anchor": ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle"
@@ -567,6 +821,62 @@
       labels.push(t);
       dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
     });
+
+    // Station names keep clear of the track: each tries its usual side first, then the other sides round its dot
+    // (nearest first), and takes the first spot that touches no track, no other dot, no through-running line or
+    // tag, no map edge and no name placed before it. Ends and busy stations choose first. (Not the slanted phone names.)
+    if (!(ORIENT === "h" && TO == null)) {
+      const CELL = 40, cells = new Map();
+      const keys = (b) => { const r = []; for (let i = Math.floor(b[0] / CELL); i <= Math.floor(b[2] / CELL); i++) for (let j = Math.floor(b[1] / CELL); j <= Math.floor(b[3] / CELL); j++) r.push(i + "," + j); return r; };
+      const add = (b, who) => { b.who = who; for (const k of keys(b)) (cells.get(k) || cells.set(k, []).get(k)).push(b); };
+      const cost = (b, i) => {
+        let c = b[0] < 2 || b[1] < 2 || b[2] > W - 2 || b[3] > H - 2 ? 8 : 0;
+        const seen = new Set();
+        for (const k of keys(b)) for (const o of cells.get(k) || []) {
+          if (seen.has(o) || o.who === i || !(b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3])) continue;
+          seen.add(o); c += o.w || 1;
+        }
+        return c;
+      };
+      const stroke = (x1, y1, x2, y2, r, who) => {
+        const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 5));
+        for (let k = 0; k <= n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; add([x - r, y - r, x + r, y + r], who); }
+      };
+      // a station's own dot and the track right at it don't count against its name
+      for (const s of segs) {
+        const x1 = +s.getAttribute("x1"), y1 = +s.getAttribute("y1"), x2 = +s.getAttribute("x2"), y2 = +s.getAttribute("y2");
+        stroke(x1, y1, x2, y2, 4, -1);
+      }
+      for (const s of map.querySelectorAll("line.thru")) stroke(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 4, -1);
+      P.forEach(([x, y], i) => add([x - 7, y - 7, x + 7, y + 7], i));
+      for (const [k, , x, y, anchor] of thruTags) {
+        const w = textW(window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+        add([x0 - 2, y - THRU_H / 2 - 2, x0 + w + 2, y + THRU_H / 2 + 2], -1);
+      }
+      add([14, H - 44, 130, H - 6], -1); // scale bar
+      add([W - 48, 4, W - 12, 54], -1); // north arrow
+      const bb = labels.map((t) => t.classList.contains("minor") ? null : t.getBBox()); // one layout for all
+      const rank = S.map((s, i) => i).sort((a, b) => (b === 0 || b === N - 1) - (a === 0 || a === N - 1) || S[b].tr.length - S[a].tr.length || a - b);
+      for (const i of rank) {
+        const b = bb[i], d0 = lbDir[i];
+        if (!b || !b.width || !d0) continue;
+        const [px, py] = P[i], t = labels[i], asc = +t.getAttribute("y") - b.y, a0 = Math.atan2(d0[1], d0[0]);
+        const at = (a) => {
+          const ux = Math.cos(a), uy = Math.sin(a), x = px + ux * 15, y = py + uy * 15 + 6 + uy * 6;
+          const an = ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle", x0 = an === "start" ? x : an === "end" ? x - b.width : x - b.width / 2;
+          return { x, y, an, box: [x0 - 1, y - asc + 3, x0 + b.width + 1, y - asc + b.height - 3] };
+        };
+        let best = null;
+        // (very long lines, vThin: names stay on their side; one that doesn't fit is hidden below instead)
+        for (const k of MC.vThin && ORIENT === "v" ? [0] : [0, 1, -1, 2, -2, 3, -3, 4]) {
+          const o = at(a0 + k * Math.PI / 4), c = cost(o.box, i) + Math.abs(k) * 0.01;
+          if (!best || c < best.c) best = { ...o, c };
+          if (c < 1) break;
+        }
+        t.setAttribute("x", f1(best.x)); t.setAttribute("y", f1(best.y)); t.setAttribute("text-anchor", best.an);
+        best.box.w = 3; add(best.box, i); // names weigh more than the track: two names never share a spot
+      }
+    }
 
     // LINE.map.vThin (opt-in, for very long lines): on the tall (desktop) layout, a label that would touch
     // another label (or, for a station with less than two transfers, another station's dot) shows only while
@@ -585,6 +895,11 @@
       }
     }
 
+    // crowded lines (dots closer than they are wide): a station whose name is hidden hides its dot too; the marker
+    // still shows where you are
+    if (P.some((p, i) => i && Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) < 15))
+      labels.forEach((t, i) => { if (t.classList.contains("minor") && i && i !== N - 1) dots[i].classList.add("mi"); });
+
     for (const [k, i, x, y, anchor] of thruTags) thruTag(map, k, i, x, y, anchor, THRU_F);
 
     newMarker(false);
@@ -600,6 +915,8 @@
     if (ROT) no.setAttribute("transform", `rotate(${(-ROT * 180 / Math.PI).toFixed(2)} ${W - 30} 36)`);
     el("path", { d: `M${W - 30},30 l7,18 l-7,-5 l-7,5 z` }, no);
     el("text", { x: W - 30, y: 22, "text-anchor": "middle" }, no).textContent = "N";
+
+    placeScene(scTop, thruTags);
 
     // tap targets on top
     P.forEach(([x, y], i) => {
@@ -703,6 +1020,7 @@
       }
       return null;
     };
+    let squeezed = false; // some name had to shrink to fit: thin the names out (as sThin) instead
     for (const [key, L] of lanes) {
       const row = key >> 1, below = key % 2 === 1, t = turnX(row, below);
       const lo = t && !t.right ? t.x + 6 : 3, hi = t && t.right ? t.x - 6 : W - 3;
@@ -715,17 +1033,21 @@
       }
       for (let k = 0; k < L.length; k++) { // still squeezed: shrink to fit the room left
         const left = k ? L[k - 1].x + L[k - 1].w + 5 : lo;
-        if (L[k].x < left) { const room = (k < L.length - 1 ? L[k + 1].x - 5 : hi) - left; L[k].f *= Math.max(0.7, room / L[k].w); L[k].w = wOf(L[k].name, L[k].f) + (L[k].thru ? 10 : 0); L[k].x = left; }
+        if (L[k].x < left) { squeezed = true; const room = (k < L.length - 1 ? L[k + 1].x - 5 : hi) - left; L[k].f *= Math.max(0.7, room / L[k].w); L[k].w = wOf(L[k].name, L[k].f) + (L[k].thru ? 10 : 0); L[k].x = left; }
       }
     }
     // LINE.map.sThin (opt-in, for very long lines): when the rows are too close for every name, labels that
     // would still touch another one (in their own lane or the facing lane across the gap) show only while
     // they're current, keeping the ends and the stations with most transfers first
     const hide = new Set();
-    if (MC.sThin) {
+    // (also on its own when names had to shrink, or the rows hold 8+ stations: the names then keep a clear gap)
+    const busy = squeezed || C >= 8;
+    if (MC.sThin || busy) {
+      if (busy) for (const L of lanes.values()) for (const l of L) { if (l.thru) continue; l.f = Math.max(l.f, SN.font * 0.85); l.w = wOf(l.name, l.f); l.x = Math.min(W - 3 - l.w, Math.max(3, l.q.x - l.w / 2)); }
       const all = [...lanes.values()].flat().map((l) => {
         const y = l.q.y + (l.up ? -10 : 10 + l.f * 0.85);
-        return { l, x0: l.x - 2, x1: l.x + l.w + 2, y0: y - l.f * 0.9, y1: y + l.f * 0.2 };
+        const gap = busy ? 6 : 2;
+        return { l, x0: l.x - gap, x1: l.x + l.w + gap, y0: y - l.f * 0.9, y1: y + l.f * 0.2 };
       });
       const pri = (b) => b.l.q.i < 0 || b.l.thru ? 99 : (b.l.q.i === 0 || b.l.q.i === N - 1 ? 50 : 0) + S[b.l.q.i].tr.length;
       all.sort((a, b) => pri(b) - pri(a) || a.l.q.i - b.l.q.i);

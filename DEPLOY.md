@@ -10,6 +10,7 @@ public/
     core.js           <- the rules app.js follows that don't touch the page (the track, auto mode, chips, numbers,
                          file names), loaded before app.js and unit tested on their own
     lines.js          <- transfer-line dictionary (colour, name, optional page link)
+    scenery.js        <- map scenery for every line: landmarks (pictograms), coasts, lakes, parks, rivers
   audio/              <- all the sound, in one place (see audio/README.md for swapping a file)
     melodies/         <- every departure melody, once (stations on any line share them): <mel>.mp3
     announcements/    <- one folder per line page: announcements/<line-name>/NN - <en>.mp3
@@ -131,6 +132,13 @@ north), the map is turned round so the last station is on top, station `side`s a
 snake starts from the last station. `LINE.map.flip: true / false` overrides that choice.
 A station's `back: "<file>"` is the melody for the ◀ direction (Toei lines play one tune per direction).
 
+Map scenery: `shared/scenery.js` holds one set of landmarks (`icons`: lat, lon, pictogram, name, rank), seas and
+lakes (`water`), `parks` and `rivers` for the whole country. Every map draws what falls in its view (app.js
+`buildSceneAreas` / `placeScene`), at most 5 items per map (`SC_MAX`; the sea counts as one), the most famous and nearest the line first: rank 1 always, rank 2 from ~4 map units per km, rank 3 from ~12; pictograms and
+names that would cover a station, its name or the track are left out. On maps with `even` spacing the scenery moves
+with the nearby stations; `map.sceneWarp: 0` turns that off (for maps with few, far-apart stations). To add a
+landmark, add a row to `icons` (pictograms: `ICONS` in app.js). Drawn once per map build, never per frame.
+
 Through-running (直通) past an end: give the end station `thru: ["<key>", …]` (keys from `shared/lines.js`). The map
 draws a dotted line past that end in each line's colour with a tag naming the line it carries on onto, linked to its
 page at the same station when it has one (desktop: the line keeps room for it; phones: the tag sits in the snake's lane).
@@ -165,7 +173,7 @@ npm run test:fast                   # only the checks that need no browser, abou
   right station, and that transfers are listed on both sides (the few one-way ones are in `ONE_WAY`, with the reason).
   It also keeps `audio/` tidy: no sound file outside it, an announcement folder only for a line page, files named the
   way the pages look for them; and it lists the files no station plays (a note, not a failure).
-- `pages.test.js`: every line page has the elements app.js needs and loads lines.js, line.js, core.js and app.js in
+- `pages.test.js`: every line page has the elements app.js needs and loads lines.js, line.js, core.js, scenery.js and app.js in
   that order on one `?v=` version; the station counts in its texts, the home page rows and region counts, sitemap.xml
   and _redirects match the lines.
 - `core.test.js`: the rules in `shared/core.js` (the track, ◀ / ▶ at junctions, auto mode, chips, station numbers,

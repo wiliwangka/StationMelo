@@ -4,7 +4,7 @@
 // and the three-letter station codes are our own.
 window.LINE = {
   code: "SH", ja: "北海道新幹線", key: "skhk", loop: false, done: "全駅！", melTags: ["", ""],
-  map: { type: "fit", even: 0.75, H: 800, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 40, hLabel: 80, hGap: 34 }
+  map: { type: "fit", sceneWarp: 0, even: 0.75, H: 800, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 40, hLabel: 80, hGap: 34 }
 };
 
 // Display names for the departure-melody files in ../audio/melodies/.

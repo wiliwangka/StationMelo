@@ -2,7 +2,7 @@
 window.LINE = {
   code: "U", ja: "ゆりかもめ", key: "u", loop: false, done: "全駅！",
   annNo: (s) => window.STATIONS.indexOf(s) + 1,
-  map: { type: "fit", even: 0.7, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 24 }
+  map: { type: "fit", even: 0.7, H: 760, padT: 40, padB: 60, padX: 150, rot: 0, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 24 }
 };
 
 // Display names for the melody files in ../audio/melodies/ (none on the site yet).

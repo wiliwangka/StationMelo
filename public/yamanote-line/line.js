@@ -4,9 +4,7 @@ window.LINE = {
   annNo: (s) => (s.n === 1 ? 31 : s.n), // the recording starts at Kanda, so Tokyo is track 31
   map: {
     type: "geo", K: 6000, lon0: 139.7002, lat1: 35.7381, padL: 122, padT: 52, W: 600, H: 826,
-    extras: [
-      { type: "circle", lat: 35.6852, lon: 139.7528, r: 30, label: "皇居", cls: "palace" }
-    ]
+    extras: []
   }
 };
 
