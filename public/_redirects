@@ -27,3 +27,9 @@
 # 宇都宮線・高崎線 split into one page per line
 /utsunomiya-takasaki-line/* /utsunomiya-line/ 301
 /utsunomiya-takasaki-line /utsunomiya-line/ 301
+
+# 南武線 and 横浜線 pages removed (PR 89): send old links to the home page
+/nambu-line/* / 301
+/nambu-line / 301
+/yokohama-line/* / 301
+/yokohama-line / 301
