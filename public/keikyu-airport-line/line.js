@@ -3,7 +3,7 @@
 window.LINE = {
   code: "KK", ja: "京急空港線", key: "kka", loop: false, done: "全駅！",
   annNo: (s) => window.STATIONS.indexOf(s) + 1,
-  map: { type: "fit", even: 0.8, H: 600, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hGap: 16 }
+  map: { type: "fit", sceneWarp: 0, even: 0.8, H: 600, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hGap: 16 }
 };
 
 // Display names for the melody files in ../audio/melodies/ (none on the site yet).

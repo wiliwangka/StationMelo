@@ -487,8 +487,10 @@
   const scRank = () => (KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
   // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
   function scProj() {
-    if (MC.type !== "fit" || !MC.even) return (la, lo) => projF(flat(la, lo));
+    // (LINE.map.sceneWarp: 0 keeps the scenery where it really is, for maps with few, far-apart stations)
+    if (MC.type !== "fit" || !MC.even || MC.sceneWarp === 0) return (la, lo) => projF(flat(la, lo));
     const F0 = S.map((s) => flat(s.lat, s.lon)), F = flatPts(), D = F.map((f, i) => [f[0] - F0[i][0], f[1] - F0[i][1]]);
+    const FAR = 3 * F0.slice(1).reduce((t, f, i) => t + Math.hypot(f[0] - F0[i][0], f[1] - F0[i][1]), 0) / Math.max(1, N - 1);
     return (la, lo) => {
       const [x, y] = flat(la, lo), near = [];
       for (let i = 0; i < N; i++) {
@@ -497,7 +499,9 @@
       }
       let wx = 0, wy = 0, ws = 0;
       for (const [d, i] of near) { const w = 1 / (d + 1e-9); wx += w * D[i][0]; wy += w * D[i][1]; ws += w; }
-      return projF([x + wx / ws, y + wy / ws]);
+      // far from the line the pull fades, so distant coasts don't fold over the near ones
+      const k = 1 / (1 + near[0][0] / (FAR * FAR));
+      return projF([x + wx / ws * k, y + wy / ws * k]);
     };
   }
   // rounded outlines: a Catmull-Rom curve through the points, as cubic Béziers
@@ -535,9 +539,11 @@
       const pts = x.c.map((q) => pj(q[0], q[1])), bb = bbOf(pts);
       if (bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20 || Math.max(bb[2] - bb[0], bb[3] - bb[1]) < 7) return;
       const holes = (x.h || []).map((c) => c.map((q) => pj(q[0], q[1])));
-      el("path", { class: "sc-" + t, d: [pts, ...holes].map((c) => scPath(c, true)).join(""), "fill-rule": "evenodd" }, g);
+      el("path", { class: "sc-" + t, d: scPath(pts, true) }, g);
+      for (const c of holes) el("path", { class: "sc-land", d: scPath(c, true) }, g); // islands
       if (!x.n) return;
       let spots = at;
+      if (x.at && !spots.length) return; // its name spots are all off this map
       if (!spots.length) { // a lake or park: its middle, if it is big enough to hold its name
         if (bb[2] - bb[0] < textW(x.n, SC_F) * 0.7 && bb[3] - bb[1] < 30) return;
         const vis = pts.filter((p) => inView(p));
@@ -549,11 +555,12 @@
     for (const x of SC.water || []) area(x, "water");
     for (const x of own.filter((x) => x.t === "water")) area({ ...x, c: x.coords, h: x.holes, n: x.label, at: x.at && [x.at] }, "water");
     for (const x of [...(SC.rivers || []), ...own.filter((x) => x.t === "river").map((x) => ({ ...x, c: x.coords, n: x.label }))]) {
-      if ((x.r || 1) > R) continue;
+      // zoomed far out (rank 1 only), just the big rivers, thinner and without names
+      if ((x.r || 1) > R || (R === 1 && (x.w || 4) < 6)) continue;
       const pts = x.c.map((q) => pj(q[0], q[1]));
       if (!pts.some((p) => inView(p, 10))) continue;
-      el("path", { class: "sc-river", d: scPath(pts), style: `stroke-width:${x.w || 4}` }, g);
-      if (x.n) {
+      el("path", { class: "sc-river", d: scPath(pts), style: `stroke-width:${f1((x.w || 4) * Math.min(1, Math.max(0.45, KM / 10)))}` }, g);
+      if (x.n && R > 1) {
         const mids = pts.slice(1).map((p, i) => [(p[0] + pts[i][0]) / 2, (p[1] + pts[i][1]) / 2]).filter((p) => inView(p, -20)).sort(byCentre);
         if (mids.length) scNames.push({ text: x.n, cls: "water", spots: mids, river: x.w || 4 });
       }
@@ -612,9 +619,11 @@
     // pictograms: famous first, then the ones nearest the line
     const own = (MC.scene || []).filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]);
     const near = (p) => Math.min(...P.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1])));
+    // and only near the line: famous ones up to ~110 units (or 30 km) away, others closer
+    const reach = (r) => Math.max([0, 110, 80, 55][r], [0, 30, 4, 2.5][r] * KM);
     const list = [...own, ...(SC.icons || [])].filter((x) => x[4] <= R && ICONS[x[2]])
       .map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
-      .map((o) => ({ ...o, d: near(o.p) })).sort((a, b) => a.x[4] - b.x[4] || a.d - b.d);
+      .map((o) => ({ ...o, d: near(o.p) })).filter((o) => o.d <= reach(o.x[4])).sort((a, b) => a.x[4] - b.x[4] || a.d - b.d);
     const used = new Set(), placed = new Set(), s = SC_ICON, h = s / 2;
     const defs = el("defs", {}, top);
     for (const { x, p } of list) {

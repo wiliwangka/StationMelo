@@ -60,7 +60,7 @@ describe("line pages", () => {
       const v = (css[0] || "").split("?v=")[1];
       assert.match(v || "", /^\d+$/, "styles.css has a ?v= version");
       assert.deepEqual(css, [`../shared/styles.css?v=${v}`], "stylesheets");
-      assert.deepEqual(js, ["lines.js", "line.js", "core.js", "app.js"].map((f) => `${f === "line.js" ? "" : "../shared/"}${f}?v=${v}`), "scripts");
+      assert.deepEqual(js, ["lines.js", "line.js", "core.js", "scenery.js", "app.js"].map((f) => `${f === "line.js" ? "" : "../shared/"}${f}?v=${v}`), "scripts");
       versions.set(dir, v);
 
       // station counts in the texts
