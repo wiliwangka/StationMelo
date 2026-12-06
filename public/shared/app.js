@@ -72,6 +72,32 @@
     const i = window.findStation ? window.findStation(S, h.at, h.lat, h.lon) : -1;
     if (i >= 0 && i !== cur) { stopAuto(); select(i, false); }
   });
+  // Share links (?st=<station>): the address always names the station on screen, so copying or sharing it
+  // opens the same station for whoever follows it. The station is its English name as a slug ("ueno",
+  // "nishi-nippori"); a Japanese name works too. A link beats the station saved for this tab.
+  const slug = (t) => String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const shared = (() => {
+    const q = new URLSearchParams(location.search).get("st");
+    if (!q) return null;
+    let i = S.findIndex((s) => slug(s.en) === slug(q));
+    if (i < 0 && window.findStation) i = window.findStation(S, q, NaN, NaN);
+    if (i < 0) return null;
+    cur = i; visited.add(i);
+    return true;
+  })();
+  const stationUrl = (i) => {
+    const u = new URL(location.href);
+    u.hash = "";
+    u.searchParams.set("st", slug(S[i].en));
+    return u.href;
+  };
+  let urlAt = -1;
+  function syncUrl() {
+    if (urlAt === cur) return;
+    urlAt = cur;
+    try { history.replaceState(history.state, "", stationUrl(cur)); } catch (e) { /* ignore */ }
+  }
   let soundOn = store.get(K_("sound"), true);
 
   // ── transfer walk ─────────────────────────
@@ -946,6 +972,7 @@
     $("pct").textContent = n === N ? `${LINE.ja} ${LINE.done || "全駅！"} 🎉` : `${LINE.ja} ${pct}%`;
     store.set(K_("visited"), [...visited]);
     store.set(K_("cur"), cur);
+    syncUrl();
   }
 
   // Arriving at a station (by tap, arrow or auto ride) marks it visited.
@@ -1188,6 +1215,39 @@
     sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
   }
   renderSndMode();
+  // Share button: the phone's share sheet where there is one, otherwise the link is copied.
+  const shareBtn = document.createElement("button");
+  shareBtn.id = "share"; shareBtn.className = "pill"; shareBtn.type = "button";
+  const SHARE_LABEL = "↗ 共有";
+  shareBtn.textContent = SHARE_LABEL;
+  shareBtn.title = "この駅のリンクを共有  Share a link to this station";
+  shareBtn.setAttribute("aria-label", shareBtn.title);
+  sndBtn.parentElement.insertBefore(shareBtn, sndBtn);
+  let shareTimer = 0;
+  const shareSaid = (t) => {
+    shareBtn.textContent = t;
+    clearTimeout(shareTimer);
+    shareTimer = setTimeout(() => { shareBtn.textContent = SHARE_LABEL; }, 1800);
+  };
+  const copyText = async (t) => {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall back below */ }
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { /* ignore */ }
+    ta.remove();
+    return ok;
+  };
+  shareBtn.addEventListener("click", async () => {
+    const s = S[cur], url = stationUrl(cur);
+    const title = `${s.ja}駅 ${s.en} · ${LINE.ja}`;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title, text: `${title} 発車メロディ`, url }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; /* otherwise copy instead */ }
+    }
+    shareSaid(await copyText(url) ? "✓ コピー済" : "コピー失敗");
+  });
   sndBtn.addEventListener("click", () => {
     sndMode = SND_MODES[(SND_MODES.indexOf(sndMode) + 1) % SND_MODES.length];
     store.set("sndMode", sndMode); renderSndMode();
