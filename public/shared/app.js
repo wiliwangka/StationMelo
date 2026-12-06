@@ -715,10 +715,13 @@
   // Loops wrap around; lines stop at the two ends.
   const fix = (i) => LOOP ? (i + N) % N : Math.min(N - 1, Math.max(0, i));
   function select(i, play) {
+    const was = cur;
     cur = fix(i);
+    if (BR) { came = cur !== was && nbrs(cur).includes(was) ? was : null; closePick(); }
     visited.add(cur);
     renderSign(true);
     renderState();
+    renderArrows();
     if (play) playSeq(); else stopAudio();
   }
 
@@ -812,7 +815,7 @@
   // ── auto ride: rides station to station, waiting for each station's audio ──
   // Only the auto play (mode) button starts it; tapping a station, ◀ / ▶, a play button or any other
   // control never does. It stops by itself at the end of the line (a terminus in the riding direction;
-  // the tour's end at station 0 on branched lines; back at the starting station after one lap on a loop).
+  // once every station is visited on branched lines; back at the starting station after one lap on a loop).
   let autoOn = false, started = false;
   // 2x: audio plays at double speed and the pauses between stations are halved (auto mode only).
   const speed = () => (fast && autoOn ? 2 : 1);
@@ -841,47 +844,104 @@
     if (soundOn && !audioLocked) playSeq(() => { autoTimer = setTimeout(autoStep, 700 / speed()); });
     else { stopAudio(); autoTimer = setTimeout(autoStep, 3200 / speed()); }
   }
-  // Branched lines ride along the track: ▶ goes on toward the end of the current leg, ◀ goes back
-  // (from a branch's first station to its junction). Auto mode follows TOUR: out along the main line,
-  // back to the junction, out along the branch, back to the junction and home again.
-  const stepTo = (i, d) => d > 0 ? (i + 1 < N && !isBr(i + 1) ? i + 1 : i) : (i > 0 ? trk(i) : i);
-  let TOUR = null, tourAt = 0;
-  if (BR) {
-    const legs = [];
-    let start = 0;
-    for (let i = 0; i < N; i++) if (i === N - 1 || isBr(i + 1)) { legs.push([start, i]); start = i + 1; }
-    TOUR = [];
-    for (let k = 0; k <= legs[0][1]; k++) TOUR.push(k); // main line out
-    for (let k = legs[0][1] - 1; k >= 0; k--) TOUR.push(k); // and back, branching off at each junction on the way
-    // A branch can start on another branch (北陸 from 高崎 on the 上越 branch of the Shinkansen page): it waits
-    // until the branch holding its junction is in the tour, then goes in at that junction's last visit.
-    let todo = legs.slice(1).reverse();
-    while (todo.length) {
-      const later = [];
-      for (const [a, b] of todo) {
-        const j = S[a].from, at = TOUR.lastIndexOf(j);
-        if (at < 0) { later.push([a, b]); continue; }
-        const side = [];
-        for (let k = a; k <= b; k++) side.push(k);
-        for (let k = b - 1; k >= a; k--) side.push(k);
-        side.push(j);
-        TOUR.splice(at + 1, 0, ...side);
-      }
-      if (later.length === todo.length) break; // junction never reached (bad data): leave those legs out
-      todo = later;
-    }
-    TOUR.pop(); // the tour ends at station 0 and starts again from it
+  // ── branched lines ──
+  // The track is a tree from station 0: ◀ goes toward station 0 (trk), ▶ away from it. At a junction (a station
+  // a branch starts from) the way on splits, so the arrow that has two or more ways on opens a picker (manual
+  // mode), and auto mode picks the way by station number. nbrs(i) are the stations the track links i to.
+  const kids = (i) => { const k = []; if (i + 1 < N && !isBr(i + 1)) k.push(i + 1); for (let j = 1; j < N; j++) if (isBr(j) && S[j].from === i) k.push(j); return k; };
+  const nbrs = (i) => (i > 0 ? [trk(i)] : []).concat(kids(i));
+  // came: the station the ride last arrived from (null after a tap on a far station or a jump), so a junction
+  // knows which way is "back" and which ways are on.
+  let came = null;
+  // The ways an arrow leads from i: ▶ every way away from station 0; ◀ toward station 0, except that a ride coming
+  // in along one way on (from 成田空港 or from 押上 into 青砥) can carry on into any of the other ways.
+  function waysOn(i, d) {
+    if (d > 0) return kids(i);
+    if (came != null && kids(i).includes(came)) return nbrs(i).filter((k) => k !== came);
+    return i > 0 ? [trk(i)] : [];
   }
+  const stepTo = (i, d) => { const w = waysOn(i, d); return w.length === 1 ? w[0] : i; };
+  // The far end of the line beyond `to`, riding from `from` (straight on at any later junction).
+  function endOf(from, to) {
+    let p = from, x = to;
+    for (let guard = 0; guard < N; guard++) {
+      const on = nbrs(x).filter((k) => k !== p);
+      if (!on.length) return x;
+      const st = on.find((k) => k === trk(x)) ?? on.find((k) => !isBr(k)) ?? on[0];
+      p = x; x = st;
+    }
+    return x;
+  }
+  // Auto mode rides by station number: `n` when every station has one and the numbers run one way along each
+  // leg (京成's 押上線 counts down from KS49 at 青砥 to KS45 押上), else the order in the list.
+  const LEGS = [];
+  if (BR) { let st = 0; for (let i = 0; i < N; i++) if (i === N - 1 || isBr(i + 1)) { LEGS.push([st, i]); st = i + 1; } }
+  const NUMKEY = BR && S.every((s) => Number.isFinite(s.n)) && LEGS.every(([a, b]) => {
+    if (b - a < 1) return true;
+    const sg = Math.sign(S[a + 1].n - S[a].n);
+    for (let k = a; k < b; k++) if (!sg || Math.sign(S[k + 1].n - S[k].n) !== sg) return false;
+    return true;
+  });
+  const key = (i) => (NUMKEY ? S[i].n : i);
+  // the next station riding with the numbers going up (sg 1) or down (sg -1): the nearest number that way
+  function nextBy(i, sg) {
+    let best = -1;
+    for (const k of nbrs(i)) {
+      const dk = (key(k) - key(i)) * sg;
+      if (dk > 0 && (best < 0 || dk < (key(best) - key(i)) * sg || (dk === (key(best) - key(i)) * sg && k < best))) best = k;
+    }
+    return best;
+  }
+  // after a terminus: the unvisited station to jump to (the highest number riding down, the lowest riding up)
+  function jumpTo(sg) {
+    let best = -1;
+    for (let k = 0; k < N; k++) if (!visited.has(k) && (best < 0 || (key(k) - key(best)) * sg < 0)) best = k;
+    return best;
+  }
+  let autoSg = 1, autoFull = false; // number direction of the ride; whether every station was visited when it started
+
+  // Branch picker: a small panel over the controls listing the ways on from a junction.
+  const pick = document.createElement("div");
+  pick.className = "branchpick"; pick.hidden = true; pick.setAttribute("role", "dialog");
+  pick.setAttribute("aria-label", "進路を選択 Choose a branch");
+  $("next").parentElement.appendChild(pick);
+  const numTxt = (s) => numOf(s).join("");
+  function closePick() { pick.hidden = true; pick.innerHTML = ""; }
+  function openPick(ways) {
+    pick.innerHTML = `<div class="bp-head"><b>分岐</b><span>進路を選択 · CHOOSE A BRANCH</span><button type="button" class="bp-x" aria-label="閉じる Close">✕</button></div>`;
+    for (const k of ways) {
+      const e = S[endOf(cur, k)], n = S[k];
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "bp-opt";
+      b.innerHTML = `<b>${e.ja}方面</b><small>次は ${numTxt(n)} ${n.ja}</small>`;
+      b.addEventListener("click", () => { closePick(); dir = k === trk(cur) ? -1 : 1; goManual(k); });
+      pick.appendChild(b);
+    }
+    pick.querySelector(".bp-x").addEventListener("click", closePick);
+    pick.hidden = false;
+    pick.querySelector(".bp-opt").focus();
+  }
+  document.addEventListener("pointerdown", (e) => { if (!pick.hidden && !pick.contains(e.target) && !e.target.closest("#prev, #next")) closePick(); });
+  // At a junction, an arrow that opens the picker says so under its label.
+  function renderArrows() {
+    if (!BR) return;
+    for (const [id, d, word] of [["prev", -1, "PREV"], ["next", 1, "NEXT"]]) {
+      const sm = $(id).querySelector("small");
+      if (sm) sm.textContent = waysOn(cur, d).length > 1 ? "分岐 · 選択" : word;
+    }
+  }
+
   let autoFrom = 0, autoMoves = 0; // where this ride started, and how many stations it has moved
   function endRide() { stopAuto(); stopAudio(); }
   function autoStep() {
     if (!autoOn) return;
-    if (TOUR) {
-      if (TOUR[tourAt] !== cur) tourAt = Math.max(0, TOUR.indexOf(cur));
-      if (autoMoves > 0 && tourAt === 0) { endRide(); return; } // back at station 0: the tour is done
-      autoMoves++;
-      tourAt = (tourAt + 1) % TOUR.length;
-      const to = TOUR[tourAt];
+    if (BR) {
+      if (!autoFull && visited.size === N) { endRide(); return; } // every station visited: the ride is done
+      let to = nextBy(cur, autoSg);
+      if (to < 0) { // end of the line this way: jump to the next unvisited station and ride on from there
+        to = jumpTo(autoSg);
+        if (to < 0) { endRide(); return; }
+      }
       dir = to === trk(cur) ? -1 : 1;
       select(to, false);
       autoWait();
@@ -896,7 +956,17 @@
     started = true; audioLocked = false;
     autoFrom = cur; autoMoves = 0;
     // Starting at a terminus that faces off the end of the line: ride the other way.
-    if (!LOOP && !TOUR && (cur + dir < 0 || cur + dir > N - 1)) dir = -dir;
+    if (!LOOP && !BR && (cur + dir < 0 || cur + dir > N - 1)) dir = -dir;
+    // Branched lines ride by station number: on the way the last move went (or the way ◀ / ▶ points), turning
+    // round at a terminus.
+    if (BR) {
+      closePick();
+      autoFull = visited.size === N;
+      const from = came != null && nbrs(cur).includes(came) ? came : null;
+      const ahead = from == null ? stepTo(cur, dir) : cur;
+      autoSg = from != null ? Math.sign(key(cur) - key(from)) || 1 : ahead !== cur ? Math.sign(key(ahead) - key(cur)) || 1 : dir;
+      if (nextBy(cur, autoSg) < 0) autoSg = -autoSg; // at a terminus facing off the line: ride the other way
+    }
     autoOn = true; renderMode();
     visited.add(cur); renderState();
     autoWait();
@@ -972,7 +1042,15 @@
     if (part === "ann") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playAnnOnly();
   });
-  const go = (d) => { dir = d; goManual(BR ? stepTo(cur, d) : cur + d); };
+  const go = (d) => {
+    if (BR) {
+      const w = waysOn(cur, d);
+      if (w.length > 1) { stopAuto(); if (pick.hidden) openPick(w); else closePick(); return; } // a junction: choose the way on
+      if (!w.length) return;
+      dir = w[0] === trk(cur) ? -1 : 1; goManual(w[0]); return;
+    }
+    dir = d; goManual(cur + d);
+  };
   $("prev").addEventListener("click", () => go(-1));
   $("next").addEventListener("click", () => go(1));
   $("mode").addEventListener("click", () => {
@@ -991,6 +1069,7 @@
     if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);
     else if (e.key === " ") { e.preventDefault(); $("mode").click(); }
+    else if (e.key === "Escape" && !pick.hidden) closePick();
   });
 
   // "fit" maps pick their orientation from the shape of the box they sit in.
@@ -1022,6 +1101,7 @@
   calmMQ.addEventListener("change", renderLines);
   if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); });
   renderState();
+  renderArrows();
 
   // Phone pages: the swipe between the two pages drives --t (0 = page 1, 1 = page 2) on every scroll frame,
   // and each page's pieces carry their order in --i so they move one after another.

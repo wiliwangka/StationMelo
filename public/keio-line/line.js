@@ -2,7 +2,8 @@
 // (KO48 京王片倉 → KO53 高尾山口) as a branch from KO33 北野. Read by ../shared/app.js. Coordinates are approximate.
 // KO35–KO47 are the 相模原線 / 競馬場線 / 動物園線, so they are not on this page.
 // The branch stations come last; `from: 32` joins 京王片倉 to 北野 (index 32), so the map draws a "Y" and ◀ / ▶ and
-// auto mode follow the track (out to 京王八王子, back to 北野, out to 高尾山口, back home to 新宿).
+// auto mode follow the track (◀ / ▶ at 北野 open a branch picker; auto mode rides by station number and jumps to the
+// unvisited branch at the end, see app.js).
 window.LINE = {
   code: "KO", ja: "京王線・高尾線", key: "ko", loop: false, done: "全駅！",
   annNo: (s) => window.STATIONS.indexOf(s) + 1,
