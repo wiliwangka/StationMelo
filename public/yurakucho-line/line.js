@@ -11,7 +11,7 @@ Object.assign(window.LINES, {
   SY: { kind: "fill", code: "SI", color: "#ef810f", ja: "西武有楽町線", en: "Seibu Yūrakuchō Line" }
 });
 
-// Display names for the departure-melody files in ../shared/melodies/. Every Yurakucho melody is an
+// Display names for the departure-melody files in ../audio/melodies/. Every Yurakucho melody is an
 // original by Switch (株式会社スイッチ; arr. 塩塚博 / 福嶋尚哉 / 谷本貴義), rolled out 2011–2014 to replace
 // the 営団ブザー. Keys are prefixed "sw" so they cannot collide with JR files of a similar name.
 window.MELODIES = {
@@ -34,7 +34,7 @@ Object.assign(window.MELODIES, {
 });
 
 
-// `mel` = the 和光市方面 (B線) melody, from William's 全発車メロディ集 recording (the 新木場方面 files are in ../shared/melodies/ too). Tokyo Metro gives each platform its own tune, and no station has a
+// `mel` = the 和光市方面 (B線) melody, from William's 全発車メロディ集 recording (the 新木場方面 files are in ../audio/melodies/ too). Tokyo Metro gives each platform its own tune, and no station has a
 // current + former pair (all replaced the 営団ブザー), so there is no ⇄ 別メロ here. 和光市方面 melodies (now `mel`): 成増 はらり, 赤塚 始まるよ, 平和台 こおろぎ, 氷川台 ワクワク電車, 小竹向原 キャロット, 千川 さわやかステーション,
 // 要町 電車へステップ, 池袋 OK!, 東池袋 時のスパイラル, 護国寺 かざぐるま, 江戸川橋 風香る駅, 飯田橋 星のゆくえ,
 // 市ケ谷 電車でウキウキ, 麹町 きらめき電車, 永田町 パピヨン, 桜田門 地下鉄が好き, 有楽町 アンブレラ・ワルツ,
@@ -44,7 +44,7 @@ Object.assign(window.MELODIES, {
 // Sources: hassya.net (2015), takumick.com (2020); melodies may have changed since.
 // Announcement for a station = William's 新木場→和光市 recording arriving there ("次は…"); 新木場 has none of its own
 // (its departure announcement is at the start of 23 - Tatsumi).
-// The file is "train announcement/NN - <en>.mp3".
+// The file is "../audio/announcements/yurakucho-line/NN - <en>.mp3".
 window.STATIONS = [
   { n: 24, ann: false, ja: "新木場",       en: "Shin-Kiba",          code: "", lat: 35.6459, lon: 139.8270, mel: "swashitawakitto", tr: ["JE", "R"] },
   { n: 23, ja: "辰巳",         en: "Tatsumi",            code: "", lat: 35.6456, lon: 139.8107, mel: "swkakekomi", tr: [] },

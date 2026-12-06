@@ -7,7 +7,7 @@ window.LINE = {
   map: { type: "fit", even: 1, H: 1100, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hGap: 30 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet, see below).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet, see below).
 window.MELODIES = {
   tjikebukuro12: "ディヴェルティメント K.136 第1楽章 (モーツァルト)",
   tjikebukuro34: "アイネ・クライネ・ナハトムジーク 第3楽章 (モーツァルト)",
@@ -21,7 +21,7 @@ window.MELODIES = {
 //   Beethoven 「田園」; trafficnews 2015). A 立教 150th-anniversary set ran 2024-10-17 for one year (also at 志木).
 // - 川越 has its own melody (on Tobu's 2022 CD 「東武東上線駅発車メロディー」); the other stations use the
 //   standard 東上線 melody. Once William's files are in, set `mel` to the file name and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = TJ number (01 池袋 … 39 寄居).
+// Announcements: "../audio/announcements/tobu-tojo-line/NN - <en>.mp3", NN = TJ number (01 池袋 … 39 寄居).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "池袋",     en: "Ikebukuro",          code: "IKB",  lat: 35.7302, lon: 139.7106, mel: null, tr: ["JY", "JA", "JS", "SI", "M", "Y", "F"] },
   { n: 2,    ann: false, side: "l", ja: "北池袋",    en: "Kita-ikebukuro",     code: "",     lat: 35.7414, lon: 139.7165, mel: null, tr: [] },

@@ -7,7 +7,7 @@ window.LINE = {
   map: { type: "fit", even: 0.75, H: 1000, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 40, hLabel: 80, hGap: 34 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   rombellhigh: "ROMベル 高音", rombelllow: "ROMベル 低音", uenobell: "上野ベル",
   ikst101xx: "JRE-IKST-101-XX", ikst10101: "JRE-IKST-101-01", ikst10102: "JRE-IKST-101-02",
@@ -21,11 +21,11 @@ window.MELODIES = {
   nebutabayashi: "ねぶた囃子"
 };
 
-// The 2026 departure sounds. `mel` = file in ../shared/melodies/ (without .mp3). Stations with two sounds (one per
+// The 2026 departure sounds. `mel` = file in ../audio/melodies/ (without .mp3). Stations with two sounds (one per
 // platform or direction) put the second in `old`, and the ⇄ 別メロ button plays it; LINE.melTags is blank because
 // these are alternatives, not current / former. 新花巻 plays one tune per direction, so its 上り version is `back`.
 // Most stations use the JR East standard melody JRE-IKST-101; 東京 and 古川 the ROM bell.
-// Announcements: "train announcement/NN - <en>.mp3", the onboard arrival announcement for each station (下り).
+// Announcements: "../audio/announcements/tohoku-shinkansen/NN - <en>.mp3", the onboard arrival announcement for each station (下り).
 window.STATIONS = [
   { n: 1,  ja: "東京",         en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "rombellhigh", old: "rombelllow",  tr: ["SKT", "SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JC", "JT", "JO", "JE", "M", "JU", "JTK"] },
   { n: 2,  ja: "上野",         en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "uenobell",            tr: ["SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JU", "JTK", "JJ", "G", "H", "KS"] },

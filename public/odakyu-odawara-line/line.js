@@ -7,7 +7,7 @@ window.LINE = {
   map: { type: "fit", even: 1, H: 1100, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hAngle: 45, hGap: 30 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet, see below).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet, see below).
 window.MELODIES = {
   odakyuwataridori: "ワタリドリ ([Alexandros], 接近メロディ)"
 };
@@ -16,7 +16,7 @@ window.MELODIES = {
 // - Odakyu stations mostly use a 発車ベル / chime rather than a melody (no per-station list found).
 // - 相模大野: 列車接近メロディ 「ワタリドリ」 ([Alexandros]) on both platforms since 2024-09-02 (ORICON news 2024-04-10).
 // Once William's files are in, set `mel` to the file name and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = OH number (01 新宿 … 47 小田原).
+// Announcements: "../audio/announcements/odakyu-odawara-line/NN - <en>.mp3", NN = OH number (01 新宿 … 47 小田原).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "新宿",      en: "Shinjuku",            code: "SJK",  lat: 35.6906, lon: 139.6993, mel: null, tr: ["JY", "JC", "JB", "JA", "JS", "KO", "M", "S", "E"] },
   { n: 2,    ann: false, ja: "南新宿",     en: "Minami-shinjuku",     code: "",     lat: 35.6834, lon: 139.6987, mel: null, tr: [] },

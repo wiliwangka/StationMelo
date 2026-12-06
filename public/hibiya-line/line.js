@@ -10,7 +10,7 @@ Object.assign(window.LINES, {
   TSK: { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武スカイツリーライン", en: "Tōbu Skytree Line" }
 });
 
-// Display names for the departure-melody files in ../shared/melodies/. Tokyo Metro's own melodies (Switch),
+// Display names for the departure-melody files in ../audio/melodies/. Tokyo Metro's own melodies (Switch),
 // in use since 2020-02-07; 虎ノ門ヒルズ since it opened on 2020-06-06. 銀座 and 秋葉原 have local tunes.
 window.MELODIES = {
   sparklingroad: "Sparkling Road", kibounochihe: "希望の地へ", patio: "patio", lovelymorning: "Lovely Morning",
@@ -31,7 +31,7 @@ Object.assign(window.MELODIES, {
 
 
 // `mel` = 中目黒方面 (A線) platform melody, from William's 全発車メロディ集 recording. 銀座 and 秋葉原 play Ver.C on this side
-// (formerly Ver.A, not recorded yet, so no `old` for now); the 北千住方面 files (Ver.D etc.) are in ../shared/melodies/.
+// (formerly Ver.A, not recorded yet, so no `old` for now); the 北千住方面 files (Ver.D etc.) are in ../audio/melodies/.
 // 中目黒 (Tōkyū-managed) and 北千住 (Tōbu-managed) still use the buzzer, so they have no melody.
 // 中目黒方面 platforms (now `mel`): 恵比寿 アルテミス, 広尾 昼下がりのテラス, 六本木 セレンディピティ, 神谷町 昇って降りて, 虎ノ門ヒルズ 輝く都市,
 // 霞ケ関 明日への序章, 日比谷 銀杏の下で, 銀座 銀座の恋の物語 Ver.C (旧 Ver.A), 東銀座 桃山, 築地 オールマイティー, 八丁堀 黄金虫のワルツ,
@@ -39,7 +39,7 @@ Object.assign(window.MELODIES, {
 // 上野 Toy garden, 入谷 銀箭, 三ノ輪 タイムマシン, 南千住 桜の川堤. 日比谷 plays the Godzilla theme around Godzilla Day (Nov 3).
 // Announcement for a station = William's 北千住→中目黒 recording arriving there ("次は…"); 北千住 has none of its own.
 // The ride predates 虎ノ門ヒルズ (2020), so it has no announcement and 神谷町's follows straight from 霞ケ関.
-// The file is "train announcement/NN - <en>.mp3".
+// The file is "../audio/announcements/hibiya-line/NN - <en>.mp3".
 window.STATIONS = [
   { n: 22, ann: false, ja: "北千住",       en: "Kita-senju",       code: "",    lat: 35.7497, lon: 139.8048, mel: null, tr: ["JJ", "C", "TSK", "TX"], thru: ["TSK"] },
   { n: 21, ja: "南千住",       en: "Minami-senju",     code: "",    lat: 35.7330, lon: 139.7990, mel: "sakuranokawazutsumi", tr: ["JJ", "TX"] },
@@ -47,7 +47,7 @@ window.STATIONS = [
   { n: 19, ja: "入谷",         en: "Iriya",            code: "",    lat: 35.7203, lon: 139.7843, mel: "ginsen", tr: [] },
   { n: 18, ja: "上野",         en: "Ueno",             code: "",    lat: 35.7114, lon: 139.7774, mel: "toygarden", tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JTK", "JJ", "G", "KS"] },
   { n: 17, ja: "仲御徒町",     en: "Naka-okachimachi", code: "",    lat: 35.7065, lon: 139.7766, mel: "ashgray", tr: ["G", "E", "JY", "JK"] },
-  { n: 16, ja: "秋葉原",       en: "Akihabara",        code: "",    lat: 35.6982, lon: 139.7748, mel: "fortunecookiec", tr: ["JY", "JK", "JB", "TX"] },
+  { n: 16, ja: "秋葉原",       en: "Akihabara",        code: "",    lat: 35.6982, lon: 139.7748, mel: "fortunecookiec", tr: ["JY", "JK", "JB", "S", "TX"] },
   { n: 15, ja: "小伝馬町",     en: "Kodemmacho",       code: "",    lat: 35.6907, lon: 139.7782, mel: "itsumonomisede", tr: [] },
   { n: 14, ja: "人形町",       en: "Ningyocho", side: "l", code: "",    lat: 35.6864, lon: 139.7823, mel: "zorozoroaruki", tr: ["A"] },
   { n: 13, ja: "茅場町",       en: "Kayabacho",        code: "",    lat: 35.6798, lon: 139.7800, mel: "spinel", tr: ["T"] },

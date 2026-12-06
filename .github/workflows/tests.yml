@@ -1,0 +1,37 @@
+# Runs the checks in tests/ (see DEPLOY.md, "Tests") on every pull request and on main.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - name: Data, pages and the ride rules
+        run: npm run test:fast
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Pages in a browser, speed guards
+        run: npm run test:browser

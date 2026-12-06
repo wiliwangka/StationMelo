@@ -7,9 +7,13 @@ public/
   index.html          <- https://train-melody-explorer.pages.dev/  (list of lines)
   shared/             <- code and data every line uses
     app.js, styles.css
+    core.js           <- the rules app.js follows that don't touch the page (the track, auto mode, chips, numbers,
+                         file names), loaded before app.js and unit tested on their own
     lines.js          <- transfer-line dictionary (colour, name, optional page link)
-    melodies/         <- every departure melody, once (stations on any line share them)
-  yamanote-line/      <- index.html, line.js (settings + stations), train announcement/
+  audio/              <- all the sound, in one place (see audio/README.md for swapping a file)
+    melodies/         <- every departure melody, once (stations on any line share them): <mel>.mp3
+    announcements/    <- one folder per line page: announcements/<line-name>/NN - <en>.mp3
+  yamanote-line/      <- index.html, line.js (settings + stations)
   chuo-line/          <- same shape
   chuo-sobu-line/     <- same shape (JB, Mitaka–Chiba)
   tokaido-line/       <- same shape
@@ -60,8 +64,6 @@ public/
                       <- same shape (JU01 東京 – JU07 大宮, then 宇都宮線 to 宇都宮 / 高崎線 to 高崎; stations past 大宮
                          have no number: `n: null`)
   musashino-line/     <- same shape (JR 武蔵野線 JM10 西船橋 – JM35 府中本町)
-  nambu-line/         <- same shape (JR 南武線 JN01 川崎 – JN26 立川)
-  yokohama-line/      <- same shape (JR 横浜線 JH13 東神奈川 – JH32 八王子)
   tsukuba-express/    <- same shape (つくばエクスプレス TX01 秋葉原 – TX20 つくば)
   yurikamome/         <- same shape (ゆりかもめ U01 新橋 – U16 豊洲)
   rinkai-line/        <- same shape (りんかい線 R01 新木場 – R08 大崎)
@@ -73,6 +75,9 @@ public/
   keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
+tools/bump.py         <- raises the ?v= asset version on every page (after changing code or audio)
+tests/                <- checks for the data, the pages and the rules, and the pages in a browser (see Tests below)
+.github/workflows/tests.yml <- runs tests/ on every pull request
 ```
 
 ## Pages project settings
@@ -94,10 +99,10 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
 2. In `line.js`: set `window.LINE` (code, name, `loop: true` only for loops, a unique `key`), the stations
    (`n, ja, en, code, lat, lon, mel, tr`), and display names for any new melodies in `window.MELODIES`.
    For a line that runs NE to SW, set `map.hAngle: 45` so the slanted phone labels cross the line (see tokaido-line).
-3. Put new melody mp3s in `public/shared/melodies/` and announcements in
-   `public/<line-name>/train announcement/NN - <en>.mp3`. Bump the `?v=NN` asset version in every page
-   whenever audio is added, renamed or renumbered: app.js adds the same `?v=` to audio URLs, so browsers that cached
-   an old copy (mp3s are cached for 7 days) fetch the new file. Missing files get `404.html` with a real 404 status.
+3. Put new melody mp3s in `public/audio/melodies/` and announcements in
+   `public/audio/announcements/<line-name>/NN - <en>.mp3`. Run `python3 tools/bump.py` to raise the `?v=NN`
+   asset version in every page whenever audio is added, swapped, renamed or renumbered: app.js adds the same `?v=`
+   to audio URLs, so browsers that cached an old copy (mp3s are cached for 7 days) fetch the new file. Missing files get `404.html` with a real 404 status.
 4. In `index.html`: update the title, description, canonical URL, header texts, station counts and the
    ◀ / ▶ direction labels, then replace the `<style>` theme with the output of `python3 tools/theme.py <hue>`.
 5. Add the line to `public/index.html` (one `<li>` row inside the right region `<details class="group">`, and bump that
@@ -106,6 +111,8 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
    Transfer links open the other page at the same station, matched by name (`findStation` in `shared/lines.js`).
    If a transfer station has a different name on the new line (e.g. 浜松町 / 大門), add both names to
    `STATION_GROUPS` there.
+6. Run the tests (below). They catch a missing file, a count left over from the copied page, a transfer listed on one
+   side only, a chip that opens the wrong station, and the line missing from the home page or the sitemap.
 
 Map options for long lines (`LINE.map`): `even: 0..1` spreads stations more evenly (schematic, hides the km scale);
 `hGap` hides phone labels closer than that many units, keeping the stations with most transfers; a station's
@@ -129,11 +136,44 @@ draws a dotted line past that end in each line's colour with a tag naming the li
 page at the same station when it has one (desktop: the line keeps room for it; phones: the tag sits in the snake's lane).
 
 Branches (opt-in, used by 丸ノ内線): list the main line first, then each branch in riding order; the branch's first
-station gets `from: <index of its junction>`. The map draws a "Y", ◀ / ▶ follow the track, and auto mode rides out
-to each end and back. A station's `pre` replaces the line code on its number (Mb03), and on ordinary (non-loop)
-lines `hSide: "t" | "b"` pins a slanted phone label above / below the line.
+station gets `from: <index of its junction>`. The map draws a "Y", ◀ / ▶ follow the track, and auto mode rides by
+station number to an end, then jumps to the next station it hasn't been to, until it has been to every station (it
+never rides back through stations it has already been to). A station's `pre` replaces the line code on its number
+(Mb03), and on ordinary (non-loop) lines `hSide: "t" | "b"` pins a slanted phone label above / below the line.
 
 Limits: 25 MiB per file, 20,000 files per deploy.
+
+## Tests
+
+`tests/` checks the site before it goes live. GitHub runs them on every pull request and on main
+(`.github/workflows/tests.yml`): a red ✗ on a pull request means one of them failed, and its message says what and
+where (e.g. `keikyu-airport-line 天空橋 → KK (keikyu-line): …`). Cloudflare doesn't run them; they live in `tests/` so
+its build never installs anything.
+
+To run them on a computer with Node 20 or newer:
+
+```
+cd tests
+npm ci                              # once: installs Playwright
+npx playwright install chromium     # once: the browser the page tests open
+npm test                            # everything, about a minute
+npm run test:fast                   # only the checks that need no browser, about a second
+```
+
+- `data.test.js`: every `line.js`: the fields a page reads, coordinates, station numbers, that each melody and
+  announcement file exists in `audio/`, that every transfer chip and through-running line opens the other page at the
+  right station, and that transfers are listed on both sides (the few one-way ones are in `ONE_WAY`, with the reason).
+  It also keeps `audio/` tidy: no sound file outside it, an announcement folder only for a line page, files named the
+  way the pages look for them; and it lists the files no station plays (a note, not a failure).
+- `pages.test.js`: every line page has the elements app.js needs and loads lines.js, line.js, core.js and app.js in
+  that order on one `?v=` version; the station counts in its texts, the home page rows and region counts, sitemap.xml
+  and _redirects match the lines.
+- `core.test.js`: the rules in `shared/core.js` (the track, ◀ / ▶ at junctions, auto mode, chips, station numbers,
+  file names, the scale bar) and `findStation`, then auto mode on every line from every station.
+- `browser.test.js`: every page and every station in Chromium, desktop and phone, without a script error; transfer
+  links, the keys, auto mode, and the files the melody / announcement buttons ask for, on the real pages.
+- `perf.test.js`: speed guards from the lag fix (v=106): a page sitting still paints nothing, a swipe on a phone
+  restyles only a few elements, and a station change forces no layout.
 
 ## One line per page
 

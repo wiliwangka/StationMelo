@@ -6,12 +6,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 600, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hGap: 24 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet).
 window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 相模大野 … 17 片瀬江ノ島).
+// Announcements: "../audio/announcements/odakyu-enoshima-line/NN - <en>.mp3", NN = position in riding order (01 相模大野 … 17 片瀬江ノ島).
 window.STATIONS = [
   { n: 28,   ann: false, pre: "OH", ja: "相模大野", en: "Sagami-ono", code: "", lat: 35.5322, lon: 139.4378, mel: null, tr: ["OH"], thru: ["OH"] },
   { n: 1,    ann: false, ja: "東林間", en: "Higashi-Rinkan", code: "", lat: 35.5205, lon: 139.4389, mel: null, tr: [] },

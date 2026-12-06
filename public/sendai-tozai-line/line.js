@@ -6,12 +6,12 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = T number (01 八木山動物公園 … 13 荒井).
+// Announcements: "../audio/announcements/sendai-tozai-line/NN - <en>.mp3", NN = T number (01 八木山動物公園 … 13 荒井).
 // SDN / SDT (both 仙台市地下鉄 lines) and the JR keys at 仙台 come from the 東北新幹線 block in ../shared/lines.js.
 window.STATIONS = [
   { n: 1,  ja: "八木山動物公園", en: "Yagiyama Zoological Park", code: "", lat: 38.2402, lon: 140.8457, mel: null, tr: [] },

@@ -6,12 +6,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hAngle: 45, hGap: 24 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet).
 window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 大井町 … 18 溝の口).
+// Announcements: "../audio/announcements/oimachi-line/NN - <en>.mp3", NN = position in riding order (01 大井町 … 18 溝の口).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "大井町",    en: "Oimachi",         code: "",     lat: 35.6065, lon: 139.7349, mel: null, tr: ["JK", "R"] },
   { n: 2,    ann: false, ja: "下神明",    en: "Shimo-shimmei",   code: "",     lat: 35.6087, lon: 139.7262, mel: null, tr: [] },

@@ -7,7 +7,7 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet, see below).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet, see below).
 window.MELODIES = {
   ikst00601: "JRE-IKST-006-01 (都会の街並み 南行)",
   ikst00602: "JRE-IKST-006-02 (都会の街並み 北行)"
@@ -17,7 +17,7 @@ window.MELODIES = {
 // most Saikyō platforms play JRE-IKST-006, nicknamed 「都会の街並み」: -01 southbound, -02 northbound
 // (wikiwiki.jp/sta_melodys, 2025-07). No source found for 恵比寿, 十条, 北赤羽 and 浮間舟渡.
 // Once William's files are in, set `mel` (北行) and `old` (南行) with LINE.melTags, and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 大崎 … 19 大宮).
+// Announcements: "../audio/announcements/saikyo-line/NN - <en>.mp3", NN = position in riding order (01 大崎 … 19 大宮).
 window.STATIONS = [
   { n: 8,    ann: false, ja: "大崎",    en: "Osaki",          code: "OSK",  lat: 35.6197, lon: 139.7286, mel: null, tr: ["JY", "JS", "R"], thru: ["R", "SO"] },
   { n: 9,    ann: false, ja: "恵比寿",   en: "Ebisu",          code: "EBS",  lat: 35.6467, lon: 139.7101, mel: null, tr: ["JY", "JS", "H"] },

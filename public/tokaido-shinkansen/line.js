@@ -4,11 +4,11 @@
 // Transfers are a first draft: please check.
 window.LINE = {
   code: "", ja: "東海道新幹線", key: "skt", loop: false, done: "全駅制覇！",
-  // Announcements: "train announcement/NN - <en>.mp3", NN = n: the onboard arrival announcement for each station.
+  // Announcements: "../audio/announcements/tokaido-shinkansen/NN - <en>.mp3", NN = n: the onboard arrival announcement for each station.
   map: { type: "fit", even: 0.92, H: 1000, padT: 40, padB: 60, padX: 150, hW: 600, hPadX: 40, hLabel: 80, hGap: 34 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   jrcbell: "JR東海 新幹線 発車ベル",
   hikarichime: "旧ひかりチャイム (接近)",

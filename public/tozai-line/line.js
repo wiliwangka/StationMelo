@@ -7,7 +7,7 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 700, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 // Since 2015 Tozai plays 向谷実's two tunes, split into one phrase per station so that riding the whole line
 // plays the full piece: "A Day in the Metro" toward 西船橋 (A線) and "Beyond the Metropolis" toward 中野 (B線).
 // Each station's phrase is its own file: tozaiNNa (西船橋方面) / tozaiNNb (中野方面).
@@ -44,11 +44,11 @@ Object.assign(window.MELODIES, {
 
 // `mel` = 中野方面 (B線) phrase; `old` = 西船橋方面 (A線) phrase, offered by the ⇄ 別メロ button.
 // Both directions are equally unique per station, so the page defaults to the 中野方面 one (the riding direction).
-// 西船橋 / 妙典: the 6番線 / 3番線 file is used (other platforms' cuts are in ../shared/melodies/ as tozai23b7 etc.).
+// 西船橋 / 妙典: the 6番線 / 3番線 file is used (other platforms' cuts are in ../audio/melodies/ as tozai23b7 etc.).
 // 中野 is JR-run and keeps the 営団ブザー (not recorded yet, so no melody); 九段下 (大きな玉ねぎの下で) and 日本橋 (お江戸日本橋) have local tunes.
 // Before 2015 every Tozai station used the 営団ブザー. Sources: hassya.net, 発車メロディーwiki, takumick.com.
 // Announcement for a station = William's westbound (西船橋→中野) recording arriving there ("次は…");
-// 西船橋 has none of its own (its departure announcement is at the start of 22 - Baraki-nakayama). The file is "train announcement/NN - <en>.mp3".
+// 西船橋 has none of its own (its departure announcement is at the start of 22 - Baraki-nakayama). The file is "../audio/announcements/tozai-line/NN - <en>.mp3".
 window.STATIONS = [
   { n: 23, ann: false, ja: "西船橋",     en: "Nishi-funabashi", code: "", lat: 35.7074, lon: 139.9590, mel: "tozai23b", old: "tozai23a", tr: ["JB", "JM", "TR"], thru: ["TR", "JB"] },
   { n: 22, ja: "原木中山",   en: "Baraki-nakayama", code: "", lat: 35.7031, lon: 139.9393, mel: "tozai22b", old: "tozai22a", tr: [] },

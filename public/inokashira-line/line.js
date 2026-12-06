@@ -5,12 +5,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 24 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet).
 window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 渋谷 … 17 吉祥寺).
+// Announcements: "../audio/announcements/inokashira-line/NN - <en>.mp3", NN = position in riding order (01 渋谷 … 17 吉祥寺).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "渋谷",      en: "Shibuya",           code: "SBY",  lat: 35.6588, lon: 139.6990, mel: null, tr: ["JY", "JA", "JS", "G", "Z", "F", "TY", "DT"] },
   { n: 2,    ann: false, ja: "神泉",      en: "Shinsen",           code: "",     lat: 35.6571, lon: 139.6935, mel: null, tr: [] },

@@ -5,7 +5,7 @@ window.LINE = {
   map: { type: "fit", even: 0.9, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 40, hLabel: 80, hGap: 40 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 // Toei uses one tune per direction on the whole network (shared with the other Toei line pages).
 window.MELODIES = {
   sunaonakokoro: "素直な心", toeimelody: "メロディー（都営）"
@@ -16,8 +16,8 @@ window.MELODIES = {
 // 新宿方面 (B線) 「メロディー（都営）」. This page rides 本八幡方面, so S01–S20 get 素直な心.
 // 新宿 (S01, run by Keio): the index lists 素直な心; ekimerowiki says platforms 4/5 ring an electronic bell.
 // 本八幡 (S21) is the terminal: trains only leave toward 新宿, so it plays メロディー（都営）.
-// `mel` = file in ../shared/melodies/ (without .mp3), or null while we don't have the recording yet.
-// The announcement file is "train announcement/NN - <en>.mp3": the approach to station NN from the one before,
+// `mel` = file in ../audio/melodies/ (without .mp3), or null while we don't have the recording yet.
+// The announcement file is "../audio/announcements/toei-shinjuku-line/NN - <en>.mp3": the approach to station NN from the one before,
 // so 新宿 (the first stop) has none (`ann: false`).
 window.STATIONS = [
   { n: 1,  ja: "新宿",       en: "Shinjuku", side: "t",   code: "", lat: 35.6884, lon: 139.6995, mel: "sunaonakokoro", ann: false, tr: ["JY", "JC", "JB", "JA", "JS", "KO", "OH", "M", "E"], thru: ["KO"] },

@@ -6,12 +6,12 @@ window.LINE = {
   map: { type: "fit", even: 0.6, H: 700, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 16 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet).
 window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 新木場 … 08 大崎).
+// Announcements: "../audio/announcements/rinkai-line/NN - <en>.mp3", NN = position in riding order (01 新木場 … 08 大崎).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "新木場",       en: "Shin-kiba",         code: "SKB",  lat: 35.6458, lon: 139.8270, mel: null, tr: ["JE", "Y"] },
   { n: 2,    ann: false, ja: "東雲",        en: "Shinonome",         code: "",     lat: 35.6411, lon: 139.8044, mel: null, tr: [] },

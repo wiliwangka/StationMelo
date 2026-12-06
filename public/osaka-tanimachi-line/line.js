@@ -8,12 +8,12 @@ window.LINE = {
   map: { type: "fit", even: 0.85, rot: 0, H: 980, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = T number (11 大日 … 36 八尾南).
+// Announcements: "../audio/announcements/osaka-tanimachi-line/NN - <en>.mp3", NN = T number (11 大日 … 36 八尾南).
 window.STATIONS = [
   { n: 11, ja: "大日",          en: "Dainichi",                  code: "", lat: 34.7540, lon: 135.5640, mel: null, tr: ["OSMO"] },
   { n: 12, ja: "守口",          en: "Moriguchi",                 code: "", lat: 34.7385, lon: 135.5622, mel: null, tr: [] },

@@ -6,7 +6,7 @@ window.LINE = {
   map: { type: "fit", even: 0.9, H: 1000, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 58, hLabel: 80, hGap: 28 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
@@ -18,7 +18,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 // No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = B number (01 湘南台 … 32 あざみ野).
+// Announcements: "../audio/announcements/yokohama-blue-line/NN - <en>.mp3", NN = B number (01 湘南台 … 32 あざみ野).
 window.STATIONS = [
   { n: 1,  ann: false, ja: "湘南台",         en: "Shonandai",           code: "", lat: 35.3965, lon: 139.4668, mel: null, tr: ["OE", "SOI"] },
   { n: 2,  ann: false, ja: "下飯田",         en: "Shimoiida",           code: "", lat: 35.4118, lon: 139.4893, mel: null, tr: [] },

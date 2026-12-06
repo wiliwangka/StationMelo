@@ -7,12 +7,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 820, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = N number (11 大正 … 27 門真南).
+// Announcements: "../audio/announcements/osaka-nagahori-tsurumi-ryokuchi-line/NN - <en>.mp3", NN = N number (11 大正 … 27 門真南).
 window.STATIONS = [
   { n: 11, ja: "大正",          en: "Taisho",              code: "", lat: 34.6680, lon: 135.4795, mel: null, tr: ["JWO"] },
   { n: 12, ja: "ドーム前千代崎",     en: "Dome-mae Chiyozaki",  code: "", lat: 34.6720, lon: 135.4820, mel: null, tr: ["HNB"] },

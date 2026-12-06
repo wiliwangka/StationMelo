@@ -6,7 +6,7 @@ window.LINE = {
   map: { type: "fit", even: 0.5, H: 826, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 40, hLabel: 92, hGap: 22 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   ikst00401: "JRE-IKST-004-01", ikst00102: "JRE-IKST-001-02", verderayo: "Verde Rayo V2", beautifulhill: "美しき丘",
   syncopation: "シンコペーション", kouennokaede: "公園の楓", jubileea: "Come Join the Jubilee A",
@@ -16,12 +16,12 @@ window.MELODIES = {
   kugatsunokaze: "九月の風 V1", overa: "Over A", cieloestrellado: "Cielo Estrellado"
 };
 
-// `mel` = current melody, `old` = former one (files in ../shared/melodies/ without .mp3). The page plays
+// `mel` = current melody, `old` = former one (files in ../audio/melodies/ without .mp3). The page plays
 // whichever is used by fewer stations on this line; ⇄ 別メロ plays the other. From William's 京葉線 全メロディ集
 // recordings: since the 2020s most stations play the generic JRE-IKST-001-01 (上り) / 001-02 (下り), so on this
 // 下り page they default to their former named melody. Tokyo's own IKST-004-01 is used only there, so Tokyo
 // defaults to it and Verde Rayo is its 別メロ.
-// The announcement file is "train announcement/NN - <en>.mp3" (Tokyo → Soga local).
+// The announcement file is "../audio/announcements/keiyo-line/NN - <en>.mp3" (Tokyo → Soga local).
 window.STATIONS = [
   { n: 1,  ja: "東京",         en: "Tokyo",             code: "TYO", lat: 35.6788, lon: 139.7660, mel: "ikst00401", old: "verderayo", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JT", "JO", "JU", "JTK", "M"] },
   { n: 2,  ja: "八丁堀",       en: "Hatchobori",        code: "",    lat: 35.6749, lon: 139.7776, mel: "ikst00102", old: "verderayo", tr: ["H"] },

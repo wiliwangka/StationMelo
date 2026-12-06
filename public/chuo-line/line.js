@@ -5,7 +5,7 @@ window.LINE = {
   map: { type: "fit", H: 826, padT: 40, padB: 60, padX: 150, side: "r", hW: 500, hPadX: 58, hLabel: 80 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   sh1: "JR-SH1-1", sh21: "JR-SH2-1", sh23: "JR-SH2-3", seseragi: "せせらぎ", harutrem: "春 トレモロVer",
   ogawav1: "小川のせせらぎ V1", kiginomezame: "木々の目覚め", sunnyislands: "Sunny Islands", tanabatac: "たなばたさま C",
@@ -19,10 +19,10 @@ window.MELODIES = {
   vivaldiharu: "ヴィヴァルディ「春」", vivaldiaki: "ヴィヴァルディ「秋」", verderayo: "Verde Rayo", gotadelvient: "Gota del Vient"
 };
 
-// `mel` = file in ../shared/melodies/ (without .mp3), or null while we don't have the recording yet.
+// `mel` = file in ../audio/melodies/ (without .mp3), or null while we don't have the recording yet.
 // Melodies: William's recordings (MIDI recreations of the older set) plus takumick/ekimero; one per station for now.
 // 荻窪 is JRE-IKST-016-02 (春 トレモロ) per William; the older set had Gota del Vient there.
-// The announcement file is "train announcement/NN - <en>.mp3".
+// The announcement file is "../audio/announcements/chuo-line/NN - <en>.mp3".
 window.STATIONS = [
   { n: 1,  ja: "東京",       en: "Tokyo",           code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh1", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JT", "JO", "JE", "M", "JU", "JTK"] },
   { n: 2,  ja: "神田",       en: "Kanda",           code: "KND", lat: 35.6918, lon: 139.7709, side: "t", mel: "sunnyislands", tr: ["JY", "JK", "G"] },

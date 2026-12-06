@@ -11,7 +11,7 @@ Object.assign(window.LINES, {
   TBS: { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武スカイツリーライン", en: "Tōbu Skytree Line" }
 });
 
-// Display names for the departure-melody files in ../shared/melodies/ (none recorded yet: see
+// Display names for the departure-melody files in ../audio/melodies/ (none recorded yet: see
 // /mnt/project-files/ginza-line/ginza-line-audio-checklist.csv for the file names William will supply).
 window.MELODIES = {
   andine: "アンディーン", hayase: "早瀬", readytogo: "Ready To Go", concierge: "コンシェルジュ",
@@ -37,11 +37,11 @@ Object.assign(window.MELODIES, {
 // buzzer with station melodies (mostly Switch / スタマック, about 5 s each) between 2012 and 2019. Each Ginza
 // station has one tune per direction. `mel` is the 渋谷方面 (A線) one, the direction of the announcements
 // (浅草 1番線 for 花); 渋谷 has only 浅草方面 platforms, so it gets アンディーン (2番線). The 浅草方面 (B線) files are in
-// ../shared/melodies/ too (keys in the block above). The former melody everywhere is the 営団 buzzer, so no `old`.
+// ../audio/melodies/ too (keys in the block above). The former melody everywhere is the 営団 buzzer, so no `old`.
 // Melodies and announcements are cut from William's recordings (全発車メロディ集 video, 浅草→渋谷 ride video).
 // Announcement for a station = 浅草→渋谷 onboard recording arriving there ("次は…"); 浅草 has none of its own
 // (its departure announcement is at the start of 18 - Tawaramachi).
-// The file is "train announcement/NN - <en>.mp3".
+// The file is "../audio/announcements/ginza-line/NN - <en>.mp3".
 window.STATIONS = [
   { n: 19, ann: false, ja: "浅草",       en: "Asakusa",         code: "", lat: 35.7115, lon: 139.7976, mel: "hana",           tr: ["A", "TBS"] },
   { n: 18, ja: "田原町",     en: "Tawaramachi",     code: "", lat: 35.7099, lon: 139.7905, mel: "tawaramachi",    tr: [] },
@@ -54,7 +54,7 @@ window.STATIONS = [
   { n: 11, ja: "日本橋",     en: "Nihombashi",      code: "", lat: 35.6820, lon: 139.7740, mel: "oedonihonbashic",            tr: ["T", "A"] },
   { n: 10, ja: "京橋",       en: "Kyobashi",        code: "", lat: 35.6767, lon: 139.7701, mel: "mikaniro",                tr: [] },
   { n: 9,  ja: "銀座",       en: "Ginza",           code: "", lat: 35.6717, lon: 139.7640, mel: "ginzakankana",               tr: ["M", "H", "Y"] },
-  { n: 8,  ja: "新橋",       en: "Shimbashi",       code: "", lat: 35.6668, lon: 139.7584, mel: "startline",      tr: ["JY", "JK", "JT", "JO", "A", "U"] },
+  { n: 8,  ja: "新橋",       en: "Shimbashi",       code: "", lat: 35.6668, lon: 139.7584, mel: "startline",      tr: ["JY", "JK", "JT", "JO", "A", "E", "U"] },
   { n: 7,  ja: "虎ノ門",     en: "Toranomon",       code: "", lat: 35.6700, lon: 139.7497, mel: "citrus",     tr: ["H"] },
   { n: 6,  ja: "溜池山王",   en: "Tameike-sanno",   code: "", side: "t", lat: 35.6736, lon: 139.7414, mel: "tameike",        tr: ["N", "M", "C"] },
   { n: 5,  ja: "赤坂見附",   en: "Akasaka-mitsuke", code: "", lat: 35.6770, lon: 139.7371, mel: "hoshiwosagashite",     tr: ["M", "Y", "Z", "N"] },

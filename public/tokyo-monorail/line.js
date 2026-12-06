@@ -5,12 +5,12 @@ window.LINE = {
   map: { type: "fit", even: 0.6, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 20 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet).
 window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 モノレール浜松町 … 11 羽田空港第2ターミナル).
+// Announcements: "../audio/announcements/tokyo-monorail/NN - <en>.mp3", NN = position in riding order (01 モノレール浜松町 … 11 羽田空港第2ターミナル).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "モノレール浜松町",      en: "Monorail Hamamatsucho",     code: "",     lat: 35.6556, lon: 139.7570, mel: null, tr: ["JY", "JK", "A", "E"] },
   { n: 2,    ann: false, ja: "天王洲アイル",        en: "Tennozu Isle",              code: "",     lat: 35.6226, lon: 139.7503, mel: null, tr: ["R"] },
@@ -18,9 +18,9 @@ window.STATIONS = [
   { n: 4,    ann: false, ja: "流通センター",        en: "Ryutsu Center",             code: "",     lat: 35.5816, lon: 139.7488, mel: null, tr: [] },
   { n: 5,    ann: false, ja: "昭和島",           en: "Showajima",                 code: "",     lat: 35.5717, lon: 139.7493, mel: null, tr: [] },
   { n: 6,    ann: false, ja: "整備場",           en: "Seibijo",                   code: "",     lat: 35.5596, lon: 139.7533, mel: null, tr: [] },
-  { n: 7,    ann: false, ja: "天空橋",           en: "Tenkubashi",                code: "",     lat: 35.5494, lon: 139.7543, mel: null, tr: ["KK"] },
-  { n: 8,    ann: false, ja: "羽田空港第3ターミナル",   en: "Haneda Airport Terminal 3", code: "",     lat: 35.5444, lon: 139.7686, mel: null, tr: ["KK"] },
+  { n: 7,    ann: false, ja: "天空橋",           en: "Tenkubashi",                code: "",     lat: 35.5494, lon: 139.7543, mel: null, tr: ["KKA"] },
+  { n: 8,    ann: false, ja: "羽田空港第3ターミナル",   en: "Haneda Airport Terminal 3", code: "",     lat: 35.5444, lon: 139.7686, mel: null, tr: ["KKA"] },
   { n: 9,    ann: false, ja: "新整備場",          en: "Shin-seibijo",              code: "",     lat: 35.5547, lon: 139.7745, mel: null, tr: [] },
-  { n: 10,   ann: false, ja: "羽田空港第1ターミナル",   en: "Haneda Airport Terminal 1", code: "",     lat: 35.5491, lon: 139.7845, mel: null, tr: ["KK"] },
-  { n: 11,   ann: false, ja: "羽田空港第2ターミナル",   en: "Haneda Airport Terminal 2", code: "",     lat: 35.5505, lon: 139.7883, mel: null, tr: ["KK"] }
+  { n: 10,   ann: false, ja: "羽田空港第1ターミナル",   en: "Haneda Airport Terminal 1", code: "",     lat: 35.5491, lon: 139.7845, mel: null, tr: ["KKA"] },
+  { n: 11,   ann: false, ja: "羽田空港第2ターミナル",   en: "Haneda Airport Terminal 2", code: "",     lat: 35.5505, lon: 139.7883, mel: null, tr: ["KKA"] }
 ];

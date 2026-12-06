@@ -7,7 +7,7 @@ window.LINE = {
   map: { type: "fit", even: 0.6, rot: -65, H: 900, padT: 40, padB: 50, padX: 110, side: "l", hW: 600, hPadX: 80, hLabel: 40, hGap: 60 }
 };
 
-// Toei plays one tune per direction across the network (shared files in ../shared/melodies/), per William's
+// Toei plays one tune per direction across the network (shared files in ../audio/melodies/), per William's
 // Toei melody index: trains heading round toward 都庁前 (this page's ▶ direction) play 「メロディー」, trains
 // heading for 光が丘 (◀) play 「素直な心」. `back` = the melody for the ◀ direction. 光が丘 is the terminus.
 window.MELODIES = Object.assign(window.MELODIES || {}, {
@@ -20,7 +20,7 @@ Object.assign(window.LINES, {
 });
 
 // n = official station number: E01 新宿西口 … E27 新宿, E28 都庁前, E29 西新宿五丁目 … E38 光が丘.
-// The announcement file is "train announcement/NN - <en>.mp3"; we have E01–E14 (都庁前 → 清澄白河 run) so far.
+// The announcement file is "../audio/announcements/oedo-line/NN - <en>.mp3"; we have E01–E14 (都庁前 → 清澄白河 run) so far.
 const M = "toeimelody", B = "sunaonakokoro";
 window.STATIONS = [
   { n: 38, ja: "光が丘",         en: "Hikarigaoka",            code: "", lat: 35.7583, lon: 139.6286, mel: M, tr: [] },
