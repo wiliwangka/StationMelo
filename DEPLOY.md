@@ -134,7 +134,7 @@ A station's `back: "<file>"` is the melody for the ◀ direction (Toei lines pla
 
 Map scenery: `shared/scenery.js` holds one set of landmarks (`icons`: lat, lon, pictogram, name, rank), seas and
 lakes (`water`), `parks` and `rivers` for the whole country. Every map draws what falls in its view (app.js
-`buildSceneAreas` / `placeScene`): rank 1 always, rank 2 from ~4 map units per km, rank 3 from ~12; pictograms and
+`buildSceneAreas` / `placeScene`), at most 5 items per map (`SC_MAX`; the sea counts as one), the most famous and nearest the line first: rank 1 always, rank 2 from ~4 map units per km, rank 3 from ~12; pictograms and
 names that would cover a station, its name or the track are left out. On maps with `even` spacing the scenery moves
 with the nearby stations; `map.sceneWarp: 0` turns that off (for maps with few, far-apart stations). To add a
 landmark, add a row to `icons` (pictograms: `ICONS` in app.js). Drawn once per map build, never per frame.

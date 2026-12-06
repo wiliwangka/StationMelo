@@ -521,57 +521,93 @@
     for (const [x, y] of pts) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; }
     return [a, b, c, d];
   };
-  let scNames = []; // name candidates for areas and rivers: { text, cls, spots: [[x, y] …], key }
-  // Draws coasts, lakes, parks and rivers (under the grid) and returns the (still detached) group that the
+  let scPick = null; // what buildSceneAreas chose for placeScene: { icons, spare, names, budget }
+  const SC_MAX = 5; // at most this many scenery items per map (the sea counts as one)
+  // Chooses the map's scenery (at most SC_MAX items: the sea, then the most famous places nearest the line),
+  // draws its coasts, lakes, parks and rivers (under the grid) and returns the (still detached) group that the
   // pictograms and names go in.
   function buildSceneAreas() {
-    scNames = [];
     const top = document.createElementNS(SVG, "g");
     top.setAttribute("class", "scene top");
     top.setAttribute("aria-hidden", "true");
     const pj = scProj(), R = scRank(), own = MC.scene || [];
     const g = el("g", { class: "scene area", "aria-hidden": "true" }, map);
     const centre = [W / 2, H / 2], byCentre = (a, b) => Math.hypot(a[0] - centre[0], a[1] - centre[1]) - Math.hypot(b[0] - centre[0], b[1] - centre[1]);
-    const area = (x, t) => {
-      if (t === "park" && (x.r || 1) > R) return;
+    const near = (p) => { let m = Infinity; for (const q of P) m = Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])); return m; };
+    // only near the line: famous places up to ~110 units (or 30 km) away, others closer
+    const reach = (r) => Math.max([0, 110, 80, 55][r], [0, 30, 4, 2.5][r] * KM);
+    const visible = (bb) => !(bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20);
+    const nameSpots = (x, pts, bb) => { // where a lake's or park's name can go
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
-      if (!x.c.length) { if (x.n && at.length) scNames.push({ text: x.n, cls: t, spots: at, opt: true }); return; }
-      const pts = x.c.map((q) => pj(q[0], q[1])), bb = bbOf(pts);
-      if (bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20 || Math.max(bb[2] - bb[0], bb[3] - bb[1]) < 7) return;
-      const holes = (x.h || []).map((c) => c.map((q) => pj(q[0], q[1])));
-      el("path", { class: "sc-" + t, d: scPath(pts, true) }, g);
-      for (const c of holes) el("path", { class: "sc-land", d: scPath(c, true) }, g); // islands
-      if (!x.n) return;
-      let spots = at;
-      if (x.at && !spots.length) return; // its name spots are all off this map
-      if (!spots.length) { // a lake or park: its middle, if it is big enough to hold its name
-        if (bb[2] - bb[0] < textW(x.n, SC_F) * 0.7 && bb[3] - bb[1] < 30) return;
-        const vis = pts.filter((p) => inView(p));
-        if (!vis.length) return;
-        spots = [[(Math.max(bb[0], 0) + Math.min(bb[2], W)) / 2, (Math.max(bb[1], 0) + Math.min(bb[3], H)) / 2]];
-      }
-      scNames.push({ text: x.n, cls: t, spots, opt: t === "water" && !!x.at });
+      if (x.at) return at;
+      if (bb[2] - bb[0] < textW(x.n, SC_F) * 0.7 && bb[3] - bb[1] < 30) return [];
+      return [[(Math.max(bb[0], 0) + Math.min(bb[2], W)) / 2, (Math.max(bb[1], 0) + Math.min(bb[3], H)) / 2]];
     };
-    for (const x of SC.water || []) area(x, "water");
-    for (const x of own.filter((x) => x.t === "water")) area({ ...x, c: x.coords, h: x.holes, n: x.label, at: x.at && [x.at] }, "water");
+    const cand = [];
+    // the sea: every big water outline on the map, as one item, named by the first free name spot
+    const water = [...(SC.water || []), ...own.filter((x) => x.t === "water").map((x) => ({ c: x.coords, h: x.holes, n: x.label, at: x.at && [x.at] }))];
+    const sea = { kind: "sea", shapes: [], names: [] };
+    for (const x of water) {
+      if (x.c.length && x.c.length < 12) continue; // lakes and ponds come below
+      const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
+      if (x.n && at.length) sea.names.push({ text: x.n, cls: "water", spots: at });
+      if (!x.c.length) continue;
+      const pts = x.c.map((q) => pj(q[0], q[1]));
+      if (visible(bbOf(pts))) sea.shapes.push({ pts, holes: (x.h || []).map((c) => c.map((q) => pj(q[0], q[1]))) });
+    }
+    if (sea.shapes.length) cand.push({ ...sea, r: 0, o: 0, d: 0 });
+    const icons = [...own.filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]), ...(SC.icons || [])]
+      .filter((x) => x[4] <= R && ICONS[x[2]]).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
+      .map((o) => ({ kind: "icon", x: o.x, p: o.p, r: o.x[4], o: 0, d: near(o.p) })).filter((o) => o.d <= reach(o.r));
+    const iconNames = new Set(icons.map((o) => o.x[3]));
+    cand.push(...icons);
+    // a park with a pictogram of the same name goes with that pictogram; other named lakes and parks are items
+    const parks = [];
+    const areas = [...water.filter((x) => x.c.length && x.c.length < 12 && x.n).map((x) => ({ ...x, t: "water", r: 1 })),
+      ...[...(SC.parks || []), ...own.filter((x) => x.t === "park").map((x) => ({ c: x.coords, n: x.label, r: x.rank || 1, at: x.at && [x.at] }))].map((x) => ({ ...x, t: "park" }))];
+    for (const x of areas) {
+      if ((x.r || 1) > R) continue;
+      const pts = x.c.map((q) => pj(q[0], q[1])), bb = bbOf(pts);
+      if (!visible(bb) || Math.max(bb[2] - bb[0], bb[3] - bb[1]) < 7) continue;
+      if (x.t === "park" && iconNames.has(x.n)) { parks.push({ name: x.n, pts }); continue; }
+      if (!x.n) continue;
+      const d = Math.min(...pts.filter((p) => inView(p, 20)).map(near), Infinity);
+      if (d > reach(x.r || 1)) continue;
+      cand.push({ kind: "area", t: x.t, pts, r: x.r || 1, o: 1, d, names: [{ text: x.n, cls: x.t, spots: nameSpots(x, pts, bb) }] });
+    }
     for (const x of [...(SC.rivers || []), ...own.filter((x) => x.t === "river").map((x) => ({ ...x, c: x.coords, n: x.label }))]) {
       // zoomed far out (rank 1 only), just the big rivers, thinner and without names
       if ((x.r || 1) > R || (R === 1 && (x.w || 4) < 6)) continue;
-      const pts = x.c.map((q) => pj(q[0], q[1]));
-      if (!pts.some((p) => inView(p, 10))) continue;
-      el("path", { class: "sc-river", d: scPath(pts), style: `stroke-width:${f1((x.w || 4) * Math.min(1, Math.max(0.45, KM / 10)))}` }, g);
-      if (x.n && R > 1) {
-        const mids = pts.slice(1).map((p, i) => [(p[0] + pts[i][0]) / 2, (p[1] + pts[i][1]) / 2]).filter((p) => inView(p, -20)).sort(byCentre);
-        if (mids.length) scNames.push({ text: x.n, cls: "water", spots: mids, river: x.w || 4 });
+      const pts = x.c.map((q) => pj(q[0], q[1])), vis = pts.filter((p) => inView(p, 10));
+      if (!vis.length) continue;
+      const mids = pts.slice(1).map((p, i) => [(p[0] + pts[i][0]) / 2, (p[1] + pts[i][1]) / 2]).filter((p) => inView(p, -20)).sort(byCentre);
+      const d = Math.min(...[...vis, ...mids].map(near));
+      if (d > reach(x.r || 1)) continue;
+      cand.push({ kind: "river", pts, w: x.w || 4, r: x.r || 1, o: 2, d, names: x.n && R > 1 && mids.length ? [{ text: x.n, cls: "water", spots: mids, river: x.w || 4 }] : [] });
+    }
+    cand.sort((a, b) => a.r - b.r || a.o - b.o || a.d - b.d);
+    const pick = cand.slice(0, SC_MAX);
+    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(SC_MAX).filter((c) => c.kind === "icon"), names: [], parks };
+    for (const c of pick) {
+      if (c.kind === "sea") {
+        for (const s of c.shapes) {
+          el("path", { class: "sc-water", d: scPath(s.pts, true) }, g);
+          for (const h of s.holes) el("path", { class: "sc-land", d: scPath(h, true) }, g); // islands
+        }
+        if (c.names.length) scPick.names.push({ alt: c.names }); // one sea name: the first that fits
+      } else if (c.kind === "area") {
+        el("path", { class: "sc-" + c.t, d: scPath(c.pts, true) }, g);
+        scPick.names.push({ alt: c.names });
+      } else if (c.kind === "river") {
+        el("path", { class: "sc-river", d: scPath(c.pts), style: `stroke-width:${f1(c.w * Math.min(1, Math.max(0.45, KM / 10)))}` }, g);
+        scPick.names.push({ alt: c.names });
       }
     }
-    for (const x of SC.parks || []) area(x, "park");
-    for (const x of own.filter((x) => x.t === "park")) area({ ...x, c: x.coords, n: x.label, at: x.at && [x.at] }, "park");
+    scPick.areaG = g;
     return top;
   }
   // Pictograms and names, placed after the stations' names exist so nothing lands on them.
   function placeScene(top, thruTags) {
-    const R = scRank(), pj = scProj();
     // obstacles in a coarse grid: [x0, y0, x1, y1] boxes
     const CELL = 40, cells = new Map();
     const keys = (b) => { const r = []; for (let i = Math.floor(b[0] / CELL); i <= Math.floor(b[2] / CELL); i++) for (let j = Math.floor(b[1] / CELL); j <= Math.floor(b[3] / CELL); j++) r.push(i + "," + j); return r; };
@@ -616,39 +652,35 @@
     const name = (cls, x, y, text, anchor) => {
       el("text", { class: "sc-t " + cls, x: f1(x), y: f1(y), "text-anchor": anchor }, top).textContent = text;
     };
-    // pictograms: famous first, then the ones nearest the line
-    const own = (MC.scene || []).filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]);
-    const near = (p) => Math.min(...P.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1])));
-    // and only near the line: famous ones up to ~110 units (or 30 km) away, others closer
-    const reach = (r) => Math.max([0, 110, 80, 55][r], [0, 30, 4, 2.5][r] * KM);
-    const list = [...own, ...(SC.icons || [])].filter((x) => x[4] <= R && ICONS[x[2]])
-      .map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
-      .map((o) => ({ ...o, d: near(o.p) })).filter((o) => o.d <= reach(o.x[4])).sort((a, b) => a.x[4] - b.x[4] || a.d - b.d);
+    // the chosen pictograms; one that can't be placed gives its slot to the next one in line
     const used = new Set(), placed = new Set(), s = SC_ICON, h = s / 2;
     const defs = el("defs", {}, top);
-    for (const { x, p } of list) {
+    const tryIcon = ({ x, p }) => {
       const [px, py] = p, ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
-      if (placed.has(x[3]) || hit(ib)) continue;
+      if (placed.has(x[3]) || hit(ib)) return false;
       const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
       const ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
-      if (!ok) continue;
+      if (!ok) return false;
       if (!used.has(x[2])) { used.add(x[2]); el("path", { d: ICONS[x[2]] }, el("symbol", { id: "sym-" + x[2], viewBox: "0 0 24 24" }, defs)); }
       el("use", { class: "sc-ic", href: "#sym-" + x[2], x: f1(px - h), y: f1(py - h), width: s, height: s }, top);
       name("ic", ok[0], ok[1], x[3], ok[2]);
       add(ib); add(nameBox(...ok.slice(0, 2), x[3], ok[2]));
       placed.add(x[3]);
-    }
-    // names of seas, lakes, rivers and parks (a park whose pictogram already carries its name is skipped)
-    for (const nm of scNames) {
-      if (placed.has(nm.text)) continue;
-      for (const [x, y] of nm.spots) {
-        const tries = nm.river ? [[x, y - nm.river / 2 - 4], [x, y + nm.river / 2 + SC_F + 1]] : [[x, y + 4], [x, y - 8], [x, y + 16]];
-        const ok = tries.find(([lx, ly]) => !hit(nameBox(lx, ly, nm.text, "middle")));
+      // its park, if it has one, is drawn with it (under the grid, with the other areas)
+      for (const pk of scPick.parks) if (pk.name === x[3]) el("path", { class: "sc-park", d: scPath(pk.pts, true) }, scPick.areaG);
+      return true;
+    };
+    const spare = [...scPick.spare];
+    for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
+    // names of the sea, lakes, rivers and parks
+    for (const nm of scPick.names) {
+      done: for (const alt of nm.alt) for (const [x, y] of alt.spots) {
+        const tries = alt.river ? [[x, y - alt.river / 2 - 4], [x, y + alt.river / 2 + SC_F + 1]] : [[x, y + 4], [x, y - 8], [x, y + 16]];
+        const ok = tries.find(([lx, ly]) => !hit(nameBox(lx, ly, alt.text, "middle")));
         if (!ok) continue;
-        name(nm.cls, ok[0], ok[1], nm.text, "middle");
-        add(nameBox(ok[0], ok[1], nm.text, "middle"));
-        placed.add(nm.text);
-        break;
+        name(alt.cls, ok[0], ok[1], alt.text, "middle");
+        add(nameBox(ok[0], ok[1], alt.text, "middle"));
+        break done;
       }
     }
   }
