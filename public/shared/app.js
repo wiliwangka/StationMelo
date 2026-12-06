@@ -86,11 +86,16 @@
   };
   const xfEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const xfCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The ピッ's audio context. Starting one can take a few frames, so it is made when a finger or the mouse goes
+  // down on a transfer link, ahead of the click that starts the walk.
+  const xfAC = () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    return xfAC.ac || (xfAC.ac = new AC());
+  };
   // a soft IC-card ピッ, made on the spot (no file to load)
   function xfBeep(when) {
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      const ac = xfBeep.ac || (xfBeep.ac = new AC());
+      const ac = xfAC();
       if (ac.state === "suspended") ac.resume();
       const t = ac.currentTime + when / 1000, o = ac.createOscillator(), g = ac.createGain();
       o.type = "sine"; o.frequency.value = 2350;
@@ -106,12 +111,13 @@
   // lane, with the IC reader, its little display, the ✕ / ↑ lamp, the ticket slot and the flap doors. A
   // generic transit IC card (not any real card's design) comes in, taps, ピッ, the display shows the fare and
   // balance, the lamp turns to ↑ and the flaps fold back into the cabinets.
+  // The card is drawn on its own over the gate (XF_CARD, .xf-card in styles.css) so its flight runs on the
+  // compositor: inside the gate's SVG, every frame of it redrew the gate and laid the card's text out again.
   const XF_TAP = `<svg viewBox="0 0 400 320">
     <defs>
       <linearGradient id="xfTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd4d8"/><stop offset="1" stop-color="#eef1f3"/></linearGradient>
       <linearGradient id="xfGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262d33"/><stop offset=".55" stop-color="#14191d"/><stop offset="1" stop-color="#1c2227"/></linearGradient>
       <linearGradient id="xfFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f15b77"/><stop offset="1" stop-color="#c31d40"/></linearGradient>
-      <linearGradient id="xfCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36c48a"/><stop offset="1" stop-color="#0d8a8f"/></linearGradient>
       <radialGradient id="xfRing" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1f4f8c"/><stop offset="1" stop-color="#3d8bf0"/></radialGradient>
     </defs>
     <clipPath id="xfLane"><path d="M-80 0 H118 L64 320 H-80Z"/></clipPath>
@@ -145,14 +151,17 @@
     <ellipse class="ripple" cx="256" cy="198" rx="64" ry="37"/>
     <ellipse class="ripple two" cx="256" cy="198" rx="64" ry="37"/>
     <ellipse class="shadow" cx="250" cy="206" rx="70" ry="30"/>
-    <g transform="translate(252 188) skewX(-14) scale(1.22 .8) rotate(-6)"><g class="card">
-      <rect x="-64" y="-40" width="128" height="80" rx="9" fill="url(#xfCard)"/>
-      <path d="M-64 14 L64 -18 V2 L-64 34Z" fill="#fff" opacity=".85"/>
-      <rect x="-52" y="-30" width="26" height="18" rx="4" fill="#fff"/><text class="ct" x="-39" y="-16" text-anchor="middle">IC</text>
-      <path d="M-20 -26 q5 5 0 10 M-14 -29 q9 8 0 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-      <text class="cn" x="52" y="32" text-anchor="end">TRANSIT IC</text>
-    </g></g>
   </svg>`;
+  // the card, in the gate's units: lying on the reader (translate(252 188) skewX(-14) scale(1.22 .8) rotate(-6)),
+  // centred on its own origin, 128 × 80
+  const XF_CARD = `<div class="xf-card"><div class="fr"><div class="card"><svg viewBox="-64 -40 128 80">
+    <defs><linearGradient id="xfCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36c48a"/><stop offset="1" stop-color="#0d8a8f"/></linearGradient></defs>
+    <rect x="-64" y="-40" width="128" height="80" rx="9" fill="url(#xfCard)"/>
+    <path d="M-64 14 L64 -18 V2 L-64 34Z" fill="#fff" opacity=".85"/>
+    <rect x="-52" y="-30" width="26" height="18" rx="4" fill="#fff"/><text class="ct" x="-39" y="-16" text-anchor="middle">IC</text>
+    <path d="M-20 -26 q5 5 0 10 M-14 -29 q9 8 0 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <text class="cn" x="52" y="32" text-anchor="end">TRANSIT IC</text>
+  </svg></div></div></div>`;
   function xfGo(a, e) {
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
     if (!href || !l || xfCalm() || document.querySelector(".xfer")) return;
@@ -177,11 +186,15 @@
             <div class="xf-row">${icHTML(l, l.color)}<span class="tx"><b>${xfEsc(name)}</b><small>${xfEsc(en)}</small></span><span class="xf-arrow" aria-hidden="true">→</span></div>
           </div>
         </div>
-        <div class="xf-gate" aria-hidden="true">${XF_TAP}</div>
+        <div class="xf-gate" aria-hidden="true">${XF_TAP}${XF_CARD}</div>
       </div>
       <div class="xf-wipe"><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
       <div class="xf-skip" aria-hidden="true">タップでスキップ · tap to skip</div>`;
     document.body.appendChild(ov);
+    // The walk covers the whole page, so the page stops drawing underneath it: the transfer strip stops sliding
+    // and, once the walk has faded in, the page is hidden (its map would otherwise keep redrawing unseen).
+    mq.on = false; cancelAnimationFrame(mq.raf); mq.raf = 0;
+    ov.addEventListener("animationend", (e) => { if (e.target === ov) document.body.classList.add("xf-cover"); });
     if (soundOn) xfBeep(500);
     let gone = false;
     const go = () => {
@@ -198,8 +211,17 @@
     const a = e.target.closest && e.target.closest("a.line.link, a.thru-t.link");
     if (a) xfGo(a, e);
   });
+  document.addEventListener("pointerdown", (e) => {
+    if (soundOn && !xfCalm() && e.target.closest && e.target.closest("a.line.link, a.thru-t.link")) try { xfAC(); } catch (err) { /* no Web Audio */ }
+  }, { passive: true });
   // Back / forward can bring this page back from the browser's cache with the walk still on it.
-  addEventListener("pageshow", (e) => { if (e.persisted) document.querySelectorAll(".xfer.out").forEach((n) => n.remove()); });
+  addEventListener("pageshow", (e) => {
+    const left = e.persisted && document.querySelectorAll(".xfer.out");
+    if (!left || !left.length) return;
+    left.forEach((n) => n.remove());
+    document.body.classList.remove("xf-cover");
+    renderLines(); // starts the transfer strip sliding again
+  });
   // Arriving: start on the new line's colour and open it like platform doors.
   (() => {
     let x = null;
@@ -332,6 +354,46 @@
   const map = $("map");
   let dots = [], labels = [], segs = [];
   let marker;
+  // The marker (pulsing ring + glowing square) is plain HTML in a box laid exactly over the map (styles.css .mk),
+  // placed by turning map units into px. Its glide and pulse then run on the compositor alone. Drawn inside the
+  // SVG map, the pulse made the browser redraw the whole map on every frame whenever anything else was moving
+  // (audio progress, the transfer strip …), and on Safari all the time.
+  const mk = document.createElement("div");
+  mk.className = "mk";
+  mk.setAttribute("aria-hidden", "true");
+  map.after(mk);
+  // The map's box in px [w, h], from the ResizeObserver below (so placing the marker never forces a layout), and
+  // the map's scale (px per map unit) the marker was last placed with.
+  let mkBox = null, mkS = 0;
+  // map units → px in the map's box (viewBox 0 0 W H, centred and fitted, as the SVG does by default)
+  function placeMarker(p, jump) {
+    if (!mkBox) return; // not laid out yet: the first ResizeObserver call places it
+    const s = Math.min(mkBox[0] / W, mkBox[1] / H) || 1, x0 = (mkBox[0] - W * s) / 2, y0 = (mkBox[1] - H * s) / 2;
+    const [x, y] = p || [0, 0];
+    mkS = s;
+    if (jump) marker.style.transition = "none";
+    marker.style.transform = `translate(${(x0 + x * s).toFixed(2)}px, ${(y0 + y * s).toFixed(2)}px) scale(${s.toFixed(4)})`;
+    if (jump) { getComputedStyle(marker).transform; marker.style.transition = ""; }
+  }
+  const newMarker = (sn) => {
+    marker = document.createElement("div");
+    marker.className = "marker" + (sn ? " sn" : "");
+    marker.innerHTML = "<i></i><b></b>";
+    mk.replaceChildren(marker);
+    placeMarker(null); // starts at the map's origin, as the SVG one did
+  };
+  // The map's box got its size (first layout: the marker glides in from the map's origin, as it always has) or
+  // changed size (window, phone turned, the transfer strip growing …): follow it. Small changes keep the glide
+  // going toward the corrected spot; big ones jump there.
+  new ResizeObserver(() => {
+    const b = [mk.clientWidth, mk.clientHeight];
+    if (!marker || (mkBox && b[0] === mkBox[0] && b[1] === mkBox[1])) return;
+    const first = !mkBox, was = mkS;
+    mkBox = b;
+    if (first) { placeMarker(null, true); placeMarker(P[cur]); return; }
+    const s = Math.min(b[0] / W, b[1] / H) || 1;
+    placeMarker(P[cur], !was || Math.abs(s / was - 1) > 0.08);
+  }).observe(mk);
 
   // through-running: a dotted line in the other line's colour, and a tag in its colour with its name
   // (centred on y, anchored at x like an SVG text), linking to its page at this station when it has one
@@ -357,15 +419,27 @@
   function buildMap(orient) {
     map.replaceChildren();
     dots = []; labels = []; segs = [];
+    map.classList.toggle("sn", orient === "s");
     if (orient === "s") { ORIENT = "s"; buildSnake(); return; }
     layout(orient);
     map.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    // 1 km grid (turned with the map)
+    // 1 km grid (turned with the map): one path per direction, not a <line> per km (that was up to 7,000
+    // elements on the longest lines, all redrawn whenever the map was). Where the lines are under 2 units apart
+    // (the long Shinkansen maps) they only add up to an even tint, so that tint is drawn as one rectangle
+    // instead, about as strong as the lines were (0.9 × 1 - 0.93^(2/KM), measured at 1x–3x).
     const grid = el("g", { class: "grid" }, map);
     const [ox, oy] = MC.type === "fit" ? P[0] : [MC.padL || 0, MC.padT || 0], R2 = Math.hypot(W, H) * 1.5;
     if (ROT) grid.setAttribute("transform", `rotate(${(-ROT * 180 / Math.PI).toFixed(2)} ${ox} ${oy})`);
-    for (let x = ox - Math.ceil(R2 / KM) * KM; x < ox + R2; x += KM) el("line", { x1: x, y1: oy - R2, x2: x, y2: oy + R2 }, grid);
-    for (let y = oy - Math.ceil(R2 / KM) * KM; y < oy + R2; y += KM) el("line", { x1: ox - R2, y1: y, x2: ox + R2, y2: y }, grid);
+    const gx = ox - Math.ceil(R2 / KM) * KM, gy = oy - Math.ceil(R2 / KM) * KM, f1 = (v) => v.toFixed(1);
+    if (KM < 2) {
+      el("rect", { x: f1(gx), y: f1(gy), width: f1(ox + R2 - gx), height: f1(oy + R2 - gy), "fill-opacity": (0.9 * (1 - Math.pow(0.93, 2 / KM))).toFixed(3) }, grid);
+    } else {
+      let dv = "", dh = "";
+      for (let x = gx; x < ox + R2; x += KM) dv += `M${f1(x)} ${f1(oy - R2)}V${f1(oy + R2)}`;
+      for (let y = gy; y < oy + R2; y += KM) dh += `M${f1(ox - R2)} ${f1(y)}H${f1(ox + R2)}`;
+      el("path", { d: dv }, grid);
+      el("path", { d: dh }, grid);
+    }
 
     // landmarks for orientation (LINE.map.extras): circles with a label, and dashed paths
     for (const x of MC.extras || []) {
@@ -469,9 +543,9 @@
       const box = (t) => { const b = t.getBBox(); return b.width ? [b.x - 2, b.y + 2, b.x + b.width + 2, b.y + b.height - 2] : null; };
       const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
       const rank = S.map((s, i) => i).sort((a, b) => (b === 0 || b === N - 1) - (a === 0 || a === N - 1) || S[b].tr.length - S[a].tr.length || a - b);
-      const kept = [];
+      const kept = [], bb = labels.map((t) => box(t)); // all measured first: one measurement after each change lays the map out again
       for (const i of rank) {
-        const b = box(labels[i]);
+        const b = bb[i];
         if (!b) continue;
         const free = i === 0 || i === N - 1 || S[i].tr.length > 1; // ends and junctions may cross the track
         const clash = kept.some((k) => hit(b, k)) || (!free && P.some(([x, y], j) => j !== i && hit(b, [x - 6, y - 6, x + 6, y + 6])));
@@ -481,9 +555,7 @@
 
     for (const [k, i, x, y, anchor] of thruTags) thruTag(map, k, i, x, y, anchor, THRU_F);
 
-    marker = el("g", { class: "marker" }, map);
-    el("circle", { cx: 0, cy: 0, r: 10 }, marker);
-    el("rect", { x: -9, y: -9, width: 18, height: 18, rx: 5 }, marker);
+    newMarker(false);
 
     // scale + north
     const sc = el("g", { class: "scale" }, map);
@@ -647,9 +719,7 @@
       if (q.i >= 0) dots[q.i] = el("circle", { class: "dot", cx: q.x, cy: q.y, r: 5 }, gd);
       else el("circle", { class: "jn", cx: q.x, cy: q.y, r: 4 }, gd);
     }
-    marker = el("g", { class: "marker sn" }, map);
-    el("circle", { cx: 0, cy: 0, r: 9 }, marker);
-    el("rect", { x: -7.5, y: -7.5, width: 15, height: 15, rx: 4 }, marker);
+    newMarker(true);
     for (const q of place) {
       const i = q.i >= 0 ? q.i : -1 - q.i;
       const h = el("circle", { class: "hit", cx: q.x, cy: q.y, r: Math.min(18, sp / 2, p / 2) }, map);
@@ -751,13 +821,15 @@
     const box = $("lines"), s = S[cur];
     box.classList.remove("marquee");
     mq.on = false; mq.held = false; mq.idleAt = 0; mq.last = 0;
-    if (!phoneMQ.matches) { box.innerHTML = linesHTML(s); fixLinesHeight(); return; }
+    // desktop: the box's height doesn't depend on the station (see fixLinesHeight), so a new station measures nothing
+    if (!phoneMQ.matches) { box.innerHTML = linesHTML(s); if (!lastLinesW) fixLinesHeight(); return; }
     box.style.minHeight = ""; lastLinesW = 0;
     const one = linesHTML(s);
     box.innerHTML = `<div class="track">${one}</div>`;
     box.scrollLeft = 0;
     const setW = box.firstElementChild.scrollWidth;
-    if (!chips(s).length || calmMQ.matches || setW <= box.clientWidth - 24) return;
+    linesW = box.clientWidth; // the layout above already has it
+    if (!chips(s).length || calmMQ.matches || setW <= linesW - 24) return;
     const dup = `<div class="dup" aria-hidden="true">${one.replace(/<a /g, '<a tabindex="-1" ')}</div>`;
     box.innerHTML = `<div class="track">${dup}${one}${dup}</div>`;
     box.classList.add("marquee");
@@ -805,16 +877,28 @@
     box.addEventListener("pointercancel", endDrag);
     box.addEventListener("dragstart", (e) => e.preventDefault()); // links and images would start a native drag
   }
-  let lastLinesW = 0;
+  let linesW = 0; // the box width the lines were last drawn for (the ResizeObserver below redraws them when it changes)
+  let lastLinesW = 0; // desktop: the box width its height was measured at (0: measure it at the next draw)
   function fixLinesHeight() {
-    const box = $("lines"), w = box.clientWidth;
-    if (!w || w === lastLinesW) return;
-    lastLinesW = w;
-    const keep = box.innerHTML;
-    box.style.minHeight = "0px";
+    const box = $("lines");
+    // every station's lines at once, in hidden copies of the box, so the page is laid out once rather than once
+    // per station (on long lines that held up the page's start, and the door animation when arriving). Stations
+    // with the same lines lay out the same, so each set is measured once. The copies sit in the page's flow right
+    // below the box, so they get its width in the same layout that gives the box's own; with no height of their
+    // own, and clipped, they move and scroll nothing, and they are gone again before anything is drawn.
+    const sets = new Map();
+    for (const s of S) { const h = linesHTML(s); sets.set(h.replace(/ (?:href|title|data-k)="[^"]*"/g, ""), h); }
+    const probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "height:0;overflow:hidden;visibility:hidden;pointer-events:none";
+    probe.innerHTML = [...sets.values()].map((h) => `<div class="lines" style="min-height:0">${h}</div>`).join("");
+    box.after(probe);
+    const w = box.clientWidth;
     let max = 0;
-    for (const s of S) { box.innerHTML = linesHTML(s); max = Math.max(max, box.offsetHeight); }
-    box.innerHTML = keep;
+    if (w) for (const d of probe.children) max = Math.max(max, d.offsetHeight);
+    probe.remove();
+    if (!w) return; // not shown: measured once it is (the ResizeObserver sees it appear)
+    linesW = lastLinesW = w;
     box.style.minHeight = max + "px";
   }
   
@@ -856,7 +940,7 @@
       rows[i].st.setAttribute("aria-label", `${S[i].ja}${v ? "（訪問済み）" : ""}`);
       cells[i].className = (v ? "v " : "") + (c ? "cur" : "");
     }
-    marker.style.transform = `translate(${P[cur][0]}px, ${P[cur][1]}px)`;
+    placeMarker(P[cur]);
     const n = visited.size, pct = Math.round(n / N * 100);
     $("count").textContent = n;
     $("meter").style.width = pct + "%";
@@ -1246,7 +1330,6 @@
   buildList();
   renderSound();
   renderSign(false);
-  let linesW = $("lines").clientWidth;
   new ResizeObserver(() => {
     const w = $("lines").clientWidth;
     if (w !== linesW) { linesW = w; lastLinesW = 0; renderLines(); }
@@ -1258,16 +1341,22 @@
   renderArrows();
 
   // Phone pages: the swipe between the two pages drives --t (0 = page 1, 1 = page 2) on every scroll frame,
-  // and each page's pieces carry their order in --i so they move one after another.
+  // and each page's pieces carry their order in --i so they move one after another. --t is set on those pieces
+  // themselves and does not inherit (@property in styles.css): set on the page root it made the browser restyle
+  // every element of the page on every frame of the swipe.
+  const pieces = [...document.querySelectorAll(".page > *")];
   document.querySelectorAll(".page").forEach((pg) => {
     [...pg.children].forEach((el, k) => el.style.setProperty("--i", k));
   });
-  const p1 = document.querySelector(".p1"), root = document.documentElement, scroller = document.querySelector(".app");
-  let tFrame = 0;
+  const p1 = document.querySelector(".p1"), scroller = document.querySelector(".app");
+  let tFrame = 0, tNow = "";
   const setT = () => {
     tFrame = 0;
     const h = p1 && p1.offsetHeight;
-    root.style.setProperty("--t", h ? Math.min(1, Math.max(0, (scroller.scrollTop || scrollY) / h)).toFixed(3) : 0);
+    const t = h ? Math.min(1, Math.max(0, (scroller.scrollTop || scrollY) / h)).toFixed(3) : "0";
+    if (t === tNow) return;
+    tNow = t;
+    for (const el of pieces) el.style.setProperty("--t", t);
   };
   const onScroll = () => { if (!tFrame) tFrame = requestAnimationFrame(setT); };
   addEventListener("scroll", onScroll, { passive: true });
