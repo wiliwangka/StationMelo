@@ -27,7 +27,7 @@ window.MELODIES = {
 // stations share the Hokkaido Shinkansen bell.
 // Announcements: "train announcement/NN - <en>.mp3", the onboard arrival announcement for each station (下り).
 window.STATIONS = [
-  { n: 1,  ja: "東京",         en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "rombellhigh", old: "rombelllow",  tr: ["SKT", "SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JC", "JT", "JO", "JE", "M", "JU", "JJ"] },
+  { n: 1,  ja: "東京",         en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "rombellhigh", old: "rombelllow",  tr: ["SKT", "SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JC", "JT", "JO", "JE", "M", "JU"] },
   { n: 2,  ja: "上野",         en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "uenobell",            tr: ["SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JU", "JJ", "G", "H", "KS"] },
   { n: 3,  ja: "大宮",         en: "Omiya",            code: "OMY", lat: 35.9063, lon: 139.6238, mel: "ikst101xx",            tr: ["SKY", "SKA", "SKJ", "SKR", "JK", "JU", "JA", "KWG", "JS", "TD", "NS"] },
   { n: 4,  ja: "小山",         en: "Oyama",            code: "OYM", lat: 36.3132, lon: 139.8063, mel: "ikst10101", old: "ikst10102",            tr: ["JU", "MTL", "RML"] },
@@ -37,7 +37,7 @@ window.STATIONS = [
   { n: 8,  ja: "郡山",         en: "Koriyama",         code: "KRY", lat: 37.3983, lon: 140.3887, mel: "kiseki",            tr: ["SKY", "THL", "BWL", "BEL", "SUL"] },
   { n: 9,  ja: "福島",         en: "Fukushima",        code: "FKS", lat: 37.7542, lon: 140.4596, mel: "eikanwakiminikagayaku", tr: ["SKY", "THL", "OUL", "AB", "FKE"] },
   { n: 10, ja: "白石蔵王",     en: "Shiroishi-Zao",    code: "SRZ", lat: 37.9961, lon: 140.6346, mel: "shiroishishiminka", old: "shiroishiondo",            tr: [] },
-  { n: 11, ja: "仙台",         en: "Sendai",           code: "SND", lat: 38.2601, lon: 140.8822, mel: "aobajokoiuta",      tr: ["SKA", "THL", "JJ", "SSL", "SZL", "SAA", "SDN", "SDT"] },
+  { n: 11, ja: "仙台",         en: "Sendai",           code: "SND", lat: 38.2601, lon: 140.8822, mel: "aobajokoiuta",      tr: ["SKA", "THL", "SSL", "SZL", "SAA", "SDN", "SDT"] },
   { n: 12, ja: "古川",         en: "Furukawa",         code: "FRK", lat: 38.5713, lon: 140.9681, mel: "rombellhigh", old: "rombelllow",            tr: ["RTL"] },
   { n: 13, ja: "くりこま高原", en: "Kurikoma-Kogen",   code: "KKG", lat: 38.7488, lon: 141.0712, mel: "ikst10101", old: "ikst10102",        tr: [] },
   { n: 14, ja: "一ノ関",       en: "Ichinoseki",       code: "ICS", lat: 38.9258, lon: 141.1352, mel: "yuguredoki",        tr: ["THL", "OFL"] },

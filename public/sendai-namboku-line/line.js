@@ -23,12 +23,12 @@ window.STATIONS = [
   { n: 7,  ja: "北四番丁",   en: "Kita-Yobancho",     code: "", lat: 38.2689, lon: 140.8712, mel: null, tr: [] },
   { n: 8,  ja: "勾当台公園", en: "Kotodai-Koen",      code: "", lat: 38.2661, lon: 140.8717, mel: null, tr: [] },
   { n: 9,  ja: "広瀬通",     en: "Hirose-dori",       code: "", lat: 38.2625, lon: 140.8736, mel: null, tr: [] },
-  { n: 10, ja: "仙台",       en: "Sendai",            code: "", lat: 38.2600, lon: 140.8794, mel: null, tr: ["SDT", "SKH", "SKA", "THL", "JJ", "SSL", "SZL", "SAA"] },
+  { n: 10, ja: "仙台",       en: "Sendai",            code: "", lat: 38.2600, lon: 140.8794, mel: null, tr: ["SDT", "SKH", "SKA", "THL", "SSL", "SZL", "SAA"] },
   { n: 11, ja: "五橋",       en: "Itsutsubashi",      code: "", lat: 38.2527, lon: 140.8790, mel: null, tr: [] },
   { n: 12, ja: "愛宕橋",     en: "Atagobashi",        code: "", lat: 38.2463, lon: 140.8778, mel: null, tr: [] },
   { n: 13, ja: "河原町",     en: "Kawaramachi",       code: "", lat: 38.2404, lon: 140.8787, mel: null, tr: [] },
   { n: 14, ja: "長町一丁目", en: "Nagamachi-Itchome", code: "", lat: 38.2327, lon: 140.8800, mel: null, tr: [] },
-  { n: 15, ja: "長町",       en: "Nagamachi",         code: "", lat: 38.2259, lon: 140.8832, mel: null, tr: ["THL", "JJ", "SAA"] },
+  { n: 15, ja: "長町",       en: "Nagamachi",         code: "", lat: 38.2259, lon: 140.8832, mel: null, tr: ["THL", "SAA"] },
   { n: 16, ja: "長町南",     en: "Nagamachi-Minami",  code: "", lat: 38.2183, lon: 140.8794, mel: null, tr: [] },
   { n: 17, ja: "富沢",       en: "Tomizawa",          code: "", lat: 38.2063, lon: 140.8718, mel: null, tr: [] }
 ];

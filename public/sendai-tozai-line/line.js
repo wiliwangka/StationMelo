@@ -20,7 +20,7 @@ window.STATIONS = [
   { n: 4,  ja: "国際センター",   en: "International Center",     code: "", lat: 38.2585, lon: 140.8610, mel: null, tr: [] },
   { n: 5,  ja: "大町西公園",     en: "Omachi Nishi-koen",        code: "", lat: 38.2617, lon: 140.8650, mel: null, tr: [] },
   { n: 6,  ja: "青葉通一番町",   en: "Aoba-dori Ichibancho",     code: "", lat: 38.2589, lon: 140.8721, mel: null, tr: [] },
-  { n: 7,  ja: "仙台",           en: "Sendai",                   code: "", lat: 38.2593, lon: 140.8809, mel: null, tr: ["SDN", "SKH", "SKA", "THL", "JJ", "SSL", "SZL", "SAA"] },
+  { n: 7,  ja: "仙台",           en: "Sendai",                   code: "", lat: 38.2593, lon: 140.8809, mel: null, tr: ["SDN", "SKH", "SKA", "THL", "SSL", "SZL", "SAA"] },
   { n: 8,  ja: "宮城野通",       en: "Miyagino-dori",            code: "", lat: 38.2595, lon: 140.8890, mel: null, tr: [] },
   { n: 9,  ja: "連坊",           en: "Rembo",                    code: "", lat: 38.2531, lon: 140.8955, mel: null, tr: [] },
   { n: 10, ja: "薬師堂",         en: "Yakushido",                code: "", lat: 38.2522, lon: 140.9037, mel: null, tr: [] },

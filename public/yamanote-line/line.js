@@ -28,7 +28,7 @@ window.MELODIES = {
 // `mel` = file in ../shared/melodies/ (without .mp3). `tr` = keys of LINES.
 // The announcement file is "train announcement/NN - <en>.mp3" (Tokyo is track 31).
 window.STATIONS = [
-  { n: 1,  ja: "東京",           en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh3",            tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JC", "JK", "JT", "JO", "JE", "M", "JU", "JJ"] },
+  { n: 1,  ja: "東京",           en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh3",            tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JC", "JK", "JT", "JO", "JE", "M", "JU"] },
   { n: 2,  ja: "神田",           en: "Kanda",            code: "KND", lat: 35.6918, lon: 139.7709, mel: "seseragi",       tr: ["JC", "JK", "G"] },
   { n: 3,  ja: "秋葉原",         en: "Akihabara",        code: "AKB", lat: 35.6984, lon: 139.7731, mel: "ogawav1",        tr: ["JK", "JB", "H", "TX"] },
   { n: 4,  ja: "御徒町",         en: "Okachimachi",      code: "",    lat: 35.7075, lon: 139.7748, mel: "harutrem",       tr: ["JK", "G", "H", "E"] },
@@ -52,10 +52,10 @@ window.STATIONS = [
   { n: 22, ja: "目黒",           en: "Meguro",           code: "",    lat: 35.6340, lon: 139.7158, mel: "watercrown",     tr: ["MG", "N", "I"] },
   { n: 23, ja: "五反田",         en: "Gotanda",          code: "",    lat: 35.6262, lon: 139.7236, mel: "sh23",           tr: ["IK", "A"], side: "l" },
   { n: 24, ja: "大崎",           en: "Osaki",            code: "OSK", lat: 35.6197, lon: 139.7286, mel: "uminoeki",       tr: ["JA", "JS", "R"] },
-  { n: 25, ja: "品川",           en: "Shinagawa",        code: "SGW", lat: 35.6285, lon: 139.7388, mel: "seseragi",       tr: ["SKT", "JK", "JT", "JO", "KK", "JJ"], side: "r" },
+  { n: 25, ja: "品川",           en: "Shinagawa",        code: "SGW", lat: 35.6285, lon: 139.7388, mel: "seseragi",       tr: ["SKT", "JK", "JT", "JO", "KK"], side: "r" },
   { n: 26, ja: "高輪ゲートウェイ", en: "Takanawa Gateway", code: "TGW", lat: 35.6355, lon: 139.7407, mel: "sweetcall",      tr: ["JK"], side: "r" },
   { n: 27, ja: "田町",           en: "Tamachi",          code: "",    lat: 35.6457, lon: 139.7476, mel: "seseragi",       tr: ["JK", "A", "I"], side: "r" },
   { n: 28, ja: "浜松町",         en: "Hamamatsucho",     code: "HMC", lat: 35.6554, lon: 139.7570, mel: "seseragi",       tr: ["JK", "MO", "A", "E"] },
-  { n: 29, ja: "新橋",           en: "Shimbashi",        code: "SMB", lat: 35.6664, lon: 139.7583, mel: "gotadelvient",   tr: ["JK", "JT", "JO", "G", "A", "U", "JJ"] },
+  { n: 29, ja: "新橋",           en: "Shimbashi",        code: "SMB", lat: 35.6664, lon: 139.7583, mel: "gotadelvient",   tr: ["JK", "JT", "JO", "G", "A", "U"] },
   { n: 30, ja: "有楽町",         en: "Yurakucho",        code: "",    lat: 35.6751, lon: 139.7630, mel: "sh21",           tr: ["JK", "Y", "H", "C"] }
 ];

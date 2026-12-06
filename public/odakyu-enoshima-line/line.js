@@ -26,7 +26,7 @@ window.STATIONS = [
   { n: 10,   ann: false, ja: "六会日大前", en: "Mutsuai-Nichidai-Mae", code: "", lat: 35.3838, lon: 139.4707, mel: null, tr: [] },
   { n: 11,   ann: false, ja: "善行", en: "Zengyo", code: "", lat: 35.3629, lon: 139.4732, mel: null, tr: [] },
   { n: 12,   ann: false, ja: "藤沢本町", en: "Fujisawa-Hommachi", code: "", lat: 35.3482, lon: 139.4760, mel: null, tr: [] },
-  { n: 13,   ann: false, ja: "藤沢", en: "Fujisawa", code: "FJS", lat: 35.3389, lon: 139.4873, mel: null, tr: ["JT", "EN", "JS"] },
+  { n: 13,   ann: false, ja: "藤沢", en: "Fujisawa", code: "FJS", lat: 35.3389, lon: 139.4873, mel: null, tr: ["JT", "EN"] },
   { n: 14,   ann: false, ja: "本鵠沼", en: "Hon-Kugenuma", code: "", lat: 35.3311, lon: 139.4754, mel: null, tr: [] },
   { n: 15,   ann: false, ja: "鵠沼海岸", en: "Kugenuma-Kaigan", code: "", lat: 35.3207, lon: 139.4712, mel: null, tr: [] },
   { n: 16,   ann: false, ja: "片瀬江ノ島", en: "Katase-Enoshima", code: "", lat: 35.3093, lon: 139.4829, mel: null, tr: ["EN", "SMR"] }
