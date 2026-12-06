@@ -7,12 +7,12 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = A number (03 大阪上本町 … 21 菖蒲池, 26 大和西大寺 … 28 近鉄奈良).
+// Announcements: "../audio/announcements/kintetsu-nara-line/NN - <en>.mp3", NN = A number (03 大阪上本町 … 21 菖蒲池, 26 大和西大寺 … 28 近鉄奈良).
 window.STATIONS = [
   { n: 3,  ann: false, ja: "大阪上本町",  en: "Osaka-Uehommachi",      code: "", lat: 34.6655, lon: 135.5205, mel: null, tr: ["KIO", "OMTN", "OMSN", "KNB"], thru: ["KNB"] },
   { n: 4,  ann: false, ja: "鶴橋",        en: "Tsuruhashi",            code: "", lat: 34.6656, lon: 135.5300, mel: null, tr: ["JWO", "KIO", "OMSN"] },

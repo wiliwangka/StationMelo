@@ -13,7 +13,7 @@ for (const [k, v] of Object.entries({
   YG:  { kind: "ring", code: "G",  color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// Display names for the departure-melody files in ../shared/melodies/ (none on the site yet, see below).
+// Display names for the departure-melody files in ../audio/melodies/ (none on the site yet, see below).
 window.MELODIES = {
   tyshibuya: "Departing from New Shibuya Terminal", frontalerabbit: "FRONTALE RABBIT",
   todorokeaoki: "轟け!青き魂", tymukaiya: "東横線 発車サイン音 (向谷実)"
@@ -25,7 +25,7 @@ window.MELODIES = {
 // - Station-specific melodies (takumick.com, 2020): 渋谷 "Departing from New Shibuya Terminal" (2013, SUPER BELL"Z ×
 //   向谷実), 新丸子 / 元住吉 "FRONTALE RABBIT", 武蔵小杉 「轟け!青き魂」 (川崎フロンターレ). Unverified after 2025.
 // Once William's files are in, set `mel` to the file name and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 渋谷 … 21 横浜).
+// Announcements: "../audio/announcements/toyoko-line/NN - <en>.mp3", NN = position in riding order (01 渋谷 … 21 横浜).
 window.STATIONS = [
   { n: 1,  ann: false, ja: "渋谷",       en: "Shibuya",          code: "SBY", lat: 35.6580, lon: 139.7016, mel: null, tr: ["JY", "JA", "JS", "G", "Z", "F", "DT", "IN"], thru: ["F"] },
   { n: 2,  ann: false, ja: "代官山",     en: "Daikanyama",       code: "",    lat: 35.6481, lon: 139.7033, mel: null, tr: [] },

@@ -15,7 +15,7 @@ for (const [k, v] of Object.entries({
   KSL: { kind: "fill", code: "SL", color: "#00a4c9", ja: "金沢シーサイドライン", en: "Kanazawa Seaside Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet, see below).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet, see below).
 window.MELODIES = {
   akaidensha: "赤い電車 (くるり)", jinseiiroiro: "人生いろいろ", kusakeiba: "草競馬", iiyudana: "いい湯だな",
   yumedeaetara: "夢で逢えたら", uewomuitekk: "上を向いて歩こう (京急川崎)", newyorknewyork: "ニューヨーク・ニューヨーク",
@@ -30,7 +30,7 @@ window.MELODIES = {
 // 生麦 ニューヨーク・ニューヨーク (2012), 横浜 ブルー・ライト・ヨコハマ, 井土ヶ谷 さくら (2015), 上大岡 夏色, 金沢文庫
 // MY HOME TOWN, 金沢八景 道, 追浜 熱き星たちよ (2018), 横須賀中央 横須賀ストーリー, 堀ノ内 かもめが飛んだ日, 浦賀 ゴジラのテーマ. No audio on the site yet, so every `mel` is
 // null and every `ann` is false. Once William's files are in, set `mel` and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 泉岳寺, 02 品川 … 26 横浜 … 50 浦賀).
+// Announcements: "../audio/announcements/keikyu-line/NN - <en>.mp3", NN = position in riding order (01 泉岳寺, 02 品川 … 26 横浜 … 50 浦賀).
 window.STATIONS = [
   { n: 7,  ann: false, pre: "A", ja: "泉岳寺", en: "Sengakuji",          code: "",    lat: 35.6386, lon: 139.7401, mel: null, tr: ["A"], thru: ["A"] },
   { n: 1,  ann: false, ja: "品川",         en: "Shinagawa",          code: "SGW", lat: 35.6285, lon: 139.7387, mel: null, tr: ["SKT", "JY", "JK", "JT", "JO"] },

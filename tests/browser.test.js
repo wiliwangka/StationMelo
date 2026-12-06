@@ -1,0 +1,261 @@
+"use strict";
+// The pages in Chromium, desktop and phone: every page and station works without a script error, links between
+// pages open the right station, the keyboard does what it says, and auto mode rides the way core.js says it does.
+const { describe, test, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const site = require("./lib/site");
+const Core = require("../public/shared/core.js");
+const { SKIP, serve, launch, DESK, PHONE, openPage, state, soundOff } = require("./lib/browser");
+
+const dirs = site.lineDirs();
+
+describe("pages in a browser", { skip: SKIP }, () => {
+  let server, browser;
+  before(async () => { server = await serve(); browser = await launch(); });
+  after(async () => { await browser?.close(); await server?.close(); });
+  const url = (path) => server.base + path;
+  // Leaves page `dir` at its last station (pages reopen where they were left), then a blank page.
+  async function leaveAtLast(page, dir) {
+    await page.goto(url(`${dir}/`), { waitUntil: "load" });
+    await soundOff(page);
+    await page.locator(".list .st").last().click();
+    await page.goto("about:blank");
+  }
+
+  for (const [label, opts] of [["desktop", DESK], ["phone", PHONE]]) {
+    test(`every page and every station, ${label}`, async () => {
+      const ctx = await browser.newContext(opts);
+      const page = await openPage(ctx);
+      const problems = [];
+      for (const dir of dirs) {
+        page.errors.length = 0;
+        await page.goto(url(`${dir}/`), { waitUntil: "load" });
+        await soundOff(page);
+        const r = await page.evaluate(async () => {
+          const map = document.getElementById("map"), mk = document.querySelector(".mk");
+          const out = {
+            N: window.STATIONS.length,
+            rows: document.querySelectorAll(".list .st").length,
+            drawn: map.childElementCount,
+            // perf guards: the pulsing marker is HTML over the map, not in it; the km grid is at most two elements
+            marker: !!(mk && mk.querySelector(".marker")) && !map.contains(mk) && !map.querySelector(".marker"),
+            grid: Math.max(0, ...[...map.querySelectorAll(".grid")].map((g) => g.childElementCount))
+          };
+          for (const b of document.querySelectorAll(".list .st")) { b.click(); await null; }
+          await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)));
+          return out;
+        });
+        for (const k of ["ArrowLeft", "ArrowLeft", "ArrowRight", "ArrowRight", "ArrowRight", "Escape"]) await page.keyboard.press(k);
+        const s = await state(page);
+        const bad = [];
+        if (r.rows !== r.N) bad.push(`${r.rows} rows in the list for ${r.N} stations`);
+        if (r.drawn < 5) bad.push("the map is empty");
+        if (!r.marker) bad.push("the marker is not an HTML layer over the map");
+        if (r.grid > 2) bad.push(`the km grid is ${r.grid} elements (one path per direction at most)`);
+        if (s.visited !== r.N || +s.count !== r.N) bad.push(`after a tap on every station: ${s.visited} visited, the counter says ${s.count}`);
+        if (s.cur < 0) bad.push("no current station in the list");
+        if (page.errors.length) bad.push(...page.errors.slice(0, 3));
+        if (bad.length) problems.push(`${dir}: ${bad.join("; ")}`);
+      }
+      await ctx.close();
+      assert.deepEqual(problems, []);
+    });
+  }
+
+  test("a transfer chip opens the other line at the same station (by name, and joined under another name)", async () => {
+    const ctx = await browser.newContext({ ...DESK, reducedMotion: "reduce" }); // no walk animation: the link opens at once
+    const page = await openPage(ctx);
+    for (const [from, at, key, to, want] of [
+      ["chuo-line", "東京", "JY", "yamanote-line", "東京"],
+      ["yamanote-line", "有楽町", "H", "hibiya-line", "日比谷"],
+      ["tokyo-monorail", "天空橋", "KKA", "keikyu-airport-line", "天空橋"]
+    ]) {
+      await leaveAtLast(page, to); // so opening at the right station can't be a coincidence
+      await page.goto(url(`${from}/#${Core.hereHash(site.loadLine(from).STATIONS.find((s) => s.ja === at))}`), { waitUntil: "load" });
+      assert.equal(new URL(page.url()).hash, "", `${from}: the #at= is taken off the address`);
+      await page.locator(`#lines a.line.link[data-k="${key}"]`).click();
+      await page.waitForURL(new RegExp(`/${to}/`));
+      await page.waitForLoadState("load");
+      const S = site.loadLine(to).STATIONS;
+      assert.equal((await state(page)).cur, S.findIndex((s) => s.ja === want), `${from} ${at} → ${key}: opens ${to} at ${want}`);
+    }
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  test("the transfer walk plays, then the next page opens at the station", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.goto(url("yamanote-line/#at=%E7%A5%9E%E7%94%B0"), { waitUntil: "load" }); // 神田
+    await page.locator('#lines a.line.link[data-k="G"]').click();
+    assert.ok(await page.locator(".xfer").count(), "the walk is showing");
+    await page.waitForURL(/\/ginza-line\//, { timeout: 8000 });
+    await page.waitForLoadState("load");
+    const S = site.loadLine("ginza-line").STATIONS;
+    assert.equal((await state(page)).cur, S.findIndex((s) => s.ja === "神田"));
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  test("a through-running line past the end opens that line's page at its nearest end", async () => {
+    const ctx = await browser.newContext({ ...DESK, reducedMotion: "reduce" });
+    const page = await openPage(ctx);
+    await leaveAtLast(page, "joban-line");
+    await page.goto(url("tokaido-line/"), { waitUntil: "load" });
+    await page.locator('#map a.thru-t.link[data-k="JJ"]').click();
+    await page.waitForURL(/\/joban-line\//);
+    await page.waitForLoadState("load");
+    assert.equal((await state(page)).cur, site.loadLine("joban-line").STATIONS.findIndex((s) => s.ja === "上野"));
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  test("a #at= link to the page already open moves to that station", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.goto(url("yamanote-line/"), { waitUntil: "load" });
+    await page.evaluate(() => { location.hash = "at=" + encodeURIComponent("新宿"); });
+    await page.waitForFunction(() => location.hash === "");
+    assert.equal((await state(page)).cur, site.loadLine("yamanote-line").STATIONS.findIndex((s) => s.ja === "新宿"));
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  test("the melody and announcement buttons ask for files that are in audio/", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    const asked = [];
+    page.on("request", (r) => {
+      const u = new URL(r.url());
+      if (u.pathname.endsWith(".mp3")) asked.push(decodeURIComponent(u.pathname).replace(/^\//, ""));
+    });
+    const idle = () => page.waitForFunction(() => !document.querySelector("#pMel.playing, #pAnn.playing"));
+    // numbered by station (中央線), track 31 (山手線 東京), counted from the far end (浅草線 日本橋), by list order on a
+    // line with a branch (丸ノ内線 茗荷谷), and stations without an announcement (浅草線 押上, 湘南新宿ライン): only the melody
+    for (const [dir, at] of [["chuo-line", "東京"], ["yamanote-line", "東京"], ["asakusa-line", "日本橋"],
+      ["marunouchi-line", "茗荷谷"], ["asakusa-line", "押上"], ["shonan-shinjuku-line", "西大井"]]) {
+      const { LINE, STATIONS } = site.loadLine(dir);
+      const s = STATIONS.find((x) => x.ja === at);
+      assert.ok(s, `${dir} has ${at}`);
+      await page.goto("about:blank");
+      await page.goto(url(`${dir}/#at=${encodeURIComponent(at)}`), { waitUntil: "load" });
+      await idle();
+      asked.length = 0;
+      await page.click("#pMel"); await idle();
+      await page.click("#pAnn"); await idle();
+      const where = `${dir} ${at}`;
+      for (const f of asked) assert.ok(site.exists(f), `${where}: the page asked for ${f}, which is not in public/`);
+      const mels = asked.filter((f) => f.startsWith("audio/melodies/")).map((f) => f.replace(/^audio\/melodies\/|\.mp3$/g, ""));
+      const own = [s.mel, s.old, s.back].filter(Boolean);
+      assert.ok(own.length ? mels.length && mels.every((m) => own.includes(m)) : !mels.length, `${where}: melodies asked for: ${mels}`);
+      const ann = Core.annFile(s, LINE, site.pageOf(dir));
+      const anns = asked.filter((f) => f.startsWith("audio/announcements/"));
+      assert.deepEqual([...new Set(anns)], ann ? [ann.replace(/^\.\.\//, "")] : [], `${where}: announcements asked for`);
+    }
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  test("no chip or dotted line links a page to itself", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    for (const [dir, at] of [["joban-line", "北千住"], ["toyoko-line", "横浜"]]) {
+      await page.goto(url(`${dir}/#at=${encodeURIComponent(at)}`), { waitUntil: "load" });
+      const self = await page.evaluate((me) => [...document.querySelectorAll("a.line.link, a.thru-t.link")]
+        .map((a) => a.getAttribute("href")).filter((h) => h.startsWith(me)), `../${dir}/`);
+      assert.deepEqual(self, [], `${dir} ${at}`);
+    }
+    await ctx.close();
+  });
+
+  test("keys: ◀ / ▶ move, Space starts auto mode, and Alt / Ctrl / ⌘ + arrows are left to the browser", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.goto(url("chuo-line/"), { waitUntil: "load" });
+    await soundOff(page);
+    await page.keyboard.press("ArrowRight");
+    assert.equal((await state(page)).cur, 1);
+    for (const k of ["Alt+ArrowRight", "Control+ArrowRight", "Meta+ArrowRight", "Control+ArrowLeft", "Meta+ArrowLeft"]) {
+      await page.keyboard.press(k);
+      assert.equal((await state(page)).cur, 1, `${k} moved the station`);
+    }
+    await page.keyboard.press("ArrowLeft");
+    assert.equal((await state(page)).cur, 0);
+    await page.keyboard.press("Space");
+    assert.ok((await state(page)).auto, "Space starts auto mode");
+    await page.keyboard.press("Space");
+    assert.ok(!(await state(page)).auto, "Space stops it");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  test("at a junction the arrow opens the branch picker", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    const S = site.loadLine("marunouchi-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    await page.goto(url(`marunouchi-line/#at=${encodeURIComponent("中野坂上")}`), { waitUntil: "load" });
+    await soundOff(page);
+    await page.keyboard.press("ArrowRight"); // ▶ away from 荻窪: on to 池袋, or into the 方南町 branch
+    const opts = await page.locator(".branchpick .bp-opt").allTextContents();
+    assert.equal(opts.length, 2, `picker: ${opts.join(" | ")}`);
+    assert.ok(opts.some((t) => t.includes("方南町")), "one way goes to 方南町");
+    await page.locator(".branchpick .bp-opt", { hasText: "方南町" }).click();
+    assert.equal((await state(page)).cur, at("中野新橋"));
+    assert.equal(await page.locator(".branchpick").isHidden(), true);
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  // Auto mode on the page, sped up with a fake clock, against the ride core.js works out for the same start.
+  describe("auto mode rides to the end and stops", () => {
+    const cases = [
+      ["chuo-line", null], ["yamanote-line", null], ["oedo-line", null],
+      ["marunouchi-line", null], ["marunouchi-line", "新宿"], ["keisei-line", null], ["keisei-line", "八広"],
+      ["shonan-shinjuku-line", null], ["shonan-shinjuku-line", "大船"]
+    ];
+    for (const [dir, start] of cases) {
+      test(`${dir}${start ? ` from ${start}` : ""}`, async () => {
+        const { STATIONS: S, LINE } = site.loadLine(dir), R = Core.route(S, LINE), N = S.length;
+        const ctx = await browser.newContext(DESK);
+        const page = await openPage(ctx);
+        await page.clock.install();
+        await page.goto(url(`${dir}/`), { waitUntil: "load" });
+        await soundOff(page);
+        // the page starts at station 0 with nothing visited; a tap on `start` visits it (arriving from 0 if next to it)
+        let cur = 0, came = null;
+        const visited = new Set();
+        if (start) {
+          const i = S.findIndex((s) => s.ja === start);
+          await page.locator(".list .st").nth(i).click();
+          came = R.nbrs(i).includes(0) ? 0 : null; cur = i; visited.add(i);
+        }
+        await page.evaluate(() => {
+          const lis = [...document.querySelectorAll(".list li")];
+          window.__ride = [lis.findIndex((li) => li.classList.contains("cur"))];
+          new MutationObserver((ms) => {
+            for (const m of ms) {
+              const i = lis.indexOf(m.target);
+              if (m.target.classList.contains("cur") && i !== window.__ride[window.__ride.length - 1]) window.__ride.push(i);
+            }
+          }).observe(document.querySelector(".list"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+        });
+        await page.click("#fast");
+        await page.click("#mode");
+        for (let k = 0; k < 2 * N + 4 && (await state(page)).auto; k++) await page.clock.runFor(1700);
+        const s = await state(page);
+        assert.ok(!s.auto, "auto mode stops by itself");
+        const got = await page.evaluate(() => window.__ride);
+
+        const r = Core.rideStart(R, cur, 1, came, visited);
+        visited.add(cur);
+        const want = [cur];
+        for (let step; (step = Core.rideNext(R, r, cur, visited));) { cur = step.to; visited.add(cur); want.push(cur); }
+        assert.deepEqual(got.map((i) => S[i].ja), want.map((i) => S[i].ja));
+        assert.equal(s.visited, new Set(want).size, "stations visited");
+        if (R.BR || R.LOOP) assert.equal(s.visited, N, "every station visited");
+        assert.deepEqual(page.errors, []);
+        await ctx.close();
+      });
+    }
+  });
+});

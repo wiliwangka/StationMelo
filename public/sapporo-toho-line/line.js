@@ -6,12 +6,12 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station except 栄町, which has no recording yet (`ann: false`).
-// Announcements: "train announcement/NN - <en>.mp3", NN = H number (01 栄町 … 14 福住).
+// Announcements: "../audio/announcements/sapporo-toho-line/NN - <en>.mp3", NN = H number (01 栄町 … 14 福住).
 // SPN / SPT / SPH (the three 札幌市営地下鉄 lines), SPS (市電) and the JR keys come from ../shared/lines.js.
 window.STATIONS = [
   { n: 1,  ann: false, ja: "栄町",         en: "Sakaemachi",            code: "", lat: 43.1104, lon: 141.3668, mel: null, tr: [] },

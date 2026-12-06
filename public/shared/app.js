@@ -8,21 +8,19 @@
   const N = S.length;
   // Per-line settings live in each line folder's line.js (window.LINE).
   const LINE = Object.assign({ code: "", ja: "", loop: false, key: "line", map: {} }, window.LINE || {});
-  const LOOP = !!LINE.loop;
-  // LINE.loopTo (opt-in): index of a station the last one also connects back to, for "6"-shaped lines
-  // such as 大江戸線 (…→ 都庁前 → loop → 新宿 → 都庁前). The ride still stops at both ends.
-  const TO = !LOOP && Number.isInteger(LINE.loopTo) ? LINE.loopTo : null;
-  const nextOf = (i) => i === N - 1 && TO != null ? TO : (i + 1) % N;
-  // Branches (opt-in, used by 丸ノ内線): a station with `from: <index>` starts a branch off that station, and
-  // the stations after it continue the branch. trk(i) is the station the track reaches i from.
-  const isBr = (i) => i > 0 && i < N && Number.isInteger(S[i].from);
-  const BR = !LOOP && TO == null && S.some((s, i) => isBr(i));
-  const trk = (i) => BR && isBr(i) ? S[i].from : i - 1;
+  // The rules that don't touch the page (the track, auto mode, chips, numbers, file names) are in core.js.
+  const Core = window.TrainCore;
+  // The track: loops (LOOP), "6"-shaped lines (TO, the station the last one joins back to, as 大江戸線's 都庁前) and
+  // branches (BR, used by 丸ノ内線: a station with `from: <index>` starts one). trk(i) is the station the track
+  // reaches i from; see route() in core.js.
+  const R = Core.route(S, LINE);
+  const { LOOP, TO, BR, nextOf, isBr, trk } = R;
+  // this page, named the way transfer links name pages ("../chuo-line/"), so no link leads back to it
+  const HERE = Core.pageOf(location.pathname);
   // `thru: [keys]` (opt-in, on an end station): lines in window.LINES that the trains run on onto past this end
   // (直通 / shared track). The map draws a dotted line past the end for each, labelled with that line's name and
   // linked to its page (opening at this station). nb is the station the line reaches the end from.
-  const THRU = LOOP || TO != null ? [] : S.map((s, i) => ({ i, keys: (s.thru || []).filter((k) => window.LINES[k]) }))
-    .filter((t) => t.keys.length).map((t) => ({ ...t, nb: t.i === 0 ? 1 : trk(t.i) }));
+  const THRU = Core.thru(S, R, window.LINES);
   const textW = (t, f) => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e7f ? 1 : 0.6), 0) * f;
   const THRU_F = 13, THRU_H = THRU_F + 6, THRU_LEN = { v: 46, h: 40 }, THRU_FAN = 0.32; // tag font / height, dotted length (map units), fan (rad)
   const fanOf = (n, k) => (k - (n - 1) / 2) * THRU_FAN;
@@ -57,14 +55,49 @@
   // station on this line (matched by name, see findStation in lines.js). Auto play never carries over:
   // it starts only from the auto play button.
   const arrival = (() => {
-    const h = new URLSearchParams(location.hash.slice(1));
-    if (!h.has("at")) return null;
+    const h = Core.parseHere(location.hash);
+    if (!h) return null;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
-    const i = window.findStation ? window.findStation(S, h.get("at"), parseFloat(h.get("lat")), parseFloat(h.get("lon"))) : -1;
+    const i = window.findStation ? window.findStation(S, h.at, h.lat, h.lon) : -1;
     if (i < 0) return null;
     cur = i; visited.add(i);
     return true;
   })();
+  // A #at= link to this same page (a shared link, or one typed into the address bar) only changes the hash, so the
+  // page doesn't load again: go to that station the same way.
+  addEventListener("hashchange", () => {
+    const h = Core.parseHere(location.hash);
+    if (!h) return;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
+    const i = window.findStation ? window.findStation(S, h.at, h.lat, h.lon) : -1;
+    if (i >= 0 && i !== cur) { stopAuto(); select(i, false); }
+  });
+  // Share links (?st=<station>): the address always names the station on screen, so copying or sharing it
+  // opens the same station for whoever follows it. The station is its English name as a slug ("ueno",
+  // "nishi-nippori"); a Japanese name works too. A link beats the station saved for this tab.
+  const slug = (t) => String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const shared = (() => {
+    const q = new URLSearchParams(location.search).get("st");
+    if (!q) return null;
+    let i = S.findIndex((s) => slug(s.en) === slug(q));
+    if (i < 0 && window.findStation) i = window.findStation(S, q, NaN, NaN);
+    if (i < 0) return null;
+    cur = i; visited.add(i);
+    return true;
+  })();
+  const stationUrl = (i) => {
+    const u = new URL(location.href);
+    u.hash = "";
+    u.searchParams.set("st", slug(S[i].en));
+    return u.href;
+  };
+  let urlAt = -1;
+  function syncUrl() {
+    if (urlAt === cur) return;
+    urlAt = cur;
+    try { history.replaceState(history.state, "", stationUrl(cur)); } catch (e) { /* ignore */ }
+  }
   let soundOn = store.get(K_("sound"), true);
 
   // ── transfer walk ─────────────────────────
@@ -248,13 +281,11 @@
   // A station with both `mel` (current) and `old` (former) defaults to whichever is more unique on this
   // line, i.e. used by fewer stations; the #era button swaps every such station to the other one.
   let swap = store.get(K_("swap"), false);
-  const uses = {};
-  for (const s of S) for (const m of [s.mel, s.old]) if (m) uses[m] = (uses[m] || 0) + 1;
-  const defOld = (s) => !!s.old && (!s.mel || uses[s.old] < uses[s.mel]);
-  const isOld = (s) => !!s.old && defOld(s) !== swap;
+  const MEL = Core.melodies(S);
+  const isOld = (s) => MEL.isOld(s, swap);
   // `back` (opt-in): the melody played when riding in the ◀ direction (lines with one tune per direction).
   let dir = 1;
-  const melOf = (s) => (dir < 0 && s.back ? s.back : isOld(s) ? s.old : s.mel);
+  const melOf = (s) => MEL.melOf(s, dir, swap);
   // LINE.melTags (opt-in): labels for `mel` / `old` when they are two directions rather than current / former.
   const melLabel = (s) => { const m = melOf(s); const t = LINE.melTags || ["現行 ", "旧 "]; return m ? (s.old ? t[isOld(s) ? 1 : 0] : "") + (window.MELODIES[m] || m) : "—"; };
   let autoTimer = null;
@@ -409,7 +440,8 @@
   function thruTag(parent, k, i, x, y, anchor, f) {
     const l = window.LINES[k], s = S[i], w = textW(l.ja, f) + 10, h = f + 6;
     const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
-    const g = l.page ? el("a", { class: "thru-t link", "data-k": k, href: `${l.page}#${hereHash(s)}` }, parent) : el("g", { class: "thru-t" }, parent);
+    // linked to the line's page, unless that is this page (みなとみらい線, past 横浜 on the 東横線 page)
+    const g = l.page && l.page !== HERE ? el("a", { class: "thru-t link", "data-k": k, href: `${l.page}#${hereHash(s)}` }, parent) : el("g", { class: "thru-t" }, parent);
     el("title", {}, g).textContent = `${s.ja}から${l.ja}へ直通 · through service onto the ${l.en}` + (l.page ? "" : "（ページなし / no page yet）");
     const hex = l.color.replace("#", ""), [r, gg, b] = [0, 2, 4].map((o) => parseInt(hex.slice(o, o + 2), 16) / 255);
     const light = 0.2126 * r + 0.7152 * gg + 0.0722 * b > 0.55;
@@ -756,11 +788,12 @@
 
     newMarker(false);
 
-    // scale + north
+    // scale + north (the bar is a round distance long enough to read: 1 km is a few pixels on the long lines)
     const sc = el("g", { class: "scale" }, map);
     if (MC.even) sc.style.display = "none"; // distances are schematic
-    el("line", { x1: 24, y1: H - 22, x2: 24 + KM, y2: H - 22 }, sc);
-    el("text", { x: 32 + KM, y: H - 18 }, sc).textContent = "1km";
+    const scKm = Core.scaleKm(KM);
+    el("line", { x1: 24, y1: H - 22, x2: 24 + KM * scKm, y2: H - 22 }, sc);
+    el("text", { x: 32 + KM * scKm, y: H - 18 }, sc).textContent = `${scKm}km`;
     const no = el("g", { class: "north" }, map);
     if (ORIENT === "h" && TO == null) no.setAttribute("transform", `translate(${60 - W} 0)`); // top-left, away from the first station
     if (ROT) no.setAttribute("transform", `rotate(${(-ROT * 180 / Math.PI).toFixed(2)} ${W - 30} 36)`);
@@ -951,20 +984,12 @@
   // ── rendering ─────────────────────────────
   const spans = (text) => [...text].map((c) => c === " " || c === "-" ? '<span class="gap"></span>' : `<span>${c}</span>`).join("");
 
-  const hereHash = (s) => new URLSearchParams({ at: s.ja, lat: s.lat, lon: s.lon }).toString();
+  const hereHash = Core.hereHash;
   // Shinkansen: the panel names them just 新幹線 (the line goes underneath). Only the Shinkansen with a page here,
   // 東海道 (SKT), 山陽 (SKS), 東北 (SKH) and 北海道 (SKHK), get a chip, one each, linking to their page; the Shinkansen lines taken off
-  // the site (SKY SKA SKJ SKR SKK SKN) are left off the panel.
-  function chips(s) {
-    const out = [];
-    for (const k of s.tr) {
-      const l = window.LINES[k];
-      if (!l || l.kind !== "sk") { out.push(l && { ...l, k }); continue; }
-      if (l.page) out.push({ ...l, k, ja: "新幹線", en: l.en.replace(/ Shinkansen$/, ""), tip: l.ja });
-    }
-    // lines with their own page (the coloured, clickable chips) go first, keeping the order within each group
-    return [...out.filter((l) => l && l.page), ...out.filter((l) => !(l && l.page))];
-  }
+  // the site (SKY SKA SKJ SKR SKK SKN) are left off the panel. Lines with their own page come first, and lines whose
+  // page is this one are left off (see core.js).
+  const chips = (s) => Core.chips(s, window.LINES, HERE);
   // a line's symbol: JR square, subway ring, private railway tile, or the Shinkansen nose
   function icHTML(l, c) {
     return l.kind === "sk"
@@ -1106,7 +1131,7 @@
   // Station number as [prefix, digits]: `pre` replaces the line code (`pre: ""` keeps a bare number, like 札幌 01 on the
   // 函館本線 page), and `n: null` marks a station without a
   // number (鹿児島本線 south of 荒尾), which shows "—" on the sign and nothing in the list.
-  function numOf(s) { return s.n == null ? ["", ""] : [s.pre ?? LINE.code, String(s.n).padStart(2, "0")]; }
+  const numOf = (s) => Core.numOf(s, LINE);
 
   function renderSign(animate) {
     const s = S[cur];
@@ -1148,15 +1173,15 @@
     $("pct").textContent = n === N ? `${LINE.ja} ${LINE.done || "全駅！"} 🎉` : `${LINE.ja} ${pct}%`;
     store.set(K_("visited"), [...visited]);
     store.set(K_("cur"), cur);
+    syncUrl();
   }
 
   // Arriving at a station (by tap, arrow or auto ride) marks it visited.
   // Loops wrap around; lines stop at the two ends.
-  const fix = (i) => LOOP ? (i + N) % N : Math.min(N - 1, Math.max(0, i));
   function select(i, play) {
     const was = cur;
-    cur = fix(i);
-    if (BR) { came = cur !== was && nbrs(cur).includes(was) ? was : null; closePick(); }
+    cur = R.fix(i);
+    if (BR) { came = cur !== was && R.nbrs(cur).includes(was) ? was : null; closePick(); }
     visited.add(cur);
     renderSign(true);
     renderState();
@@ -1177,10 +1202,12 @@
   const unlock = () => { audioLocked = false; };
   document.addEventListener("pointerdown", unlock, true);
   document.addEventListener("keydown", unlock, true);
-  // Melodies are shared by every line (many stations use the same tune): ../shared/melodies/<mel>.mp3
-  const melUrl = (s) => melOf(s) ? withV(encodeURI(`../shared/melodies/${melOf(s)}.mp3`)) : "";
-  // Announcement file: "train announcement/NN - <en>.mp3"; LINE.annNo can renumber (Yamanote's Tokyo is 31).
-  const annUrl = (s) => s.ann === false ? "" : withV(encodeURI(`train announcement/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`));
+  // All the audio is in ../audio/: melodies (shared by every line, many stations use the same tune) in
+  // audio/melodies/<mel>.mp3, announcements in audio/announcements/<this page's folder>/NN - <en>.mp3 (LINE.annNo
+  // can renumber: Yamanote's Tokyo is 31).
+  const url = (f) => f ? withV(encodeURI(f)) : "";
+  const melUrl = (s) => url(Core.melFile(melOf(s)));
+  const annUrl = (s) => url(Core.annFile(s, LINE, HERE));
 
   // Each audio button fills from left to right as its clip plays.
   let progRaf = 0;
@@ -1286,58 +1313,10 @@
   // ── branched lines ──
   // The track is a tree from station 0: ◀ goes toward station 0 (trk), ▶ away from it. At a junction (a station
   // a branch starts from) the way on splits, so the arrow that has two or more ways on opens a picker (manual
-  // mode), and auto mode picks the way by station number. nbrs(i) are the stations the track links i to.
-  const kids = (i) => { const k = []; if (i + 1 < N && !isBr(i + 1)) k.push(i + 1); for (let j = 1; j < N; j++) if (isBr(j) && S[j].from === i) k.push(j); return k; };
-  const nbrs = (i) => (i > 0 ? [trk(i)] : []).concat(kids(i));
+  // mode), and auto mode picks the way by station number (R.waysOn, R.endOf, R.nextBy: see route() in core.js).
   // came: the station the ride last arrived from (null after a tap on a far station or a jump), so a junction
   // knows which way is "back" and which ways are on.
   let came = null;
-  // The ways an arrow leads from i: ▶ every way away from station 0; ◀ toward station 0, except that a ride coming
-  // in along one way on (from 成田空港 or from 押上 into 青砥) can carry on into any of the other ways.
-  function waysOn(i, d) {
-    if (d > 0) return kids(i);
-    if (came != null && kids(i).includes(came)) return nbrs(i).filter((k) => k !== came);
-    return i > 0 ? [trk(i)] : [];
-  }
-  const stepTo = (i, d) => { const w = waysOn(i, d); return w.length === 1 ? w[0] : i; };
-  // The far end of the line beyond `to`, riding from `from` (straight on at any later junction).
-  function endOf(from, to) {
-    let p = from, x = to;
-    for (let guard = 0; guard < N; guard++) {
-      const on = nbrs(x).filter((k) => k !== p);
-      if (!on.length) return x;
-      const st = on.find((k) => k === trk(x)) ?? on.find((k) => !isBr(k)) ?? on[0];
-      p = x; x = st;
-    }
-    return x;
-  }
-  // Auto mode rides by station number: `n` when every station has one and the numbers run one way along each
-  // leg (京成's 押上線 counts down from KS49 at 青砥 to KS45 押上), else the order in the list.
-  const LEGS = [];
-  if (BR) { let st = 0; for (let i = 0; i < N; i++) if (i === N - 1 || isBr(i + 1)) { LEGS.push([st, i]); st = i + 1; } }
-  const NUMKEY = BR && S.every((s) => Number.isFinite(s.n)) && LEGS.every(([a, b]) => {
-    if (b - a < 1) return true;
-    const sg = Math.sign(S[a + 1].n - S[a].n);
-    for (let k = a; k < b; k++) if (!sg || Math.sign(S[k + 1].n - S[k].n) !== sg) return false;
-    return true;
-  });
-  const key = (i) => (NUMKEY ? S[i].n : i);
-  // the next station riding with the numbers going up (sg 1) or down (sg -1): the nearest number that way
-  function nextBy(i, sg) {
-    let best = -1;
-    for (const k of nbrs(i)) {
-      const dk = (key(k) - key(i)) * sg;
-      if (dk > 0 && (best < 0 || dk < (key(best) - key(i)) * sg || (dk === (key(best) - key(i)) * sg && k < best))) best = k;
-    }
-    return best;
-  }
-  // after a terminus: the unvisited station to jump to (the highest number riding down, the lowest riding up)
-  function jumpTo(sg) {
-    let best = -1;
-    for (let k = 0; k < N; k++) if (!visited.has(k) && (best < 0 || (key(k) - key(best)) * sg < 0)) best = k;
-    return best;
-  }
-  let autoSg = 1, autoFull = false; // number direction of the ride; whether every station was visited when it started
 
   // Branch picker: a small panel over the controls listing the ways on from a junction.
   const pick = document.createElement("div");
@@ -1349,7 +1328,7 @@
   function openPick(ways) {
     pick.innerHTML = `<div class="bp-head"><b>分岐</b><span>進路を選択 · CHOOSE A BRANCH</span><button type="button" class="bp-x" aria-label="閉じる Close">✕</button></div>`;
     for (const k of ways) {
-      const e = S[endOf(cur, k)], n = S[k];
+      const e = S[R.endOf(cur, k)], n = S[k];
       const b = document.createElement("button");
       b.type = "button"; b.className = "bp-opt";
       b.innerHTML = `<b>${e.ja}方面</b><small>次は ${numTxt(n)} ${n.ja}</small>`;
@@ -1366,46 +1345,27 @@
     if (!BR) return;
     for (const [id, d, word] of [["prev", -1, "PREV"], ["next", 1, "NEXT"]]) {
       const sm = $(id).querySelector("small");
-      if (sm) sm.textContent = waysOn(cur, d).length > 1 ? "分岐 · 選択" : word;
+      if (sm) sm.textContent = R.waysOn(cur, d, came).length > 1 ? "分岐 · 選択" : word;
     }
   }
 
-  let autoFrom = 0, autoMoves = 0; // where this ride started, and how many stations it has moved
+  // The ride itself (which way it goes, where it turns round or jumps, when it is over) is rideStart / rideNext in
+  // core.js; this moves the page along it, waiting for each station's audio.
+  let ride = null;
   function endRide() { stopAuto(); stopAudio(); }
   function autoStep() {
     if (!autoOn) return;
-    if (BR) {
-      if (!autoFull && visited.size === N) { endRide(); return; } // every station visited: the ride is done
-      let to = nextBy(cur, autoSg);
-      if (to < 0) { // end of the line this way: jump to the next unvisited station and ride on from there
-        to = jumpTo(autoSg);
-        if (to < 0) { endRide(); return; }
-      }
-      dir = to === trk(cur) ? -1 : 1;
-      select(to, false);
-      autoWait();
-      return;
-    }
-    if (LOOP ? autoMoves > 0 && cur === autoFrom : cur + dir < 0 || cur + dir > N - 1) { endRide(); return; }
-    autoMoves++;
-    select(cur + dir, false);
+    const step = Core.rideNext(R, ride, cur, visited);
+    if (!step) { endRide(); return; }
+    dir = step.dir;
+    select(step.to, false);
     autoWait();
   }
   function startAuto() {
     started = true; audioLocked = false;
-    autoFrom = cur; autoMoves = 0;
-    // Starting at a terminus that faces off the end of the line: ride the other way.
-    if (!LOOP && !BR && (cur + dir < 0 || cur + dir > N - 1)) dir = -dir;
-    // Branched lines ride by station number: on the way the last move went (or the way ◀ / ▶ points), turning
-    // round at a terminus.
-    if (BR) {
-      closePick();
-      autoFull = visited.size === N;
-      const from = came != null && nbrs(cur).includes(came) ? came : null;
-      const ahead = from == null ? stepTo(cur, dir) : cur;
-      autoSg = from != null ? Math.sign(key(cur) - key(from)) || 1 : ahead !== cur ? Math.sign(key(ahead) - key(cur)) || 1 : dir;
-      if (nextBy(cur, autoSg) < 0) autoSg = -autoSg; // at a terminus facing off the line: ride the other way
-    }
+    if (BR) closePick();
+    ride = Core.rideStart(R, cur, dir, came, visited); // before cur is marked visited (a full map rides on to the end)
+    dir = ride.dir;
     autoOn = true; renderMode();
     visited.add(cur); renderState();
     autoWait();
@@ -1456,6 +1416,39 @@
     sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
   }
   renderSndMode();
+  // Share button: the phone's share sheet where there is one, otherwise the link is copied.
+  const shareBtn = document.createElement("button");
+  shareBtn.id = "share"; shareBtn.className = "pill"; shareBtn.type = "button";
+  const SHARE_LABEL = "↗ 共有";
+  shareBtn.textContent = SHARE_LABEL;
+  shareBtn.title = "この駅のリンクを共有  Share a link to this station";
+  shareBtn.setAttribute("aria-label", shareBtn.title);
+  sndBtn.parentElement.insertBefore(shareBtn, sndBtn);
+  let shareTimer = 0;
+  const shareSaid = (t) => {
+    shareBtn.textContent = t;
+    clearTimeout(shareTimer);
+    shareTimer = setTimeout(() => { shareBtn.textContent = SHARE_LABEL; }, 1800);
+  };
+  const copyText = async (t) => {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall back below */ }
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { /* ignore */ }
+    ta.remove();
+    return ok;
+  };
+  shareBtn.addEventListener("click", async () => {
+    const s = S[cur], url = stationUrl(cur);
+    const title = `${s.ja}駅 ${s.en} · ${LINE.ja}`;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title, text: `${title} 発車メロディ`, url }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; /* otherwise copy instead */ }
+    }
+    shareSaid(await copyText(url) ? "✓ コピー済" : "コピー失敗");
+  });
   sndBtn.addEventListener("click", () => {
     sndMode = SND_MODES[(SND_MODES.indexOf(sndMode) + 1) % SND_MODES.length];
     store.set("sndMode", sndMode); renderSndMode();
@@ -1483,7 +1476,7 @@
   });
   const go = (d) => {
     if (BR) {
-      const w = waysOn(cur, d);
+      const w = R.waysOn(cur, d, came);
       if (w.length > 1) { stopAuto(); if (pick.hidden) openPick(w); else closePick(); return; } // a junction: choose the way on
       if (!w.length) return;
       dir = w[0] === trk(cur) ? -1 : 1; goManual(w[0]); return;
@@ -1504,6 +1497,8 @@
     visited.clear(); visited.add(cur); renderState();
   });
   document.addEventListener("keydown", (e) => {
+    // with Alt, Ctrl or ⌘ the keys are the browser's (Alt+← is back, ⌘+← too on a Mac): leave them alone
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
     if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);

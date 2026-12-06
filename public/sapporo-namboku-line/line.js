@@ -7,12 +7,12 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = N number (01 麻生 … 16 真駒内).
+// Announcements: "../audio/announcements/sapporo-namboku-line/NN - <en>.mp3", NN = N number (01 麻生 … 16 真駒内).
 // SPN / SPT / SPH (the three 札幌市営地下鉄 lines), SPS (市電) and the JR keys come from ../shared/lines.js.
 window.STATIONS = [
   { n: 1,  ja: "麻生",     en: "Asabu",            code: "", lat: 43.1093, lon: 141.3389, mel: null, tr: [] },

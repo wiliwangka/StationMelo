@@ -11,7 +11,7 @@ Object.assign(window.LINES, {
   TSK: { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武スカイツリーライン", en: "Tōbu Skytree Line" }
 });
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   kunpu: "薫風", entrance: "エントランス", savarin: "サヴァラン", asahinoshower: "朝陽のシャワー",
   kyomodokokade: "今日もどこかで", reimei: "黎明", kotobukisanbaso: "寿式三番叟", tentsutsu: "てんつつ",
@@ -27,7 +27,7 @@ Object.assign(window.MELODIES, {
 });
 
 
-// `mel` = file in ../shared/melodies/ (without .mp3), or null while we don't have the recording yet.
+// `mel` = file in ../audio/melodies/ (without .mp3), or null while we don't have the recording yet.
 // What the stations play (researched Nov 2026, see the PR and the audio checklist CSV):
 // - Until Sept 2018 the line used departure bells only. From 2018-09-08 (青山一丁目 first, the rest from 09-13)
 //   every Tokyo Metro station got its own melodies by スイッチ (Tokyo Metro press release, railf.jp), two per
@@ -37,9 +37,9 @@ Object.assign(window.MELODIES, {
 // - William's 全発車メロディ集 recording confirms the platforms: 渋谷方面 (B線) 薫風, サヴァラン, 今日もどこかで, てんつつ,
 //   センスオブワンダー, ブックマーク, マーキュリー, お江戸日本橋 E, 川の辺, カットグラス, 深呼吸, 光彩都市; 押上 1番線 紫電
 //   (2番線 ライブラリー, 3番線 見上げる空に, 4番線 スタートアップ toward 押上). `mel` = the 渋谷方面 tune; the 押上方面 files are in
-//   ../shared/melodies/ too.
+//   ../audio/melodies/ too.
 // - 渋谷 is managed by 東急 (shared with 田園都市線): no melody, the Tokyu departure bell.
-// The announcement file is "train announcement/NN - <en>.mp3": William's 押上→渋谷 recording approaching station NN.
+// The announcement file is "../audio/announcements/hanzomon-line/NN - <en>.mp3": William's 押上→渋谷 recording approaching station NN.
 // 押上 has none of its own (its departure announcement is at the start of 13 - Kinshicho).
 window.STATIONS = [
   { n: 14, ann: false, ja: "押上",       en: "Oshiage",            code: "",    lat: 35.7104, lon: 139.8133, mel: "shiden", tr: ["A", "KS", "TSK"], thru: ["TSK"] },

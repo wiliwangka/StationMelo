@@ -6,13 +6,13 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 58, hLabel: 80, hAngle: 45, hGap: 24 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet, see below).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet, see below).
 window.MELODIES = {};
 
 // What the platforms play (no audio on the site yet, so every `mel` is null and every `ann` is false):
 // no per-station source found (Tokyu's 2025 向谷実 発車サイン音 release names the 東横線, not this line).
 // Once William's files are in, set `mel` to the file name and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = DT number (01 渋谷 … 27 中央林間).
+// Announcements: "../audio/announcements/den-en-toshi-line/NN - <en>.mp3", NN = DT number (01 渋谷 … 27 中央林間).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "渋谷",            en: "Shibuya",                         code: "SBY",  lat: 35.6590, lon: 139.7016, mel: null, tr: ["JY", "JA", "JS", "G", "Z", "F", "TY", "IN"], thru: ["Z"] },
   { n: 2,    ann: false, ja: "池尻大橋",          en: "Ikejiri-ohashi",                  code: "",     lat: 35.6505, lon: 139.6844, mel: null, tr: [] },

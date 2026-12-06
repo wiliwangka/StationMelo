@@ -10,7 +10,7 @@ Object.assign(window.LINES, {
   SR: { kind: "fill", code: "SR", color: "#0b6cb4", ja: "埼玉高速鉄道線", en: "Saitama Rapid Railway" }
 });
 
-// Display names for the departure-melody files in ../shared/melodies/ (nb- = 南北線, by スイッチ, since March 2015).
+// Display names for the departure-melody files in ../audio/melodies/ (nb- = 南北線, by スイッチ, since March 2015).
 window.MELODIES = {
   "nb-ginnoshizuku": "銀のしずく", "nb-tsukanoma": "つかの間の", "nb-mintbell": "ミントベル",
   "nb-sazanami": "さざ波", "nb-pocoapoco": "poco a poco", "nb-ashitahenokaidan": "明日への階段",
@@ -32,7 +32,7 @@ Object.assign(window.MELODIES, {
 
 
 // `mel` = current melody on the 目黒方面 (B線) platform, introduced 10–13 March 2015 (hassya.net, takumick.com), cut from
-// William's 全発車メロディ集 recording; the 赤羽岩淵方面 (A線) files are in ../shared/melodies/ too. 白金高輪 uses 3番線
+// William's 全発車メロディ集 recording; the 赤羽岩淵方面 (A線) files are in ../audio/melodies/ too. 白金高輪 uses 3番線
 // エメラルド・グリーン (4番線 素敵なお店 is the 三田線 side; on the A線 side 1番線 つかの間の, 2番線 躍動する都会).
 // 音無川 (吉村弘), which every station played before 2015, is not recorded yet; add it back as `old` when it is.
 // 目黒方面 (B線) tunes (now `mel`): 白金台 テラコッタ, 白金高輪 素敵なお店, 麻布十番 カリンの実, 六本木一丁目 陽だまり,
@@ -40,7 +40,7 @@ Object.assign(window.MELODIES, {
 // 東大前 銀杏の並木道, 本駒込 屋敷のある街, 駒込 ツツジ、咲く, 西ケ原 風のゆくえ, 王子 ノッカー, 王子神谷 いつもの駅で,
 // 志茂 月は南に, 赤羽岩淵 リズムガーデン. 目黒 is a Tokyu station and rings Tokyu's departure bell, so it has no melody.
 // Announcement for a station = William's 赤羽岩淵→白金高輪 recording arriving there ("次は…"); 赤羽岩淵 has none of its
-// own, and the video stops at 白金高輪, so 白金台 and 目黒 have none yet. The file is "train announcement/NN - <en>.mp3".
+// own, and the video stops at 白金高輪, so 白金台 and 目黒 have none yet. The file is "../audio/announcements/namboku-line/NN - <en>.mp3".
 window.STATIONS = [
   { n: 19, ann: false, ja: "赤羽岩淵",     en: "Akabane-iwabuchi",  code: "",    lat: 35.7834, lon: 139.7222, mel: "nb-rhythmgarden", tr: ["SR"], thru: ["SR"] },
   { n: 18, ja: "志茂",         en: "Shimo",             code: "",    lat: 35.7786, lon: 139.7323, mel: "nb-tsukiwaminamini", tr: [] },

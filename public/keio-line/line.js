@@ -8,7 +8,7 @@ window.LINE = {
   map: { type: "fit", even: 1, H: 1000, padT: 40, padB: 60, padX: 150, side: "r", hW: 600, hPadX: 50, hLabel: 80, hAngle: 45, hGap: 30 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet, see below).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet, see below).
 window.MELODIES = {
   keiohatsudai: "ガーランド・ワルツ / 凱旋行進曲",
   keiomeidaimae: "明治大学校歌",
@@ -29,7 +29,7 @@ window.MELODIES = {
 // Keio's station tunes are 列車接近メロディ (played as the train approaches), from Keio's press releases (2012–2021).
 // The other stations use Keio's standard approach chime (see the MELODIES above).
 // Once William's files are in, set `mel` to the file name and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 新宿 … 34 京王八王子).
+// Announcements: "../audio/announcements/keio-line/NN - <en>.mp3", NN = position in riding order (01 新宿 … 34 京王八王子).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "新宿",      en: "Shinjuku",             code: "SJK",  lat: 35.6905, lon: 139.6989, mel: null, tr: ["JY", "JC", "JB", "JA", "JS", "OH", "M", "S", "E"], thru: ["S"] },
   { n: 2,    ann: false, ja: "初台",      en: "Hatsudai",             code: "",     lat: 35.6810, lon: 139.6865, mel: null, tr: [] },

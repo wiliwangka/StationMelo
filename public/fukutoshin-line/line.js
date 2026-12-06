@@ -11,7 +11,7 @@ Object.assign(window.LINES, {
 });
 window.LINES.F.page = "../fukutoshin-line/";
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 // Tokyo Metro's Fukutoshin tunes (2008 opening; 地下鉄成増–氷川台 from Feb 2011) are original station melodies.
 window.MELODIES = {
   toachime7: "TOA オリジナルチャイム7", kiramekuhome: "きらめくホーム", denshalight: "電車ライト", letstrain: "レッツトレイン",
@@ -35,7 +35,7 @@ Object.assign(window.MELODIES, {
 // Announcement for a station = William's 渋谷方面 F Liner recording, which runs as an express (急行) and only stops at
 // 小竹向原, 池袋, 新宿三丁目, 明治神宮前 and 渋谷; the other stations have none yet. 和光市's departure announcement is at the
 // start of 06 - Kotake-mukaihara. 和光市's TOA chime is not recorded, so it plays its former きらめくホーム.
-// Melodies are cut from William's 全発車メロディ集 recording (地下鉄成増–小竹向原 from the 有楽町線 新木場方面 platforms). File: "train announcement/NN - <en>.mp3".
+// Melodies are cut from William's 全発車メロディ集 recording (地下鉄成増–小竹向原 from the 有楽町線 新木場方面 platforms). File: "../audio/announcements/fukutoshin-line/NN - <en>.mp3".
 window.STATIONS = [
   { n: 1,  ann: false, ja: "和光市",         en: "Wakoshi",            code: "", lat: 35.7880, lon: 139.6124, mel: null, old: "kiramekuhome", tr: ["Y", "TJ"], thru: ["TJ"] },
   { n: 2,  ann: false, ja: "地下鉄成増",     en: "Chikatetsu-narimasu", code: "", lat: 35.7766, lon: 139.6314, mel: "denshalight", tr: ["Y", "TJ"] },

@@ -8,12 +8,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = K number (11 天神橋筋六丁目 … 20 天下茶屋).
+// Announcements: "../audio/announcements/osaka-sakaisuji-line/NN - <en>.mp3", NN = K number (11 天神橋筋六丁目 … 20 天下茶屋).
 window.STATIONS = [
   { n: 11, ja: "天神橋筋六丁目",   en: "Tenjimbashisuji Rokuchome", code: "", lat: 34.7100, lon: 135.5110, mel: null, tr: ["OMTN", "HKS"], thru: ["HKS"] },
   { n: 12, ja: "扇町",        en: "Ogimachi",                  code: "", lat: 34.7040, lon: 135.5110, mel: null, tr: ["JWO"] },

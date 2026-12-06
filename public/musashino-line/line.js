@@ -6,12 +6,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hGap: 28 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet).
 window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 西船橋 … 26 府中本町).
+// Announcements: "../audio/announcements/musashino-line/NN - <en>.mp3", NN = position in riding order (01 西船橋 … 26 府中本町).
 window.STATIONS = [
   { n: 10,   ann: false, ja: "西船橋",        en: "Nishi-funabashi",    code: "NFB",  lat: 35.7074, lon: 139.9590, mel: null, tr: ["JB", "JE", "T", "TR"], thru: ["JE"] },
   { n: 11,   ann: false, ja: "船橋法典",       en: "Funabashi-hoten",    code: "",     lat: 35.7278, lon: 139.9578, mel: null, tr: [] },

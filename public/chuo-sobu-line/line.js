@@ -5,7 +5,7 @@ window.LINE = {
   map: { type: "fit", even: 0.9, H: 1050, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 40, hLabel: 80, hGap: 34 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   ikst00301: "JRE-IKST-003-01", ikst00302: "JRE-IKST-003-02", ikst00305: "JRE-IKST-003-05", ikst00306: "JRE-IKST-003-06",
   ikst01701: "JRE-IKST-017-01", ikst01702: "JRE-IKST-017-02", medakac: "めだかの学校 C", medakad: "めだかの学校 D",
@@ -25,7 +25,7 @@ window.MELODIES = {
 // Mitaka P2 めだかの学校D, Asagaya W たなばたさま A, Koenji W 阿波踊り C, Ichigaya W / Akihabara W swap 春 New / 教会,
 // Suidobashi W 闘魂こめて B, Nishi-Funabashi P3 017-01, Makuhari P3 003-05, general W 003-01 (files are in shared/melodies).
 // Announcement for a station = William's westbound (千葉→三鷹) recording arriving there ("次は…"); 千葉 has none.
-// The file is "train announcement/NN - <en>.mp3".
+// The file is "../audio/announcements/chuo-sobu-line/NN - <en>.mp3".
 window.STATIONS = [
   { n: 1,  ja: "三鷹",       en: "Mitaka",           code: "MTK", lat: 35.7027, lon: 139.5607, mel: "medakac", tr: ["JC"] },
   { n: 2,  ja: "吉祥寺",     en: "Kichijoji",        code: "KCJ", lat: 35.7031, lon: 139.5798, mel: "ikst00302", old: "beyondtheline", tr: ["JC", "IN"] },
@@ -54,7 +54,7 @@ window.STATIONS = [
   { n: 25, ja: "新小岩",     en: "Shin-Koiwa",       code: "",    lat: 35.7168, lon: 139.8580, mel: "ikst00302", old: "sh23", tr: ["JO"] },
   { n: 26, ja: "小岩",       en: "Koiwa",            code: "",    lat: 35.7330, lon: 139.8823, mel: "ikst00302", old: "sh23", tr: [] },
   { n: 27, ja: "市川",       en: "Ichikawa",         code: "",    lat: 35.7290, lon: 139.9087, mel: "ikst00302", old: "asatsuyu", tr: ["JO"] },
-  { n: 28, ja: "本八幡",     en: "Motoyawata",       code: "",    lat: 35.7215, lon: 139.9273, mel: "ikst00302", old: "sh23", tr: ["S"] },
+  { n: 28, ja: "本八幡",     en: "Motoyawata",       code: "",    lat: 35.7215, lon: 139.9273, mel: "ikst00302", old: "sh23", tr: ["S", "KS"] },
   { n: 29, ja: "下総中山",   en: "Shimosa-Nakayama", code: "",    lat: 35.7108, lon: 139.9441, mel: "ikst00302", old: "gotadelvient", tr: [] },
   { n: 30, ja: "西船橋",     en: "Nishi-Funabashi",  code: "NFB", lat: 35.7074, lon: 139.9590, mel: "ikst01702", old: "gotadelvient", tr: ["JM", "T", "TR"] },
   { n: 31, ja: "船橋",       en: "Funabashi",        code: "FNB", lat: 35.7020, lon: 139.9852, mel: "ikst00302", old: "gotadelvient", tr: ["JO", "TD", "KS"] },

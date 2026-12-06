@@ -6,7 +6,7 @@ window.LINE = {
   map: { type: "fit", even: 0.9, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
@@ -21,7 +21,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = K number (01 国際会館 … 15 竹田).
+// Announcements: "../audio/announcements/kyoto-karasuma-line/NN - <en>.mp3", NN = K number (01 国際会館 … 15 竹田).
 window.STATIONS = [
   { n: 1,  ja: "国際会館",   en: "Kokusaikaikan",  code: "", lat: 35.0646, lon: 135.7838, mel: null, tr: [] },
   { n: 2,  ja: "松ヶ崎",     en: "Matsugasaki",    code: "", lat: 35.0522, lon: 135.7743, mel: null, tr: [] },
