@@ -28,11 +28,11 @@ window.MELODIES = {
 // `mel` = file in ../shared/melodies/ (without .mp3). `tr` = keys of LINES.
 // The announcement file is "train announcement/NN - <en>.mp3" (Tokyo is track 31).
 window.STATIONS = [
-  { n: 1,  ja: "東京",           en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh3",            tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JC", "JK", "JT", "JO", "JE", "M", "JU"] },
+  { n: 1,  ja: "東京",           en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh3",            tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JC", "JK", "JT", "JO", "JE", "M", "JU", "JTK"] },
   { n: 2,  ja: "神田",           en: "Kanda",            code: "KND", lat: 35.6918, lon: 139.7709, mel: "seseragi",       tr: ["JC", "JK", "G"] },
   { n: 3,  ja: "秋葉原",         en: "Akihabara",        code: "AKB", lat: 35.6984, lon: 139.7731, mel: "ogawav1",        tr: ["JK", "JB", "H", "TX"] },
   { n: 4,  ja: "御徒町",         en: "Okachimachi",      code: "",    lat: 35.7075, lon: 139.7748, mel: "harutrem",       tr: ["JK", "G", "H", "E"] },
-  { n: 5,  ja: "上野",           en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "bellb",          tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JJ", "G", "H", "KS"] },
+  { n: 5,  ja: "上野",           en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "bellb",          tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JTK", "JJ", "G", "H", "KS"] },
   { n: 6,  ja: "鶯谷",           en: "Uguisudani",       code: "",    lat: 35.7215, lon: 139.7780, mel: "harutrem",       tr: ["JK"] },
   { n: 7,  ja: "日暮里",         en: "Nippori",          code: "NPR", lat: 35.7281, lon: 139.7707, mel: "harutrem",       tr: ["JK", "JJ", "KS", "NT"] },
   { n: 8,  ja: "西日暮里",       en: "Nishi-Nippori",    code: "",    lat: 35.7320, lon: 139.7668, mel: "harutrem",       tr: ["JK", "C", "NT"] },

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#040407">
-<title>Keiō Line &amp; Takao Line Train Melodies · 京王線・高尾線 発車メロディ | Train Explorer</title>
-<meta name="description" content="Ride the Keiō Line &amp; Takao Line from Shinjuku to Takaosanguchi via Meidaimae, Chofu and Fuchu, with the Takao Line branch from Kitano: play each station's departure sound (発車メロディ) and onboard announcement, on an interactive map of all 40 stations.">
-<meta name="keywords" content="Keio Line, Keio Takao Line, Keio, Shinjuku to Hachioji, Takaosanguchi, train melody, departure melody, hassha melody, 発車メロディ, 京王線, 京王高尾線, 京王電鉄, 接近メロディ, train announcements, train explorer">
+<title>Keiō Line Train Melodies · 京王線 発車メロディ | Train Explorer</title>
+<meta name="description" content="Ride the Keiō Line from Shinjuku to Keiō-Hachiōji via Meidaimae, Chofu and Fuchu: play each station's departure sound (発車メロディ) and onboard announcement, on an interactive map of all 34 stations.">
+<meta name="keywords" content="Keio Line, Keio, Shinjuku to Hachioji, train melody, departure melody, hassha melody, 発車メロディ, 京王線, 京王電鉄, 接近メロディ, train announcements, train explorer">
 <link rel="canonical" href="https://train-melody-explorer.pages.dev/keio-line/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Train Explorer">
-<meta property="og:title" content="Keiō Line &amp; Takao Line Train Melodies · 京王線・高尾線 発車メロディ">
-<meta property="og:description" content="Play the departure sound and announcement for all 40 Keiō stations, Shinjuku to Keio-Hachioji, and the Takao Line to Takaosanguchi.">
+<meta property="og:title" content="Keiō Line Train Melodies · 京王線 発車メロディ">
+<meta property="og:description" content="Play the departure sound and announcement for all 34 Keiō Line stations, Shinjuku to Keio-Hachioji.">
 <meta property="og:url" content="https://train-melody-explorer.pages.dev/keio-line/">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,9 +72,9 @@
     <div class="brand">
       <div class="brand-row">
         <a class="home" href="../" title="Train Explorer · 路線一覧へ  All lines" aria-label="Train Explorer: all lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hb" d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><rect class="hw" x="6.5" y="5.5" width="11" height="5.5" rx="1"/><circle class="hw" cx="8" cy="14.5" r="1.3"/><circle class="hw" cx="16" cy="14.5" r="1.3"/><path class="hb" d="M7.5 18 5 21.5h2.2L9.4 18zM16.5 18l2.5 3.5h-2.2L14.6 18z"/></svg></a>
-        <h1>京王線・高尾線</h1>
+        <h1>京王線</h1>
       </div>
-      <p class="sub">Keiō Explorer · 新宿–京王八王子 / 高尾山口 · 40駅 · 46.5km</p>
+      <p class="sub">Keiō Explorer · 新宿–調布–京王八王子 · 34駅 · 37.9km</p>
     </div>
     <div class="pills">
       <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
@@ -105,8 +105,8 @@
     <div class="lines" id="lines"></div>
   </section>
 
-  <section class="mapwrap" aria-label="京王線・高尾線 路線図">
-    <svg id="map" role="img" aria-label="Keiō Line &amp; Takao Line map"></svg>
+  <section class="mapwrap" aria-label="京王線 路線図">
+    <svg id="map" role="img" aria-label="Keiō Line map"></svg>
   </section>
 
   </div>
@@ -121,7 +121,7 @@
           <button id="reset" class="ghost" type="button">↺ リセット</button>
         </div>
       </div>
-      <div class="count"><span id="count">0</span><em>/ 40</em></div>
+      <div class="count"><span id="count">0</span><em>/ 34</em></div>
       <div class="progress">
         <div class="meter"><i id="meter"></i></div>
         <p class="pct" id="pct">京王線 0%</p>
@@ -131,7 +131,7 @@
     <div class="segs" id="segs" aria-hidden="true"></div>
 
     <section class="listwrap">
-      <h2>全 40 駅 <small>STATIONS</small></h2>
+      <h2>全 34 駅 <small>STATIONS</small></h2>
       <ul class="list" id="list"></ul>
     </section>
 

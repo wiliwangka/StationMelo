@@ -10,7 +10,7 @@ window.LINE = {
 window.MELODIES = {};
 
 // Transfer lines only the two 神戸市営地下鉄 pages use (both pages define them, added only where missing).
-// KBS (西神・山手線) is defined by the 東海道・山陽新幹線 block in ../shared/lines.js; its page is set there.
+// KBS (西神・山手線) is defined by the 東海道新幹線 block in ../shared/lines.js; its page is set there.
 for (const [k, v] of Object.entries({
   KBS: { kind: "ring", code: "S",  color: "#00a85f", ja: "神戸市営地下鉄西神・山手線", en: "Kobe Subway Seishin-Yamate Line", page: "../kobe-seishin-yamate-line/" },
   KBK: { kind: "ring", code: "K",  color: "#1e78c8", ja: "神戸市営地下鉄海岸線",       en: "Kobe Subway Kaigan Line", page: "../kobe-kaigan-line/" },

@@ -1,5 +1,5 @@
-// 近鉄難波線 + 奈良線, one through page: A01 大阪難波 → A06 布施 → A28 近鉄奈良 (east-bound order). 大阪難波–大阪上本町 is
-// the 難波線 and 大阪上本町–布施 runs beside the 大阪線; A22–A25 are on the 京都線 side of 大和西大寺, so the numbers skip.
+// 近鉄奈良線 A03 大阪上本町 → A06 布施 → A28 近鉄奈良 (east-bound order). 大阪難波–大阪上本町 (A01–A02) is the 難波線,
+// not on this page: 大阪上本町 draws it as a dotted line (`thru`). 大阪上本町–布施 runs beside the 大阪線; A22–A25 are on the 京都線 side of 大和西大寺, so the numbers skip.
 // 阪神なんば線 trains run through from 神戸三宮 to 近鉄奈良. Read by ../shared/app.js. Coordinates are approximate.
 // Transfer keys are in ../shared/lines.js (the Kansai block at the end).
 window.LINE = {
@@ -12,11 +12,9 @@ window.LINE = {
 window.MELODIES = {};
 
 // No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = A number (01 大阪難波 … 21 菖蒲池, 26 大和西大寺 … 28 近鉄奈良).
+// Announcements: "train announcement/NN - <en>.mp3", NN = A number (03 大阪上本町 … 21 菖蒲池, 26 大和西大寺 … 28 近鉄奈良).
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "大阪難波",    en: "Osaka-Namba",           code: "", lat: 34.6667, lon: 135.5000, mel: null, tr: ["HNB", "OMM", "OMYB", "OMSN", "NAN", "NANK", "JWQ"], thru: ["HNB"] },
-  { n: 2,  ann: false, ja: "近鉄日本橋",  en: "Kintetsu-Nippombashi",  code: "", lat: 34.6665, lon: 135.5060, mel: null, tr: ["OMSN", "OMSK"] },
-  { n: 3,  ann: false, ja: "大阪上本町",  en: "Osaka-Uehommachi",      code: "", lat: 34.6655, lon: 135.5205, mel: null, tr: ["KIO", "OMTN", "OMSN"] },
+  { n: 3,  ann: false, ja: "大阪上本町",  en: "Osaka-Uehommachi",      code: "", lat: 34.6655, lon: 135.5205, mel: null, tr: ["KIO", "OMTN", "OMSN", "KNB"], thru: ["KNB"] },
   { n: 4,  ann: false, ja: "鶴橋",        en: "Tsuruhashi",            code: "", lat: 34.6656, lon: 135.5300, mel: null, tr: ["JWO", "KIO", "OMSN"] },
   { n: 5,  ann: false, ja: "今里",        en: "Imazato",               code: "", lat: 34.6660, lon: 135.5395, mel: null, tr: ["KIO"] },
   { n: 6,  ann: false, ja: "布施",        en: "Fuse",                  code: "", lat: 34.6640, lon: 135.5650, mel: null, tr: ["KIO"] },

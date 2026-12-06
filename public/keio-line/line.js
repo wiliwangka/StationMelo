@@ -1,11 +1,9 @@
-// 京王線 KO01 新宿 → KO34 京王八王子 (下り order, via the 京王新線 stations 初台 / 幡ヶ谷), plus the 高尾線
-// (KO48 京王片倉 → KO53 高尾山口) as a branch from KO33 北野. Read by ../shared/app.js. Coordinates are approximate.
+// 京王線 KO01 新宿 → KO34 京王八王子 (下り order, via the 京王新線 stations 初台 / 幡ヶ谷). Read by ../shared/app.js.
+// Coordinates are approximate. The 高尾線 (KO48 京王片倉 → KO53 高尾山口, from 北野) is a separate line: 北野 shows it
+// as a transfer chip.
 // KO35–KO47 are the 相模原線 / 競馬場線 / 動物園線, so they are not on this page.
-// The branch stations come last; `from: 32` joins 京王片倉 to 北野 (index 32), so the map draws a "Y" and ◀ / ▶ and
-// auto mode follow the track (◀ / ▶ at 北野 open a branch picker; auto mode rides by station number and jumps to the
-// unvisited branch at the end, see app.js).
 window.LINE = {
-  code: "KO", ja: "京王線・高尾線", key: "ko", loop: false, done: "全駅！",
+  code: "KO", ja: "京王線", key: "ko", loop: false, done: "全駅！",
   annNo: (s) => window.STATIONS.indexOf(s) + 1,
   map: { type: "fit", even: 1, H: 1000, padT: 40, padB: 60, padX: 150, side: "r", hW: 600, hPadX: 50, hLabel: 80, hAngle: 45, hGap: 30 }
 };
@@ -29,10 +27,9 @@ window.MELODIES = {
 
 // What the platforms play (no audio on the site yet, so every `mel` is null and every `ann` is false):
 // Keio's station tunes are 列車接近メロディ (played as the train approaches), from Keio's press releases (2012–2021).
-// The other stations use Keio's standard approach chime; no source found for the 高尾線 stations.
+// The other stations use Keio's standard approach chime (see the MELODIES above).
 // Once William's files are in, set `mel` to the file name and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 新宿 … 34 京王八王子,
-// 35 京王片倉 … 40 高尾山口).
+// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 新宿 … 34 京王八王子).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "新宿",      en: "Shinjuku",             code: "SJK",  lat: 35.6905, lon: 139.6989, mel: null, tr: ["JY", "JC", "JB", "JA", "JS", "OH", "M", "S", "E"], thru: ["S"] },
   { n: 2,    ann: false, ja: "初台",      en: "Hatsudai",             code: "",     lat: 35.6810, lon: 139.6865, mel: null, tr: [] },
@@ -66,12 +63,6 @@ window.STATIONS = [
   { n: 30,   ann: false, ja: "南平",      en: "Minamidaira",          code: "",     lat: 35.6545, lon: 139.3923, mel: null, tr: [] },
   { n: 31,   ann: false, ja: "平山城址公園",  en: "Hirayamajoshi-koen",   code: "",     lat: 35.6475, lon: 139.3792, mel: null, tr: [] },
   { n: 32,   ann: false, ja: "長沼",      en: "Naganuma",             code: "",     lat: 35.6443, lon: 139.3647, mel: null, tr: [] },
-  { n: 33,   ann: false, side: "l", ja: "北野",      en: "Kitano",               code: "",     lat: 35.6463, lon: 139.3532, mel: null, tr: [] },
-  { n: 34,   ann: false, ja: "京王八王子",   en: "Keio-hachioji",        code: "",     lat: 35.6575, lon: 139.3438, mel: null, tr: ["JC", "JH", "HC"] },
-  { n: 48,   ann: false, from: 32, side: "l", ja: "京王片倉",    en: "Keio-katakura",        code: "",     lat: 35.6406, lon: 139.3410, mel: null, tr: [] },
-  { n: 49,   ann: false, side: "l", ja: "山田",      en: "Yamada",               code: "",     lat: 35.6370, lon: 139.3235, mel: null, tr: [] },
-  { n: 50,   ann: false, side: "l", ja: "めじろ台",    en: "Mejirodai",            code: "",     lat: 35.6352, lon: 139.3110, mel: null, tr: [] },
-  { n: 51,   ann: false, side: "l", ja: "狭間",      en: "Hazama",               code: "",     lat: 35.6339, lon: 139.2930, mel: null, tr: [] },
-  { n: 52,   ann: false, side: "l", ja: "高尾",      en: "Takao",                code: "",     lat: 35.6420, lon: 139.2826, mel: null, tr: ["JC"] },
-  { n: 53,   ann: false, side: "l", ja: "高尾山口",    en: "Takaosanguchi",        code: "",     lat: 35.6324, lon: 139.2700, mel: null, tr: [] }
+  { n: 33,   ann: false, side: "l", ja: "北野",      en: "Kitano",               code: "",     lat: 35.6463, lon: 139.3532, mel: null, tr: ["KOT"] },
+  { n: 34,   ann: false, ja: "京王八王子",   en: "Keio-hachioji",        code: "",     lat: 35.6575, lon: 139.3438, mel: null, tr: ["JC", "JH", "HC"] }
 ];

@@ -681,8 +681,8 @@
   const spans = (text) => [...text].map((c) => c === " " || c === "-" ? '<span class="gap"></span>' : `<span>${c}</span>`).join("");
 
   const hereHash = (s) => new URLSearchParams({ at: s.ja, lat: s.lat, lon: s.lon }).toString();
-  // Shinkansen: the panel names them just 新幹線 (the line goes underneath). Only the two Shinkansen with a page here,
-  // 東海道・山陽 (SKT) and 東北・北海道 (SKH), get a chip, one each, linking to their page; the Shinkansen lines taken off
+  // Shinkansen: the panel names them just 新幹線 (the line goes underneath). Only the Shinkansen with a page here,
+  // 東海道 (SKT), 山陽 (SKS), 東北 (SKH) and 北海道 (SKHK), get a chip, one each, linking to their page; the Shinkansen lines taken off
   // the site (SKY SKA SKJ SKR SKK SKN) are left off the panel.
   function chips(s) {
     const out = [];

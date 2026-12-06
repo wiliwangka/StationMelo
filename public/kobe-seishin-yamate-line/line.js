@@ -1,18 +1,17 @@
-// 神戸市営地下鉄 北神線 + 西神・山手線, one through page: S01 谷上 → S02 新神戸 → S17 西神中央 (west-bound order).
-// Trains run through 谷上 – 新神戸 – 西神中央, so the 北神線 (谷上–新神戸, 7.5 km through the 六甲 tunnel) is not a
-// separate page. Read by ../shared/app.js. Coordinates are approximate.
+// 神戸市営地下鉄 西神・山手線 S02 新神戸 → S17 西神中央 (west-bound order). Trains run on from 新神戸 over the 北神線
+// to S01 谷上 (7.5 km through the 六甲 tunnel), which is not on this page: 新神戸 draws it as a dotted line (`thru`). Read by ../shared/app.js. Coordinates are approximate.
 window.LINE = {
   code: "S", ja: "西神・山手線", key: "kbs", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. Only 谷上 has one so far: the 北神線 approach melody
-// 「森のさざめき」. Every other `mel` is null.
-window.MELODIES = Object.assign(window.MELODIES || {}, { morinosazameki: "森のさざめき" });
+// Display names for melody files in ../shared/melodies/. None yet: every `mel` is null.
+window.MELODIES = window.MELODIES || {};
 
 // Transfer lines only the two 神戸市営地下鉄 pages use (both pages define them, added only where missing).
-// KBS (西神・山手線) is defined by the 東海道・山陽新幹線 block in ../shared/lines.js; its page is set there.
+// KBS (西神・山手線) is defined by the 東海道新幹線 block in ../shared/lines.js; its page is set there.
 for (const [k, v] of Object.entries({
+  KHS: { kind: "ring", code: "S",  color: "#00a85f", ja: "神戸市営地下鉄北神線",       en: "Kobe Subway Hokushin Line" },
   KBS: { kind: "ring", code: "S",  color: "#00a85f", ja: "神戸市営地下鉄西神・山手線", en: "Kobe Subway Seishin-Yamate Line", page: "../kobe-seishin-yamate-line/" },
   KBK: { kind: "ring", code: "K",  color: "#1e78c8", ja: "神戸市営地下鉄海岸線",       en: "Kobe Subway Kaigan Line", page: "../kobe-kaigan-line/" },
   JWA: { kind: "jr",   code: "A",  color: "#0072bc", ja: "JR京都・神戸線 / 琵琶湖線",  en: "JR Kyōto / Kōbe / Biwako Line" },
@@ -26,10 +25,9 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = S number (01 谷上 … 17 西神中央).
+// Announcements: "train announcement/NN - <en>.mp3", NN = S number (02 新神戸 … 17 西神中央).
 window.STATIONS = [
-  { n: 1,  ja: "谷上", side: "l",         en: "Tanigami",          code: "", lat: 34.7595, lon: 135.1772, mel: "morinosazameki", tr: ["SHT"] },
-  { n: 2,  ja: "新神戸", side: "t",       en: "Shin-Kobe",         code: "", lat: 34.7066, lon: 135.1955, mel: null, tr: ["SKT"] },
+  { n: 2,  ja: "新神戸", side: "t",       en: "Shin-Kobe",         code: "", lat: 34.7066, lon: 135.1955, mel: null, tr: ["SKS", "KHS"], thru: ["KHS"] },
   { n: 3,  ja: "三宮",         en: "Sannomiya",         code: "", lat: 34.6946, lon: 135.1958, mel: null, tr: ["KBK", "JWA", "HKKB", "HSM", "PL"] },
   { n: 4,  ja: "県庁前",       en: "Kenchomae",         code: "", lat: 34.6905, lon: 135.1840, mel: null, tr: [] },
   { n: 5,  ja: "大倉山",       en: "Okurayama",         code: "", lat: 34.6838, lon: 135.1735, mel: null, tr: [] },

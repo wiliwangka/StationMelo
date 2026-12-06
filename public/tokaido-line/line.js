@@ -20,7 +20,7 @@ window.MELODIES = {
 // so they play their former melody for now.
 // Announcements: "train announcement/NN - <en>.mp3", numbered 上り (see annNo); 熱海 has none (the recording starts there).
 window.STATIONS = [
-  { n: 1,  ja: "東京",   en: "Tokyo",      code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "dreampark",            tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JO", "JE", "JU", "M"], thru: ["JU", "JJ"] },
+  { n: 1,  ja: "東京",   en: "Tokyo",      code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "dreampark",            tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JO", "JE", "JU", "JTK", "M"], thru: ["JU", "JTK", "JJ"] },
   { n: 2,  ja: "新橋",   en: "Shimbashi",  code: "SMB", lat: 35.6663, lon: 139.7583, mel: "harukaze",            tr: ["JY", "JK", "JO", "G", "A", "U"] },
   { n: 3,  ja: "品川",   en: "Shinagawa",  code: "SGW", lat: 35.6285, lon: 139.7387, mel: "tetsudoshoka", tr: ["SKT", "JY", "JK", "JO", "KK"] },
   { n: 4,  ja: "川崎",   en: "Kawasaki",   code: "KWS", lat: 35.5311, lon: 139.6970, mel: "uewomuite1",            tr: ["JK", "JN", "KK"] },

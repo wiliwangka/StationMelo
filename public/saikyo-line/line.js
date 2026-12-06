@@ -26,7 +26,7 @@ window.STATIONS = [
   { n: 12,   ann: false, ja: "池袋",    en: "Ikebukuro",      code: "IKB",  lat: 35.7295, lon: 139.7109, mel: null, tr: ["JY", "JS", "SI", "TJ", "M", "Y", "F"] },
   { n: 13,   ann: false, ja: "板橋",    en: "Itabashi",       code: "",     lat: 35.7456, lon: 139.7193, mel: null, tr: ["I"] },
   { n: 14,   ann: false, ja: "十条",    en: "Jujo",           code: "",     lat: 35.7600, lon: 139.7225, mel: null, tr: [] },
-  { n: 15,   ann: false, ja: "赤羽",    en: "Akabane",        code: "ABN",  lat: 35.7779, lon: 139.7209, mel: null, tr: ["JK", "JU", "JS"] },
+  { n: 15,   ann: false, ja: "赤羽",    en: "Akabane",        code: "ABN",  lat: 35.7779, lon: 139.7209, mel: null, tr: ["JK", "JU", "JTK", "JS"] },
   { n: 16,   ann: false, ja: "北赤羽",   en: "Kita-akabane",   code: "",     lat: 35.7871, lon: 139.7056, mel: null, tr: [] },
   { n: 17,   ann: false, ja: "浮間舟渡",  en: "Ukima-funado",   code: "",     lat: 35.7913, lon: 139.6912, mel: null, tr: [] },
   { n: 18,   ann: false, ja: "戸田公園",  en: "Toda-koen",      code: "",     lat: 35.8079, lon: 139.6782, mel: null, tr: [] },
@@ -37,5 +37,5 @@ window.STATIONS = [
   { n: 23,   ann: false, ja: "南与野",   en: "Minami-yono",    code: "",     lat: 35.8685, lon: 139.6337, mel: null, tr: [] },
   { n: 24,   ann: false, ja: "与野本町",  en: "Yono-hommachi",  code: "",     lat: 35.8803, lon: 139.6280, mel: null, tr: [] },
   { n: 25,   ann: false, ja: "北与野",   en: "Kita-yono",      code: "",     lat: 35.8913, lon: 139.6286, mel: null, tr: [] },
-  { n: 26,   ann: false, ja: "大宮",    en: "Omiya",          code: "OMY",  lat: 35.9063, lon: 139.6237, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JS", "KWG", "TD", "NS"], thru: ["KWG"] }
+  { n: 26,   ann: false, ja: "大宮",    en: "Omiya",          code: "OMY",  lat: 35.9063, lon: 139.6237, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JTK", "JS", "KWG", "TD", "NS"], thru: ["KWG"] }
 ];

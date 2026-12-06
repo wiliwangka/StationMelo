@@ -12,7 +12,7 @@ window.MELODIES = {};
 
 // Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = T number (01 八木山動物公園 … 13 荒井).
-// SDN / SDT (both 仙台市地下鉄 lines) and the JR keys at 仙台 come from the 東北・北海道新幹線 block in ../shared/lines.js.
+// SDN / SDT (both 仙台市地下鉄 lines) and the JR keys at 仙台 come from the 東北新幹線 block in ../shared/lines.js.
 window.STATIONS = [
   { n: 1,  ja: "八木山動物公園", en: "Yagiyama Zoological Park", code: "", lat: 38.2402, lon: 140.8457, mel: null, tr: [] },
   { n: 2,  ja: "青葉山",         en: "Aobayama",                 code: "", lat: 38.2558, lon: 140.8361, mel: null, tr: [] },

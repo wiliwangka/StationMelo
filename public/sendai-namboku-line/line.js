@@ -12,7 +12,7 @@ window.MELODIES = {};
 
 // Announcements are in for every station.
 // Announcements: "train announcement/NN - <en>.mp3", NN = N number (01 泉中央 … 17 富沢).
-// SDN / SDT (both 仙台市地下鉄 lines) and the JR keys at 仙台 come from the 東北・北海道新幹線 block in ../shared/lines.js.
+// SDN / SDT (both 仙台市地下鉄 lines) and the JR keys at 仙台 come from the 東北新幹線 block in ../shared/lines.js.
 window.STATIONS = [
   { n: 1,  ja: "泉中央",     en: "Izumi-Chuo",        code: "", lat: 38.3237, lon: 140.8813, mel: null, tr: [] },
   { n: 2,  ja: "八乙女",     en: "Yaotome",           code: "", lat: 38.3115, lon: 140.8836, mel: null, tr: [] },
