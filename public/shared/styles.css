@@ -44,6 +44,14 @@
   --g2-rgb: 111, 191, 46;
 }
 
+/* The phone page swipe (app.js sets --t on each piece of the two pages, see .p1 > * below). Registered as
+   non-inherited so a change restyles just those pieces, not everything inside them. */
+@property --t { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --i { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --k { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* audio progress (app.js sets --p on the button every frame while a clip plays): only its two bars take it */
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 * { box-sizing: border-box; }
 /* touch-action: manipulation stops iOS from treating two quick taps (on 次駅 / 前駅, the list…) as a
    double-tap zoom; pinch zoom still works. */
@@ -134,7 +142,7 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 /* playback progress: a soft fill behind the text plus a bright bar along the bottom */
 .audio button::before, .audio button::after {
   content: ""; position: absolute; left: 0; width: 100%; z-index: -1; pointer-events: none;
-  transform: scaleX(var(--p, 0)); transform-origin: left;
+  --p: inherit; transform: scaleX(var(--p, 0)); transform-origin: left; will-change: transform; /* own layers: no redraw per frame */
 }
 .audio button::before { top: 0; bottom: 0; background: linear-gradient(90deg, rgba(var(--g2-rgb), .22), rgba(var(--g-rgb), .48)); }
 .audio button::after { bottom: 0; height: 3px; background: var(--g); box-shadow: 0 0 8px rgba(var(--g-rgb), .9); }
@@ -187,11 +195,14 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .segs { grid-area: segs; }
 .listwrap { grid-area: list; }
 
-.mapwrap { display: flex; justify-content: center; }
+.mapwrap { display: flex; justify-content: center; position: relative; }
 #map { width: 100%; height: auto; max-height: 820px; display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+/* the marker's own layer, laid exactly over #map (same box; app.js placeMarker turns map units into px) */
+.mk { position: absolute; inset: 0; pointer-events: none; overflow: hidden; will-change: transform; }
 
 /* map pieces */
-.grid line { stroke: rgba(var(--g-rgb), .07); stroke-width: 1; }
+.grid path { fill: none; stroke: rgba(var(--g-rgb), .07); stroke-width: 1; }
+.grid rect { fill: rgb(var(--g-rgb)); }
 .palace { fill: var(--t-1c3314); }
 .palace-t, .chuo-t { fill: var(--t-6f8a62); font-size: 13px; font-weight: 700; }
 .chuo { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 5; opacity: .8; }
@@ -209,7 +220,7 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .hit { fill: transparent; cursor: pointer; }
 /* through-running (直通) past a line's end: dotted line + tag in the other line's colour (app.js thruLine / thruTag) */
 .thru { stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.1 9; opacity: .9; }
-#map:has(.marker.sn) .thru { stroke-width: 4.5; stroke-dasharray: 0.1 7.5; }
+#map.sn .thru { stroke-width: 4.5; stroke-dasharray: 0.1 7.5; }
 .thru-t text { font-weight: 800; pointer-events: none; }
 .thru-t.link { cursor: pointer; }
 .thru-t.link:hover rect { filter: brightness(1.2); }
@@ -217,11 +228,16 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 #map .lb.sn { font-weight: 700; }
 #map .lb.jn { fill: var(--t-5d8c38); font-weight: 600; }
 circle.jn { fill: var(--t-0a1007); stroke: var(--t-5d8c38); stroke-width: 2; stroke-dasharray: 3 2; }
-#map:has(.marker.sn) .track { stroke-width: 6; }
-#map:has(.marker.sn) .seg { stroke-width: 6; }
-.marker { pointer-events: none; transition: transform .55s cubic-bezier(.3, .8, .3, 1); }
-.marker rect { fill: var(--t-eaffd0); stroke: var(--g); stroke-width: 3; filter: drop-shadow(0 0 8px rgba(var(--g-rgb), 1)); }
-.marker circle { fill: none; stroke: var(--g); stroke-width: 2; transform-origin: center; transform-box: fill-box; animation: pulse 1.8s ease-out infinite; }
+#map.sn .track { stroke-width: 6; }
+#map.sn .seg { stroke-width: 6; }
+/* marker: sizes in map units (the .marker box is scaled by the map's px per unit): a 18×18 square (rx 5) with a
+   3-unit outline and glow, and a ring of radius 10 (outline 2) that pulses; 15×15 (rx 4) and 9 on the phone snake */
+.marker { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; transition: transform .55s cubic-bezier(.3, .8, .3, 1); }
+.marker b, .marker i { position: absolute; box-sizing: border-box; }
+.marker b { left: -10.5px; top: -10.5px; width: 21px; height: 21px; border-radius: 6.5px; background: var(--t-eaffd0); border: 3px solid var(--g); box-shadow: 0 0 8px rgba(var(--g-rgb), 1); }
+.marker i { left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--g); animation: pulse 1.8s ease-out infinite; }
+.marker.sn b { left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 5.5px; }
+.marker.sn i { left: -10px; top: -10px; width: 20px; height: 20px; }
 @keyframes pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
 .scale line { stroke: var(--t-5d8c38); stroke-width: 2; }
 .scale text, .north text { fill: var(--muted); font-size: 12px; font-weight: 700; }
@@ -319,7 +335,7 @@ li.cur .nm { color: var(--g); }
 
 @media (prefers-reduced-motion: reduce) {
   .marker { transition: none; }
-  .marker circle { animation: none; opacity: 0; }
+  .marker i { animation: none; opacity: 0; }
 }
 
 .st .nm.long { font-size: 12px; letter-spacing: -.02em; }
@@ -522,6 +538,7 @@ li.cur .nm { color: var(--g); }
   /* page transition, tied to the scroll position (--t: 0 on page 1 → 1 on page 2, set by app.js), so it
      follows the finger and never leaves a blank screen mid-swipe: page 1 lifts and dims, page 2 rises into
      place, its pieces one after another. */
+  .page > * { will-change: transform, opacity; } /* moved by the compositor alone, not redrawn, on each frame */
   .p1 > * {
     --k: clamp(0, var(--t, 0) * 1.2 - var(--i, 0) * .03, 1);
     opacity: calc(1 - var(--k) * .75); transform: translateY(calc(var(--k) * -30px)) scale(calc(1 - var(--k) * .03));
@@ -560,6 +577,7 @@ a.line.link:hover { border-color: var(--g); }
 .xfer { position: fixed; inset: 0; z-index: 1000; overflow: hidden; font-family: var(--font); color: #fff; --ink: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .xfer.light { --ink: #111; }
 .xfer.out { background: radial-gradient(120% 70% at 50% 30%, #121a1b 0%, #080c0d 60%, #030505 100%); animation: xf-fade .18s ease-out both; }
+body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the page under it stops drawing (app.js) */
 @keyframes xf-fade { from { opacity: 0; } }
 
 /* everything you walk toward grows a little */
@@ -587,7 +605,9 @@ a.line.link:hover { border-color: var(--g); }
    fare and balance, the lamp turns from ✕ to ↑, then the flaps fold away and the card lifts off. Sized in % of
    its box, which grows with the screen (phones keep their size). */
 .xf-gate { position: absolute; left: 50%; bottom: calc(4% + 34px); width: min(112vw, 72vh, 780px); aspect-ratio: 400 / 320; transform: translateX(-50%); animation: xf-rise .3s ease-out .08s both; }
-.xf-gate svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); --m1: linear-gradient(90deg, transparent 0, #000 12%, #000 86%, transparent 100%); --m2: linear-gradient(#000 72%, transparent 100%); -webkit-mask-image: var(--m1), var(--m2); -webkit-mask-composite: source-in; mask-image: var(--m1), var(--m2); mask-composite: intersect; }
+.xf-gate { container-type: inline-size; --m1: linear-gradient(90deg, transparent 0, #000 12%, #000 86%, transparent 100%); --m2: linear-gradient(#000 72%, transparent 100%); } /* 1cqw = 4 gate units */
+.xf-gate > svg, .xf-card { -webkit-mask-image: var(--m1), var(--m2); -webkit-mask-composite: source-in; mask-image: var(--m1), var(--m2); mask-composite: intersect; }
+.xf-gate > svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); }
 @keyframes xf-rise { from { opacity: 0; transform: translate(-50%, 24px); } }
 .xf-gate .nb { fill: #9aa2a8; }
 .xf-gate .wall { fill: #7c858b; }
@@ -616,14 +636,20 @@ a.line.link:hover { border-color: var(--g); }
 .xf-gate .tiny { fill: #555d63; font-size: 10px; font-weight: 700; letter-spacing: .2em; }
 .xf-gate .shadow { fill: #000; opacity: 0; filter: blur(6px); animation: xf-shadow 1.35s ease-out both; }
 @keyframes xf-shadow { 0% { opacity: 0; } 37% { opacity: .55; } 50% { opacity: .5; } 68% { opacity: 0; } 100% { opacity: 0; } }
-.xf-gate .card { animation: xf-card 1.35s cubic-bezier(.3, 0, .3, 1) both; filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
-@keyframes xf-card {
-  0% { transform: translate(150px, 260px) scale(1.6) rotate(10deg); opacity: 0; }
+/* the card (XF_CARD in app.js) over the gate, in the same box and units: .fr lays it on the reader, .card flies */
+.xf-card { position: absolute; inset: 0; pointer-events: none; }
+.xf-card .fr, .xf-card .card { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.xf-card .fr { transform: translate(63cqw, 47cqw) skewX(-14deg) scale(1.22, .8) rotate(-6deg); }
+.xf-card svg { position: absolute; left: -16cqw; top: -10cqw; width: 32cqw; height: 20cqw; display: block; overflow: visible; }
+@supports not (width: 1cqw) { .xf-card { display: none; } } /* browsers from before container units (2022): no card rather than a stray one */
+.xf-gate .card { animation: xf-card 1.35s cubic-bezier(.3, 0, .3, 1) both; filter: drop-shadow(0 1.5cqw 2cqw rgba(0,0,0,.45)); }
+@keyframes xf-card { /* (in gate units: 150 260, 0 -3, -40 -230, -50 -280) */
+  0% { transform: translate(37.5cqw, 65cqw) scale(1.6) rotate(10deg); opacity: 0; }
   10% { opacity: 1; }
   37% { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; }
-  48% { transform: translate(0, -3px) scale(1.02) rotate(0); opacity: 1; }
-  72% { transform: translate(-40px, -230px) scale(1.3) rotate(-6deg); opacity: 1; }
-  86%, 100% { transform: translate(-50px, -280px) scale(1.35) rotate(-8deg); opacity: 0; }
+  48% { transform: translate(0, -.75cqw) scale(1.02) rotate(0); opacity: 1; }
+  72% { transform: translate(-10cqw, -57.5cqw) scale(1.3) rotate(-6deg); opacity: 1; }
+  86%, 100% { transform: translate(-12.5cqw, -70cqw) scale(1.35) rotate(-8deg); opacity: 0; }
 }
 .xf-gate .ct { fill: #0d8a8f; font: 900 12px Arial, sans-serif; }
 .xf-gate .cn { fill: #0b4b4d; font: 900 9px Arial, sans-serif; letter-spacing: .08em; }
