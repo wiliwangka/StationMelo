@@ -17,7 +17,7 @@ window.MELODIES = {};
 window.STATIONS = [
   { n: 11, ja: "江坂",      en: "Esaka",                    code: "", lat: 34.7577, lon: 135.4971, mel: null, tr: ["KTQ"], thru: ["KTQ"] },
   { n: 12, ja: "東三国",     en: "Higashi-Mikuni",           code: "", lat: 34.7453, lon: 135.4985, mel: null, tr: [] },
-  { n: 13, ja: "新大阪",     en: "Shin-Osaka",               code: "", lat: 34.7335, lon: 135.5002, mel: null, tr: ["SKT", "JWA", "JWF"] },
+  { n: 13, ja: "新大阪",     en: "Shin-Osaka",               code: "", lat: 34.7335, lon: 135.5002, mel: null, tr: ["SKT", "SKS", "JWA", "JWF"] },
   { n: 14, ja: "西中島南方",   en: "Nishinakajima-Minamigata", code: "", lat: 34.7262, lon: 135.4988, mel: null, tr: ["HKK"] },
   { n: 15, ja: "中津",      en: "Nakatsu",                  code: "", lat: 34.7094, lon: 135.4966, mel: null, tr: [] },
   { n: 16, ja: "梅田",      en: "Umeda",                    code: "", lat: 34.7029, lon: 135.4983, mel: null, tr: ["OMTN", "OMYB", "JWA", "JWO", "JWG", "JWH", "HKU", "HSM"] },

@@ -65,7 +65,7 @@ window.STATIONS = [
   { n: 13, ja: "赤坂見附",     en: "Akasaka-Mitsuke",   code: "", lat: 35.6770, lon: 139.7370, mel: "rainshower", tr: ["G", "Y", "Z", "N"] },
   { n: 14, ja: "国会議事堂前", en: "Kokkai-Gijidomae",  code: "", lat: 35.6740, lon: 139.7450, mel: "tokyotabisugata", tr: ["C", "G", "N"] },
   { n: 15, ja: "霞ケ関",       en: "Kasumigaseki",      code: "", lat: 35.6734, lon: 139.7509, mel: "smiledensha", tr: ["H", "C"] },
-  { n: 16, ja: "銀座",         en: "Ginza",             code: "", lat: 35.6717, lon: 139.7640, mel: "kotorinokoshin", tr: ["G", "H"] },
+  { n: 16, ja: "銀座",         en: "Ginza",             code: "", lat: 35.6717, lon: 139.7640, mel: "kotorinokoshin", tr: ["G", "H", "Y"] },
   { n: 17, ja: "東京",         en: "Tokyo",             code: "", lat: 35.6814, lon: 139.7651, mel: "yumegokochi", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JT", "JU", "JTK", "JO", "JE"] },
   { n: 18, ja: "大手町",       en: "Otemachi",          code: "", lat: 35.6862, lon: 139.7660, mel: "uruoidensha", tr: ["T", "C", "Z", "I"] },
   { n: 19, ja: "淡路町",       en: "Awajicho",          code: "", lat: 35.6955, lon: 139.7676, mel: "ekisweet", tr: ["S", "C"] },

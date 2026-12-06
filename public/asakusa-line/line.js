@@ -37,7 +37,7 @@ window.STATIONS = [
   { n: 13, ja: "日本橋",     en: "Nihombashi",         code: "", lat: 35.6819, lon: 139.7752, mel: M, tr: ["G", "T"] },
   { n: 12, ja: "宝町",       en: "Takaracho",          code: "", lat: 35.6754, lon: 139.7718, mel: M, tr: [] },
   { n: 11, ja: "東銀座",     en: "Higashi-ginza",      code: "", lat: 35.6696, lon: 139.7672, mel: M, tr: ["H"] },
-  { n: 10, ja: "新橋",       en: "Shimbashi",          code: "", lat: 35.6655, lon: 139.7586, mel: M, tr: ["G", "JY", "JK", "JT", "JO", "U"] },
+  { n: 10, ja: "新橋",       en: "Shimbashi",          code: "", lat: 35.6655, lon: 139.7586, mel: M, tr: ["G", "JY", "JK", "JT", "JO", "E", "U"] },
   { n: 9,  ja: "大門",       en: "Daimon",             code: "", lat: 35.6566, lon: 139.7549, mel: M, tr: ["E", "JY", "JK", "MO"] },
   { n: 8,  ja: "三田",       en: "Mita",               code: "", lat: 35.6481, lon: 139.7468, mel: M, tr: ["I", "JY", "JK"] },
   { n: 7,  ja: "泉岳寺",     en: "Sengakuji",          code: "", lat: 35.6386, lon: 139.7401, mel: M, tr: ["KK"] },

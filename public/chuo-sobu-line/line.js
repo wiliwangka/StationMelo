@@ -54,7 +54,7 @@ window.STATIONS = [
   { n: 25, ja: "新小岩",     en: "Shin-Koiwa",       code: "",    lat: 35.7168, lon: 139.8580, mel: "ikst00302", old: "sh23", tr: ["JO"] },
   { n: 26, ja: "小岩",       en: "Koiwa",            code: "",    lat: 35.7330, lon: 139.8823, mel: "ikst00302", old: "sh23", tr: [] },
   { n: 27, ja: "市川",       en: "Ichikawa",         code: "",    lat: 35.7290, lon: 139.9087, mel: "ikst00302", old: "asatsuyu", tr: ["JO"] },
-  { n: 28, ja: "本八幡",     en: "Motoyawata",       code: "",    lat: 35.7215, lon: 139.9273, mel: "ikst00302", old: "sh23", tr: ["S"] },
+  { n: 28, ja: "本八幡",     en: "Motoyawata",       code: "",    lat: 35.7215, lon: 139.9273, mel: "ikst00302", old: "sh23", tr: ["S", "KS"] },
   { n: 29, ja: "下総中山",   en: "Shimosa-Nakayama", code: "",    lat: 35.7108, lon: 139.9441, mel: "ikst00302", old: "gotadelvient", tr: [] },
   { n: 30, ja: "西船橋",     en: "Nishi-Funabashi",  code: "NFB", lat: 35.7074, lon: 139.9590, mel: "ikst01702", old: "gotadelvient", tr: ["JM", "T", "TR"] },
   { n: 31, ja: "船橋",       en: "Funabashi",        code: "FNB", lat: 35.7020, lon: 139.9852, mel: "ikst00302", old: "gotadelvient", tr: ["JO", "TD", "KS"] },

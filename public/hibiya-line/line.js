@@ -47,7 +47,7 @@ window.STATIONS = [
   { n: 19, ja: "入谷",         en: "Iriya",            code: "",    lat: 35.7203, lon: 139.7843, mel: "ginsen", tr: [] },
   { n: 18, ja: "上野",         en: "Ueno",             code: "",    lat: 35.7114, lon: 139.7774, mel: "toygarden", tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JTK", "JJ", "G", "KS"] },
   { n: 17, ja: "仲御徒町",     en: "Naka-okachimachi", code: "",    lat: 35.7065, lon: 139.7766, mel: "ashgray", tr: ["G", "E", "JY", "JK"] },
-  { n: 16, ja: "秋葉原",       en: "Akihabara",        code: "",    lat: 35.6982, lon: 139.7748, mel: "fortunecookiec", tr: ["JY", "JK", "JB", "TX"] },
+  { n: 16, ja: "秋葉原",       en: "Akihabara",        code: "",    lat: 35.6982, lon: 139.7748, mel: "fortunecookiec", tr: ["JY", "JK", "JB", "S", "TX"] },
   { n: 15, ja: "小伝馬町",     en: "Kodemmacho",       code: "",    lat: 35.6907, lon: 139.7782, mel: "itsumonomisede", tr: [] },
   { n: 14, ja: "人形町",       en: "Ningyocho", side: "l", code: "",    lat: 35.6864, lon: 139.7823, mel: "zorozoroaruki", tr: ["A"] },
   { n: 13, ja: "茅場町",       en: "Kayabacho",        code: "",    lat: 35.6798, lon: 139.7800, mel: "spinel", tr: ["T"] },

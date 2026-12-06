@@ -18,9 +18,9 @@ window.STATIONS = [
   { n: 4,    ann: false, ja: "流通センター",        en: "Ryutsu Center",             code: "",     lat: 35.5816, lon: 139.7488, mel: null, tr: [] },
   { n: 5,    ann: false, ja: "昭和島",           en: "Showajima",                 code: "",     lat: 35.5717, lon: 139.7493, mel: null, tr: [] },
   { n: 6,    ann: false, ja: "整備場",           en: "Seibijo",                   code: "",     lat: 35.5596, lon: 139.7533, mel: null, tr: [] },
-  { n: 7,    ann: false, ja: "天空橋",           en: "Tenkubashi",                code: "",     lat: 35.5494, lon: 139.7543, mel: null, tr: ["KK"] },
-  { n: 8,    ann: false, ja: "羽田空港第3ターミナル",   en: "Haneda Airport Terminal 3", code: "",     lat: 35.5444, lon: 139.7686, mel: null, tr: ["KK"] },
+  { n: 7,    ann: false, ja: "天空橋",           en: "Tenkubashi",                code: "",     lat: 35.5494, lon: 139.7543, mel: null, tr: ["KKA"] },
+  { n: 8,    ann: false, ja: "羽田空港第3ターミナル",   en: "Haneda Airport Terminal 3", code: "",     lat: 35.5444, lon: 139.7686, mel: null, tr: ["KKA"] },
   { n: 9,    ann: false, ja: "新整備場",          en: "Shin-seibijo",              code: "",     lat: 35.5547, lon: 139.7745, mel: null, tr: [] },
-  { n: 10,   ann: false, ja: "羽田空港第1ターミナル",   en: "Haneda Airport Terminal 1", code: "",     lat: 35.5491, lon: 139.7845, mel: null, tr: ["KK"] },
-  { n: 11,   ann: false, ja: "羽田空港第2ターミナル",   en: "Haneda Airport Terminal 2", code: "",     lat: 35.5505, lon: 139.7883, mel: null, tr: ["KK"] }
+  { n: 10,   ann: false, ja: "羽田空港第1ターミナル",   en: "Haneda Airport Terminal 1", code: "",     lat: 35.5491, lon: 139.7845, mel: null, tr: ["KKA"] },
+  { n: 11,   ann: false, ja: "羽田空港第2ターミナル",   en: "Haneda Airport Terminal 2", code: "",     lat: 35.5505, lon: 139.7883, mel: null, tr: ["KKA"] }
 ];

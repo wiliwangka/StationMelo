@@ -198,7 +198,9 @@ window.LINES.KSCB = window.LINES.KSCB || { kind: "fill", code: "KS", color: "#00
 // A transfer link carries the station's name and position (…/chuo-line/#at=東京&lat=…&lon=…), and the
 // page it opens looks the station up with findStation(): same name first (ignoring 〈…〉 / （…） notes and
 // ヶ / ケ spellings), then a station joined to it under another name (STATION_GROUPS), then the nearest
-// station within 1 km. Returns the index into `stations`, or -1.
+// station within 10 km, for links to a page that stops short of the station (上野東京ライン's link from 東京 to the
+// 常磐線 page, which starts at 上野; 武蔵野線 trains run on to 南船橋, past the end of its page at 西船橋).
+// Returns the index into `stations`, or -1.
 window.STATION_GROUPS = [
   ["御徒町", "上野広小路", "仲御徒町", "上野御徒町"],
   ["有楽町", "日比谷"],
@@ -241,7 +243,7 @@ window.findStation = (stations, name, lat, lon) => {
   const joined = group ? all.filter((i) => group.includes(norm(stations[i].ja))) : [];
   if (joined.length) return nearest(joined);
   const near = nearest(all);
-  return near >= 0 && isFinite(lat) && km(stations[near]) <= 1 ? near : -1;
+  return near >= 0 && isFinite(lat) && isFinite(lon) && km(stations[near]) <= 10 ? near : -1;
 };
 
 // Lines added for the 上越新幹線 page. The Shinkansen keys are shared by all six Shinkansen pages
