@@ -38,5 +38,5 @@ window.STATIONS = [
   { n: 15, ja: "渡辺通",     en: "Watanabe-dori",     code: "", lat: 33.5866, lon: 130.4030, mel: null, tr: [] },
   { n: 16, ja: "天神南",     en: "Tenjin-minami",     code: "", lat: 33.5878, lon: 130.4010, mel: null, tr: ["FKK", "NNT"] },
   { n: 17, ja: "櫛田神社前", en: "Kushidajinja-mae",  code: "", lat: 33.5911, lon: 130.4113, mel: null, tr: [] },
-  { n: 18, ja: "博多",       en: "Hakata",            code: "", lat: 33.5897, lon: 130.4207, mel: null, tr: ["SKT", "SKK", "KGS", "FKY", "FKK"] }
+  { n: 18, ja: "博多",       en: "Hakata",            code: "", lat: 33.5897, lon: 130.4207, mel: null, tr: ["SKS", "SKK", "KGS", "FKY", "FKK"] }
 ];

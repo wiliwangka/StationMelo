@@ -1,9 +1,10 @@
-// JR 常磐線 品川 → 上野 → 取手 → 水戸 → いわき → 仙台 (下り order). Read by ../shared/app.js. Coordinates are approximate.
-// 品川 – 東京 – 上野 is the 上野東京ライン, which 快速 / 中距離 trains run through on: those stations keep their JT numbers (`pre: "JT"`).
+// JR 常磐線 上野 → 取手 → 水戸 → いわき → 岩沼 (下り order). Read by ../shared/app.js. Coordinates are approximate.
+// Only 常磐線 stations are on the page: trains run on past both ends (上野東京ライン to 東京 / 品川, 東北本線 to 仙台),
+// which the map draws as dotted lines (`thru` on 上野 and 岩沼).
 // One page for the 快速 (JJ01 上野 – JJ10 取手) and 各駅停車 (JL19 綾瀬 – JL32 取手) stops: 快速 stations keep their
 // JJ number, 各停-only stations use `pre: "JL"`. 各停 trains run through from the 千代田線 at 綾瀬. Past 取手 the page
-// follows the 中距離 / 特急 trains to 水戸, いわき, 原ノ町 and 岩沼 (end of the 常磐線), then the 東北本線 into 仙台;
-// those stations have no numbers (`n: null`). The three-letter codes there (MIT, IWK, SND) are our own.
+// follows the 中距離 / 特急 trains to 水戸, いわき, 原ノ町 and 岩沼 (end of the 常磐線);
+// those stations have no numbers (`n: null`). The three-letter codes there (MIT, IWK) are our own.
 window.LINE = {
   code: "JJ", ja: "常磐線", key: "jj", loop: false, done: "全駅！",
   annNo: (s) => window.STATIONS.indexOf(s) + 1,
@@ -15,12 +16,9 @@ window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 品川 … 22 取手 … 88 仙台).
+// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 上野 … 19 取手 … 79 岩沼).
 window.STATIONS = [
-  { n: 3,    ann: false, pre: "JT", ja: "品川",    en: "Shinagawa",      code: "SGW",  lat: 35.6285, lon: 139.7387, mel: null, tr: ["SKT", "JY", "JK", "JT", "JO", "KK"] },
-  { n: 2,    ann: false, pre: "JT", ja: "新橋",    en: "Shimbashi",      code: "SMB",  lat: 35.6663, lon: 139.7583, mel: null, tr: ["JY", "JK", "JT", "JO", "G", "A", "U"] },
-  { n: 1,    ann: false, pre: "JT", ja: "東京",    en: "Tokyo",          code: "TYO",  lat: 35.6812, lon: 139.7671, mel: null, tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JT", "JO", "JE", "JU", "M"] },
-  { n: 1,    ann: false, ja: "上野",    en: "Ueno",           code: "UEN",  lat: 35.7138, lon: 139.7773, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "G", "H", "KS"] },
+  { n: 1,    ann: false, ja: "上野",    en: "Ueno",           code: "UEN",  lat: 35.7138, lon: 139.7773, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JTK", "G", "H", "KS"], thru: ["JT"] },
   { n: 2,    ann: false, ja: "日暮里",   en: "Nippori",        code: "NPR",  lat: 35.7281, lon: 139.7707, mel: null, tr: ["JY", "JK", "KS", "NT"] },
   { n: 3,    ann: false, ja: "三河島",   en: "Mikawashima",    code: "",     lat: 35.7333, lon: 139.7772, mel: null, tr: [] },
   { n: 4,    ann: false, ja: "南千住",   en: "Minami-senju",   code: "",     lat: 35.7335, lon: 139.7990, mel: null, tr: ["H", "TX"] },
@@ -39,8 +37,8 @@ window.STATIONS = [
   { n: 8,    ann: false, ja: "我孫子",   en: "Abiko",          code: "",     lat: 35.8728, lon: 140.0108, mel: null, tr: ["JL", "JNR"] },
   { n: 9,    ann: false, ja: "天王台",   en: "Tennodai",       code: "",     lat: 35.8731, lon: 140.0414, mel: null, tr: ["JL"] },
   { n: 10,   ann: false, ja: "取手",    en: "Toride",         code: "",     lat: 35.8955, lon: 140.0631, mel: null, tr: ["JL", "KTD"] },
-  // 取手 → 仙台: no station numbers (`n: null`), served by 中距離 / 特急 trains. 岩沼 is where the 常磐線 ends;
-  // its trains run on over the 東北本線 to 仙台. Jヴィレッジ is a 臨時駅 (most trains stop at weekends); 偕楽園 (open only
+  // 取手 → 岩沼: no station numbers (`n: null`), served by 中距離 / 特急 trains. 岩沼 is where the 常磐線 ends;
+  // its trains run on over the 東北本線 to 仙台 (not on this page). Jヴィレッジ is a 臨時駅 (most trains stop at weekends); 偕楽園 (open only
   // in plum season) is left out.
   { n: null, ann: false, ja: "藤代", en: "Fujishiro", code: "", lat: 35.9195, lon: 140.1150, mel: null, tr: [] },
   { n: null, ann: false, ja: "龍ケ崎市", en: "Ryugasakishi", code: "", lat: 35.9336, lon: 140.1467, mel: null, tr: ["KRG"] },
@@ -101,11 +99,5 @@ window.STATIONS = [
   { n: null, ann: false, ja: "浜吉田", en: "Hamayoshida", code: "", lat: 37.9939, lon: 140.8736, mel: null, tr: [] },
   { n: null, ann: false, ja: "亘理", en: "Watari", code: "", lat: 38.0386, lon: 140.8536, mel: null, tr: [] },
   { n: null, ann: false, ja: "逢隈", en: "Okuma", code: "", lat: 38.0729, lon: 140.8728, mel: null, tr: [] },
-  { n: null, ann: false, ja: "岩沼", en: "Iwanuma", code: "", lat: 38.1044, lon: 140.8672, mel: null, tr: ["THL"] },
-  { n: null, ann: false, ja: "館腰", en: "Tatekoshi", code: "", lat: 38.1376, lon: 140.8828, mel: null, tr: [] },
-  { n: null, ann: false, ja: "名取", en: "Natori", code: "", lat: 38.1725, lon: 140.8925, mel: null, tr: ["SAA"] },
-  { n: null, ann: false, ja: "南仙台", en: "Minami-sendai", code: "", lat: 38.2013, lon: 140.8988, mel: null, tr: [] },
-  { n: null, ann: false, ja: "太子堂", en: "Taishido", code: "", lat: 38.2193, lon: 140.8907, mel: null, tr: [] },
-  { n: null, ann: false, ja: "長町", en: "Nagamachi", code: "", lat: 38.2261, lon: 140.8862, mel: null, tr: ["SDN"] },
-  { n: null, ann: false, ja: "仙台", en: "Sendai", code: "SND", lat: 38.2601, lon: 140.8822, mel: null, tr: ["SKH", "SKA", "THL", "SSL", "SZL", "SAA", "SDN", "SDT"] }
+  { n: null, ann: false, ja: "岩沼", en: "Iwanuma", code: "", lat: 38.1044, lon: 140.8672, mel: null, tr: ["THL"], thru: ["THL"] }
 ];

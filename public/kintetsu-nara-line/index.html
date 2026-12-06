@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070504">
 <title>Kintetsu Nara Line Train Sounds &amp; Announcements · 近鉄奈良線 | Train Explorer</title>
-<meta name="description" content="Ride the Kintetsu Nara Line from Osaka-Namba via Uehommachi, Tsuruhashi, Fuse, Ikoma and Yamato-Saidaiji to Kintetsu-Nara: play each station&#39;s departure sound and onboard announcement, on an interactive map of all 24 stations.">
-<meta name="keywords" content="Kintetsu, Kintetsu Nara Line, Kintetsu Namba Line, 近鉄, 近畿日本鉄道, 近鉄奈良線, 難波線, Osaka-Namba, Tsuruhashi, Ikoma, Yamato-Saidaiji, Nara, train sounds, departure melody, 発車メロディ, train announcements, train explorer">
+<meta name="description" content="Ride the Kintetsu Nara Line from Osaka-Uehommachi via Tsuruhashi, Fuse, Ikoma and Yamato-Saidaiji to Kintetsu-Nara: play each station&#39;s departure sound and onboard announcement, on an interactive map of all 22 stations.">
+<meta name="keywords" content="Kintetsu, Kintetsu Nara Line, 近鉄, 近畿日本鉄道, 近鉄奈良線, Osaka-Uehommachi, Tsuruhashi, Ikoma, Yamato-Saidaiji, Nara, train sounds, departure melody, 発車メロディ, train announcements, train explorer">
 <link rel="canonical" href="https://train-melody-explorer.pages.dev/kintetsu-nara-line/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Train Explorer">
 <meta property="og:title" content="Kintetsu Nara Line Train Sounds · 近鉄奈良線">
-<meta property="og:description" content="Play the departure sound and announcement for all 24 Kintetsu Nara Line stations, Osaka-Namba to Kintetsu-Nara.">
+<meta property="og:description" content="Play the departure sound and announcement for all 22 Kintetsu Nara Line stations, Osaka-Uehommachi to Kintetsu-Nara.">
 <meta property="og:url" content="https://train-melody-explorer.pages.dev/kintetsu-nara-line/">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/styles.css?v=106">
+<link rel="stylesheet" href="../shared/styles.css?v=109">
 <style>
 /* 近鉄奈良線 #d7003a: generated with  python3 tools/theme.py 345 */
 :root {
@@ -74,7 +74,7 @@
         <a class="home" href="../" title="Train Explorer · 路線一覧へ  All lines" aria-label="Train Explorer: all lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hb" d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><rect class="hw" x="6.5" y="5.5" width="11" height="5.5" rx="1"/><circle class="hw" cx="8" cy="14.5" r="1.3"/><circle class="hw" cx="16" cy="14.5" r="1.3"/><path class="hb" d="M7.5 18 5 21.5h2.2L9.4 18zM16.5 18l2.5 3.5h-2.2L14.6 18z"/></svg></a>
         <h1>近鉄奈良線</h1>
       </div>
-      <p class="sub">Kintetsu Nara Line · 大阪難波–近鉄奈良 · 24駅 · 32.8km</p>
+      <p class="sub">Kintetsu Nara Line · 大阪上本町–近鉄奈良 · 22駅 · 30.8km</p>
     </div>
     <div class="pills">
       <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
@@ -85,7 +85,7 @@
   <section class="sign" id="sign" aria-live="polite">
     <div class="badge">
       <span class="code" id="code"></span>
-      <div class="num"><b>A</b><strong id="num">01</strong></div>
+      <div class="num"><b>A</b><strong id="num">03</strong></div>
     </div>
     <div class="bar"></div>
     <div class="name">
@@ -121,7 +121,7 @@
           <button id="reset" class="ghost" type="button">↺ リセット</button>
         </div>
       </div>
-      <div class="count"><span id="count">0</span><em>/ 24</em></div>
+      <div class="count"><span id="count">0</span><em>/ 22</em></div>
       <div class="progress">
         <div class="meter"><i id="meter"></i></div>
         <p class="pct" id="pct">近鉄奈良線 0%</p>
@@ -131,7 +131,7 @@
     <div class="segs" id="segs" aria-hidden="true"></div>
 
     <section class="listwrap">
-      <h2>全 24 駅 <small>STATIONS</small></h2>
+      <h2>全 22 駅 <small>STATIONS</small></h2>
       <ul class="list" id="list"></ul>
     </section>
 
@@ -142,14 +142,14 @@
   </div>
 
     <nav class="controls" aria-label="駅の移動">
-      <button id="prev" type="button"><span>◀ 大阪難波</span><small>PREV</small></button>
+      <button id="prev" type="button"><span>◀ 上本町</span><small>PREV</small></button>
       <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
       <button id="next" type="button"><span>近鉄奈良 ▶</span><small>NEXT</small></button>
     </nav>
 </div>
 
-<script src="../shared/lines.js?v=106"></script>
-<script src="line.js?v=106"></script>
-<script src="../shared/app.js?v=106"></script>
+<script src="../shared/lines.js?v=109"></script>
+<script src="line.js?v=109"></script>
+<script src="../shared/app.js?v=109"></script>
 </body>
 </html>

@@ -1,14 +1,10 @@
-// 福岡市地下鉄空港線 K01 姪浜 → K13 福岡空港 (east-bound order), plus the 箱崎線 (H02 呉服町 → H07 貝塚) as a branch
-// from K09 / H01 中洲川端: one page, since 箱崎線 trains run through onto the 空港線 (天神, 姪浜 and the JR筑肥線).
-// The branch stations come last; `from: 8` joins 呉服町 to 中洲川端 (index 8), so the map draws a "Y" and ◀ / ▶ and
-// auto mode follow the track (◀ / ▶ at 中洲川端 open a branch picker; auto mode rides by station number and jumps to the
-// unvisited branch at the end, see app.js). `pre: "H"` shows
-// their own numbers. The old /fukuoka-hakozaki-line/ URL redirects here (_redirects). Read by ../shared/app.js.
-// Coordinates are approximate. `rot: -110` stands the map up with 姪浜 at the bottom so the "Y" opens upwards (箱崎線
-// left, 博多 side right); the stations past 中洲川端 set `side: "l"`, which the turned-round map shows on the right.
+// 福岡市地下鉄空港線 K01 姪浜 → K13 福岡空港 (east-bound order). Read by ../shared/app.js. Coordinates are approximate.
+// The 箱崎線 (H01 中洲川端 → H07 貝塚) has its own page (../fukuoka-hakozaki-line/); its trains run through onto this
+// line at 中洲川端, which shows it as a transfer chip. `rot: -110` stands the map up with 姪浜 at the bottom; the
+// stations past 中洲川端 set `side: "l"`, which the turned-round map shows on the right.
 // 天神 ↔ 七隈線 天神南 is an official walking transfer (STATION_GROUPS in ../shared/lines.js joins the two names).
 window.LINE = {
-  code: "K", ja: "空港線・箱崎線", key: "fkk", loop: false, done: "全駅！",
+  code: "K", ja: "空港線", key: "fkk", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.85, rot: -110, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
@@ -25,8 +21,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = K number (01 姪浜 … 13 福岡空港); 箱崎線 stations would need
-// LINE.annNo (their H numbers clash with the K numbers).
+// Announcements: "train announcement/NN - <en>.mp3", NN = K number (01 姪浜 … 13 福岡空港).
 window.STATIONS = [
   { n: 1,  ja: "姪浜",       en: "Meinohama",       code: "", lat: 33.5838, lon: 130.3243, mel: null, tr: ["JCH"], thru: ["JCH"] },
   { n: 2,  ja: "室見",       en: "Muromi",          code: "", lat: 33.5826, lon: 130.3393, mel: null, tr: [] },
@@ -36,16 +31,9 @@ window.STATIONS = [
   { n: 6,  ja: "大濠公園",   en: "Ohorikoen",       code: "", lat: 33.5881, lon: 130.3810, mel: null, tr: [] },
   { n: 7,  ja: "赤坂",       en: "Akasaka",         code: "", lat: 33.5896, lon: 130.3918, mel: null, tr: [] },
   { n: 8,  ja: "天神",       en: "Tenjin",          code: "", lat: 33.5913, lon: 130.3988, mel: null, tr: ["FKN", "NNT"] },
-  { n: 9,  ja: "中洲川端",   en: "Nakasu-Kawabata", code: "", lat: 33.5947, lon: 130.4057, mel: null, tr: [] },
+  { n: 9,  ja: "中洲川端",   en: "Nakasu-Kawabata", code: "", lat: 33.5947, lon: 130.4057, mel: null, tr: ["FKH"] },
   { n: 10, side: "l", ja: "祇園",       en: "Gion",            code: "", lat: 33.5925, lon: 130.4147, mel: null, tr: [] },
-  { n: 11, side: "l", ja: "博多",       en: "Hakata",          code: "", lat: 33.5897, lon: 130.4207, mel: null, tr: ["SKT", "SKK", "KGS", "FKY", "FKN"] },
+  { n: 11, side: "l", ja: "博多",       en: "Hakata",          code: "", lat: 33.5897, lon: 130.4207, mel: null, tr: ["SKS", "SKK", "KGS", "FKY", "FKN"] },
   { n: 12, side: "l", ja: "東比恵",     en: "Higashi-Hie",     code: "", lat: 33.5859, lon: 130.4318, mel: null, tr: [] },
-  { n: 13, side: "l", ja: "福岡空港",   en: "Fukuokakuko",     code: "", lat: 33.5856, lon: 130.4505, mel: null, tr: [] },
-  // 箱崎線, riding out from 中洲川端
-  { n: 2,  pre: "H", from: 8, ja: "呉服町",         en: "Gofukumachi",             code: "", lat: 33.5967, lon: 130.4116, mel: null, tr: [] },
-  { n: 3,  pre: "H", ja: "千代県庁口",     en: "Chiyo-Kenchoguchi",       code: "", lat: 33.6030, lon: 130.4182, mel: null, tr: [] },
-  { n: 4,  pre: "H", ja: "馬出九大病院前", en: "Maidashi-Kyudaibyoinmae", code: "", lat: 33.6097, lon: 130.4207, mel: null, tr: [] },
-  { n: 5,  pre: "H", ja: "箱崎宮前",       en: "Hakozakimiyamae",         code: "", lat: 33.6155, lon: 130.4237, mel: null, tr: [] },
-  { n: 6,  pre: "H", ja: "箱崎九大前",     en: "Hakozaki-Kyudaimae",      code: "", lat: 33.6217, lon: 130.4265, mel: null, tr: [] },
-  { n: 7,  pre: "H", ja: "貝塚",           en: "Kaizuka",                 code: "", lat: 33.6277, lon: 130.4312, mel: null, tr: ["NNK"] }
+  { n: 13, side: "l", ja: "福岡空港",   en: "Fukuokakuko",     code: "", lat: 33.5856, lon: 130.4505, mel: null, tr: [] }
 ];

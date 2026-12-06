@@ -24,7 +24,7 @@ window.MELODIES = {
 // 荻窪 is JRE-IKST-016-02 (春 トレモロ) per William; the older set had Gota del Vient there.
 // The announcement file is "train announcement/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 1,  ja: "東京",       en: "Tokyo",           code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh1", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JT", "JO", "JE", "M", "JU", "JJ"] },
+  { n: 1,  ja: "東京",       en: "Tokyo",           code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh1", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JT", "JO", "JE", "M", "JU", "JTK"] },
   { n: 2,  ja: "神田",       en: "Kanda",           code: "KND", lat: 35.6918, lon: 139.7709, side: "t", mel: "sunnyislands", tr: ["JY", "JK", "G"] },
   { n: 3,  ja: "御茶ノ水",   en: "Ochanomizu",      code: "OCH", lat: 35.6993, lon: 139.7651, side: "l", mel: "sh21", tr: ["JB", "M", "C"] },
   { n: 4,  ja: "四ツ谷",     en: "Yotsuya",         code: "YTY", lat: 35.6860, lon: 139.7302, mel: "seseragi", tr: ["JB", "M", "N"] },
@@ -47,5 +47,5 @@ window.STATIONS = [
   { n: 21, ja: "豊田",       en: "Toyoda",          code: "",    lat: 35.6600, lon: 139.3812, mel: "takibia", tr: [] },
   { n: 22, ja: "八王子",     en: "Hachioji",        code: "HJJ", lat: 35.6556, lon: 139.3389, mel: "yuyake1", tr: ["JH", "HC", "KO"] },
   { n: 23, ja: "西八王子",   en: "Nishi-Hachioji",  code: "",    lat: 35.6566, lon: 139.3125, mel: "watercrown", tr: [] },
-  { n: 24, ja: "高尾",       en: "Takao",           code: "",    lat: 35.6423, lon: 139.2823, mel: "vivaldiharu", tr: ["KO"], thru: ["CHE"] }
+  { n: 24, ja: "高尾",       en: "Takao",           code: "",    lat: 35.6423, lon: 139.2823, mel: "vivaldiharu", tr: ["KOT"], thru: ["CHE"] }
 ];

@@ -16,24 +16,26 @@ public/
   oedo-line/          <- same shape (E, Hikarigaoka–Tochōmae + loop, uses LINE.loopTo)
   fukutoshin-line/    <- same shape (F, Wakōshi–Shibuya)
   marunouchi-line/    <- same shape (M, Ogikubo–Ikebukuro + Hōnanchō branch, uses station `from`)
-  tokaido-sanyo-shinkansen/ tohoku-hokkaido-shinkansen/
-                      <- same shape (東海道・山陽新幹線 東京–博多, 東北・北海道新幹線 東京–新函館北斗). The only Shinkansen pages:
-                         山形, 秋田, 上越, 北陸, 九州 and 西九州 were taken off by request (_redirects send their old URLs to
-                         one of these two; shinkansen/index.html does the same for old /shinkansen/?line= links).
+  tokaido-shinkansen/ sanyo-shinkansen/ tohoku-shinkansen/ hokkaido-shinkansen/
+                      <- same shape (東海道新幹線 東京–新大阪, 山陽新幹線 新大阪–博多, 東北新幹線 東京–新青森, 北海道新幹線
+                         新青森–新函館北斗; one line per page, `thru` dotted lines at 新大阪 / 新青森). 山形, 秋田, 上越, 北陸,
+                         九州 and 西九州 were taken off by request (_redirects send their old URLs, and the old joined
+                         tokaido-sanyo- / tohoku-hokkaido-shinkansen URLs, to one of these; shinkansen/index.html does the
+                         same for old /shinkansen/?line= links).
                          Transfer panels label both just 新幹線 (app.js).
-  toyoko-line/        <- same shape (東急東横線 渋谷–横浜 + みなとみらい線 to 元町・中華街, MM stations use `pre`)
+  toyoko-line/        <- same shape (東急東横線 TY01 渋谷 – TY21 横浜)
   keikyu-line/        <- same shape (京急本線 泉岳寺–浦賀, gaps in the KK numbers are the 空港線 / 大師線 / 逗子線)
   keisei-line/        <- same shape (京成本線 京成上野–成田空港 + 押上線 branch from 青砥, uses station `from`)
   kyoto-karasuma-line/ <- same shape (京都市営地下鉄烏丸線 K01 国際会館 – K15 竹田)
   kyoto-tozai-line/   <- same shape (京都市営地下鉄東西線 T01 六地蔵 – T17 太秦天神川; not the Tokyo tozai-line/)
-  kobe-seishin-yamate-line/ <- same shape (神戸市営地下鉄 北神線 + 西神・山手線 through page, S01 谷上 – S17 西神中央)
+  kobe-seishin-yamate-line/ <- same shape (神戸市営地下鉄西神・山手線 S02 新神戸 – S17 西神中央)
   kobe-kaigan-line/   <- same shape (神戸市営地下鉄海岸線 K01 三宮・花時計前 – K10 新長田)
   yokohama-blue-line/ <- same shape (横浜市営地下鉄ブルーライン B01 湘南台 – B32 あざみ野)
   yokohama-green-line/ <- same shape (横浜市営地下鉄グリーンライン G01 中山 – G10 日吉)
   sendai-namboku-line/ <- same shape (仙台市地下鉄南北線 N01 泉中央 – N17 富沢; not the Tokyo namboku-line/)
   sendai-tozai-line/  <- same shape (仙台市地下鉄東西線 T01 八木山動物公園 – T13 荒井)
-  fukuoka-kuko-line/  <- same shape (福岡市地下鉄空港線 K01 姪浜 – K13 福岡空港 + 箱崎線 branch from 中洲川端 to H07 貝塚, uses
-                         station `from`; /fukuoka-hakozaki-line/ 301s here)
+  fukuoka-kuko-line/  <- same shape (福岡市地下鉄空港線 K01 姪浜 – K13 福岡空港)
+  fukuoka-hakozaki-line/ <- same shape (福岡市地下鉄箱崎線 H01 中洲川端 – H07 貝塚)
   fukuoka-nanakuma-line/ <- same shape (福岡市地下鉄七隈線 N01 橋本 – N18 博多)
   nagoya-higashiyama-line/ nagoya-meiko-line/ nagoya-tsurumai-line/ nagoya-sakura-dori-line/ nagoya-kamiiida-line/
                       <- same shape (名古屋市営地下鉄 東山線 H, 名港線 E, 鶴舞線 T, 桜通線 S, 上飯田線 K)
@@ -42,22 +44,21 @@ public/
                        長堀鶴見緑地 N, 今里筋 I; `n` is the real station number, e.g. M11 江坂)
   jr-osaka-loop-line/ <- same shape (JR大阪環状線 O01 大阪 – O19 福島, a loop with a geo map like yamanote-line)
   hankyu-kobe-line/   <- same shape (阪急神戸線 HK01 大阪梅田 – HK16 神戸三宮)
-  kintetsu-nara-line/ <- same shape (近鉄難波線 + 奈良線 A01 大阪難波 – A28 近鉄奈良)
+  kintetsu-nara-line/ <- same shape (近鉄奈良線 A03 大阪上本町 – A28 近鉄奈良)
   odakyu-odawara-line/ <- same shape (小田急小田原線 OH01 新宿 – OH47 小田原)
-  keio-line/          <- same shape (京王線 KO01 新宿 – KO34 京王八王子 + 高尾線 branch to KO53 高尾山口, uses station `from`)
-  seibu-ikebukuro-line/ <- same shape (西武池袋線 SI01 池袋 – SI31 吾野 + 西武秩父線 to SI36 西武秩父, one through page)
+  keio-line/          <- same shape (京王線 KO01 新宿 – KO34 京王八王子)
+  seibu-ikebukuro-line/ <- same shape (西武池袋線 SI01 池袋 – SI31 吾野)
   tobu-tojo-line/     <- same shape (東武東上線 TJ01 池袋 – TJ39 寄居)
   den-en-toshi-line/  <- same shape (東急田園都市線 DT01 渋谷 – DT27 中央林間)
   saikyo-line/        <- same shape (JR 埼京線 JA08 大崎 – JA26 大宮)
-  shonan-shinjuku-line/ <- same shape (湘南新宿ライン JS24 大宮 – JS09 大船, then 東海道線 to 小田原 (`pre: "JT"`) and the
-                       横須賀線 branch JS08 北鎌倉 – JS06 逗子 from 大船 (`from`))
+  shonan-shinjuku-line/ <- same shape (湘南新宿ライン JS24 大宮 – JS09 大船 + 横須賀線 branch JS08 北鎌倉 – JS06 逗子, uses station `from`)
   sapporo-namboku-line/ sapporo-tozai-line/ sapporo-toho-line/
                       <- same shape (札幌市営地下鉄 南北線 N01 麻生 – N16 真駒内, 東西線 T01 宮の沢 – T19 新さっぽろ,
                        東豊線 H01 栄町 – H14 福住; not the Tokyo / Sendai / Kyoto 南北線・東西線)
-  joban-line/         <- same shape (JR 常磐線 品川 – JJ01 上野 – JJ10 取手 – 水戸 – いわき – 仙台: 快速 JJ stops, 各停-only stops use `pre: "JL"`,
-                         品川–東京 (上野東京ライン) use `pre: "JT"`)
-  utsunomiya-takasaki-line/ <- same shape (JU01 東京 – JU07 大宮, then 宇都宮線 to 宇都宮 and the 高崎線 branch (`from`)
-                         to 高崎; stations past 大宮 have no number: `n: null`)
+  joban-line/         <- same shape (JR 常磐線 JJ01 上野 – JJ10 取手 – 水戸 – いわき – 岩沼: 快速 JJ stops, 各停-only stops use `pre: "JL"`)
+  utsunomiya-line/ takasaki-line/
+                      <- same shape (JU01 東京 – JU07 大宮, then 宇都宮線 to 宇都宮 / 高崎線 to 高崎; stations past 大宮
+                         have no number: `n: null`)
   musashino-line/     <- same shape (JR 武蔵野線 JM10 西船橋 – JM35 府中本町)
   nambu-line/         <- same shape (JR 南武線 JN01 川崎 – JN26 立川)
   yokohama-line/      <- same shape (JR 横浜線 JH13 東神奈川 – JH32 八王子)
@@ -66,7 +67,7 @@ public/
   rinkai-line/        <- same shape (りんかい線 R01 新木場 – R08 大崎)
   tokyo-monorail/     <- same shape (東京モノレール MO01 モノレール浜松町 – MO11 羽田空港第2ターミナル)
   inokashira-line/    <- same shape (京王井の頭線 IN01 渋谷 – IN17 吉祥寺)
-  meguro-line/        <- same shape (東急目黒線 MG01 目黒 – MG13 日吉 + 東急新横浜線 SH01 新綱島 – SH02 新横浜, `pre: "SH"`)
+  meguro-line/        <- same shape (東急目黒線 MG01 目黒 – MG13 日吉)
   oimachi-line/       <- same shape (東急大井町線 OM01 大井町 – OM16 溝の口; 二子新地 / 高津 use `pre: "DT"`)
   odakyu-enoshima-line/ <- same shape (小田急江ノ島線 OH28 相模大野 (`pre: "OH"`) – OE16 片瀬江ノ島)
   keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
@@ -133,3 +134,9 @@ to each end and back. A station's `pre` replaces the line code on its number (Mb
 lines `hSide: "t" | "b"` pins a slanted phone label above / below the line.
 
 Limits: 25 MiB per file, 20,000 files per deploy.
+
+## One line per page
+
+Each page shows one line. Stations that belong to another line (where trains only run through) are left off; the
+end station instead gets `thru: [keys]`, which draws a dotted line past that end, labelled with the line the trains
+carry on onto. A line that branches off mid-way is a transfer chip on the station where it branches.

@@ -9,7 +9,8 @@ window.LINES = {
   JT: { kind: "jr",   code: "JT", color: "#f68b1e", ja: "東海道線",           en: "Tōkaidō Line" },
   JO: { kind: "jr",   code: "JO", color: "#0067c0", ja: "横須賀・総武快速線", en: "Yokosuka / Sōbu Rapid Line", page: "../yokosuka-sobu-line/" },
   JE: { kind: "jr",   code: "JE", color: "#c9242f", ja: "京葉線",             en: "Keiyō Line", page: "../keiyo-line/" },
-  JU: { kind: "jr",   code: "JU", color: "#f68b1e", ja: "宇都宮・高崎線",     en: "Utsunomiya / Takasaki Line" },
+  JU: { kind: "jr",   code: "JU", color: "#f68b1e", ja: "宇都宮線",           en: "Utsunomiya Line" },
+  JTK: { kind: "jr",  code: "JU", color: "#f68b1e", ja: "高崎線",             en: "Takasaki Line" },
   JJ: { kind: "jr",   code: "JJ", color: "#00b261", ja: "常磐線",             en: "Jōban Line" },
   JA: { kind: "jr",   code: "JA", color: "#00ac9a", ja: "埼京線",             en: "Saikyō Line" },
   JS: { kind: "jr",   code: "JS", color: "#e21f26", ja: "湘南新宿ライン",     en: "Shōnan-Shinjuku Line" },
@@ -106,11 +107,11 @@ for (const [k, v] of Object.entries({
   KSL: { kind: "fill", code: "SL", color: "#00a4c9", ja: "金沢シーサイドライン", en: "Kanazawa Seaside Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// Lines added for the 東北・北海道新幹線 page. The six Shinkansen pages share these SK* keys (agreed between them);
+// Lines added for the 東北新幹線 page. The six Shinkansen pages share these SK* keys (agreed between them);
 // added only where missing, so each page's block can define the same ones.
 for (const [k, v] of Object.entries({
-  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
-  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道新幹線",       en: "Tōkaidō Shinkansen", page: "../tokaido-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北新幹線",         en: "Tōhoku Shinkansen", page: "../tohoku-shinkansen/" },
   SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen" },
   SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen" },
   SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen" },
@@ -144,7 +145,7 @@ for (const [k, v] of Object.entries({
   HKL: { kind: "jr",   code: "H",  color: "#a8a39d", ja: "函館本線",           en: "Hakodate Main Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// Lines added for the 山形新幹線 page (its other transfers are in the 東北・北海道新幹線 block above).
+// Lines added for the 山形新幹線 page (its other transfers are in the 東北新幹線 block above).
 for (const [k, v] of Object.entries({
   YSK: { kind: "jr",   code: "",   color: "#a8a39d", ja: "米坂線",               en: "Yonesaka Line" },
   FNL: { kind: "fill", code: "",   color: "#e95d8b", ja: "山形鉄道フラワー長井線", en: "Yamagata Railway Flower Nagai Line" },
@@ -156,8 +157,8 @@ for (const [k, v] of Object.entries({
 // each page adds them only where missing, so it doesn't matter which page's block lands first.
 // 秩父鉄道, 上越線 (JOL), 信越本線 and 上信電鉄 (JSD) come from the 上越新幹線 block below.
 for (const [k, v] of Object.entries({
-  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
-  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道新幹線",       en: "Tōkaidō Shinkansen", page: "../tokaido-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北新幹線",         en: "Tōhoku Shinkansen", page: "../tohoku-shinkansen/" },
   SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen" },
   SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen" },
   SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen" },
@@ -244,11 +245,11 @@ window.findStation = (stations, name, lat, lon) => {
 };
 
 // Lines added for the 上越新幹線 page. The Shinkansen keys are shared by all six Shinkansen pages
-// (SKT 東海道・山陽, SKH 東北・北海道, SKY 山形, SKA 秋田, SKJ 上越, SKR 北陸); added only where missing.
-// Also used by the 東海道・山陽新幹線 page (SKK and the Chūbu / Kansai / Chūgoku / Kyūshū lines, a first draft).
+// (SKT 東海道, SKS 山陽, SKH 東北, SKHK 北海道, SKY 山形, SKA 秋田, SKJ 上越, SKR 北陸); added only where missing.
+// Also used by the 東海道 / 山陽新幹線 pages (SKK and the Chūbu / Kansai / Chūgoku / Kyūshū lines, a first draft).
 for (const [k, v] of Object.entries({
-  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
-  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKT: { kind: "sk",   code: "",   color: "#1b5fae", ja: "東海道新幹線",       en: "Tōkaidō Shinkansen", page: "../tokaido-shinkansen/" },
+  SKH: { kind: "sk",   code: "",   color: "#00a95f", ja: "東北新幹線",         en: "Tōhoku Shinkansen", page: "../tohoku-shinkansen/" },
   SKY: { kind: "sk",   code: "",   color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen" },
   SKA: { kind: "sk",   code: "",   color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen" },
   SKJ: { kind: "sk",   code: "",   color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen" },
@@ -315,8 +316,8 @@ for (const [k, v] of Object.entries({
 // Lines added for the 秋田新幹線 page. Added only where missing, like the 京浜東北線 block, so the other
 // Shinkansen pages can define the same SK* keys (agreed scheme: SKT SKH SKY SKA SKJ SKR).
 for (const [k, v] of Object.entries({
-  SKT: { kind: "sk",   code: "",  color: "#1b5fae", ja: "東海道・山陽新幹線", en: "Tōkaidō / San'yō Shinkansen", page: "../tokaido-sanyo-shinkansen/" },
-  SKH: { kind: "sk",   code: "",  color: "#00a95f", ja: "東北・北海道新幹線", en: "Tōhoku / Hokkaidō Shinkansen", page: "../tohoku-hokkaido-shinkansen/" },
+  SKT: { kind: "sk",   code: "",  color: "#1b5fae", ja: "東海道新幹線",       en: "Tōkaidō Shinkansen", page: "../tokaido-shinkansen/" },
+  SKH: { kind: "sk",   code: "",  color: "#00a95f", ja: "東北新幹線",         en: "Tōhoku Shinkansen", page: "../tohoku-shinkansen/" },
   SKY: { kind: "sk",   code: "",  color: "#f39700", ja: "山形新幹線",         en: "Yamagata Shinkansen" },
   SKA: { kind: "sk",   code: "",  color: "#e4007f", ja: "秋田新幹線",         en: "Akita Shinkansen" },
   SKJ: { kind: "sk",   code: "",  color: "#f26f9f", ja: "上越新幹線",         en: "Jōetsu Shinkansen" },
@@ -356,12 +357,12 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 
-// Pages for the 京都市営地下鉄: 烏丸線 (KMK, defined by the 東海道・山陽新幹線 block above) and 東西線 (KTZ, a
+// Pages for the 京都市営地下鉄: 烏丸線 (KMK, defined by the 東海道新幹線 block above) and 東西線 (KTZ, a
 // different line from the 東京メトロ東西線 "T"). 烏丸御池 joins them; the 烏丸線 京都 station links to the Shinkansen page.
 window.LINES.KMK.page = "../kyoto-karasuma-line/";
 window.LINES.KTZ = window.LINES.KTZ || { kind: "ring", code: "T", color: "#ee5a24", ja: "京都市営地下鉄東西線", en: "Kyoto Subway Tōzai Line", page: "../kyoto-tozai-line/" };
 
-// Pages for the 神戸市営地下鉄: 北神線 + 西神・山手線 (one through page, KBS: defined by the 東海道・山陽新幹線 block
+// Pages for the 神戸市営地下鉄: 北神線 + 西神・山手線 (one through page, KBS: defined by the 東海道新幹線 block
 // above, whose 新神戸 chip now links to it) and 海岸線 (KBK). 三宮 / 三宮・花時計前 and 新長田 join them.
 window.LINES.KBS.page = "../kobe-seishin-yamate-line/";
 window.LINES.KBK = window.LINES.KBK || { kind: "ring", code: "K", color: "#1e78c8", ja: "神戸市営地下鉄海岸線", en: "Kobe Subway Kaigan Line", page: "../kobe-kaigan-line/" };
@@ -379,21 +380,21 @@ window.LINES.YB.page = "../yokohama-blue-line/";
 window.LINES.YG = window.LINES.YG || { kind: "ring", code: "G", color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" };
 window.LINES.YG.page = "../yokohama-green-line/";
 
-// Pages for the 仙台市地下鉄: 南北線 (SDN) and 東西線 (SDT), both defined by the 東北・北海道新幹線 block above
+// Pages for the 仙台市地下鉄: 南北線 (SDN) and 東西線 (SDT), both defined by the 東北新幹線 block above
 // (different lines from the 東京メトロ南北線 "N" / 東西線 "T"). 仙台 joins them and links to the 東北新幹線 page.
 window.LINES.SDN.page = "../sendai-namboku-line/";
 window.LINES.SDT.page = "../sendai-tozai-line/";
 
-// Pages for the 福岡市地下鉄: 空港線 (FKK) and 七隈線 (FKN), both defined by the 東海道・山陽新幹線 block above, and
-// 箱崎線 (FKH), which is a branch on the 空港線 page (from 中洲川端). 博多 joins 空港線, 七隈線 and the 山陽 / 九州新幹線, and
+// Pages for the 福岡市地下鉄: 空港線 (FKK) and 七隈線 (FKN), both defined by the 東海道新幹線 block above, and
+// 箱崎線 (FKH, its own page; its trains run through onto the 空港線 at 中洲川端). 博多 joins 空港線, 七隈線 and the 山陽 / 九州新幹線, and
 // 空港線 天神 ↔ 七隈線 天神南 is an official walking transfer under a different name.
 window.LINES.FKK.page = "../fukuoka-kuko-line/";
 window.LINES.FKN.page = "../fukuoka-nanakuma-line/";
 window.LINES.FKH = window.LINES.FKH || { kind: "ring", code: "H", color: "#1d63b8", ja: "福岡市地下鉄箱崎線", en: "Fukuoka Subway Hakozaki Line" };
-window.LINES.FKH.page = "../fukuoka-kuko-line/";
+window.LINES.FKH.page = "../fukuoka-hakozaki-line/";
 window.STATION_GROUPS.push(["天神", "天神南"]);
 
-// Pages for the 名古屋市営地下鉄 (six lines). NHG 東山線 and NSD 桜通線 were defined by the 東海道・山陽新幹線 block
+// Pages for the 名古屋市営地下鉄 (six lines). NHG 東山線 and NSD 桜通線 were defined by the 東海道新幹線 block
 // above; NMJ 名城線 (loop), NMK 名港線, NTM 鶴舞線 and NKI 上飯田線 are new, with the private lines they meet.
 // The 名古屋 stations of 東山線 / 桜通線 link to the Shinkansen page and back. Added only where missing.
 for (const [k, v] of Object.entries({
@@ -416,7 +417,7 @@ window.LINES.NTM.page = "../nagoya-tsurumai-line/";
 window.LINES.NKI.page = "../nagoya-kamiiida-line/";
 
 // Pages for the 大阪メトロ (Osaka Metro): the eight subway lines and the ニュートラム 南港ポートタウン線.
-// OMM (御堂筋線) was defined by the 東海道・山陽新幹線 block above and now links to its page, so 新大阪 joins the two.
+// OMM (御堂筋線) was defined by the 東海道新幹線 block above and now links to its page, so 新大阪 joins the two.
 // The other Kansai lines here are used by the Osaka Metro pages (added only where missing, like the other blocks).
 window.LINES.OMM.page = "../osaka-midosuji-line/";
 for (const [k, v] of Object.entries({
@@ -500,6 +501,7 @@ for (const [k, v] of Object.entries({
   EIZ:  { kind: "fill", code: "E",  color: "#d6006f", ja: "叡山電車",               en: "Eizan Electric Railway" },
   RDN:  { kind: "fill", code: "A",  color: "#7b2d6b", ja: "嵐電 嵐山本線",          en: "Randen Arashiyama Line" },
   KNR:  { kind: "fill", code: "A",  color: "#d7003a", ja: "近鉄奈良線",             en: "Kintetsu Nara Line" },
+  KNB:  { kind: "fill", code: "A",  color: "#d7003a", ja: "近鉄難波線",             en: "Kintetsu Namba Line" },
   KIO:  { kind: "fill", code: "D",  color: "#d7003a", ja: "近鉄大阪線",             en: "Kintetsu Osaka Line" },
   KKY:  { kind: "fill", code: "B",  color: "#d7003a", ja: "近鉄京都線・橿原線",     en: "Kintetsu Kyōto / Kashihara Line" },
   KIG:  { kind: "fill", code: "G",  color: "#d7003a", ja: "近鉄生駒線",             en: "Kintetsu Ikoma Line" },
@@ -548,6 +550,7 @@ for (const [k, v] of Object.entries({
   KOS: { kind: "fill", code: "KO", color: "#dd0077", ja: "京王相模原線",         en: "Keiō Sagamihara Line" },
   KOK: { kind: "fill", code: "KO", color: "#dd0077", ja: "京王競馬場線",         en: "Keiō Keibajō Line" },
   KOD: { kind: "fill", code: "KO", color: "#dd0077", ja: "京王動物園線",         en: "Keiō Dōbutsuen Line" },
+  KOT: { kind: "fill", code: "KO", color: "#dd0077", ja: "京王高尾線",           en: "Keiō Takao Line" },
   STM: { kind: "fill", code: "SI", color: "#ef810f", ja: "西武豊島線",           en: "Seibu Toshima Line" },
   SY:  { kind: "fill", code: "SI", color: "#ef810f", ja: "西武有楽町線",         en: "Seibu Yūrakuchō Line" },
   SIS: { kind: "fill", code: "SI", color: "#ef810f", ja: "西武狭山線",           en: "Seibu Sayama Line" },
@@ -585,7 +588,7 @@ window.STATION_GROUPS.push(
   ["西11丁目", "中央区役所前"]
 );
 
-// Pages for the JR九州 鹿児島本線: 門司港–博多–熊本–八代 (KGS, defined by the 東海道・山陽新幹線 block above, so the
+// Pages for the JR九州 鹿児島本線: 門司港–博多–熊本–八代 (KGS, defined by the 東海道新幹線 block above, so the
 // 小倉 / 博多 / 九州新幹線 chips now link to it) and the southern section 川内–鹿児島 (KGSS; 八代–川内 is the
 // 肥薩おれんじ鉄道). The 九州新幹線 page's 川内 and 鹿児島中央 use KGSS.
 window.LINES.KGSS = window.LINES.KGSS || { kind: "jr", code: "", color: "#e60012", ja: "鹿児島本線 (川内–鹿児島)", en: "Kagoshima Main Line (Sendai–Kagoshima)" };
@@ -614,9 +617,9 @@ for (const [k, v] of Object.entries({
   YG:   { kind: "ring", code: "G",  color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
-  JJ: "joban-line", JL: "joban-line", JU: "utsunomiya-takasaki-line", JM: "musashino-line", JN: "nambu-line",
+  JJ: "joban-line", JL: "joban-line", JU: "utsunomiya-line", JTK: "takasaki-line", JM: "musashino-line", JN: "nambu-line",
   JH: "yokohama-line", TX: "tsukuba-express", U: "yurikamome", R: "rinkai-line",
-  MO: "tokyo-monorail", IN: "inokashira-line", MG: "meguro-line", TSH: "meguro-line", OMT: "oimachi-line"
+  MO: "tokyo-monorail", IN: "inokashira-line", MG: "meguro-line", OMT: "oimachi-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
 window.STATION_GROUPS.find((g) => g.includes("浜松町")).push("モノレール浜松町");
@@ -636,7 +639,7 @@ window.STATION_GROUPS.push(
 );
 
 // Pages for regional lines outside Tokyo / Kansai: 名鉄名古屋本線 (MNH), 近鉄名古屋線 (KNG), JR東海 中央本線 名古屋–中津川
-// (CFC, defined by the 東海道・山陽新幹線 block), JR北海道 函館本線 小樽–旭川 (HKDL; HKL stays the whole line, used at
+// (CFC, defined by the 東海道新幹線 block), JR北海道 函館本線 小樽–旭川 (HKDL; HKL stays the whole line, used at
 // 新函館北斗), JR西日本 山陽本線 岡山–広島 (SYW; SYO stays the rest of the line), 広島電鉄 2号線 (HDN), 札幌市電 (SPS, a
 // loop) and ゆいレール (YUI). 名古屋 / 金山 / 豊橋 / 広島 chips on the Nagoya subway and Shinkansen pages now use these keys.
 // The other lines are the ones these pages transfer to. Added only where missing, like the other blocks.
@@ -789,10 +792,15 @@ window.LINES.JS.page = "../shonan-shinjuku-line/";
 // Also taken off the site later by request: 近鉄名古屋線 and JR東海 中央本線 (名古屋–中津川). Keys KNG CFC have no page.
 // Also taken off the site later by request: 広島電鉄 2号線, 京阪本線, 南海本線 and 南海高野線. Keys HDN KHL NAN NANK have no page.
 
-// Shinkansen: only 東海道・山陽 (SKT) and 東北・北海道 (SKH) have pages. 山形, 秋田, 上越, 北陸, 九州 and 西九州 were taken off
+// Shinkansen: one page per line, 東海道 (SKT), 山陽 (SKS), 東北 (SKH) and 北海道 (SKHK); trains run through 東海道 ↔ 山陽
+// at 新大阪 and 東北 ↔ 北海道 at 新青森 (dotted `thru` lines there). 山形, 秋田, 上越, 北陸, 九州 and 西九州 were taken off
 // the site by request: their keys (SKY SKA SKJ SKR SKK SKN) have no page, and app.js leaves them off transfer panels.
-window.LINES.SKT.page = "../tokaido-sanyo-shinkansen/";
-window.LINES.SKH.page = "../tohoku-hokkaido-shinkansen/";
+window.LINES.SKS = { kind: "sk", code: "", color: "#1b5fae", ja: "山陽新幹線",   en: "San'yō Shinkansen" };
+window.LINES.SKHK = { kind: "sk", code: "", color: "#00a95f", ja: "北海道新幹線", en: "Hokkaidō Shinkansen" };
+window.LINES.SKT.page = "../tokaido-shinkansen/";
+window.LINES.SKS.page = "../sanyo-shinkansen/";
+window.LINES.SKH.page = "../tohoku-shinkansen/";
+window.LINES.SKHK.page = "../hokkaido-shinkansen/";
 for (const k of ["SKY", "SKA", "SKJ", "SKR", "SKK", "SKN"]) if (window.LINES[k]) delete window.LINES[k].page;
 
 // Through-running (直通) past a line's end: a station's `thru: [keys]` draws a dotted line past that end of the

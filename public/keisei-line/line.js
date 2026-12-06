@@ -33,7 +33,7 @@ window.MELODIES = {};
 // Announcements: "train announcement/NN - <en>.mp3", NN = position in this list
 // (01 京成上野 … 42 成田空港, then 43 京成立石 … 47 押上).
 window.STATIONS = [
-  { n: 1,  ann: false, side: "l", ja: "京成上野",     en: "Keisei Ueno",        code: "", lat: 35.7115, lon: 139.7735, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JJ", "G", "H"] },
+  { n: 1,  ann: false, side: "l", ja: "京成上野",     en: "Keisei Ueno",        code: "", lat: 35.7115, lon: 139.7735, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JTK", "JJ", "G", "H"] },
   { n: 2,  ann: false, ja: "日暮里",       en: "Nippori",            code: "", lat: 35.7281, lon: 139.7707, mel: null, tr: ["JY", "JK", "JJ", "NT"] },
   { n: 3,  ann: false, ja: "新三河島",     en: "Shin-mikawashima",   code: "", lat: 35.7378, lon: 139.7775, mel: null, tr: [] },
   { n: 4,  ann: false, ja: "町屋",         en: "Machiya",            code: "", lat: 35.7425, lon: 139.7807, mel: null, tr: ["C", "SA"] },

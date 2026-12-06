@@ -2,21 +2,28 @@
 /trainexplorer/* /:splat 301
 /trainexplorer /  301
 
-# Only two Shinkansen pages are kept: 東海道・山陽 and 東北・北海道. The other lines go to the page they meet
+# One page per Shinkansen line: 東海道, 山陽, 東北, 北海道 (the joined 東海道・山陽 and 東北・北海道 pages were split,
+# their old URLs go to the 東海道 / 東北 page). The other lines go to the page they meet
 # (/shinkansen/?line=… is handled by shinkansen/index.html, since query strings can't be matched here).
-/yamagata-shinkansen/* /tohoku-hokkaido-shinkansen/ 301
-/yamagata-shinkansen /tohoku-hokkaido-shinkansen/ 301
-/akita-shinkansen/* /tohoku-hokkaido-shinkansen/ 301
-/akita-shinkansen /tohoku-hokkaido-shinkansen/ 301
-/joetsu-shinkansen/* /tohoku-hokkaido-shinkansen/ 301
-/joetsu-shinkansen /tohoku-hokkaido-shinkansen/ 301
-/hokuriku-shinkansen/* /tohoku-hokkaido-shinkansen/ 301
-/hokuriku-shinkansen /tohoku-hokkaido-shinkansen/ 301
-/kyushu-shinkansen/* /tokaido-sanyo-shinkansen/ 301
-/kyushu-shinkansen /tokaido-sanyo-shinkansen/ 301
-/nishi-kyushu-shinkansen/* /tokaido-sanyo-shinkansen/ 301
-/nishi-kyushu-shinkansen /tokaido-sanyo-shinkansen/ 301
+/yamagata-shinkansen/* /tohoku-shinkansen/ 301
+/yamagata-shinkansen /tohoku-shinkansen/ 301
+/akita-shinkansen/* /tohoku-shinkansen/ 301
+/akita-shinkansen /tohoku-shinkansen/ 301
+/joetsu-shinkansen/* /tohoku-shinkansen/ 301
+/joetsu-shinkansen /tohoku-shinkansen/ 301
+/hokuriku-shinkansen/* /tohoku-shinkansen/ 301
+/hokuriku-shinkansen /tohoku-shinkansen/ 301
+/kyushu-shinkansen/* /sanyo-shinkansen/ 301
+/kyushu-shinkansen /sanyo-shinkansen/ 301
+/nishi-kyushu-shinkansen/* /sanyo-shinkansen/ 301
+/nishi-kyushu-shinkansen /sanyo-shinkansen/ 301
 
-# 箱崎線 became a branch on the 空港線 page (from 中洲川端)
-/fukuoka-hakozaki-line/* /fukuoka-kuko-line/ 301
-/fukuoka-hakozaki-line /fukuoka-kuko-line/ 301
+# Joined Shinkansen pages split into one page per line
+/tokaido-sanyo-shinkansen/* /tokaido-shinkansen/ 301
+/tokaido-sanyo-shinkansen /tokaido-shinkansen/ 301
+/tohoku-hokkaido-shinkansen/* /tohoku-shinkansen/ 301
+/tohoku-hokkaido-shinkansen /tohoku-shinkansen/ 301
+
+# 宇都宮線・高崎線 split into one page per line
+/utsunomiya-takasaki-line/* /utsunomiya-line/ 301
+/utsunomiya-takasaki-line /utsunomiya-line/ 301

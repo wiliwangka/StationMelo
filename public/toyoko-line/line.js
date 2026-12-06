@@ -1,7 +1,8 @@
-// 東急東横線 TY01 渋谷 → TY21 横浜, then みなとみらい線 MM02 新高島 → MM06 元町・中華街 (the through service).
+// 東急東横線 TY01 渋谷 → TY21 横浜. Trains run on from 横浜 onto the みなとみらい線 (not on this page): 横浜 draws it
+// as a dotted line (`thru`).
 // Read by ../shared/app.js. Coordinates are approximate. Transfers follow Tokyu's / rosen-zu.net's station lists.
 window.LINE = {
-  code: "TY", ja: "東横線・みなとみらい線", key: "ty", loop: false, done: "全駅！",
+  code: "TY", ja: "東急東横線", key: "ty", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.85, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 58, hLabel: 80, hAngle: 45, hGap: 24 }
 };
 
@@ -23,9 +24,8 @@ window.MELODIES = {
 //   on 渋谷–横浜 and 日吉–新横浜. One tune for the line → file tymukaiya.mp3 for every TY station without its own.
 // - Station-specific melodies (takumick.com, 2020): 渋谷 "Departing from New Shibuya Terminal" (2013, SUPER BELL"Z ×
 //   向谷実), 新丸子 / 元住吉 "FRONTALE RABBIT", 武蔵小杉 「轟け!青き魂」 (川崎フロンターレ). Unverified after 2025.
-// - みなとみらい線 (MM02–MM06): no source found for a melody; left without one.
 // Once William's files are in, set `mel` to the file name and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 渋谷 … 26 元町・中華街).
+// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 渋谷 … 21 横浜).
 window.STATIONS = [
   { n: 1,  ann: false, ja: "渋谷",       en: "Shibuya",          code: "SBY", lat: 35.6580, lon: 139.7016, mel: null, tr: ["JY", "JA", "JS", "G", "Z", "F", "DT", "IN"], thru: ["F"] },
   { n: 2,  ann: false, ja: "代官山",     en: "Daikanyama",       code: "",    lat: 35.6481, lon: 139.7033, mel: null, tr: [] },
@@ -47,11 +47,6 @@ window.STATIONS = [
   { n: 18, ann: false, ja: "白楽",       en: "Hakuraku",         code: "",    lat: 35.4881, lon: 139.6252, mel: null, tr: [] },
   { n: 19, ann: false, ja: "東白楽",     en: "Higashi-hakuraku", code: "",    lat: 35.4826, lon: 139.6308, mel: null, tr: [] },
   { n: 20, ann: false, ja: "反町",       en: "Tammachi",         code: "",    lat: 35.4742, lon: 139.6247, mel: null, tr: [] },
-  { n: 21, ann: false, ja: "横浜",       en: "Yokohama",         code: "YHM", lat: 35.4658, lon: 139.6223, mel: null, tr: ["JK", "JT", "JO", "JS", "JH", "KK", "SO", "YB"] },
-  { n: 2,  ann: false, pre: "MM", side: "l", ja: "新高島",       en: "Shin-takashima",     code: "", lat: 35.4605, lon: 139.6266, mel: null, tr: [] },
-  { n: 3,  ann: false, pre: "MM", ja: "みなとみらい", en: "Minatomirai",        code: "", lat: 35.4575, lon: 139.6321, mel: null, tr: [] },
-  { n: 4,  ann: false, pre: "MM", side: "l", ja: "馬車道",       en: "Bashamichi",         code: "", lat: 35.4500, lon: 139.6359, mel: null, tr: [] },
-  { n: 5,  ann: false, pre: "MM", ja: "日本大通り",   en: "Nihon-odori",        code: "", lat: 35.4471, lon: 139.6431, mel: null, tr: [] },
-  { n: 6,  ann: false, pre: "MM", ja: "元町・中華街", en: "Motomachi-Chukagai", code: "", lat: 35.4428, lon: 139.6502, mel: null, tr: [] }
+  { n: 21, ann: false, ja: "横浜",       en: "Yokohama",         code: "YHM", lat: 35.4658, lon: 139.6223, mel: null, tr: ["JK", "JT", "JO", "JS", "JH", "KK", "SO", "YB", "MM"], thru: ["MM"] }
 ];
 window.LINE.annNo = (s) => window.STATIONS.indexOf(s) + 1;

@@ -33,7 +33,7 @@ window.MELODIES = {
 // Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 泉岳寺, 02 品川 … 26 横浜 … 50 浦賀).
 window.STATIONS = [
   { n: 7,  ann: false, pre: "A", ja: "泉岳寺", en: "Sengakuji",          code: "",    lat: 35.6386, lon: 139.7401, mel: null, tr: ["A"], thru: ["A"] },
-  { n: 1,  ann: false, ja: "品川",         en: "Shinagawa",          code: "SGW", lat: 35.6285, lon: 139.7387, mel: null, tr: ["SKT", "JY", "JK", "JT", "JO", "JJ"] },
+  { n: 1,  ann: false, ja: "品川",         en: "Shinagawa",          code: "SGW", lat: 35.6285, lon: 139.7387, mel: null, tr: ["SKT", "JY", "JK", "JT", "JO"] },
   { n: 2,  ann: false, ja: "北品川",       en: "Kita-shinagawa",     code: "",    lat: 35.6224, lon: 139.7392, mel: null, tr: [] },
   { n: 3,  ann: false, ja: "新馬場",       en: "Shimbamba",          code: "",    lat: 35.6176, lon: 139.7418, mel: null, tr: [] },
   { n: 4,  ann: false, ja: "青物横丁",     en: "Aomono-yokocho",     code: "",    lat: 35.6094, lon: 139.7429, mel: null, tr: [] },

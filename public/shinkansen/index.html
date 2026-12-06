@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Shinkansen · 新幹線 | Train Explorer</title>
-<!-- The old one-page Shinkansen network (/shinkansen/?line=<slug>) is gone: the site keeps two Shinkansen pages,
-     東北・北海道新幹線 and 東海道・山陽新幹線. Old ?line= links (query strings can't be matched in _redirects) are sent
-     to the page that line shares its Tokyo or Hakata end with, keeping a #at=<station> hash. -->
+<!-- The old one-page Shinkansen network (/shinkansen/?line=<slug>) is gone: the site keeps one page per Shinkansen line
+     (東海道, 山陽, 東北, 北海道). Old ?line= links (query strings can't be matched in _redirects) are sent
+     to the page that line meets, keeping a #at=<station> hash. -->
 <script>
 (() => {
-  const east = ["tohoku-hokkaido", "east", "yamagata", "akita", "joetsu", "hokuriku"];
+  const east = ["tohoku-hokkaido", "east", "yamagata", "akita", "joetsu", "hokuriku"], west = ["kyushu", "nishi-kyushu", "sanyo"];
   const line = new URLSearchParams(location.search).get("line");
-  const to = east.includes(line) ? "../tohoku-hokkaido-shinkansen/" : "../tokaido-sanyo-shinkansen/";
+  const to = line === "hokkaido" ? "../hokkaido-shinkansen/" : east.includes(line) ? "../tohoku-shinkansen/" : west.includes(line) ? "../sanyo-shinkansen/" : "../tokaido-shinkansen/";
   location.replace(to + location.hash);
 })();
 </script>
 <style>body { background: #070704; color: #eee; font-family: sans-serif; padding: 24px; } a { color: #8cf; }</style>
 </head>
 <body>
-<p>新幹線: <a href="../tokaido-sanyo-shinkansen/">東海道・山陽新幹線</a> · <a href="../tohoku-hokkaido-shinkansen/">東北・北海道新幹線</a></p>
+<p>新幹線: <a href="../tokaido-shinkansen/">東海道新幹線</a> · <a href="../sanyo-shinkansen/">山陽新幹線</a> · <a href="../tohoku-shinkansen/">東北新幹線</a> · <a href="../hokkaido-shinkansen/">北海道新幹線</a></p>
 </body>
 </html>
