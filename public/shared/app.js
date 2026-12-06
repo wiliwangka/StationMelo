@@ -267,7 +267,7 @@
   //         wider than tall (phones) it stays north-up, fills the width, and labels slant above/below.
   const MC = LINE.map;
   const KX = Math.cos(35.68 * Math.PI / 180);
-  let K, W, H, ROT = 0, proj, P, KM, ORIENT = "geo";
+  let K, W, H, ROT = 0, proj, projF, P, KM, ORIENT = "geo";
 
   const flat = (lat, lon) => [lon * KX, -lat]; // x east, y south, in degrees of latitude
   function flatPts() {
@@ -340,11 +340,13 @@
       }
       if (orient === "v") W = Math.round((maxX - minX) * K + padL * 2);
       else H = Math.round((maxY - minY) * K + lab * 2 + 26);
-      proj = (lat, lon) => { const [x, y] = turn(flat(lat, lon)); return [padL + (x - minX) * K, padT + (y - minY) * K]; };
+      projF = (f) => { const [x, y] = turn(f); return [padL + (x - minX) * K, padT + (y - minY) * K]; };
+      proj = (lat, lon) => projF(flat(lat, lon));
       P = T.map(([x, y]) => [padL + (x - minX) * K, padT + (y - minY) * K]);
     } else {
       K = MC.K || 6000; W = MC.W || 600; H = MC.H || 826;
       const LON0 = MC.lon0, LAT1 = MC.lat1, PADL = MC.padL || 0, PADT = MC.padT || 0;
+      projF = ([x, y]) => [PADL + (x - LON0 * KX) * K, PADT + (LAT1 + y) * K];
       proj = (lat, lon) => [PADL + (lon - LON0) * KX * K, PADT + (LAT1 - lat) * K];
     }
     if (MC.type !== "fit") P = S.map((s) => proj(s.lat, s.lon));
@@ -352,7 +354,6 @@
   }
 
   const map = $("map");
-  { const lm = new URLSearchParams(location.search).get("lm"); if (lm) map.classList.add("lm-" + lm); } // scenery style preview
   let dots = [], labels = [], segs = [];
   let marker;
   // The marker (pulsing ring + glowing square) is plain HTML in a box laid exactly over the map (styles.css .mk),
@@ -417,12 +418,13 @@
     t.textContent = l.ja;
   }
 
-  // ── scenery (LINE.map.scene) ──────────────
-  // Static background drawn once per buildMap, under the track: never touched again until the map is rebuilt.
-  //  { t: "water" | "park", coords: [[lat, lon] …], holes?: [[[lat, lon] …]], label?, at?: [lat, lon] }  filled area
-  //  { t: "river", coords, w?: width, label?, labelAt?: index, dx?, dy? }                               a stroked line
-  //  { t: "icon", i: <ICONS key>, lat, lon, label?, dx?, dy?, anchor? }                                a pictogram
-  // Flat line pictograms on a 24-unit grid, drawn with <use> so each kind is in the page once.
+  // ── scenery (shared/scenery.js, plus LINE.map.scene for a line's own extras) ──
+  // Coasts, lakes, parks and rivers are drawn under the 1 km grid; landmark pictograms and the names go just under
+  // the track. All of it is static: drawn once per buildMap and never touched while the marker moves. A pictogram or
+  // name that would cover a station, its name, the track or another pictogram is left out, and smaller places only
+  // show on maps zoomed in far enough (rank). On maps with schematic spacing (LINE.map.even) each point moves with
+  // the stations near it, so a landmark stays between the same stations.
+  // Flat line pictograms on a 24-unit grid, in the page once each (<symbol>) and drawn with <use>.
   const ICONS = {
     tower: "M12 1.5v4M9.6 5.5h4.8M8.6 22.5 11 5.5h2l2.4 17M10 13.5h4M7 22.5h10M10.6 9.5h2.8",
     skytree: "M12 1v3M10.8 4h2.4M10.2 22.5 11.2 4h1.6l1 18.5M9.5 9h5M9.8 12h4.4M8 22.5h8",
@@ -442,61 +444,170 @@
     beach: "M3 21.5q9-3 18 0M12 21V6M12 6q-5 0-8 4h16q-3-4-8-4zM12 6V4",
     stadium: "M2.5 10.5a9.5 4 0 1 0 19 0 9.5 4 0 1 0-19 0zM2.5 10.5v6a9.5 4 0 0 0 19 0v-6M7 14v4.2M12 14.5v5M17 14v4.2",
     onsen: "M4 14.5a8 5 0 0 0 16 0zM3 14.5h18M8.5 11c-1.5-2 1.5-3.5 0-6M12 11c-1.5-2 1.5-3.5 0-6M15.5 11c-1.5-2 1.5-3.5 0-6",
-    diet: "M2.5 21.5h19M4 21.5v-8h16v8M10 13.5V9h4v4.5M11 9l1-5 1 5M7 16.5v3M17 16.5v3M12 16.5v3"
+    diet: "M2.5 21.5h19M4 21.5v-8h16v8M10 13.5V9h4v4.5M11 9l1-5 1 5M7 16.5v3M17 16.5v3M12 16.5v3",
+    train: "M6 3.5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM4 11h16M8.5 15h.01M15.5 15h.01M7 18.5 5 21.5M17 18.5l2 3",
+    lighthouse: "M9.5 6.5h5l1.5 15h-8zM10 6.5v-2l2-2 2 2v2M8.8 12h6.4M7 21.5h10M4.5 3.5l3 1.5M19.5 3.5l-3 1.5",
+    kofun: "M12 2.5a5 5 0 0 1 3.2 8.8l3.3 10.2h-13l3.3-10.2A5 5 0 0 1 12 2.5z",
+    rocket: "M12 2c3 2.5 4 6 4 10v5H8v-5c0-4 1-7.5 4-10zM8 13l-3 3v4l3-2M16 13l3 3v4l-3-2M10.5 20h3M12 8.5h.01"
   };
-  const SC_ICON = 24; // map units across
-  function buildScene(part) {
-    const sc = MC.scene;
-    if (!sc) return;
-    const mapPts = (c) => c.map((q) => proj(q[0], q[1]));
-    // rounded shapes: a Catmull-Rom curve through the points, as cubic Béziers
-    const f = (v) => v.toFixed(1);
-    const d = (pts, close) => {
-      const n = pts.length, at = (i) => close ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
-      let s = `M${f(pts[0][0])} ${f(pts[0][1])}`;
-      for (let i = 0; i < (close ? n : n - 1); i++) {
-        const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
-        s += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  const SC_ICON = 24, SC_F = 11; // pictogram size and name size, map units
+  const SC = window.SCENERY || {};
+  const scRank = () => (KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
+  // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
+  function scProj() {
+    if (MC.type !== "fit" || !MC.even) return (la, lo) => projF(flat(la, lo));
+    const F0 = S.map((s) => flat(s.lat, s.lon)), F = flatPts(), D = F.map((f, i) => [f[0] - F0[i][0], f[1] - F0[i][1]]);
+    return (la, lo) => {
+      const [x, y] = flat(la, lo), near = [];
+      for (let i = 0; i < N; i++) {
+        const d = (F0[i][0] - x) ** 2 + (F0[i][1] - y) ** 2;
+        if (near.length < 4 || d < near[3][0]) { near.push([d, i]); near.sort((a, b) => a[0] - b[0]); if (near.length > 4) near.pop(); }
       }
-      return s + (close ? "Z" : "");
+      let wx = 0, wy = 0, ws = 0;
+      for (const [d, i] of near) { const w = 1 / (d + 1e-9); wx += w * D[i][0]; wy += w * D[i][1]; ws += w; }
+      return projF([x + wx / ws, y + wy / ws]);
     };
-    const lab = (cls, x, y, text, anchor) => { el("text", { class: cls, x: x.toFixed(1), y: y.toFixed(1), "text-anchor": anchor || "middle" }, g).textContent = text; };
-    const g = el("g", { class: "scene " + part, "aria-hidden": "true" }, map);
-    if (part === "area") {
-      const order = { water: 0, river: 1, park: 2 };
-      const items = sc.filter((x) => x.t in order).sort((a, b) => order[a.t] - order[b.t]);
-      for (const x of items) {
-        if (x.t === "river") {
-          const pts = mapPts(x.coords);
-          el("path", { class: "sc-river", d: d(pts), style: `stroke-width:${x.w || 4}` }, g);
-        } else {
-          el("path", { class: "sc-" + x.t, d: [x.coords, ...(x.holes || [])].map((c) => d(mapPts(c), true)).join(""), "fill-rule": "evenodd" }, g);
-        }
+  }
+  // rounded outlines: a Catmull-Rom curve through the points, as cubic Béziers
+  const f1 = (v) => v.toFixed(1);
+  function scPath(pts, close) {
+    const n = pts.length, at = (i) => close ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+    let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+    for (let i = 0; i < (close ? n : n - 1); i++) {
+      const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+      d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
+    }
+    return d + (close ? "Z" : "");
+  }
+  const inView = (p, m = 0) => p[0] >= -m && p[0] <= W + m && p[1] >= -m && p[1] <= H + m;
+  const bbOf = (pts) => {
+    let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    for (const [x, y] of pts) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; }
+    return [a, b, c, d];
+  };
+  let scNames = []; // name candidates for areas and rivers: { text, cls, spots: [[x, y] …], key }
+  // Draws coasts, lakes, parks and rivers (under the grid) and returns the (still detached) group that the
+  // pictograms and names go in.
+  function buildSceneAreas() {
+    scNames = [];
+    const top = document.createElementNS(SVG, "g");
+    top.setAttribute("class", "scene top");
+    top.setAttribute("aria-hidden", "true");
+    const pj = scProj(), R = scRank(), own = MC.scene || [];
+    const g = el("g", { class: "scene area", "aria-hidden": "true" }, map);
+    const centre = [W / 2, H / 2], byCentre = (a, b) => Math.hypot(a[0] - centre[0], a[1] - centre[1]) - Math.hypot(b[0] - centre[0], b[1] - centre[1]);
+    const area = (x, t) => {
+      if (t === "park" && (x.r || 1) > R) return;
+      const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
+      if (!x.c.length) { if (x.n && at.length) scNames.push({ text: x.n, cls: t, spots: at, opt: true }); return; }
+      const pts = x.c.map((q) => pj(q[0], q[1])), bb = bbOf(pts);
+      if (bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20 || Math.max(bb[2] - bb[0], bb[3] - bb[1]) < 7) return;
+      const holes = (x.h || []).map((c) => c.map((q) => pj(q[0], q[1])));
+      el("path", { class: "sc-" + t, d: [pts, ...holes].map((c) => scPath(c, true)).join(""), "fill-rule": "evenodd" }, g);
+      if (!x.n) return;
+      let spots = at;
+      if (!spots.length) { // a lake or park: its middle, if it is big enough to hold its name
+        if (bb[2] - bb[0] < textW(x.n, SC_F) * 0.7 && bb[3] - bb[1] < 30) return;
+        const vis = pts.filter((p) => inView(p));
+        if (!vis.length) return;
+        spots = [[(Math.max(bb[0], 0) + Math.min(bb[2], W)) / 2, (Math.max(bb[1], 0) + Math.min(bb[3], H)) / 2]];
       }
-      // names on top of every area; a park that also has a pictogram of the same name is named by the pictogram
-      // (the style preview's "b" hides pictograms, so it keeps the area's own name)
-      const iconNames = new Set(sc.filter((x) => x.t === "icon").map((x) => x.label));
-      for (const x of items) {
-        if (!x.label) continue;
-        let p;
-        if (x.t === "river") p = mapPts(x.coords)[x.labelAt || 0];
-        else if (x.at) p = proj(x.at[0], x.at[1]);
-        else { const pts = mapPts(x.coords); p = [pts.reduce((t, q) => t + q[0], 0) / pts.length, pts.reduce((t, q) => t + q[1], 0) / pts.length]; }
-        lab("sc-t " + (x.t === "park" ? "park" : "water") + (x.t === "park" && iconNames.has(x.label) ? " dup" : ""), p[0] + (x.dx || 0), p[1] + (x.dy || 0) + 4, x.label, x.anchor);
+      scNames.push({ text: x.n, cls: t, spots, opt: t === "water" && !!x.at });
+    };
+    for (const x of SC.water || []) area(x, "water");
+    for (const x of own.filter((x) => x.t === "water")) area({ ...x, c: x.coords, h: x.holes, n: x.label, at: x.at && [x.at] }, "water");
+    for (const x of [...(SC.rivers || []), ...own.filter((x) => x.t === "river").map((x) => ({ ...x, c: x.coords, n: x.label }))]) {
+      if ((x.r || 1) > R) continue;
+      const pts = x.c.map((q) => pj(q[0], q[1]));
+      if (!pts.some((p) => inView(p, 10))) continue;
+      el("path", { class: "sc-river", d: scPath(pts), style: `stroke-width:${x.w || 4}` }, g);
+      if (x.n) {
+        const mids = pts.slice(1).map((p, i) => [(p[0] + pts[i][0]) / 2, (p[1] + pts[i][1]) / 2]).filter((p) => inView(p, -20)).sort(byCentre);
+        if (mids.length) scNames.push({ text: x.n, cls: "water", spots: mids, river: x.w || 4 });
       }
-    } else {
-      const used = new Set(sc.filter((x) => x.t === "icon").map((x) => x.i));
-      if (!used.size) return;
-      const defs = el("defs", {}, g);
-      for (const k of used) if (ICONS[k]) el("path", { id: "ic-" + k, d: ICONS[k] }, el("symbol", { id: "sym-" + k, viewBox: "0 0 24 24" }, defs));
-      for (const x of sc) {
-        if (x.t !== "icon" || !ICONS[x.i]) continue;
-        const [px, py] = proj(x.lat, x.lon), s = (x.size || 1) * SC_ICON;
-        el("use", { class: "sc-ic", href: "#sym-" + x.i, x: (px - s / 2).toFixed(1), y: (py - s / 2).toFixed(1), width: s, height: s }, g);
-        if (x.label) {
-          const below = x.dy == null, ax = x.anchor || "middle";
-          lab("sc-t ic", px + (x.dx || 0), below ? py + s / 2 + 12 : py + x.dy, x.label, ax);
-        }
+    }
+    for (const x of SC.parks || []) area(x, "park");
+    for (const x of own.filter((x) => x.t === "park")) area({ ...x, c: x.coords, n: x.label, at: x.at && [x.at] }, "park");
+    return top;
+  }
+  // Pictograms and names, placed after the stations' names exist so nothing lands on them.
+  function placeScene(top, thruTags) {
+    const R = scRank(), pj = scProj();
+    // obstacles in a coarse grid: [x0, y0, x1, y1] boxes
+    const CELL = 40, cells = new Map();
+    const keys = (b) => { const r = []; for (let i = Math.floor(b[0] / CELL); i <= Math.floor(b[2] / CELL); i++) for (let j = Math.floor(b[1] / CELL); j <= Math.floor(b[3] / CELL); j++) r.push(i + "," + j); return r; };
+    const add = (b) => { for (const k of keys(b)) (cells.get(k) || cells.set(k, []).get(k)).push(b); };
+    const hit = (b) => b[0] < 2 || b[1] < 2 || b[2] > W - 2 || b[3] > H - 2 ||
+      keys(b).some((k) => (cells.get(k) || []).some((o) => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3]));
+    const line = (x1, y1, x2, y2, r) => { // a stroke as a row of small boxes
+      const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 6));
+      for (let k = 0; k <= n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; add([x - r, y - r, x + r, y + r]); }
+    };
+    for (const s of segs) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 7);
+    for (const s of map.querySelectorAll("line.thru")) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 5);
+    for (const [x, y] of P) add([x - 9, y - 9, x + 9, y + 9]);
+    const boxes = labels.map((t) => t.classList.contains("minor") ? null : t.getBBox()); // one layout for all
+    labels.forEach((t, i) => {
+      const b = boxes[i];
+      if (!b || !b.width) return;
+      const tr = t.getAttribute("transform");
+      if (!tr) { add([b.x - 3, b.y - 1, b.x + b.width + 3, b.y + b.height + 1]); return; }
+      // slanted (phone-width) names: a row of boxes along the turned text
+      const m = /rotate\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)/.exec(tr), a = +m[1] * Math.PI / 180, ox = +m[2], oy = +m[3];
+      const turn = (x, y) => [ox + (x - ox) * Math.cos(a) - (y - oy) * Math.sin(a), oy + (x - ox) * Math.sin(a) + (y - oy) * Math.cos(a)];
+      const cy = b.y + b.height / 2, n = Math.ceil(b.width / 10);
+      for (let k = 0; k <= n; k++) { const [x, y] = turn(b.x + b.width * k / n, cy); add([x - 10, y - 10, x + 10, y + 10]); }
+    });
+    for (const [k, , x, y, anchor] of thruTags) {
+      const w = textW(window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      add([x0 - 3, y - THRU_H / 2 - 3, x0 + w + 3, y + THRU_H / 2 + 3]);
+    }
+    for (const sel of [".scale", ".north"]) {
+      const g = map.querySelector(sel);
+      if (!g || g.style.display === "none") continue;
+      const b = g.getBBox(), m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute("transform") || ""), dx = m ? +m[1] : 0;
+      add([b.x + dx - 6, b.y - 6, b.x + b.width + dx + 6, b.y + b.height + 6]);
+    }
+    for (const t of map.querySelectorAll("text.palace-t, text.chuo-t")) { const b = t.getBBox(); add([b.x - 2, b.y - 1, b.x + b.width + 2, b.y + b.height + 1]); }
+
+    const nameBox = (x, y, text, anchor) => { // y is the baseline
+      const w = textW(text, SC_F), x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      return [x0 - 2, y - SC_F + 1, x0 + w + 2, y + 3];
+    };
+    const name = (cls, x, y, text, anchor) => {
+      el("text", { class: "sc-t " + cls, x: f1(x), y: f1(y), "text-anchor": anchor }, top).textContent = text;
+    };
+    // pictograms: famous first, then the ones nearest the line
+    const own = (MC.scene || []).filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]);
+    const near = (p) => Math.min(...P.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1])));
+    const list = [...own, ...(SC.icons || [])].filter((x) => x[4] <= R && ICONS[x[2]])
+      .map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
+      .map((o) => ({ ...o, d: near(o.p) })).sort((a, b) => a.x[4] - b.x[4] || a.d - b.d);
+    const used = new Set(), placed = new Set(), s = SC_ICON, h = s / 2;
+    const defs = el("defs", {}, top);
+    for (const { x, p } of list) {
+      const [px, py] = p, ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
+      if (placed.has(x[3]) || hit(ib)) continue;
+      const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
+      const ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
+      if (!ok) continue;
+      if (!used.has(x[2])) { used.add(x[2]); el("path", { d: ICONS[x[2]] }, el("symbol", { id: "sym-" + x[2], viewBox: "0 0 24 24" }, defs)); }
+      el("use", { class: "sc-ic", href: "#sym-" + x[2], x: f1(px - h), y: f1(py - h), width: s, height: s }, top);
+      name("ic", ok[0], ok[1], x[3], ok[2]);
+      add(ib); add(nameBox(...ok.slice(0, 2), x[3], ok[2]));
+      placed.add(x[3]);
+    }
+    // names of seas, lakes, rivers and parks (a park whose pictogram already carries its name is skipped)
+    for (const nm of scNames) {
+      if (placed.has(nm.text)) continue;
+      for (const [x, y] of nm.spots) {
+        const tries = nm.river ? [[x, y - nm.river / 2 - 4], [x, y + nm.river / 2 + SC_F + 1]] : [[x, y + 4], [x, y - 8], [x, y + 16]];
+        const ok = tries.find(([lx, ly]) => !hit(nameBox(lx, ly, nm.text, "middle")));
+        if (!ok) continue;
+        name(nm.cls, ok[0], ok[1], nm.text, "middle");
+        add(nameBox(ok[0], ok[1], nm.text, "middle"));
+        placed.add(nm.text);
+        break;
       }
     }
   }
@@ -508,7 +619,7 @@
     if (orient === "s") { ORIENT = "s"; buildSnake(); return; }
     layout(orient);
     map.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    buildScene("area");
+    const scTop = buildSceneAreas();
     // 1 km grid (turned with the map): one path per direction, not a <line> per km (that was up to 7,000
     // elements on the longest lines, all redrawn whenever the map was). Where the lines are under 2 units apart
     // (the long Shinkansen maps) they only add up to an even tint, so that tint is drawn as one rectangle
@@ -543,7 +654,7 @@
       }
     }
 
-    buildScene("icon");
+    map.appendChild(scTop); // pictograms and names: under the track, filled in at the end (placeScene)
 
     // track
     const xy = (p) => p.map((v) => v.toFixed(1)).join(",");
@@ -655,6 +766,8 @@
     if (ROT) no.setAttribute("transform", `rotate(${(-ROT * 180 / Math.PI).toFixed(2)} ${W - 30} 36)`);
     el("path", { d: `M${W - 30},30 l7,18 l-7,-5 l-7,5 z` }, no);
     el("text", { x: W - 30, y: 22, "text-anchor": "middle" }, no).textContent = "N";
+
+    placeScene(scTop, thruTags);
 
     // tap targets on top
     P.forEach(([x, y], i) => {
