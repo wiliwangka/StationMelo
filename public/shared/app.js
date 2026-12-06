@@ -369,7 +369,18 @@
         }));
         bounds([...T, ...tips]); K = fitK();
       }
-      if (orient === "v") W = Math.round((maxX - minX) * K + padL * 2);
+      if (orient === "v") {
+        W = Math.round((maxX - minX) * K + padL * 2);
+        // a wide shape (a U or a loop) in the tall box: the map would be scaled down to fit the box's width and the
+        // names with it, to unreadable sizes. Draw the line smaller instead, so the map is at most 0.75 as wide as
+        // tall at the usual height, and let the map get shorter.
+        const maxW = Math.round(H * 0.75);
+        if (W > maxW) {
+          K *= (maxW - padL * 2) / (W - padL * 2);
+          W = maxW;
+          H = Math.round((maxY - minY) * K + padT + (MC.padB || 56));
+        }
+      }
       else H = Math.round((maxY - minY) * K + lab * 2 + 26);
       projF = (f) => { const [x, y] = turn(f); return [padL + (x - minX) * K, padT + (y - minY) * K]; };
       proj = (lat, lon) => projF(flat(lat, lon));
@@ -534,8 +545,8 @@
     const g = el("g", { class: "scene area", "aria-hidden": "true" }, map);
     const centre = [W / 2, H / 2], byCentre = (a, b) => Math.hypot(a[0] - centre[0], a[1] - centre[1]) - Math.hypot(b[0] - centre[0], b[1] - centre[1]);
     const near = (p) => { let m = Infinity; for (const q of P) m = Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])); return m; };
-    // only near the line: famous places up to ~110 units (or 30 km) away, others closer
-    const reach = (r) => Math.max([0, 110, 80, 55][r], [0, 30, 4, 2.5][r] * KM);
+    // only near the line: famous places up to ~25 km away (or 45 units), others closer
+    const reach = (r) => Math.max([0, 45, 40, 30][r], [0, 25, 5, 2.5][r] * KM);
     const visible = (bb) => !(bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20);
     const nameSpots = (x, pts, bb) => { // where a lake's or park's name can go
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
@@ -591,8 +602,10 @@
     for (const c of pick) {
       if (c.kind === "sea") {
         for (const s of c.shapes) {
-          el("path", { class: "sc-water", d: scPath(s.pts, true) }, g);
-          for (const h of s.holes) el("path", { class: "sc-land", d: scPath(h, true) }, g); // islands
+          // islands are cut out of the same path, wound the other way round (no separate fill to match the background)
+          const area2 = (c) => c.reduce((t, p, i) => { const q = c[(i + 1) % c.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0);
+          const sg = Math.sign(area2(s.pts));
+          el("path", { class: "sc-water", d: [s.pts, ...s.holes.map((h) => Math.sign(area2(h)) === sg ? [...h].reverse() : h)].map((c) => scPath(c, true)).join("") }, g);
         }
         if (c.names.length) scPick.names.push({ alt: c.names }); // one sea name: the first that fits
       } else if (c.kind === "area") {
@@ -761,7 +774,7 @@
     const LP = TO != null ? P.slice(TO) : P;
     const cx = LP.reduce((t, p) => t + p[0], 0) / LP.length, cy = LP.reduce((t, p) => t + p[1], 0) / LP.length;
     const defSide = LOOP ? null : (MC.side || "r");
-    const gl = el("g", {}, map), gd = el("g", {}, map);
+    const gl = el("g", {}, map), gd = el("g", {}, map), lbDir = [];
     // LINE.map.hGap: on the wide (phone) layout, only label stations at least this far apart, picking
     // the ones with the most transfers first; the others show their name only while they're current.
     let shown = null, upOf = (i) => i % 2 === 0;
@@ -799,6 +812,7 @@
       if (FLIP && ORIENT === "v" && side) side = FLIPSIDE[side];
       const SIDES = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
       const [ux, uy] = side ? SIDES[side] : [dx / len, dy / len];
+      lbDir[i] = [ux, uy];
       const t = el("text", {
         class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + ux * 15, y: y + uy * 15 + 6 + uy * 6,
         "text-anchor": ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle"
@@ -807,6 +821,62 @@
       labels.push(t);
       dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
     });
+
+    // Station names keep clear of the track: each tries its usual side first, then the other sides round its dot
+    // (nearest first), and takes the first spot that touches no track, no other dot, no through-running line or
+    // tag, no map edge and no name placed before it. Ends and busy stations choose first. (Not the slanted phone names.)
+    if (!(ORIENT === "h" && TO == null)) {
+      const CELL = 40, cells = new Map();
+      const keys = (b) => { const r = []; for (let i = Math.floor(b[0] / CELL); i <= Math.floor(b[2] / CELL); i++) for (let j = Math.floor(b[1] / CELL); j <= Math.floor(b[3] / CELL); j++) r.push(i + "," + j); return r; };
+      const add = (b, who) => { b.who = who; for (const k of keys(b)) (cells.get(k) || cells.set(k, []).get(k)).push(b); };
+      const cost = (b, i) => {
+        let c = b[0] < 2 || b[1] < 2 || b[2] > W - 2 || b[3] > H - 2 ? 8 : 0;
+        const seen = new Set();
+        for (const k of keys(b)) for (const o of cells.get(k) || []) {
+          if (seen.has(o) || o.who === i || !(b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3])) continue;
+          seen.add(o); c += o.w || 1;
+        }
+        return c;
+      };
+      const stroke = (x1, y1, x2, y2, r, who) => {
+        const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 5));
+        for (let k = 0; k <= n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; add([x - r, y - r, x + r, y + r], who); }
+      };
+      // a station's own dot and the track right at it don't count against its name
+      for (const s of segs) {
+        const x1 = +s.getAttribute("x1"), y1 = +s.getAttribute("y1"), x2 = +s.getAttribute("x2"), y2 = +s.getAttribute("y2");
+        stroke(x1, y1, x2, y2, 4, -1);
+      }
+      for (const s of map.querySelectorAll("line.thru")) stroke(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 4, -1);
+      P.forEach(([x, y], i) => add([x - 7, y - 7, x + 7, y + 7], i));
+      for (const [k, , x, y, anchor] of thruTags) {
+        const w = textW(window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+        add([x0 - 2, y - THRU_H / 2 - 2, x0 + w + 2, y + THRU_H / 2 + 2], -1);
+      }
+      add([14, H - 44, 130, H - 6], -1); // scale bar
+      add([W - 48, 4, W - 12, 54], -1); // north arrow
+      const bb = labels.map((t) => t.classList.contains("minor") ? null : t.getBBox()); // one layout for all
+      const rank = S.map((s, i) => i).sort((a, b) => (b === 0 || b === N - 1) - (a === 0 || a === N - 1) || S[b].tr.length - S[a].tr.length || a - b);
+      for (const i of rank) {
+        const b = bb[i], d0 = lbDir[i];
+        if (!b || !b.width || !d0) continue;
+        const [px, py] = P[i], t = labels[i], asc = +t.getAttribute("y") - b.y, a0 = Math.atan2(d0[1], d0[0]);
+        const at = (a) => {
+          const ux = Math.cos(a), uy = Math.sin(a), x = px + ux * 15, y = py + uy * 15 + 6 + uy * 6;
+          const an = ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle", x0 = an === "start" ? x : an === "end" ? x - b.width : x - b.width / 2;
+          return { x, y, an, box: [x0 - 1, y - asc + 3, x0 + b.width + 1, y - asc + b.height - 3] };
+        };
+        let best = null;
+        // (very long lines, vThin: names stay on their side; one that doesn't fit is hidden below instead)
+        for (const k of MC.vThin && ORIENT === "v" ? [0] : [0, 1, -1, 2, -2, 3, -3, 4]) {
+          const o = at(a0 + k * Math.PI / 4), c = cost(o.box, i) + Math.abs(k) * 0.01;
+          if (!best || c < best.c) best = { ...o, c };
+          if (c < 1) break;
+        }
+        t.setAttribute("x", f1(best.x)); t.setAttribute("y", f1(best.y)); t.setAttribute("text-anchor", best.an);
+        best.box.w = 3; add(best.box, i); // names weigh more than the track: two names never share a spot
+      }
+    }
 
     // LINE.map.vThin (opt-in, for very long lines): on the tall (desktop) layout, a label that would touch
     // another label (or, for a station with less than two transfers, another station's dot) shows only while
@@ -824,6 +894,11 @@
         if (clash) labels[i].classList.add("minor"); else kept.push(b);
       }
     }
+
+    // crowded lines (dots closer than they are wide): a station whose name is hidden hides its dot too; the marker
+    // still shows where you are
+    if (P.some((p, i) => i && Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) < 15))
+      labels.forEach((t, i) => { if (t.classList.contains("minor") && i && i !== N - 1) dots[i].classList.add("mi"); });
 
     for (const [k, i, x, y, anchor] of thruTags) thruTag(map, k, i, x, y, anchor, THRU_F);
 
@@ -945,6 +1020,7 @@
       }
       return null;
     };
+    let squeezed = false; // some name had to shrink to fit: thin the names out (as sThin) instead
     for (const [key, L] of lanes) {
       const row = key >> 1, below = key % 2 === 1, t = turnX(row, below);
       const lo = t && !t.right ? t.x + 6 : 3, hi = t && t.right ? t.x - 6 : W - 3;
@@ -957,17 +1033,21 @@
       }
       for (let k = 0; k < L.length; k++) { // still squeezed: shrink to fit the room left
         const left = k ? L[k - 1].x + L[k - 1].w + 5 : lo;
-        if (L[k].x < left) { const room = (k < L.length - 1 ? L[k + 1].x - 5 : hi) - left; L[k].f *= Math.max(0.7, room / L[k].w); L[k].w = wOf(L[k].name, L[k].f) + (L[k].thru ? 10 : 0); L[k].x = left; }
+        if (L[k].x < left) { squeezed = true; const room = (k < L.length - 1 ? L[k + 1].x - 5 : hi) - left; L[k].f *= Math.max(0.7, room / L[k].w); L[k].w = wOf(L[k].name, L[k].f) + (L[k].thru ? 10 : 0); L[k].x = left; }
       }
     }
     // LINE.map.sThin (opt-in, for very long lines): when the rows are too close for every name, labels that
     // would still touch another one (in their own lane or the facing lane across the gap) show only while
     // they're current, keeping the ends and the stations with most transfers first
     const hide = new Set();
-    if (MC.sThin) {
+    // (also on its own when names had to shrink, or the rows hold 8+ stations: the names then keep a clear gap)
+    const busy = squeezed || C >= 8;
+    if (MC.sThin || busy) {
+      if (busy) for (const L of lanes.values()) for (const l of L) { if (l.thru) continue; l.f = Math.max(l.f, SN.font * 0.85); l.w = wOf(l.name, l.f); l.x = Math.min(W - 3 - l.w, Math.max(3, l.q.x - l.w / 2)); }
       const all = [...lanes.values()].flat().map((l) => {
         const y = l.q.y + (l.up ? -10 : 10 + l.f * 0.85);
-        return { l, x0: l.x - 2, x1: l.x + l.w + 2, y0: y - l.f * 0.9, y1: y + l.f * 0.2 };
+        const gap = busy ? 6 : 2;
+        return { l, x0: l.x - gap, x1: l.x + l.w + gap, y0: y - l.f * 0.9, y1: y + l.f * 0.2 };
       });
       const pri = (b) => b.l.q.i < 0 || b.l.thru ? 99 : (b.l.q.i === 0 || b.l.q.i === N - 1 ? 50 : 0) + S[b.l.q.i].tr.length;
       all.sort((a, b) => pri(b) - pri(a) || a.l.q.i - b.l.q.i);
