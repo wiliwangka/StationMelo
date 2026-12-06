@@ -1,0 +1,347 @@
+"use strict";
+// The rules in public/shared/core.js (and findStation in shared/lines.js), on small made-up lines where every
+// answer can be worked out by hand, then auto mode on every real line from every station.
+const { describe, test } = require("node:test");
+const assert = require("node:assert/strict");
+const site = require("./lib/site");
+const Core = require("../public/shared/core.js");
+
+const line = (n, more = {}) => Array.from({ length: n }, (_, i) => ({ n: i + 1, ja: `S${i}`, en: `S${i}`, lat: 35, lon: 139 + i / 100, tr: [], ...(more[i] || {}) }));
+const plain = Core.route(line(5), { loop: false });
+const loop = Core.route(line(6), { loop: true });
+const six = Core.route(line(6), { loop: false, loopTo: 2 });
+// a "Y": main line 0-1-2-3-4 (numbered 1-5), a branch 2-5-6 (numbered 13, 14)
+const ySt = line(7, { 5: { n: 13, from: 2 }, 6: { n: 14 } });
+const Y = Core.route(ySt, { loop: false });
+
+// Auto mode as app.js runs it: rideStart before the first station is marked visited, then rideNext until null.
+function ride(R, cur, { dir = 1, came = null, visited = new Set() } = {}) {
+  const r = Core.rideStart(R, cur, dir, came, visited);
+  visited.add(cur);
+  const order = [cur];
+  for (let guard = 0; guard < 4 * R.N + 4; guard++) {
+    const step = Core.rideNext(R, r, cur, visited);
+    if (!step) return { order, ended: true, dir: r.dir };
+    assert.ok(Number.isInteger(step.to) && step.to >= 0 && step.to < R.N, `ride went to ${step.to}`);
+    assert.ok(step.dir === 1 || step.dir === -1);
+    cur = step.to;
+    visited.add(cur);
+    order.push(cur);
+  }
+  return { order, ended: false };
+}
+
+describe("route: the track", () => {
+  test("a line: ends stop, nothing branches", () => {
+    assert.equal(plain.N, 5);
+    assert.ok(!plain.LOOP && !plain.BR && plain.TO === null);
+    assert.equal(plain.fix(-1), 0);
+    assert.equal(plain.fix(5), 4);
+    assert.equal(plain.trk(3), 2);
+    assert.equal(plain.nextOf(3), 4);
+  });
+
+  test("a loop wraps round", () => {
+    assert.ok(loop.LOOP && !loop.BR);
+    assert.equal(loop.fix(-1), 5);
+    assert.equal(loop.fix(6), 0);
+    assert.equal(loop.nextOf(5), 0);
+  });
+
+  test('a "6": the last station joins back to loopTo, but the ends still stop', () => {
+    assert.equal(six.TO, 2);
+    assert.equal(six.nextOf(5), 2);
+    assert.equal(six.nextOf(4), 5);
+    assert.equal(six.fix(6), 5);
+    assert.equal(Core.route(line(6), { loop: true, loopTo: 2 }).TO, null, "loopTo is ignored on a loop");
+  });
+
+  test("branches: `from` starts a branch, the track is a tree from station 0", () => {
+    assert.ok(Y.BR);
+    assert.ok(Y.isBr(5) && !Y.isBr(6) && !Y.isBr(3));
+    assert.equal(Y.trk(5), 2);
+    assert.equal(Y.trk(6), 5);
+    assert.deepEqual(Y.kids(2), [3, 5]);
+    assert.deepEqual(Y.kids(4), [], "the main line ends at 4: 5 is not after it");
+    assert.deepEqual(Y.nbrs(2), [1, 3, 5]);
+    assert.deepEqual(Y.nbrs(0), [1]);
+    assert.deepEqual(Y.nbrs(6), [5]);
+    assert.ok(!Core.route(ySt, { loop: true }).BR, "no branches on a loop");
+  });
+
+  test("waysOn: ▶ leads every way away from station 0, ◀ back, or on into the other ways after coming in from one", () => {
+    assert.deepEqual(Y.waysOn(2, 1, null), [3, 5], "a junction: two ways on, so the picker opens");
+    assert.deepEqual(Y.waysOn(2, -1, null), [1]);
+    assert.deepEqual(Y.waysOn(2, -1, 1), [1], "came from 1: ◀ goes back there");
+    assert.deepEqual(Y.waysOn(2, -1, 3), [1, 5], "came in from 3: ◀ can carry on to 1 or into the branch");
+    assert.deepEqual(Y.waysOn(0, -1, null), []);
+    assert.deepEqual(Y.waysOn(4, 1, null), []);
+    assert.deepEqual(Y.waysOn(6, 1, null), []);
+    assert.equal(Y.stepTo(2, 1, null), 2, "no single way on: stays");
+    assert.equal(Y.stepTo(3, 1, null), 4);
+  });
+
+  test("endOf: the far end beyond a way on (straight on toward station 0 at a junction)", () => {
+    assert.equal(Y.endOf(2, 3), 4);
+    assert.equal(Y.endOf(2, 5), 6);
+    assert.equal(Y.endOf(2, 1), 0);
+    assert.equal(Y.endOf(3, 2), 0);
+    assert.equal(Y.endOf(6, 5), 0);
+  });
+
+  test("auto mode's order: station numbers when they run one way along every leg, else the list order", () => {
+    assert.ok(Y.NUMKEY);
+    assert.equal(Y.key(5), 13);
+    const mixed = Core.route(line(7, { 2: { n: 9 }, 5: { n: 13, from: 2 }, 6: { n: 14 } }), { loop: false });
+    assert.ok(!mixed.NUMKEY, "1, 2, 9, 4, 5 doesn't run one way");
+    assert.equal(mixed.key(5), 5);
+    const unnumbered = Core.route(line(7, { 3: { n: null }, 5: { n: 13, from: 2 }, 6: { n: 14 } }), { loop: false });
+    assert.ok(!unnumbered.NUMKEY);
+  });
+
+  test("nextBy / jumpTo: the nearest number up or down; the lowest (highest) unvisited one", () => {
+    assert.equal(Y.nextBy(2, 1), 3);
+    assert.equal(Y.nextBy(2, -1), 1);
+    assert.equal(Y.nextBy(5, -1), 2);
+    assert.equal(Y.nextBy(5, 1), 6);
+    assert.equal(Y.nextBy(4, 1), -1);
+    assert.equal(Y.nextBy(0, -1), -1);
+    const seen = new Set([0, 1, 2, 3, 4]);
+    assert.equal(Y.jumpTo(1, seen), 5);
+    assert.equal(Y.jumpTo(-1, seen), 6);
+    assert.equal(Y.jumpTo(1, new Set([0, 1, 2, 3, 4, 5, 6])), -1);
+  });
+});
+
+describe("auto mode on made-up lines", () => {
+  test("a line rides to the end it faces, and turns round when it starts facing off an end", () => {
+    assert.deepEqual(ride(plain, 2).order, [2, 3, 4]);
+    assert.deepEqual(ride(plain, 2, { dir: -1 }).order, [2, 1, 0]);
+    const r = ride(plain, 4);
+    assert.deepEqual(r.order, [4, 3, 2, 1, 0]);
+    assert.equal(r.dir, -1);
+    assert.deepEqual(ride(plain, 0, { dir: -1 }).order, [0, 1, 2, 3, 4]);
+  });
+
+  test("a loop goes once round and stops back where it started", () => {
+    assert.deepEqual(ride(loop, 2).order, [2, 3, 4, 5, 0, 1, 2]);
+    assert.deepEqual(ride(loop, 2, { dir: -1 }).order, [2, 1, 0, 5, 4, 3, 2]);
+    assert.deepEqual(ride(loop, 0, { visited: new Set([0, 1, 2, 3, 4, 5]) }).order, [0, 1, 2, 3, 4, 5, 0], "again once every station is visited");
+  });
+
+  test('a "6" stops at both ends', () => {
+    assert.deepEqual(ride(six, 0).order, [0, 1, 2, 3, 4, 5]);
+    assert.deepEqual(ride(six, 5).order, [5, 4, 3, 2, 1, 0]);
+  });
+
+  test("branches: out to an end, then a jump to the next station not yet visited", () => {
+    assert.deepEqual(ride(Y, 0).order, [0, 1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(ride(Y, 4, { dir: -1 }).order, [4, 3, 2, 1, 0, 6, 5]);
+    assert.deepEqual(ride(Y, 6, { dir: 1 }).order, [6, 5, 2, 1, 0, 4, 3], "at the end of the branch facing off it: rides the other way (down), then jumps to the highest number left");
+  });
+
+  test("branches: after a jump it never rides back through stations it has visited", () => {
+    // in at 3 from 2, riding up: 3 4 | jump to 0 | 0 1 2, and 3 is visited: jump to 5 (it used to ride 3 4 again)
+    assert.deepEqual(ride(Y, 3, { came: 2 }).order, [3, 4, 0, 1, 2, 5, 6]);
+  });
+
+  test("branches: with every station visited it rides to one end and stops", () => {
+    const all = () => new Set([0, 1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(ride(Y, 2, { visited: all() }).order, [2, 3, 4]);
+    assert.deepEqual(ride(Y, 2, { dir: -1, visited: all() }).order, [2, 1, 0]);
+    assert.deepEqual(ride(Y, 5, { came: 2, visited: all() }).order, [5, 6]);
+  });
+});
+
+describe("auto mode on every line, from every station", () => {
+  for (const dir of site.lineDirs()) {
+    test(dir, () => {
+      const { STATIONS: S, LINE } = site.loadLine(dir);
+      const R = Core.route(S, LINE), N = S.length;
+      const all = () => new Set(S.map((s, i) => i));
+      for (let i = 0; i < N; i++) {
+        for (const d of [1, -1]) {
+          for (const visited of [new Set(), all()]) {
+            const full = visited.size === N, at = `from ${S[i].ja} (${i}) ${d > 0 ? "▶" : "◀"}${full ? ", all visited" : ""}`;
+            const r = ride(R, i, { dir: d, visited });
+            assert.ok(r.ended, `${at}: the ride never stops`);
+            const o = r.order;
+            if (R.LOOP) {
+              assert.equal(o.length, N + 1, `${at}: one lap`);
+              assert.equal(o[N], i, `${at}: back where it started`);
+              assert.equal(new Set(o).size, N, `${at}: every station once`);
+            } else if (!R.BR) {
+              const step = o.length > 1 ? o[1] - o[0] : 0;
+              assert.ok(o.every((x, k) => x === i + k * step), `${at}: station by station`);
+              assert.ok(o[o.length - 1] === 0 || o[o.length - 1] === N - 1, `${at}: stops at an end`);
+            } else {
+              assert.equal(new Set(o).size, o.length, `${at}: rides through a station twice: ${o.join(" ")}`);
+              if (!full) {
+                assert.equal(o.length, N, `${at}: visits every station: ${o.join(" ")}`);
+              } else {
+                for (let k = 1; k < o.length; k++) assert.ok(R.nbrs(o[k - 1]).includes(o[k]), `${at}: jumps with every station visited`);
+              }
+            }
+          }
+        }
+        // branched lines: coming in from each neighbour (the way the last move went)
+        if (R.BR) {
+          for (const came of R.nbrs(i)) {
+            const r = ride(R, i, { came });
+            assert.ok(r.ended && r.order.length === N && new Set(r.order).size === N, `from ${S[i].ja} coming from ${S[came].ja}: ${r.order.join(" ")}`);
+          }
+        }
+      }
+    });
+  }
+
+  // Rides recorded on the pages (start station, the station it came from, ◀ / ▶), fixed when they stopped riding
+  // back along the main line after a jump.
+  test("京成線: up from 日暮里 jumps from 京成上野 to 押上 (not back along the main line)", () => {
+    const { STATIONS: S, LINE } = site.loadLine("keisei-line");
+    const r = ride(Core.route(S, LINE), 1, { came: 0, dir: -1, visited: new Set([1]) });
+    assert.deepEqual(r.order.map((i) => S[i].ja), [...S.slice(1, 42), S[0], ...S.slice(42).reverse()].map((s) => s.ja));
+  });
+
+  test("丸ノ内線: down from 霞ケ関 to 荻窪, a jump to 池袋 and down to 銀座, then the 方南町 branch", () => {
+    const { STATIONS: S, LINE } = site.loadLine("marunouchi-line");
+    const at = (ja) => S.findIndex((s) => s.ja === ja);
+    const down = (a, b) => Array.from({ length: a - b + 1 }, (_, k) => a - k);
+    const r = ride(Core.route(S, LINE), at("霞ケ関"), { came: at("銀座"), visited: new Set([at("霞ケ関")]) });
+    const want = [...down(at("霞ケ関"), at("荻窪")), ...down(at("池袋"), at("銀座")), at("方南町"), at("中野富士見町"), at("中野新橋")];
+    assert.deepEqual(r.order.map((i) => S[i].ja), want.map((i) => S[i].ja));
+  });
+});
+
+describe("what a station shows", () => {
+  const LINES = {
+    A: { kind: "jr", code: "A", color: "#111111", ja: "A線", en: "A Line", page: "../a/" },
+    B: { kind: "fill", code: "B", color: "#222222", ja: "B線", en: "B Line" },
+    C: { kind: "ring", code: "C", color: "#333333", ja: "C線", en: "C Line", page: "../c/" },
+    SKT: { kind: "sk", code: "", color: "#444444", ja: "東海道新幹線", en: "Tōkaidō Shinkansen", page: "../t/" },
+    SKY: { kind: "sk", code: "", color: "#555555", ja: "山形新幹線", en: "Yamagata Shinkansen" }
+  };
+
+  test("chips: lines with a page first, Shinkansen as 新幹線, unknown and page-less Shinkansen left off", () => {
+    const cs = Core.chips({ tr: ["B", "SKY", "A", "X", "SKT", "C"] }, LINES);
+    assert.deepEqual(cs.map((c) => c.k), ["A", "SKT", "C", "B"]);
+    const sk = cs[1];
+    assert.equal(sk.ja, "新幹線");
+    assert.equal(sk.en, "Tōkaidō");
+    assert.equal(sk.tip, "東海道新幹線");
+    assert.equal(LINES.SKT.ja, "東海道新幹線", "the dictionary is left as it was");
+  });
+
+  test("chips: no chip for this page's own line", () => {
+    assert.deepEqual(Core.chips({ tr: ["A", "B", "C"] }, LINES, "../a/").map((c) => c.k), ["C", "B"]);
+    assert.deepEqual(Core.chips({}, LINES), []);
+  });
+
+  test("numOf: line code (or `pre`) and two digits; nothing for n: null", () => {
+    const L = { code: "JC" };
+    assert.deepEqual(Core.numOf({ n: 5 }, L), ["JC", "05"]);
+    assert.deepEqual(Core.numOf({ n: 12, pre: "Mb" }, L), ["Mb", "12"]);
+    assert.deepEqual(Core.numOf({ n: 3, pre: "" }, L), ["", "03"]);
+    assert.deepEqual(Core.numOf({ n: 105 }, L), ["JC", "105"]);
+    assert.deepEqual(Core.numOf({ n: null }, L), ["", ""]);
+    assert.deepEqual(Core.numOf({ n: 7 }, {}), ["", "07"]);
+  });
+
+  test("thru: dotted lines past the ends, none on loops or a 6", () => {
+    const S = line(5, { 0: { thru: ["A", "X"] }, 4: { thru: ["C"] } });
+    assert.deepEqual(Core.thru(S, Core.route(S, {}), LINES).map((t) => [t.i, t.keys, t.nb]), [[0, ["A"], 1], [4, ["C"], 3]]);
+    assert.deepEqual(Core.thru(S, Core.route(S, { loop: true }), LINES), []);
+    const yS = line(7, { 4: { thru: ["A"] }, 5: { n: 13, from: 2 }, 6: { n: 14, thru: ["C"] } });
+    assert.deepEqual(Core.thru(yS, Core.route(yS, {}), LINES).map((t) => [t.i, t.nb]), [[4, 3], [6, 5]]);
+  });
+});
+
+describe("audio", () => {
+  const S = [
+    { mel: "a" }, { mel: "a" }, { mel: "a", old: "b" }, { mel: "c", old: "a" }, { mel: null, old: "d" }, { mel: "e", back: "f" }, { mel: null }
+  ];
+  const M = Core.melodies(S);
+
+  test("each melody's use count (current and former)", () => {
+    assert.deepEqual({ ...M.uses }, { a: 4, b: 1, c: 1, d: 1, e: 1 });
+  });
+
+  test("a station with two melodies plays the one fewer stations use; ⇄ plays the other", () => {
+    assert.equal(M.melOf(S[2], 1, false), "b");
+    assert.equal(M.melOf(S[2], 1, true), "a");
+    assert.equal(M.melOf(S[3], 1, false), "c");
+    assert.equal(M.melOf(S[3], 1, true), "a");
+    assert.equal(M.melOf(S[4], 1, false), "d", "no current recording: the former one");
+    assert.ok(M.isOld(S[2], false) && !M.isOld(S[0], false));
+  });
+
+  test("riding ◀ plays `back` where there is one", () => {
+    assert.equal(M.melOf(S[5], -1, false), "f");
+    assert.equal(M.melOf(S[5], 1, false), "e");
+    assert.equal(M.melOf(S[0], -1, false), "a");
+    assert.equal(M.melOf(S[6], 1, false), null);
+  });
+
+  test("file names", () => {
+    assert.equal(Core.melFile("sh1"), "../shared/melodies/sh1.mp3");
+    assert.equal(Core.melFile(null), "");
+    assert.equal(Core.annFile({ n: 3, en: "Tokyo" }, {}), "train announcement/03 - Tokyo.mp3");
+    assert.equal(Core.annFile({ n: 3, en: "Tokyo", ann: false }, {}), "");
+    assert.equal(Core.annFile({ n: 1, en: "Tokyo" }, { annNo: () => 31 }), "train announcement/31 - Tokyo.mp3");
+  });
+});
+
+describe("links between pages", () => {
+  test("hereHash / parseHere carry a station's name and position", () => {
+    const s = { ja: "日本橋〈東京〉 & #=?", lat: 35.6812, lon: 139.7671 };
+    const h = Core.parseHere("#" + Core.hereHash(s));
+    assert.deepEqual({ ...h }, { at: s.ja, lat: s.lat, lon: s.lon });
+    assert.equal(Core.parseHere(""), null);
+    assert.equal(Core.parseHere("#x=1"), null);
+    assert.ok(Number.isNaN(Core.parseHere("at=東京").lat));
+  });
+
+  test("pageOf: a page's path the way LINES names pages", () => {
+    assert.equal(Core.pageOf("/chuo-line/"), "../chuo-line/");
+    assert.equal(Core.pageOf("/chuo-line/index.html"), "../chuo-line/");
+    assert.equal(Core.pageOf("/a/b/chuo-line/"), "../chuo-line/");
+  });
+
+  const find = site.shared.findStation;
+  const st = [
+    { ja: "東京", lat: 35.6812, lon: 139.7671 },
+    { ja: "千駄ケ谷", lat: 35.6812, lon: 139.7113 },
+    { ja: "日比谷", lat: 35.6748, lon: 139.7598 },
+    { ja: "府中", lat: 35.6720, lon: 139.4800 },
+    { ja: "府中", lat: 34.5687, lon: 133.2369 }
+  ];
+  test("findStation: by name, ignoring notes and ヶ / ケ, the nearest of two with the same name", () => {
+    assert.equal(find(st, "東京", 35.68, 139.76), 0);
+    assert.equal(find(st, "東京〈丸ノ内〉", NaN, NaN), 0);
+    assert.equal(find(st, "千駄ヶ谷", 35.68, 139.71), 1);
+    assert.equal(find(st, "府中", 34.57, 133.24), 4);
+    assert.equal(find(st, "府中", 35.67, 139.48), 3);
+  });
+
+  test("findStation: a station joined under another name (STATION_GROUPS)", () => {
+    assert.equal(find(st, "有楽町", 35.675, 139.763), 2);
+  });
+
+  test("findStation: else the nearest station within 10 km, for pages that stop short", () => {
+    assert.equal(find(st, "どこか", 35.70, 139.80), 0, "3.6 km from 東京");
+    assert.equal(find(st, "どこか", 35.80, 139.90), -1, "18 km away");
+    assert.equal(find(st, "どこか", NaN, NaN), -1);
+    assert.equal(find(st, "どこか", 35.70, NaN), -1);
+  });
+});
+
+describe("the map's scale bar", () => {
+  test("the shortest round distance at least 30 units long", () => {
+    assert.equal(Core.scaleKm(40), 1);
+    assert.equal(Core.scaleKm(30), 1);
+    assert.equal(Core.scaleKm(29.9), 2);
+    assert.equal(Core.scaleKm(13.7), 5, "中央線 (5 km: 68 px)");
+    assert.equal(Core.scaleKm(5.47), 10, "東海道線 (10 km: 55 px)");
+    assert.equal(Core.scaleKm(0.01), 500);
+  });
+});

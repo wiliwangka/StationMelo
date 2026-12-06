@@ -1,0 +1,268 @@
+"use strict";
+// The line data (public/<line>/line.js) and the shared transfer dictionary (public/shared/lines.js): every field a
+// page reads is there and makes sense, every file a station plays exists, and every transfer and through-running
+// link opens the other page at the right station.
+const { describe, test } = require("node:test");
+const assert = require("node:assert/strict");
+const site = require("./lib/site");
+const Core = require("../public/shared/core.js");
+
+const dirs = site.lineDirs();
+const LINES = site.shared.LINES;
+const lines = dirs.map((d) => site.loadLine(d));
+
+// Transfers listed on one side only, checked and left as they are. Each entry: "<page> <station> <key>".
+// Anything else listed one way fails the test: add the line to the other station's `tr`, or take it off this one.
+const ONE_WAY = new Map(Object.entries({
+  // 大久保 (中央・総武線) and 新大久保 (山手線) are a short walk apart but not an official transfer.
+  "chuo-sobu-line 大久保 JY": "walk to 新大久保",
+  // JR 津田沼 and 京成津田沼 are about 1 km apart; the 京成 page doesn't list the JR lines back.
+  "chuo-sobu-line 津田沼 KS": "walk to 京成津田沼",
+  "yokosuka-sobu-line 津田沼 KS": "walk to 京成津田沼",
+  // 三田線 大手町 lists the lines at 東京 (an underground walk); the JR 東京 stations don't list 三田線.
+  "mita-line 大手町 SKT": "walk to 東京", "mita-line 大手町 SKH": "walk to 東京", "mita-line 大手町 JY": "walk to 東京",
+  "mita-line 大手町 JK": "walk to 東京", "mita-line 大手町 JC": "walk to 東京", "mita-line 大手町 JT": "walk to 東京",
+  "mita-line 大手町 JO": "walk to 東京"
+}));
+
+// Stations another page leaves off although its line runs there: their links open that page at the nearest station.
+// Each entry: "<page> <station> <key>", for a chip or a through-running line. Otherwise a link to a station the other
+// page doesn't have must open at one of its ends (the page stops short of the station: 横浜 on the 横浜線 page,
+// whose trains run on past its first station 東神奈川), so a wrong key (京急本線 for 京急空港線) can't hide there.
+const OFF_PAGE = new Map(Object.entries({
+  "musashino-line 西船橋 JE": "京葉線's page leaves off its 西船橋 branch"
+}));
+
+const isStr = (v) => typeof v === "string" && v.trim() === v && v.length > 0;
+
+describe("line settings (window.LINE)", () => {
+  test("there are line pages to check", () => assert.ok(dirs.length >= 10, `only ${dirs.length} line pages found`));
+
+  test("each line has a unique storage key (visited stations are saved under it)", () => {
+    const seen = new Map();
+    for (const { dir, LINE } of lines) {
+      assert.ok(isStr(LINE.key), `${dir}: LINE.key`);
+      assert.ok(!seen.has(LINE.key), `${dir} and ${seen.get(LINE.key)} both use LINE.key "${LINE.key}"`);
+      seen.set(LINE.key, dir);
+    }
+  });
+
+  for (const { dir, LINE, STATIONS } of lines) {
+    test(dir, () => {
+      assert.equal(typeof LINE.code, "string", "LINE.code");
+      assert.ok(isStr(LINE.ja), "LINE.ja");
+      assert.equal(typeof LINE.loop, "boolean", "LINE.loop");
+      if (LINE.done !== undefined) assert.ok(isStr(LINE.done), "LINE.done");
+      assert.ok(LINE.map && typeof LINE.map === "object", "LINE.map");
+      assert.ok(["fit", "geo"].includes(LINE.map.type), `LINE.map.type "${LINE.map.type}"`);
+      if (LINE.loopTo !== undefined) {
+        assert.ok(!LINE.loop, "LINE.loopTo is for lines that are not loops");
+        assert.ok(Number.isInteger(LINE.loopTo) && LINE.loopTo > 0 && LINE.loopTo < STATIONS.length - 2, `LINE.loopTo ${LINE.loopTo}`);
+      }
+      if (LINE.annNo !== undefined) assert.equal(typeof LINE.annNo, "function", "LINE.annNo");
+      if (LINE.melTags !== undefined) assert.ok(Array.isArray(LINE.melTags) && LINE.melTags.length === 2 && LINE.melTags.every((t) => typeof t === "string"), "LINE.melTags");
+    });
+  }
+});
+
+describe("stations (window.STATIONS)", () => {
+  for (const { dir, LINE, STATIONS: S, MELODIES } of lines) {
+    test(dir, () => {
+      assert.ok(Array.isArray(S) && S.length >= 2, "at least two stations");
+      const R = Core.route(S, LINE);
+      const names = new Set(), numbers = new Map();
+      S.forEach((s, i) => {
+        const at = `${dir} #${i} ${s.ja}`;
+        assert.ok(isStr(s.ja), `${at}: ja`);
+        assert.ok(isStr(s.en), `${at}: en`);
+        // `en` is part of the announcement file name
+        assert.doesNotMatch(s.en, /[\\/:*?"<>|]/, `${at}: en "${s.en}" can't be in a file name`);
+        assert.ok(!names.has(s.ja), `${at}: listed twice`);
+        names.add(s.ja);
+        assert.equal(typeof s.code, "string", `${at}: code`);
+        assert.ok(Number.isFinite(s.lat) && s.lat > 24 && s.lat < 46, `${at}: lat ${s.lat} is not in Japan`);
+        assert.ok(Number.isFinite(s.lon) && s.lon > 122 && s.lon < 146, `${at}: lon ${s.lon} is not in Japan`);
+
+        // station number: n (or null for none), shown as `pre` (or the line code) + two digits; one station each
+        assert.ok(s.n === null || (Number.isInteger(s.n) && s.n >= 0), `${at}: n ${s.n}`);
+        if (s.pre !== undefined) assert.equal(typeof s.pre, "string", `${at}: pre`);
+        if (s.n !== null) {
+          const num = Core.numOf(s, LINE).join("");
+          assert.ok(!numbers.has(num), `${at}: number ${num} is also ${numbers.get(num)}`);
+          numbers.set(num, s.ja);
+        }
+
+        // melodies: files in shared/melodies/, each with a display name
+        for (const f of ["mel", "old", "back"]) {
+          const m = s[f];
+          if (m === undefined || m === null) continue;
+          assert.ok(isStr(m), `${at}: ${f}`);
+          assert.ok(site.exists(`shared/melodies/${m}.mp3`), `${at}: ${f} "${m}": shared/melodies/${m}.mp3 is missing`);
+          assert.ok(isStr(MELODIES[m]), `${at}: ${f} "${m}" has no name in window.MELODIES`);
+        }
+        if (s.old !== undefined) assert.ok(s.old !== s.mel, `${at}: old is the same melody as mel`);
+
+        // announcement: train announcement/NN - <en>.mp3, unless `ann: false`
+        assert.ok(s.ann === undefined || s.ann === false, `${at}: ann is either left out or false`);
+        const ann = Core.annFile(s, LINE);
+        if (ann) assert.ok(site.exists(`${dir}/${ann}`), `${at}: ${dir}/${ann} is missing (or mark the station ann: false)`);
+
+        // transfers: known keys, each once
+        assert.ok(Array.isArray(s.tr), `${at}: tr`);
+        assert.equal(new Set(s.tr).size, s.tr.length, `${at}: tr lists a line twice`);
+
+        // map placement
+        if (s.side !== undefined) assert.ok(["l", "r", "t", "b"].includes(s.side), `${at}: side "${s.side}"`);
+        // hSide: the phone label's side, above / below the line ("6"-shaped lines: any side, like `side`)
+        if (s.hSide !== undefined) assert.ok((R.TO != null ? ["l", "r", "t", "b"] : ["t", "b"]).includes(s.hSide), `${at}: hSide "${s.hSide}"`);
+
+        // branches: `from` is an earlier station, on lines that are neither loops nor "6"-shaped
+        if (s.from !== undefined) {
+          assert.ok(Number.isInteger(s.from) && s.from >= 0 && s.from < i, `${at}: from ${s.from}`);
+          assert.ok(!LINE.loop && LINE.loopTo === undefined, `${at}: branches can't be on a loop`);
+        }
+
+        // through-running: only past the end of the line (or the end of a branch's main line)
+        if (s.thru !== undefined) {
+          assert.ok(Array.isArray(s.thru) && s.thru.length > 0, `${at}: thru`);
+          assert.ok(!R.LOOP && R.TO == null, `${at}: thru on a loop is never drawn`);
+          assert.ok(i === 0 || i === S.length - 1 || R.isBr(i + 1), `${at}: thru is only drawn at an end of the line`);
+        }
+      });
+
+      // neighbours along the track are a real distance apart: catches swapped or mistyped coordinates
+      for (let i = 0; i < S.length; i++) {
+        const prev = R.LOOP ? [(i - 1 + S.length) % S.length] : i > 0 ? [R.trk(i)] : [];
+        if (R.TO != null && i === S.length - 1) prev.push(R.TO);
+        for (const p of prev) {
+          const d = site.km(S[p], S[i]);
+          assert.ok(d > 0.1 && d < 80, `${dir}: ${S[p].ja} → ${S[i].ja} is ${d.toFixed(2)} km`);
+        }
+      }
+    });
+  }
+});
+
+describe("transfer dictionary (window.LINES)", () => {
+  test("every line has a kind, colour and names", () => {
+    for (const [k, l] of Object.entries(LINES)) {
+      assert.ok(["jr", "ring", "fill", "sk"].includes(l.kind), `${k}: kind "${l.kind}"`);
+      assert.equal(typeof l.code, "string", `${k}: code`);
+      assert.match(l.color, /^#[0-9a-f]{6}$/i, `${k}: color`);
+      assert.ok(isStr(l.ja) && isStr(l.en), `${k}: ja / en`);
+    }
+  });
+
+  test("every page link is a line page here", () => {
+    for (const [k, l] of Object.entries(LINES)) {
+      if (l.page === undefined) continue;
+      assert.match(l.page, /^\.\.\/[a-z0-9-]+\/$/, `${k}: page "${l.page}"`);
+      assert.ok(dirs.includes(site.dirOf(l.page)), `${k}: page ${l.page} is not a line page`);
+    }
+  });
+
+  test("every line page can be reached from the others' chips", () => {
+    for (const d of dirs) assert.ok(site.keysOf(d).length > 0, `no key in shared/lines.js has page: "../${d}/"`);
+  });
+
+  test("a page's own additions to LINES never change a shared line", () => {
+    for (const { dir, LINES: own } of lines) {
+      for (const [k, l] of Object.entries(own)) {
+        if (LINES[k]) {
+          for (const f of new Set([...Object.keys(l), ...Object.keys(LINES[k])])) assert.equal(l[f], LINES[k][f], `${dir}/line.js changes LINES.${k}.${f}`);
+        }
+        else assert.equal(l.page, undefined, `${dir}/line.js adds LINES.${k} with a page: put it in shared/lines.js`);
+      }
+    }
+  });
+
+  test("every station lists known lines", () => {
+    for (const { dir, STATIONS, LINES: own } of lines) {
+      for (const s of STATIONS) {
+        for (const k of s.tr) assert.ok(own[k], `${dir} ${s.ja}: unknown line "${k}" in tr`);
+        for (const k of s.thru || []) assert.ok(own[k], `${dir} ${s.ja}: unknown line "${k}" in thru`);
+      }
+    }
+  });
+
+  test("STATION_GROUPS: no name is in two groups", () => {
+    const seen = new Map();
+    for (const g of site.shared.STATION_GROUPS) {
+      for (const n of g) {
+        assert.ok(!seen.has(n), `${n} is in the ${seen.get(n)} and ${g[0]} groups`);
+        seen.set(n, g[0]);
+      }
+    }
+  });
+});
+
+describe("links between pages", () => {
+  // Every chip that links to a page (the way the page shows them: see chips() in core.js).
+  const links = [];
+  for (const from of lines) {
+    for (const s of from.STATIONS) {
+      for (const c of Core.chips(s, from.LINES, site.pageOf(from.dir))) if (c.page) links.push({ from, s, k: c.k, to: site.loadLine(site.dirOf(c.page)) });
+    }
+  }
+
+  test("no chip links back to its own page", () => {
+    for (const { from, s, k, to } of links) assert.notEqual(to.dir, from.dir, `${from.dir} ${s.ja}: chip ${k}`);
+  });
+
+  // Where a link from station `s` opens page `to`: the same station (same name, or joined to it in STATION_GROUPS), a
+  // short walk away; or, when `to` stops short of `s`, its end nearest to `s`.
+  function checkArrival(at, to, s, key) {
+    const a = site.arrive(to, s);
+    assert.ok(a.i >= 0, `${at}: opens at no station`);
+    const t = to.STATIONS[a.i];
+    if (a.kind !== "nearest") return assert.ok(a.km <= 1.5, `${at}: opens at ${t.ja}, ${a.km.toFixed(1)} km away`);
+    assert.ok(a.km <= 10, `${at}: opens at the nearest station, ${t.ja}, ${a.km.toFixed(1)} km away`);
+    const R = Core.route(to.STATIONS, to.LINE);
+    const end = !R.LOOP && R.nbrs(a.i).length === 1;
+    assert.ok(end || OFF_PAGE.has(key), `${at}: ${to.dir} has no ${s.ja}, and its nearest station ${t.ja} is not an end of the line (wrong key?)`);
+  }
+
+  test("every transfer chip opens the other page at the same station", () => {
+    assert.ok(links.length > 100);
+    for (const { from, s, k, to } of links) checkArrival(`${from.dir} ${s.ja} → ${k} (${to.dir})`, to, s, `${from.dir} ${s.ja} ${k}`);
+  });
+
+  test("transfers are listed on both sides", () => {
+    const missing = [];
+    for (const { from, s, k, to } of links) {
+      const a = site.arrive(to, s);
+      if (a.i < 0 || a.kind === "nearest") continue; // the other page doesn't have this station
+      const back = site.keysOf(from.dir);
+      if (!to.STATIONS[a.i].tr.some((x) => back.includes(x)) && !ONE_WAY.has(`${from.dir} ${s.ja} ${k}`)) {
+        missing.push(`${from.dir} ${s.ja} lists ${k}, but ${to.dir} ${to.STATIONS[a.i].ja} lists none of ${back.join(" / ")}`);
+      }
+    }
+    assert.deepEqual(missing, []);
+  });
+
+  test("the lists of one-way transfers and left-off stations are up to date", () => {
+    const seen = new Set(links.map(({ from, s, k }) => `${from.dir} ${s.ja} ${k}`));
+    for (const key of ONE_WAY.keys()) assert.ok(seen.has(key), `"${key}" is no longer a chip: take it off ONE_WAY`);
+    for (const key of OFF_PAGE.keys()) assert.ok(seen.has(key), `"${key}" is no longer a chip: take it off OFF_PAGE`);
+  });
+
+  test("through-running (thru) links open the other page at the end they join", () => {
+    for (const from of lines) {
+      const R = Core.route(from.STATIONS, from.LINE);
+      for (const t of Core.thru(from.STATIONS, R, from.LINES)) {
+        for (const k of t.keys) {
+          const l = from.LINES[k];
+          if (!l.page || l.page === site.pageOf(from.dir)) continue;
+          const s = from.STATIONS[t.i], to = site.loadLine(site.dirOf(l.page));
+          const at = `${from.dir} ${s.ja} ⇢ ${k} (${to.dir})`;
+          checkArrival(at, to, s, `${from.dir} ${s.ja} ${k}`);
+          const a = site.arrive(to, s);
+          if (a.kind === "nearest") continue;
+          // the other page shows the link back: as a chip, or a dotted line of its own
+          const back = site.keysOf(from.dir), u = to.STATIONS[a.i];
+          assert.ok(u.tr.some((x) => back.includes(x)) || (u.thru || []).some((x) => back.includes(x)), `${at}: ${to.dir} ${u.ja} doesn't link back`);
+        }
+      }
+    }
+  });
+});

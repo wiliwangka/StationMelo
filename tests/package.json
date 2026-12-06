@@ -1,0 +1,16 @@
+{
+  "name": "train-melody-explorer-tests",
+  "private": true,
+  "description": "Checks for the site in ../public: data, pages, the ride and transfer rules, and the pages in a real browser.",
+  "scripts": {
+    "test": "node --test --test-reporter=spec",
+    "test:fast": "node --test --test-reporter=spec data.test.js pages.test.js core.test.js",
+    "test:browser": "node --test --test-reporter=spec browser.test.js perf.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
