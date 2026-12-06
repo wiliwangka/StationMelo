@@ -619,8 +619,8 @@ for (const [k, v] of Object.entries({
   YG:   { kind: "ring", code: "G",  color: "#00a352", ja: "横浜市営地下鉄グリーンライン", en: "Yokohama Subway Green Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
-  JJ: "joban-line", JL: "joban-line", JU: "utsunomiya-line", JTK: "takasaki-line", JM: "musashino-line", JN: "nambu-line",
-  JH: "yokohama-line", TX: "tsukuba-express", U: "yurikamome", R: "rinkai-line",
+  JJ: "joban-line", JL: "joban-line", JU: "utsunomiya-line", JTK: "takasaki-line", JM: "musashino-line",
+  TX: "tsukuba-express", U: "yurikamome", R: "rinkai-line",
   MO: "tokyo-monorail", IN: "inokashira-line", MG: "meguro-line", OMT: "oimachi-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
