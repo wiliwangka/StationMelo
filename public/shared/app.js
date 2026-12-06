@@ -352,6 +352,7 @@
   }
 
   const map = $("map");
+  { const lm = new URLSearchParams(location.search).get("lm"); if (lm) map.classList.add("lm-" + lm); } // scenery style preview
   let dots = [], labels = [], segs = [];
   let marker;
   // The marker (pulsing ring + glowing square) is plain HTML in a box laid exactly over the map (styles.css .mk),
@@ -416,6 +417,90 @@
     t.textContent = l.ja;
   }
 
+  // ── scenery (LINE.map.scene) ──────────────
+  // Static background drawn once per buildMap, under the track: never touched again until the map is rebuilt.
+  //  { t: "water" | "park", coords: [[lat, lon] …], holes?: [[[lat, lon] …]], label?, at?: [lat, lon] }  filled area
+  //  { t: "river", coords, w?: width, label?, labelAt?: index, dx?, dy? }                               a stroked line
+  //  { t: "icon", i: <ICONS key>, lat, lon, label?, dx?, dy?, anchor? }                                a pictogram
+  // Flat line pictograms on a 24-unit grid, drawn with <use> so each kind is in the page once.
+  const ICONS = {
+    tower: "M12 1.5v4M9.6 5.5h4.8M8.6 22.5 11 5.5h2l2.4 17M10 13.5h4M7 22.5h10M10.6 9.5h2.8",
+    skytree: "M12 1v3M10.8 4h2.4M10.2 22.5 11.2 4h1.6l1 18.5M9.5 9h5M9.8 12h4.4M8 22.5h8",
+    torii: "M2.5 5.5c4 1.4 15 1.4 19 0M5 9.5h14M7 5.8v16.7M17 5.8v16.7M12 6.7v2.8",
+    shrine: "M2 11 12 4l10 7M5 10v11M19 10v11M3 21h18M9.5 21v-6h5v6",
+    temple: "M12 1.5v3M6 7.5q6-4 12 0M7.5 7.5v3M16.5 7.5v3M4.5 13q7.5-4.5 15 0M6.5 13v3.5M17.5 13v3.5M3 19.5q9-4.5 18 0M5.5 19.5v3M18.5 19.5v3",
+    castle: "M8 3.5h8M10 3.5V2M14 3.5V2M7 8q5-3.5 10 0M8.5 8v3M15.5 8v3M5 14q7-4.5 14 0M6.5 14v8.5M17.5 14v8.5M4 22.5h16M10.5 22.5V18h3v4.5",
+    palace: "M3 10q9-6 18 0M6 10v10M18 10v10M2.5 20h19M4.5 14.5q7.5-4.5 15 0M10 20v-4h4v4",
+    park: "M8.5 2.5a5.5 5.5 0 0 1 4.3 9H4.2a5.5 5.5 0 0 1 4.3-9zM8.5 11.5v10M16.5 8a4 4 0 0 1 3.2 6.6h-6.4A4 4 0 0 1 16.5 8zM16.5 14.6v6.9M3 21.5h18",
+    city: "M3.5 22.5V10h5v12.5M8.5 22.5V3.5h7v19M15.5 22.5V12h5v10.5M2 22.5h20M10.5 7h3M10.5 10.5h3M10.5 14h3",
+    dome: "M2.5 18.5a9.5 8 0 0 1 19 0zM2 18.5h20M7 18.5v3M17 18.5v3M12 10.5v8",
+    bridge: "M1.5 15h21M4 15V6M20 15V6M4 7q8 9 16 0M8 10.6V15M12 11.8V15M16 10.6V15M4 15v4M20 15v4",
+    mountain: "M1.5 21.5 9 8l3.5 5.5L15.5 9l7 12.5zM6.8 12.2 9 13.4l2-1.4",
+    wheel: "M12 3.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM12 3.5v15M4.5 11h15M6.7 5.7l10.6 10.6M17.3 5.7 6.7 16.3M12 18.5 8 22.5M12 18.5l4 4",
+    plane: "M12 2.5c1 0 1.5 1 1.5 2.5v4.5l8 4.5v2l-8-2.5v5l2.5 2v1.5l-4-1-4 1V21l2.5-2v-5l-8 2.5v-2l8-4.5V5c0-1.5.5-2.5 1.5-2.5z",
+    ship: "M2 16.5h20l-3 5H5zM6 16.5V12h12v4.5M9 12V8h6v4M12 8V3.5",
+    beach: "M3 21.5q9-3 18 0M12 21V6M12 6q-5 0-8 4h16q-3-4-8-4zM12 6V4",
+    stadium: "M2.5 10.5a9.5 4 0 1 0 19 0 9.5 4 0 1 0-19 0zM2.5 10.5v6a9.5 4 0 0 0 19 0v-6M7 14v4.2M12 14.5v5M17 14v4.2",
+    onsen: "M4 14.5a8 5 0 0 0 16 0zM3 14.5h18M8.5 11c-1.5-2 1.5-3.5 0-6M12 11c-1.5-2 1.5-3.5 0-6M15.5 11c-1.5-2 1.5-3.5 0-6",
+    diet: "M2.5 21.5h19M4 21.5v-8h16v8M10 13.5V9h4v4.5M11 9l1-5 1 5M7 16.5v3M17 16.5v3M12 16.5v3"
+  };
+  const SC_ICON = 24; // map units across
+  function buildScene(part) {
+    const sc = MC.scene;
+    if (!sc) return;
+    const mapPts = (c) => c.map((q) => proj(q[0], q[1]));
+    // rounded shapes: a Catmull-Rom curve through the points, as cubic Béziers
+    const f = (v) => v.toFixed(1);
+    const d = (pts, close) => {
+      const n = pts.length, at = (i) => close ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+      let s = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+      for (let i = 0; i < (close ? n : n - 1); i++) {
+        const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+        s += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+      }
+      return s + (close ? "Z" : "");
+    };
+    const lab = (cls, x, y, text, anchor) => { el("text", { class: cls, x: x.toFixed(1), y: y.toFixed(1), "text-anchor": anchor || "middle" }, g).textContent = text; };
+    const g = el("g", { class: "scene " + part, "aria-hidden": "true" }, map);
+    if (part === "area") {
+      const order = { water: 0, river: 1, park: 2 };
+      const items = sc.filter((x) => x.t in order).sort((a, b) => order[a.t] - order[b.t]);
+      for (const x of items) {
+        if (x.t === "river") {
+          const pts = mapPts(x.coords);
+          el("path", { class: "sc-river", d: d(pts), style: `stroke-width:${x.w || 4}` }, g);
+        } else {
+          el("path", { class: "sc-" + x.t, d: [x.coords, ...(x.holes || [])].map((c) => d(mapPts(c), true)).join(""), "fill-rule": "evenodd" }, g);
+        }
+      }
+      // names on top of every area; a park that also has a pictogram of the same name is named by the pictogram
+      // (the style preview's "b" hides pictograms, so it keeps the area's own name)
+      const iconNames = new Set(sc.filter((x) => x.t === "icon").map((x) => x.label));
+      for (const x of items) {
+        if (!x.label) continue;
+        let p;
+        if (x.t === "river") p = mapPts(x.coords)[x.labelAt || 0];
+        else if (x.at) p = proj(x.at[0], x.at[1]);
+        else { const pts = mapPts(x.coords); p = [pts.reduce((t, q) => t + q[0], 0) / pts.length, pts.reduce((t, q) => t + q[1], 0) / pts.length]; }
+        lab("sc-t " + (x.t === "park" ? "park" : "water") + (x.t === "park" && iconNames.has(x.label) ? " dup" : ""), p[0] + (x.dx || 0), p[1] + (x.dy || 0) + 4, x.label, x.anchor);
+      }
+    } else {
+      const used = new Set(sc.filter((x) => x.t === "icon").map((x) => x.i));
+      if (!used.size) return;
+      const defs = el("defs", {}, g);
+      for (const k of used) if (ICONS[k]) el("path", { id: "ic-" + k, d: ICONS[k] }, el("symbol", { id: "sym-" + k, viewBox: "0 0 24 24" }, defs));
+      for (const x of sc) {
+        if (x.t !== "icon" || !ICONS[x.i]) continue;
+        const [px, py] = proj(x.lat, x.lon), s = (x.size || 1) * SC_ICON;
+        el("use", { class: "sc-ic", href: "#sym-" + x.i, x: (px - s / 2).toFixed(1), y: (py - s / 2).toFixed(1), width: s, height: s }, g);
+        if (x.label) {
+          const below = x.dy == null, ax = x.anchor || "middle";
+          lab("sc-t ic", px + (x.dx || 0), below ? py + s / 2 + 12 : py + x.dy, x.label, ax);
+        }
+      }
+    }
+  }
+
   function buildMap(orient) {
     map.replaceChildren();
     dots = []; labels = []; segs = [];
@@ -423,6 +508,7 @@
     if (orient === "s") { ORIENT = "s"; buildSnake(); return; }
     layout(orient);
     map.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    buildScene("area");
     // 1 km grid (turned with the map): one path per direction, not a <line> per km (that was up to 7,000
     // elements on the longest lines, all redrawn whenever the map was). Where the lines are under 2 units apart
     // (the long Shinkansen maps) they only add up to an even tint, so that tint is drawn as one rectangle
@@ -456,6 +542,8 @@
         }
       }
     }
+
+    buildScene("icon");
 
     // track
     const xy = (p) => p.map((v) => v.toFixed(1)).join(",");

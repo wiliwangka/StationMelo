@@ -203,6 +203,16 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 /* map pieces */
 .grid path { fill: none; stroke: rgba(var(--g-rgb), .07); stroke-width: 1; }
 .grid rect { fill: rgb(var(--g-rgb)); }
+/* scenery (app.js buildScene): flat, quiet, under the track */
+.sc-water { fill: rgba(70, 140, 200, .13); stroke: rgba(90, 160, 215, .22); stroke-width: 1.2; }
+.sc-river { fill: none; stroke: rgba(80, 150, 210, .26); stroke-linecap: round; stroke-linejoin: round; }
+.sc-park { fill: rgba(100, 170, 80, .13); stroke: rgba(120, 190, 95, .2); stroke-width: 1.2; }
+.sc-ic { fill: none; stroke: rgba(var(--g-rgb), .62); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sc-t { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; pointer-events: none; }
+.sc-t.park { fill: rgba(140, 195, 115, .55); }
+.sc-t.water { fill: rgba(115, 175, 225, .6); }
+.sc-t.ic { fill: rgba(var(--g-rgb), .6); font-size: 11px; }
+#map.lm-a .scene.area, #map.lm-b .scene.icon, #map:not(.lm-b) .sc-t.dup { display: none; }
 .palace { fill: var(--t-1c3314); }
 .palace-t, .chuo-t { fill: var(--t-6f8a62); font-size: 13px; font-weight: 700; }
 .chuo { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 5; opacity: .8; }
