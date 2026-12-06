@@ -282,12 +282,17 @@ describe("audio", () => {
     assert.equal(M.melOf(S[6], 1, false), null);
   });
 
-  test("file names", () => {
-    assert.equal(Core.melFile("sh1"), "../shared/melodies/sh1.mp3");
+  test("file names: everything in audio/, announcements in a folder named like the page", () => {
+    assert.equal(Core.melFile("sh1"), "../audio/melodies/sh1.mp3");
     assert.equal(Core.melFile(null), "");
-    assert.equal(Core.annFile({ n: 3, en: "Tokyo" }, {}), "train announcement/03 - Tokyo.mp3");
-    assert.equal(Core.annFile({ n: 3, en: "Tokyo", ann: false }, {}), "");
-    assert.equal(Core.annFile({ n: 1, en: "Tokyo" }, { annNo: () => 31 }), "train announcement/31 - Tokyo.mp3");
+    assert.equal(Core.annFile({ n: 3, en: "Tokyo" }, {}, "../chuo-line/"), "../audio/announcements/chuo-line/03 - Tokyo.mp3");
+    assert.equal(Core.annFile({ n: 3, en: "Tokyo", ann: false }, {}, "../chuo-line/"), "");
+    assert.equal(Core.annFile({ n: 1, en: "Tokyo" }, { annNo: () => 31 }, "../yamanote-line/"), "../audio/announcements/yamanote-line/31 - Tokyo.mp3");
+    assert.equal(Core.annFile({ n: 12, en: "Ōji" }, {}, "../keihin-tohoku-line/"), "../audio/announcements/keihin-tohoku-line/12 - Ōji.mp3");
+    // the page the way app.js finds it, from the address bar
+    for (const path of ["/chuo-line/", "/chuo-line/index.html"]) {
+      assert.equal(Core.annFile({ n: 1, en: "Tokyo" }, {}, Core.pageOf(path)), "../audio/announcements/chuo-line/01 - Tokyo.mp3", path);
+    }
   });
 });
 

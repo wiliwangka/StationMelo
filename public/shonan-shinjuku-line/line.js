@@ -10,7 +10,7 @@ window.LINE = {
   map: { type: "fit", rot: 30, even: 0.8, H: 1000, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hGap: 30 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/ (all already on the site, see below).
+// Display names for the departure-melody files in ../audio/melodies/ (all already on the site, see below).
 window.MELODIES = {
   seseragikane: "せせらぎ (鐘強調Ver.)", sf1043: "SF10-43", susukinokogen: "すすきの高原 V1", gotadelvient: "Gota del Vient",
   komorebinosanpomichi: "木もれ日の散歩道", gotadelvientkyu: "Gota del Vient (旧更新Ver.)", kiginomezame: "木々の目覚め V1"
@@ -19,7 +19,7 @@ window.MELODIES = {
 // Melodies: there is no 湘南新宿ライン recording yet. Where its trains leave from a platform another page already
 // covers, that page's tune is reused: 西大井–大船 and 北鎌倉–逗子 share the 横須賀線 platforms (William's recordings on
 // the 横須賀・総武快速線 page). 大宮–大崎 have no melody yet (the 埼京線 / 宇都宮線 pages have none either).
-// Announcements: none yet, so every `ann` is false. Once in: "train announcement/NN - <en>.mp3", NN = position in this
+// Announcements: none yet, so every `ann` is false. Once in: "../audio/announcements/shonan-shinjuku-line/NN - <en>.mp3", NN = position in this
 // list (01 大宮 … 16 大船, 17 北鎌倉 … 19 逗子).
 window.STATIONS = [
   { n: 24, ann: false, ja: "大宮",     en: "Omiya",           code: "OMY", lat: 35.9064, lon: 139.6237, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JTK", "JA", "KWG", "TD", "NS"], thru: ["JU", "JTK"] },

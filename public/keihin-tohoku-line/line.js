@@ -7,7 +7,7 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 1050, padT: 40, padB: 60, padX: 150, hW: 560, hPadX: 40, hLabel: 80, hGap: 34 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   sh1: "JR-SH1-1", sh51: "JR-SH5-1", sh41: "JR-SH4-1", sf3: "教会の見える駅 (SF-3)", harutrem: "春 トレモロVer",
   mellowtime: "Mellow Time", beyondtheline: "線路の彼方", bellb: "ベル", springbox: "スプリングボックス",
@@ -16,7 +16,7 @@ window.MELODIES = {
   kamata: "蒲田行進曲", senrohatsuzuku: "線路は続くよどこまでも", atsukihoshi: "熱き星たちよ"
 };
 
-// `mel` = file in ../shared/melodies/ (without .mp3), or null while we don't have the recording yet.
+// `mel` = file in ../audio/melodies/ (without .mp3), or null while we don't have the recording yet.
 // One melody per station for now, from ekimero.com (京浜東北・根岸線) checked against takumick.com/keihintohoku-melody.
 // Where a station had an older, more distinctive tune we use that one (品川: 鉄道唱歌, replaced 2018-06).
 // Each station has a different tune per direction; see keihin-tohoku-line-audio-checklist.csv for both.

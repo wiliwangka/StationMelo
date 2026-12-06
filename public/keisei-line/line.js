@@ -25,12 +25,12 @@ for (const [k, v] of Object.entries({
   JNR:  { kind: "jr",   code: "",   color: "#a8a39d", ja: "成田線",                en: "Narita Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// Display names for melody files in ../shared/melodies/ (none on the site yet, see below).
+// Display names for melody files in ../audio/melodies/ (none on the site yet, see below).
 window.MELODIES = {};
 
 // Keisei plays its own departure / approach chimes rather than per-station melodies; no audio is on the site yet,
 // so every `mel` is null and every `ann` is false. Once William's files are in, set `mel` and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in this list
+// Announcements: "../audio/announcements/keisei-line/NN - <en>.mp3", NN = position in this list
 // (01 京成上野 … 42 成田空港, then 43 京成立石 … 47 押上).
 window.STATIONS = [
   { n: 1,  ann: false, side: "l", ja: "京成上野",     en: "Keisei Ueno",        code: "", lat: 35.7115, lon: 139.7735, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JTK", "JJ", "G", "H"] },

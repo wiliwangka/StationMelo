@@ -15,7 +15,7 @@ Object.assign(window.LINES, {
   MB: { kind: "ring", code: "Mb", color: "#f62e36", ja: "丸ノ内線 方南町支線", en: "Marunouchi Branch (Hōnanchō)" }
 });
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   heartbatake: "ハート畑", yumeikistep: "夢行きステップ", heartstyle: "ハートスタイル", ekinithankyou: "駅にサンキュー",
   sweetmoon: "スイートムーン", kadowomagareba: "角を曲がれば", pianoman: "ピアノマン", kiramekuogawa: "きらめく小川",
@@ -48,7 +48,7 @@ Object.assign(window.MELODIES, {
 // フランソワ; branch ロッキンメトロ, コサージュ, 希望の電車; 中野坂上 branch platform ベリル (to 方南町) / ラッキーボーイ.
 // Announcement = arriving at the station riding 荻窪 → 池袋, and 中野坂上 → 方南町 on the branch ("次は…").
 // William's recording only covers 新宿 → 池袋 (09–25); 荻窪–新宿 and the branch have none yet. 茗荷谷's buzzer is not recorded.
-// Melodies are cut from William's 全発車メロディ集 recording; the other direction's files are in ../shared/melodies/ too.
+// Melodies are cut from William's 全発車メロディ集 recording; the other direction's files are in ../audio/melodies/ too.
 window.STATIONS = [
   { n: 1,  ann: false, ja: "荻窪",         en: "Ogikubo",           code: "", lat: 35.7046, lon: 139.6200, mel: "heartbatake", tr: ["JC", "JB"] },
   { n: 2,  ann: false, ja: "南阿佐ケ谷",   en: "Minami-Asagaya",    code: "", lat: 35.6997, lon: 139.6355, mel: "yumeikistep", tr: [] },

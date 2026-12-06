@@ -13,7 +13,7 @@ Object.assign(window.LINES, {
   TSK: { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武スカイツリーライン", en: "Tōbu Skytree Line" }
 });
 
-// Display names for the departure-melody files in ../shared/melodies/ (shared with the other Toei lines).
+// Display names for the departure-melody files in ../audio/melodies/ (shared with the other Toei lines).
 window.MELODIES = {
   sunaonakokoro: "素直な心", toeimelody: "メロディー（都営）"
 };

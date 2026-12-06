@@ -146,7 +146,8 @@
   const numOf = (s, LINE) => s.n == null ? ["", ""] : [s.pre ?? LINE.code ?? "", String(s.n).padStart(2, "0")];
 
   // ── audio ─────────────────────────────────
-  // Melodies are shared by every line: ../shared/melodies/<mel>.mp3. A station with both `mel` (current) and `old`
+  // All the audio is in one folder, public/audio/: the melodies, shared by every line, in audio/melodies/<mel>.mp3,
+  // and each line's announcements in audio/announcements/<line>/. A station with both `mel` (current) and `old`
   // (former) plays by default whichever is more unique on its line (used by fewer stations); `swap` (the ⇄ button)
   // plays the other one. `back` is the melody for riding ◀ (lines with one tune per direction).
   function melodies(S) {
@@ -157,11 +158,12 @@
     const melOf = (s, dir, swap) => (dir < 0 && s.back ? s.back : isOld(s, swap) ? s.old : s.mel) || null;
     return { uses, defOld, isOld, melOf };
   }
-  const melFile = (m) => m ? `../shared/melodies/${m}.mp3` : "";
-  // The announcement: "train announcement/NN - <en>.mp3", NN the station number (or LINE.annNo(s), for lines that
-  // number them another way); "" for a station without one (`ann: false`).
-  const annFile = (s, LINE) => s.ann === false ? "" :
-    `train announcement/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`;
+  const melFile = (m) => m ? `../audio/melodies/${m}.mp3` : "";
+  // The announcement: audio/announcements/<line>/NN - <en>.mp3, <line> the page's folder (`page`, the way LINES names
+  // pages: "../chuo-line/"), NN the station number (or LINE.annNo(s), for lines that number them another way); ""
+  // for a station without one (`ann: false`).
+  const annFile = (s, LINE, page) => s.ann === false ? "" :
+    `../audio/announcements/${String(page).replace(/^\.\.\/|\/$/g, "")}/${String(LINE.annNo ? LINE.annNo(s) : s.n).padStart(2, "0")} - ${s.en}.mp3`;
 
   // ── links between pages ───────────────────
   // A page as LINES names it ("../chuo-line/"), from its path ("/chuo-line/" or "/chuo-line/index.html").

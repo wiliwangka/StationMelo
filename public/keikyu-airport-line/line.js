@@ -6,12 +6,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 600, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hGap: 16 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet).
 window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 京急蒲田 … 07 羽田空港第1・第2ターミナル).
+// Announcements: "../audio/announcements/keikyu-airport-line/NN - <en>.mp3", NN = position in riding order (01 京急蒲田 … 07 羽田空港第1・第2ターミナル).
 window.STATIONS = [
   { n: 11,   ann: false, ja: "京急蒲田", en: "Keikyu-kamata", code: "", lat: 35.5608, lon: 139.7237, mel: null, tr: ["KK"], thru: ["KK"] },
   { n: 12,   ann: false, ja: "糀谷", en: "Kojiya", code: "", lat: 35.5545, lon: 139.7296, mel: null, tr: [] },

@@ -8,12 +8,12 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = M number (11 江坂 … 30 なかもず).
+// Announcements: "../audio/announcements/osaka-midosuji-line/NN - <en>.mp3", NN = M number (11 江坂 … 30 なかもず).
 window.STATIONS = [
   { n: 11, ja: "江坂",      en: "Esaka",                    code: "", lat: 34.7577, lon: 135.4971, mel: null, tr: ["KTQ"], thru: ["KTQ"] },
   { n: 12, ja: "東三国",     en: "Higashi-Mikuni",           code: "", lat: 34.7453, lon: 135.4985, mel: null, tr: [] },

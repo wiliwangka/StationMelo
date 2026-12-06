@@ -7,12 +7,12 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // No audio on the site yet, so every `ann` is false. Once William's files are in, drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = HK number (01 大阪梅田 … 16 神戸三宮).
+// Announcements: "../audio/announcements/hankyu-kobe-line/NN - <en>.mp3", NN = HK number (01 大阪梅田 … 16 神戸三宮).
 window.STATIONS = [
   { n: 1,  ann: false, ja: "大阪梅田",  en: "Osaka-umeda",            code: "", lat: 34.7053, lon: 135.4986, mel: null, tr: ["HKT", "HKK", "JWA", "JWO", "JWG", "JWF", "OMM", "OMTN", "OMYB", "HSM"] },
   { n: 2,  ann: false, ja: "中津",      en: "Nakatsu",                code: "", lat: 34.7106, lon: 135.4930, mel: null, tr: [] },

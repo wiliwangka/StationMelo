@@ -8,12 +8,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station except 長田, which has no recording yet (`ann: false`).
-// Announcements: "train announcement/NN - <en>.mp3", NN = C number (09 夢洲 … 23 長田).
+// Announcements: "../audio/announcements/osaka-chuo-line/NN - <en>.mp3", NN = C number (09 夢洲 … 23 長田).
 window.STATIONS = [
   { n: 9,  ja: "夢洲",        en: "Yumeshima",          code: "", lat: 34.6500, lon: 135.3905, mel: null, tr: [] },
   { n: 10, ja: "コスモスクエア",   en: "Cosmosquare",        code: "", lat: 34.6374, lon: 135.4150, mel: null, tr: ["OMPT"] },

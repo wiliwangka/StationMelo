@@ -4,6 +4,8 @@
 // link opens the other page at the right station.
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
 const site = require("./lib/site");
 const Core = require("../public/shared/core.js");
 
@@ -34,6 +36,8 @@ const OFF_PAGE = new Map(Object.entries({
 }));
 
 const isStr = (v) => typeof v === "string" && v.trim() === v && v.length > 0;
+// A file a page asks for ("../audio/melodies/sh1.mp3"), as a path under public/ ("audio/melodies/sh1.mp3").
+const fromPage = (dir, rel) => path.posix.join(dir, rel);
 
 describe("line settings (window.LINE)", () => {
   test("there are line pages to check", () => assert.ok(dirs.length >= 10, `only ${dirs.length} line pages found`));
@@ -70,7 +74,7 @@ describe("stations (window.STATIONS)", () => {
     test(dir, () => {
       assert.ok(Array.isArray(S) && S.length >= 2, "at least two stations");
       const R = Core.route(S, LINE);
-      const names = new Set(), numbers = new Map();
+      const names = new Set(), numbers = new Map(), anns = new Map();
       S.forEach((s, i) => {
         const at = `${dir} #${i} ${s.ja}`;
         assert.ok(isStr(s.ja), `${at}: ja`);
@@ -92,20 +96,27 @@ describe("stations (window.STATIONS)", () => {
           numbers.set(num, s.ja);
         }
 
-        // melodies: files in shared/melodies/, each with a display name
+        // melodies: files in audio/melodies/, each with a display name
         for (const f of ["mel", "old", "back"]) {
           const m = s[f];
           if (m === undefined || m === null) continue;
           assert.ok(isStr(m), `${at}: ${f}`);
-          assert.ok(site.exists(`shared/melodies/${m}.mp3`), `${at}: ${f} "${m}": shared/melodies/${m}.mp3 is missing`);
+          const file = fromPage(dir, Core.melFile(m));
+          assert.ok(site.exists(file), `${at}: ${f} "${m}": ${file} is missing`);
           assert.ok(isStr(MELODIES[m]), `${at}: ${f} "${m}" has no name in window.MELODIES`);
         }
         if (s.old !== undefined) assert.ok(s.old !== s.mel, `${at}: old is the same melody as mel`);
 
-        // announcement: train announcement/NN - <en>.mp3, unless `ann: false`
+        // announcement: audio/announcements/<this page>/NN - <en>.mp3, unless `ann: false`
         assert.ok(s.ann === undefined || s.ann === false, `${at}: ann is either left out or false`);
-        const ann = Core.annFile(s, LINE);
-        if (ann) assert.ok(site.exists(`${dir}/${ann}`), `${at}: ${dir}/${ann} is missing (or mark the station ann: false)`);
+        const ann = Core.annFile(s, LINE, site.pageOf(dir));
+        if (ann) {
+          const file = fromPage(dir, ann);
+          assert.ok(file.startsWith(`audio/announcements/${dir}/`), `${at}: ${file} is outside audio/announcements/${dir}/`);
+          assert.ok(site.exists(file), `${at}: ${file} is missing (or mark the station ann: false)`);
+          assert.ok(!anns.has(file), `${at}: ${file} is also ${anns.get(file)}'s announcement`);
+          anns.set(file, s.ja);
+        }
 
         // transfers: known keys, each once
         assert.ok(Array.isArray(s.tr), `${at}: tr`);
@@ -141,6 +152,62 @@ describe("stations (window.STATIONS)", () => {
       }
     });
   }
+});
+
+// All the sound is in public/audio (see its README.md): melodies/<mel>.mp3, shared by every line, and
+// announcements/<line page>/NN - <Station>.mp3. Files the OS leaves behind (.DS_Store, .gitkeep …) are ignored.
+describe("audio folder (public/audio)", () => {
+  const SOUND = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i;
+  const junk = (name) => name.startsWith(".") || /^(Thumbs\.db|desktop\.ini)$/i.test(name);
+  const list = (rel) => fs.readdirSync(path.join(site.ROOT, rel), { withFileTypes: true }).filter((e) => !junk(e.name));
+  const walk = (rel) => list(rel).flatMap((e) => {
+    const r = rel ? `${rel}/${e.name}` : e.name;
+    return e.isDirectory() ? (r === "node_modules" ? [] : walk(r)) : [r];
+  });
+
+  test("every sound file is in audio/", () => {
+    const outside = walk("").filter((f) => SOUND.test(f) && !f.startsWith("audio/"));
+    assert.deepEqual(outside, [], "move these into audio/melodies/ or audio/announcements/<line>/");
+  });
+
+  test("audio/ holds melodies/, announcements/ and README.md", () => {
+    const names = list("audio").map((e) => e.name + (e.isDirectory() ? "/" : "")).sort();
+    assert.deepEqual(names, ["README.md", "announcements/", "melodies/"]);
+  });
+
+  test("melodies/: one folder of <mel>.mp3 files", () => {
+    for (const e of list("audio/melodies")) {
+      assert.ok(e.isFile(), `audio/melodies/${e.name} is a folder: melodies sit in audio/melodies/ itself`);
+      assert.match(e.name, /^[^\s/]+\.mp3$/, `audio/melodies/${e.name}: name it <mel>.mp3, as a station's mel says`);
+    }
+  });
+
+  test("announcements/: a folder for each line page, files named NN - <Station>.mp3", () => {
+    for (const d of list("audio/announcements")) {
+      assert.ok(d.isDirectory(), `audio/announcements/${d.name} is a file: announcements go in a folder per line`);
+      assert.ok(dirs.includes(d.name), `audio/announcements/${d.name}/: there is no line page public/${d.name}/ (named like the page)`);
+      for (const f of list(`audio/announcements/${d.name}`)) {
+        assert.ok(f.isFile(), `audio/announcements/${d.name}/${f.name} is a folder`);
+        assert.match(f.name, /^\d{2,3} - [^/]+\.mp3$/, `audio/announcements/${d.name}/${f.name}: name it NN - <Station>.mp3`);
+      }
+    }
+  });
+
+  // Not a failure: a recording no station plays is either spare or misnamed. Listed so they're easy to find.
+  test("files no station plays (listed, not checked)", (t) => {
+    const played = new Set();
+    for (const { dir, LINE, STATIONS } of lines) {
+      for (const s of STATIONS) {
+        for (const m of [s.mel, s.old, s.back]) if (m) played.add(fromPage(dir, Core.melFile(m)));
+        const ann = Core.annFile(s, LINE, site.pageOf(dir));
+        if (ann) played.add(fromPage(dir, ann));
+      }
+    }
+    const spare = walk("audio").filter((f) => SOUND.test(f) && !played.has(f));
+    const mel = spare.filter((f) => f.startsWith("audio/melodies/")), ann = spare.filter((f) => !mel.includes(f));
+    t.diagnostic(`${mel.length} melodies no station plays${mel.length ? ": " + mel.map((f) => path.basename(f, ".mp3")).join(", ") : ""}`);
+    t.diagnostic(`${ann.length} announcements no station plays${ann.length ? ": " + ann.join(", ") : ""}`);
+  });
 });
 
 describe("transfer dictionary (window.LINES)", () => {

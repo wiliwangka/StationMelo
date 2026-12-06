@@ -16,7 +16,7 @@ window.LINE = {
 // Yamanote Line data (JY01 → JY30, 内回り / counter-clockwise order).
 // Coordinates are approximate. `code` is the three-letter station code where one exists.
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   sh3: "JR-SH3", sh21: "JR-SH2-1", sh23: "JR-SH2-3", seseragi: "せせらぎ", ogawav1: "小川 V1",
   harutrem: "春 トレモロVer", haru: "春", bellb: "ベル B", sakurab: "さくらさくら B", melody: "Melody",
@@ -25,8 +25,8 @@ window.MELODIES = {
   gotadelvient: "Gota del Vient"
 };
 
-// `mel` = file in ../shared/melodies/ (without .mp3). `tr` = keys of LINES.
-// The announcement file is "train announcement/NN - <en>.mp3" (Tokyo is track 31).
+// `mel` = file in ../audio/melodies/ (without .mp3). `tr` = keys of LINES.
+// The announcement file is "../audio/announcements/yamanote-line/NN - <en>.mp3" (Tokyo is track 31).
 window.STATIONS = [
   { n: 1,  ja: "東京",           en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, mel: "sh3",            tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JC", "JK", "JT", "JO", "JE", "M", "JU", "JTK"] },
   { n: 2,  ja: "神田",           en: "Kanda",            code: "KND", lat: 35.6918, lon: 139.7709, mel: "seseragi",       tr: ["JC", "JK", "G"] },

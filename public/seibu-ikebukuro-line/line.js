@@ -15,7 +15,7 @@ for (const [k, v] of Object.entries({
   SY: { kind: "fill", code: "SI", color: "#ef810f", ja: "西武有楽町線", en: "Seibu Yūrakuchō Line" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet, see below).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet, see below).
 window.MELODIES = {
   seibuginga999: "銀河鉄道999"
 };
@@ -23,7 +23,7 @@ window.MELODIES = {
 // What the platforms play (no audio on the site yet, so every `mel` is null and every `ann` is false):
 // no per-station source found. Fans report 「銀河鉄道999」 at 大泉学園 (松本零士's home town); unverified.
 // Once William's files are in, set `mel` to the file name and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = SI number (01 池袋 … 31 吾野).
+// Announcements: "../audio/announcements/seibu-ikebukuro-line/NN - <en>.mp3", NN = SI number (01 池袋 … 31 吾野).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "池袋",     en: "Ikebukuro",         code: "IKB",  lat: 35.7290, lon: 139.7115, mel: null, tr: ["JY", "JA", "JS", "TJ", "M", "Y", "F"] },
   { n: 2,    ann: false, ja: "椎名町",    en: "Shiinamachi",       code: "",     lat: 35.7265, lon: 139.6942, mel: null, tr: [] },

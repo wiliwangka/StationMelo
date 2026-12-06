@@ -6,7 +6,7 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 40, hLabel: 80, hGap: 30 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   mitaf04: "アイリス（仮想）",
   mitaf05: "ローズゼラニウム（仮想）",
@@ -35,7 +35,7 @@ window.MELODIES = {
   otonashigawa: "音無川の流れ", sunaonakokoro: "素直な心", toeimelody: "メロディー（都営）"
 };
 
-// `mel` = file in ../shared/melodies/ (without .mp3), or null while we don't have the recording yet.
+// `mel` = file in ../audio/melodies/ (without .mp3), or null while we don't have the recording yet.
 // What the stations play (researched Nov 2026, see the PR and the audio checklist CSV):
 // - 三田 → 西高島平 (24 stations, managed by Toei): until Feb 2023 every station played 「音無川の流れ」
 //   (吉村弘, the old Namboku sign). Between 2023-02-04 (新高島平 first) and the 2023-03-18 timetable change they
@@ -71,7 +71,7 @@ window.MELODIES = {
 // - 目黒 (Tokyu): no melody, Tokyu departure bell.
 // - 白金台 / 白金高輪 (Tokyo Metro): Namboku-style station melodies by スイッチ. 白金台 「銀のしずく」 / 「テラコッタ」;
 //   白金高輪 Mita platforms 「つかの間の躍動する都会」 / 「素敵なお店」 (takumick 2019).
-// The announcement file is "train announcement/NN - <en>.mp3": the approach to station NN from the one before
+// The announcement file is "../audio/announcements/mita-line/NN - <en>.mp3": the approach to station NN from the one before
 // (目黒 has none, as the ride starts there).
 window.STATIONS = [
   { n: 1,  ja: "目黒",         en: "Meguro", side: "r",                code: "",    lat: 35.6337, lon: 139.7158, mel: null, ann: false, tr: ["JY", "N", "MG"], thru: ["MG"] },

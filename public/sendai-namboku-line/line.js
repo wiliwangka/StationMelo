@@ -6,12 +6,12 @@ window.LINE = {
   map: { type: "fit", even: 0.9, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = N number (01 泉中央 … 17 富沢).
+// Announcements: "../audio/announcements/sendai-namboku-line/NN - <en>.mp3", NN = N number (01 泉中央 … 17 富沢).
 // SDN / SDT (both 仙台市地下鉄 lines) and the JR keys at 仙台 come from the 東北新幹線 block in ../shared/lines.js.
 window.STATIONS = [
   { n: 1,  ja: "泉中央",     en: "Izumi-Chuo",        code: "", lat: 38.3237, lon: 140.8813, mel: null, tr: [] },

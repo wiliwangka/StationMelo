@@ -9,7 +9,7 @@ window.LINE = {
 // Transfer lines not in ../shared/lines.js yet (kept here so parallel line pages don't clash).
 window.LINES.TSK = window.LINES.TSK || { kind: "fill", code: "TS", color: "#0f6cc3", ja: "東武スカイツリーライン", en: "Tōbu Skytree Line" };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   eidanbuzzer: "営団ブザー", wakabanosanpomichi: "若葉の散歩道", cattleya: "カトレアの花束", mittsunonegai: "三つの願い",
   kiminonahakibo: "君の名は希望 サビVer.", kittomataaeru: "きっと、また会える", peppermint: "ペパーミント",
@@ -29,14 +29,14 @@ Object.assign(window.MELODIES, {
 
 // `mel` = melody on the 代々木上原方面 (A線) platform (綾瀬: 1番線 閃緑), from William's 全発車メロディ集 recording. Melodies replaced the 営団ブザー in 2018 (乃木坂 in 2016), so no
 // station has an older melody to fall back to; 代々木上原 (Odakyū-run) and 北千住 still use the buzzer
-// (not recorded yet, so no melody). The 綾瀬方面 (B線) files are in ../shared/melodies/ too.
+// (not recorded yet, so no melody). The 綾瀬方面 (B線) files are in ../audio/melodies/ too.
 // 代々木上原方面 (A線) platforms (now `mel`): 代々木公園 常磐木, 明治神宮前 月夜のカーニバル, 表参道 ハイヒールパレード,
 // 乃木坂 君の名は希望 イントロVer., 赤坂 ペリドット, 国会議事堂前 希望を乗せて, 霞ケ関 memoir, 日比谷 ショウが始まるよ,
 // 二重橋前 橋を渡れば, 大手町 光のカテナリー, 新御茶ノ水 モザイク, 湯島 古今, 根津 花便り, 千駄木 Retro Urban,
 // 西日暮里 ソーダ水, 町屋 気分はスイング, 綾瀬 閃緑 / 市松模様 (0番 茜, 4番 プリティ・タウン). 北綾瀬 has only 千歳緑.
 // Announcement for a station = William's 綾瀬→代々木上原 recording arriving there ("次は…"); 北綾瀬 and 綾瀬 have none
 // (the ride starts at 綾瀬; its departure announcement is at the start of 18 - Kita-Senju).
-// The file is "train announcement/NN - <en>.mp3".
+// The file is "../audio/announcements/chiyoda-line/NN - <en>.mp3".
 window.STATIONS = [
   { n: 20, ann: false, ja: "北綾瀬",       en: "Kita-Ayase",           code: "",    lat: 35.7773, lon: 139.8317, mel: "chitosemidori", tr: [] },
   { n: 19, ann: false, ja: "綾瀬",         en: "Ayase",                code: "",    lat: 35.7622, lon: 139.8250, mel: "senryoku", tr: ["JJ"] },

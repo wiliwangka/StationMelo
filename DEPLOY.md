@@ -10,8 +10,10 @@ public/
     core.js           <- the rules app.js follows that don't touch the page (the track, auto mode, chips, numbers,
                          file names), loaded before app.js and unit tested on their own
     lines.js          <- transfer-line dictionary (colour, name, optional page link)
-    melodies/         <- every departure melody, once (stations on any line share them)
-  yamanote-line/      <- index.html, line.js (settings + stations), train announcement/
+  audio/              <- all the sound, in one place (see audio/README.md for swapping a file)
+    melodies/         <- every departure melody, once (stations on any line share them): <mel>.mp3
+    announcements/    <- one folder per line page: announcements/<line-name>/NN - <en>.mp3
+  yamanote-line/      <- index.html, line.js (settings + stations)
   chuo-line/          <- same shape
   chuo-sobu-line/     <- same shape (JB, Mitaka–Chiba)
   tokaido-line/       <- same shape
@@ -75,6 +77,7 @@ public/
   keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
+tools/bump.py         <- raises the ?v= asset version on every page (after changing code or audio)
 tests/                <- checks for the data, the pages and the rules, and the pages in a browser (see Tests below)
 .github/workflows/tests.yml <- runs tests/ on every pull request
 ```
@@ -98,10 +101,10 @@ Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-me
 2. In `line.js`: set `window.LINE` (code, name, `loop: true` only for loops, a unique `key`), the stations
    (`n, ja, en, code, lat, lon, mel, tr`), and display names for any new melodies in `window.MELODIES`.
    For a line that runs NE to SW, set `map.hAngle: 45` so the slanted phone labels cross the line (see tokaido-line).
-3. Put new melody mp3s in `public/shared/melodies/` and announcements in
-   `public/<line-name>/train announcement/NN - <en>.mp3`. Bump the `?v=NN` asset version in every page
-   whenever audio is added, renamed or renumbered: app.js adds the same `?v=` to audio URLs, so browsers that cached
-   an old copy (mp3s are cached for 7 days) fetch the new file. Missing files get `404.html` with a real 404 status.
+3. Put new melody mp3s in `public/audio/melodies/` and announcements in
+   `public/audio/announcements/<line-name>/NN - <en>.mp3`. Run `python3 tools/bump.py` to raise the `?v=NN`
+   asset version in every page whenever audio is added, swapped, renamed or renumbered: app.js adds the same `?v=`
+   to audio URLs, so browsers that cached an old copy (mp3s are cached for 7 days) fetch the new file. Missing files get `404.html` with a real 404 status.
 4. In `index.html`: update the title, description, canonical URL, header texts, station counts and the
    ◀ / ▶ direction labels, then replace the `<style>` theme with the output of `python3 tools/theme.py <hue>`.
 5. Add the line to `public/index.html` (one `<li>` row inside the right region `<details class="group">`, and bump that
@@ -160,15 +163,17 @@ npm run test:fast                   # only the checks that need no browser, abou
 ```
 
 - `data.test.js`: every `line.js`: the fields a page reads, coordinates, station numbers, that each melody and
-  announcement file exists, that every transfer chip and through-running line opens the other page at the right
-  station, and that transfers are listed on both sides (the few one-way ones are in `ONE_WAY`, with the reason).
+  announcement file exists in `audio/`, that every transfer chip and through-running line opens the other page at the
+  right station, and that transfers are listed on both sides (the few one-way ones are in `ONE_WAY`, with the reason).
+  It also keeps `audio/` tidy: no sound file outside it, an announcement folder only for a line page, files named the
+  way the pages look for them; and it lists the files no station plays (a note, not a failure).
 - `pages.test.js`: every line page has the elements app.js needs and loads lines.js, line.js, core.js and app.js in
   that order on one `?v=` version; the station counts in its texts, the home page rows and region counts, sitemap.xml
   and _redirects match the lines.
 - `core.test.js`: the rules in `shared/core.js` (the track, ◀ / ▶ at junctions, auto mode, chips, station numbers,
   file names, the scale bar) and `findStation`, then auto mode on every line from every station.
 - `browser.test.js`: every page and every station in Chromium, desktop and phone, without a script error; transfer
-  links, the keys and auto mode on the real pages.
+  links, the keys, auto mode, and the files the melody / announcement buttons ask for, on the real pages.
 - `perf.test.js`: speed guards from the lag fix (v=106): a page sitting still paints nothing, a swipe on a phone
   restyles only a few elements, and a station change forces no layout.
 

@@ -7,12 +7,12 @@ window.LINE = {
   map: { type: "fit", even: 0.95, H: 640, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = T number (01 宮の沢 … 19 新さっぽろ).
+// Announcements: "../audio/announcements/sapporo-tozai-line/NN - <en>.mp3", NN = T number (01 宮の沢 … 19 新さっぽろ).
 // SPN / SPT / SPH (the three 札幌市営地下鉄 lines), SPS (市電) and the JR keys come from ../shared/lines.js.
 window.STATIONS = [
   { n: 1,  ja: "宮の沢",         en: "Miyanosawa",      code: "", lat: 43.0896, lon: 141.2775, mel: null, tr: [] },

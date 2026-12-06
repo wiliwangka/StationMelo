@@ -7,12 +7,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 800, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hAngle: 45, hGap: 24 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet).
 window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 目黒 … 13 日吉).
+// Announcements: "../audio/announcements/meguro-line/NN - <en>.mp3", NN = position in riding order (01 目黒 … 13 日吉).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "目黒",     en: "Meguro",          code: "",     lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "N", "I"], thru: ["N", "I"] },
   { n: 2,    ann: false, ja: "不動前",    en: "Fudomae",         code: "",     lat: 35.6257, lon: 139.7133, mel: null, tr: [] },

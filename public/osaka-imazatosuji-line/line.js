@@ -7,12 +7,12 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = I number (11 井高野 … 21 今里).
+// Announcements: "../audio/announcements/osaka-imazatosuji-line/NN - <en>.mp3", NN = I number (11 井高野 … 21 今里).
 window.STATIONS = [
   { n: 11, ja: "井高野",      en: "Itakano",             code: "", lat: 34.7585, lon: 135.5480, mel: null, tr: [] },
   { n: 12, ja: "瑞光四丁目",    en: "Zuiko Yonchome",      code: "", lat: 34.7470, lon: 135.5480, mel: null, tr: [] },

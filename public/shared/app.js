@@ -974,11 +974,12 @@
   const unlock = () => { audioLocked = false; };
   document.addEventListener("pointerdown", unlock, true);
   document.addEventListener("keydown", unlock, true);
-  // Melodies are shared by every line (many stations use the same tune): ../shared/melodies/<mel>.mp3
-  // Announcement file: "train announcement/NN - <en>.mp3"; LINE.annNo can renumber (Yamanote's Tokyo is 31).
+  // All the audio is in ../audio/: melodies (shared by every line, many stations use the same tune) in
+  // audio/melodies/<mel>.mp3, announcements in audio/announcements/<this page's folder>/NN - <en>.mp3 (LINE.annNo
+  // can renumber: Yamanote's Tokyo is 31).
   const url = (f) => f ? withV(encodeURI(f)) : "";
   const melUrl = (s) => url(Core.melFile(melOf(s)));
-  const annUrl = (s) => url(Core.annFile(s, LINE));
+  const annUrl = (s) => url(Core.annFile(s, LINE, HERE));
 
   // Each audio button fills from left to right as its clip plays.
   let progRaf = 0;

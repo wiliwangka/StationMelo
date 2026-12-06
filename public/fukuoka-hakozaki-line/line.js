@@ -6,7 +6,7 @@ window.LINE = {
   map: { type: "fit", even: 0.7, H: 700, padT: 40, padB: 60, padX: 160, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
 // so every `mel` is null.
 window.MELODIES = {};
 
@@ -19,7 +19,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 // Announcements are in for every station but 中洲川端 (where the line starts).
-// Announcements: "train announcement/NN - <en>.mp3", NN = H number (02 呉服町 … 07 貝塚).
+// Announcements: "../audio/announcements/fukuoka-hakozaki-line/NN - <en>.mp3", NN = H number (02 呉服町 … 07 貝塚).
 window.STATIONS = [
   { n: 1, ann: false, ja: "中洲川端",       en: "Nakasu-Kawabata",        code: "", lat: 33.5947, lon: 130.4057, mel: null, tr: ["FKK"], thru: ["FKK"] },
   { n: 2, ja: "呉服町",         en: "Gofukumachi",            code: "", lat: 33.5967, lon: 130.4116, mel: null, tr: [] },

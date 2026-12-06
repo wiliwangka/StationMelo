@@ -121,6 +121,41 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  test("the melody and announcement buttons ask for files that are in audio/", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    const asked = [];
+    page.on("request", (r) => {
+      const u = new URL(r.url());
+      if (u.pathname.endsWith(".mp3")) asked.push(decodeURIComponent(u.pathname).replace(/^\//, ""));
+    });
+    const idle = () => page.waitForFunction(() => !document.querySelector("#pMel.playing, #pAnn.playing"));
+    // numbered by station (中央線), track 31 (山手線 東京), counted from the far end (浅草線 日本橋), by list order on a
+    // line with a branch (丸ノ内線 茗荷谷), and stations without an announcement (浅草線 押上, 湘南新宿ライン): only the melody
+    for (const [dir, at] of [["chuo-line", "東京"], ["yamanote-line", "東京"], ["asakusa-line", "日本橋"],
+      ["marunouchi-line", "茗荷谷"], ["asakusa-line", "押上"], ["shonan-shinjuku-line", "西大井"]]) {
+      const { LINE, STATIONS } = site.loadLine(dir);
+      const s = STATIONS.find((x) => x.ja === at);
+      assert.ok(s, `${dir} has ${at}`);
+      await page.goto("about:blank");
+      await page.goto(url(`${dir}/#at=${encodeURIComponent(at)}`), { waitUntil: "load" });
+      await idle();
+      asked.length = 0;
+      await page.click("#pMel"); await idle();
+      await page.click("#pAnn"); await idle();
+      const where = `${dir} ${at}`;
+      for (const f of asked) assert.ok(site.exists(f), `${where}: the page asked for ${f}, which is not in public/`);
+      const mels = asked.filter((f) => f.startsWith("audio/melodies/")).map((f) => f.replace(/^audio\/melodies\/|\.mp3$/g, ""));
+      const own = [s.mel, s.old, s.back].filter(Boolean);
+      assert.ok(own.length ? mels.length && mels.every((m) => own.includes(m)) : !mels.length, `${where}: melodies asked for: ${mels}`);
+      const ann = Core.annFile(s, LINE, site.pageOf(dir));
+      const anns = asked.filter((f) => f.startsWith("audio/announcements/"));
+      assert.deepEqual([...new Set(anns)], ann ? [ann.replace(/^\.\.\//, "")] : [], `${where}: announcements asked for`);
+    }
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   test("no chip or dotted line links a page to itself", async () => {
     const ctx = await browser.newContext(DESK);
     const page = await openPage(ctx);

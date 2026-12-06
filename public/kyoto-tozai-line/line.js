@@ -5,7 +5,7 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. Only 御陵 has melodies so far, one per direction:
+// Display names for melody files in ../audio/melodies/. Only 御陵 has melodies so far, one per direction:
 // trains toward 太秦天神川 (this page's ▶ direction) play 「春開き」, trains toward 六地蔵 / びわ湖浜大津 (◀) play
 // 「詩仙堂猪脅し」 (`back`). Every other `mel` is null.
 window.MELODIES = Object.assign(window.MELODIES || {}, { harubiraki: "春開き", shisendoshishiodoshi: "詩仙堂猪脅し" });
@@ -21,7 +21,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = T number (01 六地蔵 … 17 太秦天神川).
+// Announcements: "../audio/announcements/kyoto-tozai-line/NN - <en>.mp3", NN = T number (01 六地蔵 … 17 太秦天神川).
 window.STATIONS = [
   { n: 1,  ja: "六地蔵",       en: "Rokujizo",           code: "", lat: 34.9473, lon: 135.7969, mel: null, tr: ["JWD", "KHU"] },
   { n: 2,  ja: "石田",         en: "Ishida",             code: "", lat: 34.9553, lon: 135.8028, mel: null, tr: [] },

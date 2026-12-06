@@ -5,7 +5,7 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../shared/melodies/. None yet: every `mel` is null.
+// Display names for melody files in ../audio/melodies/. None yet: every `mel` is null.
 window.MELODIES = window.MELODIES || {};
 
 // Transfer lines only the two 神戸市営地下鉄 pages use (both pages define them, added only where missing).
@@ -25,7 +25,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 // Announcements are in for every station.
-// Announcements: "train announcement/NN - <en>.mp3", NN = S number (02 新神戸 … 17 西神中央).
+// Announcements: "../audio/announcements/kobe-seishin-yamate-line/NN - <en>.mp3", NN = S number (02 新神戸 … 17 西神中央).
 window.STATIONS = [
   { n: 2,  ja: "新神戸", side: "t",       en: "Shin-Kobe",         code: "", lat: 34.7066, lon: 135.1955, mel: null, tr: ["SKS", "KHS"], thru: ["KHS"] },
   { n: 3,  ja: "三宮",         en: "Sannomiya",         code: "", lat: 34.6946, lon: 135.1958, mel: null, tr: ["KBK", "JWA", "HKKB", "HSM", "PL"] },

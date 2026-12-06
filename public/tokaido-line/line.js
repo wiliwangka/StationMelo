@@ -6,7 +6,7 @@ window.LINE = {
   map: { type: "fit", H: 826, padT: 40, padB: 60, padX: 150, side: "r", hW: 500, hPadX: 58, hLabel: 80, hAngle: 45, hGap: 16 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   dreampark: "ドリーム・パーク", harukaze: "春風", tetsudoshoka: "鉄道唱歌", uewomuite1: "上を向いて歩こう Ver.1",
   sh23: "JR-SH2-3", cieloestrellado: "Cielo Estrellado", gotadelvient: "Gota del Vient", humptydumpty: "Humpty Dumpty",
@@ -14,11 +14,11 @@ window.MELODIES = {
   watercrown: "Water Crown", oborozukiyoa: "朧月夜 Ver.A", osarunokagoya1: "お猿のかごや Ver.1", sh53: "JR-SH5-3"
 };
 
-// `mel` = file in ../shared/melodies/ (without .mp3), `old` = the former melody where it differs.
+// `mel` = file in ../audio/melodies/ (without .mp3), `old` = the former melody where it differs.
 // Melodies: William's recordings (MIDI recreations of the older set) checked against takumick.com/tokaido-melody
 // and ekimero.com. 藤沢 (藤沢市歌) and 国府津 (みかんの花咲く丘) have newer local tunes we don't have yet,
 // so they play their former melody for now.
-// Announcements: "train announcement/NN - <en>.mp3", numbered 上り (see annNo); 熱海 has none (the recording starts there).
+// Announcements: "../audio/announcements/tokaido-line/NN - <en>.mp3", numbered 上り (see annNo); 熱海 has none (the recording starts there).
 window.STATIONS = [
   { n: 1,  ja: "東京",   en: "Tokyo",      code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "dreampark",            tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JO", "JE", "JU", "JTK", "M"], thru: ["JU", "JTK", "JJ"] },
   { n: 2,  ja: "新橋",   en: "Shimbashi",  code: "SMB", lat: 35.6663, lon: 139.7583, mel: "harukaze",            tr: ["JY", "JK", "JO", "G", "A", "U"] },

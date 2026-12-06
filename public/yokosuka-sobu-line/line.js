@@ -7,7 +7,7 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 1000, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 40, hLabel: 80, hGap: 30 }
 };
 
-// Display names for the departure-melody files in ../shared/melodies/.
+// Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   gotadelvient: "Gota del Vient", gotadelvientkyu: "Gota del Vient (旧更新Ver.)", watercrown: "Water Crown",
   kiginomezame: "木々の目覚め V1", komorebinosanpomichi: "木もれ日の散歩道", susukinokogen: "すすきの高原 V1",
@@ -15,7 +15,7 @@ window.MELODIES = {
   twilight: "twilight", bellb: "ベル B", rakurakutetsudoryoko: "楽々鉄道旅行", holidayv2: "ホリデイ V2", shr83: "JR-SHR8-3"
 };
 
-// `mel` = file in ../shared/melodies/ (without .mp3). From William's melody list (発車メロディ集 video): where a station
+// `mel` = file in ../audio/melodies/ (without .mp3). From William's melody list (発車メロディ集 video): where a station
 // has one tune per direction, the 東行 (toward Tokyo / Chiba, the order of this page) one is used; 品川 uses P15 ML24 and
 // 東京 uses 地下2,3 twilight. 千葉 is not in the video, so it has no melody yet.
 // Announcements: William's recording runs Chiba → Ofuna, "NN - X" is the announcement arriving at X, so NN = 29 - JO number.

@@ -6,12 +6,12 @@ window.LINE = {
   map: { type: "fit", even: 0.85, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for the melody files in ../shared/melodies/ (none on the site yet).
+// Display names for the melody files in ../audio/melodies/ (none on the site yet).
 window.MELODIES = {};
 
 // No audio on the site yet, so every `mel` is null and every `ann` is false. Melodies: no per-station source checked yet (please check).
 // Once William's files are in, set `mel` to the file name (without .mp3) and drop `ann: false`.
-// Announcements: "train announcement/NN - <en>.mp3", NN = position in riding order (01 川崎 … 26 立川).
+// Announcements: "../audio/announcements/nambu-line/NN - <en>.mp3", NN = position in riding order (01 川崎 … 26 立川).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "川崎",      en: "Kawasaki",            code: "KWS",  lat: 35.5313, lon: 139.6969, mel: null, tr: ["JK", "JT", "KK"] },
   { n: 2,    ann: false, ja: "尻手",      en: "Shitte",              code: "",     lat: 35.5360, lon: 139.6853, mel: null, tr: [] },
