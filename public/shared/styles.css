@@ -552,3 +552,117 @@ a.line.link:hover { border-color: var(--g); }
 .brand-row h1 { white-space: nowrap; }
 .pills { display: flex; gap: 8px; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
 .pills [hidden] { display: none; }
+
+/* ── transfer walk (app.js "transfer walk") ───────────────
+   out: concourse with a hanging のりかえ sign, a moving floor with the new line's guide stripe,
+   a transfer gate that opens with a ピッ, then the new colour sweeps in from the right.
+   in: the new page starts on that colour and slides it apart like platform doors. */
+.xfer { position: fixed; inset: 0; z-index: 1000; overflow: hidden; font-family: var(--font); color: #fff; --ink: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xfer.light { --ink: #111; }
+.xfer.out { background: radial-gradient(120% 70% at 50% 30%, #121a1b 0%, #080c0d 60%, #030505 100%); animation: xf-fade .18s ease-out both; }
+@keyframes xf-fade { from { opacity: 0; } }
+
+/* everything you walk toward grows a little */
+.xf-walk { position: absolute; inset: 0; animation: xf-near 1.35s cubic-bezier(.4, 0, .7, 1) both; transform-origin: 50% 30%; }
+@keyframes xf-near { from { transform: scale(.97); } to { transform: scale(1.06); } }
+
+/* hanging sign */
+.xf-sign { position: absolute; left: 50%; top: 9%; width: min(84vw, 460px); transform: translateX(-50%); transform-origin: 50% -40px; animation: xf-drop .5s cubic-bezier(.3, 1.5, .5, 1) .05s both; }
+@keyframes xf-drop { from { transform: translate(-50%, -140%) rotate(-3deg); } 60% { transform: translate(-50%, 0) rotate(1.4deg); } to { transform: translate(-50%, 0) rotate(0); } }
+.xf-wire { position: absolute; top: -200px; height: 200px; width: 2px; background: #2a3436; }
+.xf-wire.l { left: 18%; } .xf-wire.r { right: 18%; }
+.xf-board { background: #0b1213; border: 2px solid var(--cl); border-radius: 16px; box-shadow: 0 0 18px color-mix(in srgb, var(--cl) 45%, transparent), 0 12px 30px rgba(0,0,0,.6); overflow: hidden; }
+.xf-top { display: flex; align-items: stretch; justify-content: space-between; background: rgba(255,255,255,.04); font-size: 14px; }
+.xf-top span:first-child { background: var(--cl); color: #0b1213; font-weight: 900; letter-spacing: .3em; padding: 6px 30px 6px 14px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
+.xf-top span:last-child { color: var(--cl); font-weight: 700; letter-spacing: .08em; padding: 6px 16px; align-self: center; }
+.xf-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.xf-row .ic { width: 44px; height: 44px; font-size: 17px; }
+.xf-row .tx { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1; }
+.xf-row .tx b { font-size: 24px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xf-row .tx small { font-size: 13px; color: #9fb0b0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xf-arrow { font-size: 34px; font-weight: 900; color: var(--cl); text-shadow: 0 0 12px var(--cl); animation: xf-nudge .5s ease-in-out .3s 2 alternate both; }
+@keyframes xf-nudge { to { transform: translateX(6px); } }
+
+/* IC card tap (XF_TAP in app.js). Tap at ~0.5 s: ピッ, the ring and ripples go green, the display shows the
+   fare and balance, the lamp turns from ✕ to ↑, then the flaps fold away and the card lifts off. Sized in % of
+   its box, which grows with the screen (phones keep their size). */
+.xf-gate { position: absolute; left: 50%; bottom: calc(4% + 34px); width: min(112vw, 72vh, 780px); aspect-ratio: 400 / 320; transform: translateX(-50%); animation: xf-rise .3s ease-out .08s both; }
+.xf-gate svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); --m1: linear-gradient(90deg, transparent 0, #000 12%, #000 86%, transparent 100%); --m2: linear-gradient(#000 72%, transparent 100%); -webkit-mask-image: var(--m1), var(--m2); -webkit-mask-composite: source-in; mask-image: var(--m1), var(--m2); mask-composite: intersect; }
+@keyframes xf-rise { from { opacity: 0; transform: translate(-50%, 24px); } }
+.xf-gate .nb { fill: #9aa2a8; }
+.xf-gate .wall { fill: #7c858b; }
+.xf-gate .flap { animation: xf-open .28s cubic-bezier(.5, 0, .7, 1) .64s both; }
+@keyframes xf-open { to { transform: translateX(190px); } }
+.xf-gate .scr { fill: #0f2a33; animation: xf-scr .01s step-end .52s both; }
+@keyframes xf-scr { to { fill: #b9f5c9; } }
+.xf-gate .lcd text { font-size: 13px; font-weight: 700; }
+.xf-gate .before text { fill: #7fd3ff; animation: xf-hide .01s step-end .52s both; }
+.xf-gate .after text { fill: #0b2a14; opacity: 0; animation: xf-show .01s step-end .52s both; font-size: 14px; }
+@keyframes xf-hide { to { opacity: 0; } }
+@keyframes xf-show { to { opacity: 1; } }
+.xf-gate .lamp .no { stroke: #ff3b55; filter: drop-shadow(0 0 4px #ff3b55); animation: xf-hide .01s step-end .55s both; }
+.xf-gate .lamp .ok { fill: #3ee07a; opacity: 0; filter: drop-shadow(0 0 5px #3ee07a); animation: xf-show .01s step-end .55s both; }
+.xf-gate .ring { filter: drop-shadow(0 0 8px #3d8bf0); }
+.xf-gate .ring-ok { fill: #2fd16a; opacity: 0; filter: drop-shadow(0 0 14px #36d15e); animation: xf-ringok .3s ease-out .5s both; }
+@keyframes xf-ringok { 0% { opacity: 0; fill: #fff; } 20% { opacity: 1; fill: #e9fff0; } 100% { opacity: 1; fill: #2fd16a; } }
+.xf-gate .ring-line { fill: none; stroke: #8cc4ff; stroke-width: 2; animation: xf-ringl .01s step-end .5s both; }
+@keyframes xf-ringl { to { stroke: #7dffa6; } }
+.xf-gate .mark rect { fill: none; stroke: #fff; stroke-width: 2; }
+.xf-gate .mark text { fill: #fff; font: 900 14px Arial, sans-serif; }
+.xf-gate .mark path { stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.xf-gate .ripple { fill: none; stroke: #5dff98; stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: xf-ripple .5s ease-out .5s both; }
+.xf-gate .ripple.two { animation-delay: .62s; }
+@keyframes xf-ripple { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.7); } }
+.xf-gate .tiny { fill: #555d63; font-size: 10px; font-weight: 700; letter-spacing: .2em; }
+.xf-gate .shadow { fill: #000; opacity: 0; filter: blur(6px); animation: xf-shadow 1.35s ease-out both; }
+@keyframes xf-shadow { 0% { opacity: 0; } 37% { opacity: .55; } 50% { opacity: .5; } 68% { opacity: 0; } 100% { opacity: 0; } }
+.xf-gate .card { animation: xf-card 1.35s cubic-bezier(.3, 0, .3, 1) both; filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
+@keyframes xf-card {
+  0% { transform: translate(150px, 260px) scale(1.6) rotate(10deg); opacity: 0; }
+  10% { opacity: 1; }
+  37% { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; }
+  48% { transform: translate(0, -3px) scale(1.02) rotate(0); opacity: 1; }
+  72% { transform: translate(-40px, -230px) scale(1.3) rotate(-6deg); opacity: 1; }
+  86%, 100% { transform: translate(-50px, -280px) scale(1.35) rotate(-8deg); opacity: 0; }
+}
+.xf-gate .ct { fill: #0d8a8f; font: 900 12px Arial, sans-serif; }
+.xf-gate .cn { fill: #0b4b4d; font: 900 9px Arial, sans-serif; letter-spacing: .08em; }
+.xf-gate .thumb, .xf-gate .finger { fill: #e9b993; stroke: #c98f6a; stroke-width: 1; }
+
+/* the new line's colour sweeps in from the right (where the arrow points) */
+.xf-wipe { position: absolute; inset: 0; background: var(--c); clip-path: inset(0 0 0 100%); animation: xf-sweep .3s cubic-bezier(.6, 0, .3, 1) 1.02s both; display: grid; place-items: center; }
+@keyframes xf-sweep { to { clip-path: inset(0 0 0 0); } }
+.xf-name { text-align: center; color: var(--ink); line-height: 1.15; padding: 0 20px; }
+.xf-name b { display: block; font-size: clamp(34px, 9vw, 64px); font-weight: 900; letter-spacing: .08em; }
+.xf-name small { display: block; margin-top: 8px; font-size: clamp(13px, 3.4vw, 17px); font-weight: 700; opacity: .85; }
+.xf-wipe .xf-name { animation: xf-fade .25s ease-out 1.12s both; }
+
+.xf-skip { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); white-space: nowrap; font-size: 11px; color: rgba(255,255,255,.75); letter-spacing: .08em; background: rgba(0,0,0,.55); padding: 4px 12px; border-radius: 99px; }
+
+/* arriving: the colour parts like platform screen doors */
+.xfer.in { background: none; pointer-events: auto; }
+.xf-door { position: absolute; top: 0; bottom: 0; width: 50.5%; background: var(--c); animation: xf-part .42s cubic-bezier(.5, 0, .2, 1) .16s both; }
+.xf-door.l { left: 0; box-shadow: inset -2px 0 0 rgba(0,0,0,.18); }
+.xf-door.r { right: 0; box-shadow: inset 2px 0 0 rgba(0,0,0,.18); --dir: 1; }
+.xf-door.l { --dir: -1; }
+@keyframes xf-part { to { transform: translateX(calc(var(--dir) * 101%)); } }
+.xfer.in .xf-name { position: absolute; inset: 0; display: grid; place-content: center; animation: xf-gone .18s ease-in .05s both; }
+@keyframes xf-gone { to { opacity: 0; transform: scale(.96); } }
+
+/* big screens: the sign grows with the screen like the gate does */
+@media (min-width: 700px) and (min-height: 560px) {
+  .xf-sign { width: min(84vw, 76vh, 820px); top: 7%; }
+  .xf-top { font-size: 2.3vh; }
+  .xf-top span:first-child { padding: 1vh 4.4vh 1vh 2.2vh; }
+  .xf-top span:last-child { padding: 1vh 2.4vh; }
+  .xf-row { gap: 2vh; padding: 2.2vh 2.6vh; }
+  .xf-row .ic { width: 7.4vh; height: 7.4vh; font-size: 2.9vh; border-width: .75vh; }
+  .xf-row .ic.ring { border-width: .9vh; }
+  .xf-row .ic.sk svg { width: 4.6vh; height: 4.6vh; }
+  .xf-row .tx b { font-size: 4.2vh; }
+  .xf-row .tx small { font-size: 2.2vh; }
+  .xf-arrow { font-size: 6vh; }
+  .xf-skip { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .xfer { display: none; } }

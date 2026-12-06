@@ -66,6 +66,157 @@
     return true;
   })();
   let soundOn = store.get(K_("sound"), true);
+
+  // ── transfer walk ─────────────────────────
+  // Tapping a transfer chip (or a 直通 tag on the map) plays a short walk to the other line before the page
+  // changes, the way a real 乗換 feels: a hanging のりかえ sign, the floor's guide stripe in the new line's
+  // colour sliding by, a ピッ at the transfer gate, then the new colour sweeps across. The next page opens
+  // with that colour and slides it apart like platform doors. ~1.1 s out, ~0.6 s in; a tap, click or key
+  // skips it, and with reduced motion the page just changes. Modified clicks (new tab …) are left alone.
+  const XF_KEY = "xfer";
+  const xfLight = (hex) => {
+    const h = hex.replace("#", ""), [r, g, b] = [0, 2, 4].map((o) => parseInt(h.slice(o, o + 2), 16) / 255);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55;
+  };
+  // dark line colours (東上線 navy …) are lifted toward white so outlines and glows show on the dark scene
+  const xfLift = (hex) => {
+    const h = hex.replace("#", ""), rgb = [0, 2, 4].map((o) => parseInt(h.slice(o, o + 2), 16));
+    const m = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.18 ? 0.45 : 0;
+    return `rgb(${rgb.map((v) => Math.round(v + (255 - v) * m)).join(",")})`;
+  };
+  const xfEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const xfCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // a soft IC-card ピッ, made on the spot (no file to load)
+  function xfBeep(when) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ac = xfBeep.ac || (xfBeep.ac = new AC());
+      if (ac.state === "suspended") ac.resume();
+      const t = ac.currentTime + when / 1000, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = 2350;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.12, t + 0.008);
+      g.gain.setValueAtTime(0.12, t + 0.085);
+      g.gain.linearRampToValueAtTime(0, t + 0.11);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t + 0.13);
+    } catch (e) { /* no Web Audio: walk on in silence */ }
+  }
+  // The gate close-up (see .xf-gate in styles.css): looking down at the top of the right-hand cabinet of the
+  // lane, with the IC reader, its little display, the ✕ / ↑ lamp, the ticket slot and the flap doors. A
+  // generic transit IC card (not any real card's design) comes in, taps, ピッ, the display shows the fare and
+  // balance, the lamp turns to ↑ and the flaps fold back into the cabinets.
+  const XF_TAP = `<svg viewBox="0 0 400 320">
+    <defs>
+      <linearGradient id="xfTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd4d8"/><stop offset="1" stop-color="#eef1f3"/></linearGradient>
+      <linearGradient id="xfGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262d33"/><stop offset=".55" stop-color="#14191d"/><stop offset="1" stop-color="#1c2227"/></linearGradient>
+      <linearGradient id="xfFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f15b77"/><stop offset="1" stop-color="#c31d40"/></linearGradient>
+      <linearGradient id="xfCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36c48a"/><stop offset="1" stop-color="#0d8a8f"/></linearGradient>
+      <radialGradient id="xfRing" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1f4f8c"/><stop offset="1" stop-color="#3d8bf0"/></radialGradient>
+    </defs>
+    <clipPath id="xfLane"><path d="M-80 0 H118 L64 320 H-80Z"/></clipPath>
+    <g clip-path="url(#xfLane)"><g class="flap">
+      <path d="M116 166 L-60 170 V226 L106 234Z" fill="url(#xfFlap)"/>
+      <path d="M116 166 L-60 170 V176 L115 173Z" fill="#fff" opacity=".35"/>
+      <path d="M106 234 L-60 226 V222 L107 229Z" fill="#000" opacity=".25"/>
+    </g></g>
+    <path class="wall" d="M118 40 H132 L86 320 H64Z"/>
+    <path d="M132 40 H400 V320 H86Z" fill="url(#xfTop)"/>
+    <path d="M132 40 L86 320" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M136 40 L90 320" stroke="#f0c419" stroke-width="4"/>
+    <path d="M152 54 H388 V302 H116Z" fill="url(#xfGlass)"/>
+    <path d="M152 54 H388 V70 H149Z" fill="#fff" opacity=".06"/>
+    <g class="lcd">
+      <path d="M180 66 H332 L336 120 H172Z" fill="#07090b"/>
+      <path class="scr" d="M184 70 H328 L331 116 H177Z"/>
+      <g class="before"><text x="254" y="89" text-anchor="middle">ICカードを</text><text x="254" y="106" text-anchor="middle">タッチしてください</text></g>
+      <g class="after"><text x="190" y="90">IC運賃</text><text x="322" y="90" text-anchor="end">178円</text>
+        <text x="188" y="108">残額</text><text x="324" y="108" text-anchor="end">1,842円</text></g>
+    </g>
+    <g class="lamp"><rect x="146" y="128" width="30" height="30" rx="7" fill="#07090b" stroke="#2f363c" stroke-width="1.5" transform="skewX(-8)"/>
+      <path class="no" d="M144 136 L156 150 M156 136 L144 150" stroke-width="3.5" stroke-linecap="round"/>
+      <path class="ok" d="M150 133 L158 142 H153.5 V152 H146.5 V142 H142Z"/></g>
+    <ellipse cx="256" cy="198" rx="88" ry="52" fill="#0b0f12" stroke="#2f363c" stroke-width="2"/>
+    <ellipse class="ring" cx="256" cy="198" rx="64" ry="37" fill="url(#xfRing)"/>
+    <ellipse class="ring-ok" cx="256" cy="198" rx="64" ry="37"/>
+    <ellipse class="ring-line" cx="256" cy="198" rx="64" ry="37"/>
+    <g class="mark"><rect x="236" y="186" width="30" height="22" rx="5"/><text x="251" y="203" text-anchor="middle">IC</text>
+      <path d="M272 190 q6 7 0 14 M278 186 q10 11 0 22" fill="none"/></g>
+    <ellipse class="ripple" cx="256" cy="198" rx="64" ry="37"/>
+    <ellipse class="ripple two" cx="256" cy="198" rx="64" ry="37"/>
+    <ellipse class="shadow" cx="250" cy="206" rx="70" ry="30"/>
+    <g transform="translate(252 188) skewX(-14) scale(1.22 .8) rotate(-6)"><g class="card">
+      <rect x="-64" y="-40" width="128" height="80" rx="9" fill="url(#xfCard)"/>
+      <path d="M-64 14 L64 -18 V2 L-64 34Z" fill="#fff" opacity=".85"/>
+      <rect x="-52" y="-30" width="26" height="18" rx="4" fill="#fff"/><text class="ct" x="-39" y="-16" text-anchor="middle">IC</text>
+      <path d="M-20 -26 q5 5 0 10 M-14 -29 q9 8 0 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <text class="cn" x="52" y="32" text-anchor="end">TRANSIT IC</text>
+    </g></g>
+  </svg>`;
+  function xfGo(a, e) {
+    const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
+    if (!href || !l || xfCalm() || document.querySelector(".xfer")) return;
+    e.preventDefault();
+    const s = S[cur], light = xfLight(l.color);
+    const sk = l.kind === "sk";
+    const name = sk ? "新幹線" : l.ja, en = sk ? l.en.replace(/ Shinkansen$/, "") : l.en;
+    try { sessionStorage.setItem(XF_KEY, JSON.stringify({ k: a.getAttribute("data-k"), ja: name, en, at: s.ja, t: Date.now() })); } catch (err) { /* private mode */ }
+    // fetch the next page while the walk plays
+    const pf = document.createElement("link"); pf.rel = "prefetch"; pf.href = href.split("#")[0]; document.head.appendChild(pf);
+    stopAuto(); stopAudio();
+    const ov = document.createElement("div");
+    ov.className = "xfer out" + (light ? " light" : "");
+    ov.style.setProperty("--c", l.color);
+    ov.style.setProperty("--cl", xfLift(l.color));
+    ov.setAttribute("role", "status");
+    ov.innerHTML = `
+      <div class="xf-walk">
+        <div class="xf-sign"><i class="xf-wire l"></i><i class="xf-wire r"></i>
+          <div class="xf-board">
+            <div class="xf-top"><span>のりかえ</span><span>Transfer</span></div>
+            <div class="xf-row">${icHTML(l, l.color)}<span class="tx"><b>${xfEsc(name)}</b><small>${xfEsc(en)}</small></span><span class="xf-arrow" aria-hidden="true">→</span></div>
+          </div>
+        </div>
+        <div class="xf-gate" aria-hidden="true">${XF_TAP}</div>
+      </div>
+      <div class="xf-wipe"><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
+      <div class="xf-skip" aria-hidden="true">タップでスキップ · tap to skip</div>`;
+    document.body.appendChild(ov);
+    if (soundOn) xfBeep(500);
+    let gone = false;
+    const go = () => {
+      if (gone) return; gone = true;
+      clearTimeout(timer); removeEventListener("keydown", go, true);
+      location.href = href;
+    };
+    const timer = setTimeout(go, 1350);
+    ov.addEventListener("pointerdown", go);
+    addEventListener("keydown", go, true);
+  }
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest("a.line.link, a.thru-t.link");
+    if (a) xfGo(a, e);
+  });
+  // Back / forward can bring this page back from the browser's cache with the walk still on it.
+  addEventListener("pageshow", (e) => { if (e.persisted) document.querySelectorAll(".xfer.out").forEach((n) => n.remove()); });
+  // Arriving: start on the new line's colour and open it like platform doors.
+  (() => {
+    let x = null;
+    try { x = JSON.parse(sessionStorage.getItem(XF_KEY)); sessionStorage.removeItem(XF_KEY); } catch (e) { /* none */ }
+    const l = x && window.LINES[x.k];
+    if (!arrival || !l || Date.now() - x.t > 8000 || xfCalm()) return;
+    const ov = document.createElement("div");
+    ov.className = "xfer in" + (xfLight(l.color) ? " light" : "");
+    ov.style.setProperty("--c", l.color);
+    ov.setAttribute("aria-hidden", "true");
+    ov.innerHTML = `<i class="xf-door l"></i><i class="xf-door r"></i><div class="xf-name"><b>${xfEsc(x.ja)}</b><small>${xfEsc(x.en)} · ${xfEsc(x.at)}駅</small></div>`;
+    document.body.appendChild(ov);
+    const done = () => ov.remove();
+    ov.addEventListener("animationend", (e) => { if (e.target.classList.contains("r")) done(); });
+    ov.addEventListener("pointerdown", done);
+    setTimeout(done, 1500); // in case the animation never runs (background tab)
+  })();
   // What each station plays: "both" (melody, then announcement), "mel" (melody only) or "ann"
   // (announcement only). A listening preference, so it is shared by every line page.
   const SND_MODES = ["both", "mel", "ann"];
@@ -194,7 +345,7 @@
   function thruTag(parent, k, i, x, y, anchor, f) {
     const l = window.LINES[k], s = S[i], w = textW(l.ja, f) + 10, h = f + 6;
     const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
-    const g = l.page ? el("a", { class: "thru-t link", href: `${l.page}#${hereHash(s)}` }, parent) : el("g", { class: "thru-t" }, parent);
+    const g = l.page ? el("a", { class: "thru-t link", "data-k": k, href: `${l.page}#${hereHash(s)}` }, parent) : el("g", { class: "thru-t" }, parent);
     el("title", {}, g).textContent = `${s.ja}から${l.ja}へ直通 · through service onto the ${l.en}` + (l.page ? "" : "（ページなし / no page yet）");
     const hex = l.color.replace("#", ""), [r, gg, b] = [0, 2, 4].map((o) => parseInt(hex.slice(o, o + 2), 16) / 255);
     const light = 0.2126 * r + 0.7152 * gg + 0.0722 * b > 0.55;
@@ -537,11 +688,17 @@
     const out = [];
     for (const k of s.tr) {
       const l = window.LINES[k];
-      if (!l || l.kind !== "sk") { out.push(l); continue; }
-      if (l.page) out.push({ ...l, ja: "新幹線", en: l.en.replace(/ Shinkansen$/, ""), tip: l.ja });
+      if (!l || l.kind !== "sk") { out.push(l && { ...l, k }); continue; }
+      if (l.page) out.push({ ...l, k, ja: "新幹線", en: l.en.replace(/ Shinkansen$/, ""), tip: l.ja });
     }
     // lines with their own page (the coloured, clickable chips) go first, keeping the order within each group
     return [...out.filter((l) => l && l.page), ...out.filter((l) => !(l && l.page))];
+  }
+  // a line's symbol: JR square, subway ring, private railway tile, or the Shinkansen nose
+  function icHTML(l, c) {
+    return l.kind === "sk"
+      ? `<span class="ic sk" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c0-5 5-9 12-9h6v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm9-6.5c-2.6.4-4.6 1.6-5.8 3.5H12zm2 0V12h5V8.5z"/></svg></span>`
+      : `<span class="ic ${l.kind}" style="--c:${c}">${l.code}</span>`;
   }
   function linesHTML(s) {
     const cs = chips(s);
@@ -549,13 +706,10 @@
     return cs.map((l) => {
       // lines without a page on this site are drawn in neutral grey (CSS .line.off) so the coloured chips are the clickable ones
       const c = l.page ? l.color : "var(--off)";
-      const ic = l.kind === "sk"
-        ? `<span class="ic sk" style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c0-5 5-9 12-9h6v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm9-6.5c-2.6.4-4.6 1.6-5.8 3.5H12zm2 0V12h5V8.5z"/></svg></span>`
-        : `<span class="ic ${l.kind}" style="--c:${c}">${l.code}</span>`;
-      const inner = `${ic}<span class="tx"><b${[...l.ja].length > 6 ? ' class="long"' : ""}>${l.ja}</b><small>${l.en}</small></span>`;
+      const inner = `${icHTML(l, c)}<span class="tx"><b${[...l.ja].length > 6 ? ' class="long"' : ""}>${l.ja}</b><small>${l.en}</small></span>`;
       // lines that have their own page on this site link to it
       // (opening at this same station there: see `arrival`)
-      return l.page ? `<a class="line link" href="${l.page}#${hereHash(s)}" title="${l.tip || l.ja}の${s.ja}駅へ">${inner}</a>` : `<div class="line off" title="${l.ja}（ページなし / no page yet）">${inner}</div>`;
+      return l.page ? `<a class="line link" data-k="${l.k}" href="${l.page}#${hereHash(s)}" title="${l.tip || l.ja}の${s.ja}駅へ">${inner}</a>` : `<div class="line off" title="${l.ja}（ページなし / no page yet）">${inner}</div>`;
     }).join("");
   }
 
