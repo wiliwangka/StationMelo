@@ -1,6 +1,7 @@
 // 丸ノ内線 (M01 荻窪 → M25 池袋) plus the 方南町支線 (Mb03 中野新橋 → Mb05 方南町), in riding order.
 // The branch stations come last; `from: 5` joins 中野新橋 to 中野坂上 (index 5), so the map draws a "Y" and
-// ◀ / ▶ and auto mode follow the track (out to 池袋, back to 中野坂上, out to 方南町, back home to 荻窪).
+// ◀ / ▶ and auto mode follow the track (◀ / ▶ at 中野坂上 open a branch picker; auto mode rides by station number and
+// jumps to the unvisited branch at the end, see app.js).
 // Coordinates are approximate. Transfers follow Wikipedia's station tables.
 window.LINE = {
   code: "M", ja: "丸ノ内線", key: "m", loop: false, done: "全駅！",

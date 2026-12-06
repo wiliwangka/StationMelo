@@ -1,7 +1,8 @@
 // 福岡市地下鉄空港線 K01 姪浜 → K13 福岡空港 (east-bound order), plus the 箱崎線 (H02 呉服町 → H07 貝塚) as a branch
 // from K09 / H01 中洲川端: one page, since 箱崎線 trains run through onto the 空港線 (天神, 姪浜 and the JR筑肥線).
 // The branch stations come last; `from: 8` joins 呉服町 to 中洲川端 (index 8), so the map draws a "Y" and ◀ / ▶ and
-// auto mode follow the track (out to 福岡空港, back to 中洲川端, out to 貝塚, back home to 姪浜). `pre: "H"` shows
+// auto mode follow the track (◀ / ▶ at 中洲川端 open a branch picker; auto mode rides by station number and jumps to the
+// unvisited branch at the end, see app.js). `pre: "H"` shows
 // their own numbers. The old /fukuoka-hakozaki-line/ URL redirects here (_redirects). Read by ../shared/app.js.
 // Coordinates are approximate. `rot: -110` stands the map up with 姪浜 at the bottom so the "Y" opens upwards (箱崎線
 // left, 博多 side right); the stations past 中洲川端 set `side: "l"`, which the turned-round map shows on the right.

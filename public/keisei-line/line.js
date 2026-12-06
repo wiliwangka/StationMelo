@@ -2,7 +2,8 @@
 // KS09 青砥. Read by ../shared/app.js. Coordinates are approximate. Station numbers follow Keisei's numbering
 // (KS43–KS44 are the 東成田線, KS50–KS52 the 金町線, so they are not on this page).
 // The branch stations come last; `from: 8` joins 京成立石 to 青砥 (index 8), so the map draws a "Y" and ◀ / ▶ and
-// auto mode follow the track (out to 成田空港, back to 青砥, out to 押上, back home to 京成上野). The 押上 page link
+// auto mode follow the track (◀ / ▶ at 青砥 open a branch picker; auto mode rides by station number, e.g. KS42 → KS01,
+// then jumps to KS49 and rides down to KS45 押上, see app.js). The 押上 page link
 // matters: the 都営浅草線 runs through onto the 押上線, so 浅草線 / 半蔵門線 押上 chips open this page there.
 window.LINE = {
   code: "KS", ja: "京成本線", key: "ks", loop: false, done: "全駅！",

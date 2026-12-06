@@ -266,6 +266,24 @@ h2 small { font-size: 10px; color: var(--muted); letter-spacing: .2em; margin-le
 .controls .primary:not(.on) { background: var(--t-15220f); color: var(--g); box-shadow: none; }
 .controls .primary:not(.on) small { color: var(--muted); }
 
+/* branch picker: opens over the controls when ◀ / ▶ at a junction has more than one way on */
+.branchpick {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 20;
+  margin: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; padding: 10px;
+  border-radius: 14px; border: 1.5px solid var(--g); background: rgba(4, 7, 4, .94);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 8px 28px rgba(0, 0, 0, .55), var(--glow);
+}
+.branchpick[hidden] { display: none; }
+.bp-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+.bp-head b { font-size: 13px; font-weight: 900; color: var(--g); letter-spacing: .3em; }
+.bp-head span { flex: 1; font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--muted); }
+.controls .bp-x { min-height: 0; width: 30px; height: 30px; border-radius: 8px; font-size: 13px; color: var(--muted); }
+.controls .bp-opt { min-height: 58px; border-color: var(--g); }
+.controls .bp-opt b { font-size: 16px; }
+.controls .bp-opt small { letter-spacing: .04em; font-size: 11px; }
+.controls .bp-opt:hover, .controls .bp-opt:focus-visible { background: var(--t-1c3314); }
+
 /* ── station list ────────────────────────── */
 .list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; margin-top: 8px; }
 .list li { display: flex; align-items: center; gap: 4px; border-radius: 6px; }
@@ -284,7 +302,7 @@ li.cur .nm { color: var(--g); }
 /* ── desktop ─────────────────────────────── */
 @media (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
   #map { max-height: min(74vh, 760px); width: auto; max-width: 100%; }
-  .controls { grid-area: ctl; position: static; padding: 0; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .controls { grid-area: ctl; position: relative; padding: 0; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .controls button:hover { border-color: var(--g); }
   .list li { cursor: default; }
   .chk, .st { min-height: 32px; height: 32px; }
