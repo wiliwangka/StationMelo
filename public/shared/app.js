@@ -282,6 +282,9 @@
   // line, i.e. used by fewer stations; the #era button swaps every such station to the other one.
   let swap = store.get(K_("swap"), false);
   const MEL = Core.melodies(S);
+  // One melody at most stations, a few special ones (Core.melShare): the map mutes the shared-melody stations, rings
+  // the special ones and adds a key below. null on lines with many different melodies (山手線 …).
+  const SHARE = Core.melShare(S, LINE, window.MELODIES);
   const isOld = (s) => MEL.isOld(s, swap);
   // `back` (opt-in): the melody played when riding in the ◀ direction (lines with one tune per direction).
   let dir = 1;
@@ -698,6 +701,39 @@
     }
   }
 
+  // Shared / special melodies (SHARE): the special stations get a ring round their dot and a brighter name; the
+  // others a smaller, quieter dot. A crowded map's hidden dots stay shown for the special ones.
+  function markShare(ring) {
+    for (let i = 0; i < N; i++) {
+      const d = dots[i];
+      if (!d) continue;
+      if (SHARE.special.has(i)) {
+        d.classList.add("sp"); d.classList.remove("mi");
+        d.before(el("circle", { class: "ms-ring", cx: d.getAttribute("cx"), cy: d.getAttribute("cy"), r: ring }, d.parentNode));
+        if (labels[i]) labels[i].classList.add("sp");
+      } else { d.classList.add("ms"); d.setAttribute("r", ring > 9 ? 3.2 : 3); }
+    }
+  }
+  // The key: "○ ほぼ全駅 <melody> (n駅)  ◎ 特別メロディ n駅", at (x, y) (the first row's baseline) in font size f;
+  // the second item goes on a row of its own when both don't fit in maxW. Returns the rows used.
+  const shareTexts = () => [`ほぼ全駅 ${SHARE.name} (${SHARE.count}駅)`, `特別メロディ ${SHARE.special.size}駅`];
+  const shareKeyW = (f) => shareTexts().reduce((w, t) => w + textW(t, f) + f * 1.6, 0) + f * 1.2;
+  function shareKey(x, y, f, maxW) {
+    const [a, b] = shareTexts(), g = el("g", { class: "ms-key" }, map);
+    g.style.fontSize = f + "px";
+    const two = shareKeyW(f) > maxW, r = f * 0.36;
+    el("circle", { class: "dot ms", cx: x + r, cy: y - f * 0.35, r: r * 0.75 }, g);
+    const ta = el("text", { x: x + f * 1.1, y }, g);
+    ta.append(`ほぼ全駅 `);
+    el("tspan", { class: "nm" }, ta).textContent = SHARE.name;
+    ta.append(` (${SHARE.count}駅)`);
+    const bx = two ? x : x + f * 1.1 + textW(a, f) + f * 1.2, by = two ? y + f + 9 : y;
+    el("circle", { class: "ms-ring", cx: bx + r * 1.4, cy: by - f * 0.35, r: r * 1.4 }, g);
+    el("circle", { class: "dot sp", cx: bx + r * 1.4, cy: by - f * 0.35, r: r * 0.85 }, g);
+    el("text", { class: "sp", x: bx + f * 1.5, y: by }, g).textContent = b;
+    return two ? 2 : 1;
+  }
+
   function buildMap(orient) {
     map.replaceChildren();
     dots = []; labels = []; segs = [];
@@ -918,10 +954,18 @@
 
     placeScene(scTop, thruTags);
 
+    // shared / special melodies: marked, and their key in a strip added below the map
+    if (SHARE) {
+      markShare(ORIENT === "h" && TO == null ? 9 : 10);
+      const f = ORIENT === "h" && TO == null ? 14 : 16, rows = shareKey(14, H + f + 4, f, W - 28);
+      H += Math.round(rows * (f + 9) + 10);
+      map.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    }
+
     // tap targets on top
     P.forEach(([x, y], i) => {
       const h = el("circle", { class: "hit", cx: x, cy: y, r: 14 }, map);
-      el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}`;
+      el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}` + (SHARE && SHARE.special.has(i) ? ` ♪ ${SHARE.special.get(i)}` : "");
       h.addEventListener("click", () => goManual(i));
     });
   }
@@ -944,7 +988,9 @@
     if (FLIP) runs[0].reverse(); // north-heading line: start the snake from the last (northern) station
     // branch rows start with the junction's ring, so they hold one item more
     const items = runs.map((r, k) => (k ? [-1 - S[r[0]].from, ...r] : r));
-    const inner = W - SN.side * 2, avail = H - SN.top - SN.bot;
+    // (the shared / special melody key takes a strip at the bottom: one row, or two when it doesn't fit in one)
+    const keyRows = SHARE ? (shareKeyW(12) > W - 24 ? 2 : 1) : 0, keyH = keyRows ? keyRows * 18 + 4 : 0;
+    const inner = W - SN.side * 2, avail = H - SN.top - SN.bot - keyH;
     const rowsFor = (c) => items.reduce((t, r) => t + Math.ceil(r.length / c), 0);
     const pitchFor = (c) => { const R = rowsFor(c); return R > 1 ? avail / (R - 1) : SN.maxPitch; };
     const cMax = Math.max(5, Math.min(10, Math.floor(inner / 40) + 1));
@@ -1074,11 +1120,12 @@
       if (q.i >= 0) dots[q.i] = el("circle", { class: "dot", cx: q.x, cy: q.y, r: 5 }, gd);
       else el("circle", { class: "jn", cx: q.x, cy: q.y, r: 4 }, gd);
     }
+    if (SHARE) { markShare(8.5); shareKey(12, H - keyH + 8, 12, W - 24); }
     newMarker(true);
     for (const q of place) {
       const i = q.i >= 0 ? q.i : -1 - q.i;
       const h = el("circle", { class: "hit", cx: q.x, cy: q.y, r: Math.min(18, sp / 2, p / 2) }, map);
-      el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}`;
+      el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}` + (q.i >= 0 && SHARE && SHARE.special.has(i) ? ` ♪ ${SHARE.special.get(i)}` : "");
       h.addEventListener("click", () => goManual(i));
     }
   }
