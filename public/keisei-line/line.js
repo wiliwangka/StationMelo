@@ -8,6 +8,9 @@
 window.LINE = {
   code: "KS", ja: "京成本線", key: "ks", loop: false, done: "全駅！",
   annNo: (s) => window.STATIONS.indexOf(s) + 1,
+  // No melody files yet, so the map's shared / special melody marking is given by hand (see melShare in core.js):
+  // 京成 plays its standard melody almost everywhere; 四ツ木 (キャプテン翼's home town) has its own.
+  melShare: { name: "京成 標準メロディ", special: { "四ツ木": "キャプテン翼メロディ" } },
   map: { type: "fit", even: 1, rot: -96, H: 1100, padT: 40, padB: 60, padX: 150, side: "r", hW: 600, hPadX: 50, hLabel: 80, hGap: 34 }
 };
 

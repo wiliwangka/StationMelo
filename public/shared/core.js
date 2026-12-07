@@ -158,6 +158,33 @@
     const melOf = (s, dir, swap) => (dir < 0 && s.back ? s.back : isOld(s, swap) ? s.old : s.mel) || null;
     return { uses, defOld, isOld, melOf };
   }
+  // ── one shared melody, a few special ones ──
+  // Lines where most stations play the same melody (中央・総武線, 京葉線, 都営新宿線 …): the map then mutes those
+  // stations and rings the few with their own melody. It applies when at least SHARE_MIN of the stations with a
+  // melody (and at least 5 of them) share one, and some station plays another. Lines whose melodies are not on the
+  // site yet can say it by hand: LINE.melShare = { name: "<the shared melody>", special: { <station ja>: "<its
+  // melody>" } }; LINE.melShare = false turns it off. Returns null, or { name, count (stations on the shared
+  // melody), special: Map(station index → melody name), common: Set(station index) }.
+  const SHARE_MIN = 0.6;
+  function melShare(S, LINE, names) {
+    names = names || {};
+    const o = LINE && LINE.melShare;
+    if (o === false) return null;
+    if (o && typeof o === "object") {
+      const special = new Map(), common = new Set();
+      S.forEach((s, i) => { if (o.special && o.special[s.ja] != null) special.set(i, o.special[s.ja]); else common.add(i); });
+      return special.size ? { name: o.name, count: common.size, special, common } : null;
+    }
+    const uses = {};
+    let n = 0;
+    for (const s of S) if (s.mel) { uses[s.mel] = (uses[s.mel] || 0) + 1; n++; }
+    const top = Object.keys(uses).sort((a, b) => uses[b] - uses[a])[0];
+    if (!top || n < 5 || uses[top] < n * SHARE_MIN || uses[top] === n) return null;
+    const special = new Map(), common = new Set();
+    S.forEach((s, i) => { if (s.mel === top) common.add(i); else if (s.mel) special.set(i, names[s.mel] || s.mel); });
+    return { name: names[top] || top, count: uses[top], special, common };
+  }
+
   const melFile = (m) => m ? `../audio/melodies/${m}.mp3` : "";
   // The announcement: audio/announcements/<line>/NN - <en>.mp3, <line> the page's folder (`page`, the way LINES names
   // pages: "../chuo-line/"), NN the station number (or LINE.annNo(s), for lines that number them another way); ""
@@ -181,7 +208,7 @@
   const SCALE_KM = [1, 2, 5, 10, 20, 50, 100, 200, 500];
   const scaleKm = (km, min = 30) => SCALE_KM.find((d) => d * km >= min) || SCALE_KM[SCALE_KM.length - 1];
 
-  const TrainCore = { route, rideStart, rideNext, chips, thru, numOf, melodies, melFile, annFile, pageOf, hereHash, parseHere, scaleKm };
+  const TrainCore = { route, rideStart, rideNext, chips, thru, numOf, melodies, melShare, melFile, annFile, pageOf, hereHash, parseHere, scaleKm };
   if (typeof window !== "undefined") window.TrainCore = TrainCore;
   if (typeof module === "object" && module && module.exports) module.exports = TrainCore;
 })();

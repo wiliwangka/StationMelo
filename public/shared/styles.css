@@ -702,3 +702,15 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 }
 
 @media (prefers-reduced-motion: reduce) { .xfer { display: none; } }
+
+/* one shared melody, a few special ones (app.js markShare / shareKey) */
+.dot.ms { stroke: var(--t-3c5a2c); stroke-width: 2; }
+.dot.ms.v { stroke: var(--t-5d8c38); }
+.dot.sp { stroke: var(--t-d8f7ae); stroke-width: 3; }
+.ms-ring { fill: none; stroke: var(--g); stroke-width: 1.6; opacity: .85; pointer-events: none; }
+.lb.sp { fill: var(--t-dfe8d8); font-weight: 900; }
+.lb.sp.v { fill: var(--t-eaffd0); }
+.lb.sp.cur { fill: #fff; }
+.ms-key text { fill: var(--muted); font-weight: 700; }
+.ms-key .nm { fill: var(--text); }
+.ms-key text.sp { fill: var(--t-d8f7ae); }

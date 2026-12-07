@@ -282,6 +282,30 @@ describe("audio", () => {
     assert.equal(M.melOf(S[6], 1, false), null);
   });
 
+  test("one shared melody with a few special ones: found from the data, or given by hand", () => {
+    const st = (m) => ({ ja: m + Math.random(), mel: m });
+    const many = ["a", "a", "a", "a", "a", "b", "a", "c", null].map(st);
+    const r = Core.melShare(many, {}, { a: "Melody A", b: "Melody B" });
+    assert.equal(r.name, "Melody A");
+    assert.equal(r.count, 6);
+    assert.deepEqual([...r.special], [[5, "Melody B"], [7, "c"]]);
+    assert.ok(!r.common.has(8), "a station without a melody is neither");
+    assert.equal(Core.melShare(many, { melShare: false }), null, "turned off");
+    assert.equal(Core.melShare(["a", "a", "a", "a", "a"].map(st), {}), null, "all the same: nothing special to show");
+    assert.equal(Core.melShare(["a", "a", "b", "c", "d", "e"].map(st), {}), null, "many different melodies (山手線)");
+    assert.equal(Core.melShare(["a", "a", "a", "b"].map(st), {}), null, "too few stations with a melody");
+    const hand = Core.melShare([{ ja: "x" }, { ja: "y" }, { ja: "z" }], { melShare: { name: "Std", special: { y: "Y tune" } } });
+    assert.equal(hand.name, "Std");
+    assert.equal(hand.count, 2);
+    assert.deepEqual([...hand.special], [[1, "Y tune"]]);
+  });
+
+  test("the lines that mark shared and special melodies on their map", () => {
+    const on = site.lineDirs().filter((d) => { const l = site.loadLine(d); return Core.melShare(l.STATIONS, l.LINE, l.MELODIES); });
+    for (const d of ["chuo-sobu-line", "keiyo-line", "toei-shinjuku-line", "keisei-line"]) assert.ok(on.includes(d), d);
+    for (const d of ["yamanote-line", "chuo-line", "ginza-line", "keihin-tohoku-line"]) assert.ok(!on.includes(d), d);
+  });
+
   test("file names: everything in audio/, announcements in a folder named like the page", () => {
     assert.equal(Core.melFile("sh1"), "../audio/melodies/sh1.mp3");
     assert.equal(Core.melFile(null), "");
