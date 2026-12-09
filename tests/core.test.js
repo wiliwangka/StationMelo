@@ -129,9 +129,12 @@ describe("auto mode on made-up lines", () => {
     assert.deepEqual(ride(loop, 0, { visited: new Set([0, 1, 2, 3, 4, 5]) }).order, [0, 1, 2, 3, 4, 5, 0], "again once every station is visited");
   });
 
-  test('a "6" stops at both ends', () => {
-    assert.deepEqual(ride(six, 0).order, [0, 1, 2, 3, 4, 5]);
-    assert.deepEqual(ride(six, 5).order, [5, 4, 3, 2, 1, 0]);
+  test('a "6" rides like its trains: tail, once round the loop, end back at loopTo', () => {
+    assert.deepEqual(ride(six, 0).order, [0, 1, 2, 3, 4, 5, 2], "tail, once round the loop, ends back at loopTo");
+    assert.deepEqual(ride(six, 5).order, [5, 2], "▶ from the last station: on round to loopTo, then the end");
+    assert.deepEqual(ride(six, 5, { dir: -1 }).order, [5, 4, 3, 2, 1, 0]);
+    assert.deepEqual(ride(six, 2, { dir: -1 }).order, [2, 5, 4, 3, 2, 1, 0], "◀ from loopTo: round the loop first, then the tail");
+    assert.deepEqual(ride(six, 3, { dir: 1 }).order, [3, 4, 5, 2]);
   });
 
   test("branches: out to an end, then a jump to the next station not yet visited", () => {
@@ -170,6 +173,14 @@ describe("auto mode on every line, from every station", () => {
               assert.equal(o.length, N + 1, `${at}: one lap`);
               assert.equal(o[N], i, `${at}: back where it started`);
               assert.equal(new Set(o).size, N, `${at}: every station once`);
+            } else if (R.TO != null) {
+              // a "6": every move is along the track, and the ride ends at 光が丘 (◀) or back at loopTo (▶)
+              for (let k = 1; k < o.length; k++) {
+                const [a, b] = [o[k - 1], o[k]];
+                assert.ok(Math.abs(a - b) === 1 || (a === N - 1 && b === R.TO) || (a === R.TO && b === N - 1), `${at}: ${a} → ${b} is off the track`);
+              }
+              const end = o[o.length - 1];
+              assert.ok(end === 0 || (end === R.TO && o[o.length - 2] === N - 1), `${at}: stops at an end: ${o.join(" ")}`);
             } else if (!R.BR) {
               const step = o.length > 1 ? o[1] - o[0] : 0;
               assert.ok(o.every((x, k) => x === i + k * step), `${at}: station by station`);
