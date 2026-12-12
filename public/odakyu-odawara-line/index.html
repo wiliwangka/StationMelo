@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#040407">
-<title>Odakyū Odawara Line Train Melodies · 小田急小田原線 発車メロディ | Train Explorer</title>
-<meta name="description" content="Ride the Odakyū Odawara Line from Shinjuku to Odawara via Shimo-kitazawa, Noborito, Machida and Hon-Atsugi: play each station's departure sound (発車メロディ) and onboard announcement, on an interactive map of all 47 stations.">
-<meta name="keywords" content="Odakyu Line, Odakyu Odawara Line, Odakyu, Romancecar, Shinjuku to Odawara, train melody, departure melody, hassha melody, 発車メロディ, 小田急線, 小田急小田原線, 小田急, ロマンスカー, train announcements, train explorer">
+<title>Odakyū Odawara &amp; Enoshima Line Train Melodies · 小田急小田原線・江ノ島線 発車メロディ | Train Explorer</title>
+<meta name="description" content="Ride the Odakyū Odawara Line from Shinjuku to Odawara via Shimo-kitazawa, Noborito, Machida and Hon-Atsugi, and the Enoshima Line from Sagami-Ōno to Fujisawa and Katase-Enoshima: play each station's departure sound (発車メロディ) and onboard announcement, on an interactive map of all 63 stations.">
+<meta name="keywords" content="Odakyu Line, Odakyu Odawara Line, Odakyu Enoshima Line, Enoshima, Fujisawa, Odakyu, Romancecar, Shinjuku to Odawara, train melody, departure melody, hassha melody, 発車メロディ, 小田急線, 小田急小田原線, 小田急江ノ島線, 小田急, ロマンスカー, train announcements, train explorer">
 <link rel="canonical" href="https://train-melody-explorer.pages.dev/odakyu-odawara-line/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Train Explorer">
-<meta property="og:title" content="Odakyū Odawara Line Train Melodies · 小田急小田原線 発車メロディ">
-<meta property="og:description" content="Play the departure sound and announcement for all 47 Odakyū stations, Shinjuku to Odawara.">
+<meta property="og:title" content="Odakyū Odawara &amp; Enoshima Line Train Melodies · 小田急小田原線・江ノ島線 発車メロディ">
+<meta property="og:description" content="Play the departure sound and announcement for all 63 Odakyū stations: Shinjuku to Odawara, and Sagami-Ōno to Katase-Enoshima.">
 <meta property="og:url" content="https://train-melody-explorer.pages.dev/odakyu-odawara-line/">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/styles.css?v=115">
+<link rel="stylesheet" href="../shared/styles.css?v=117">
 <style>
 /* 小田急小田原線: generated with  python3 tools/theme.py 205 */
 :root {
@@ -72,9 +72,9 @@
     <div class="brand">
       <div class="brand-row">
         <a class="home" href="../" title="Train Explorer · 路線一覧へ  All lines" aria-label="Train Explorer: all lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hb" d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><rect class="hw" x="6.5" y="5.5" width="11" height="5.5" rx="1"/><circle class="hw" cx="8" cy="14.5" r="1.3"/><circle class="hw" cx="16" cy="14.5" r="1.3"/><path class="hb" d="M7.5 18 5 21.5h2.2L9.4 18zM16.5 18l2.5 3.5h-2.2L14.6 18z"/></svg></a>
-        <h1>小田急小田原線</h1>
+        <h1>小田急小田原線・江ノ島線</h1>
       </div>
-      <p class="sub">Odakyū Explorer · 新宿–町田–小田原 · 47駅 · 82.5km</p>
+      <p class="sub">Odakyū Explorer · 新宿–小田原 / 相模大野–片瀬江ノ島 · 63駅 · 110.1km</p>
     </div>
     <div class="pills">
       <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
@@ -105,8 +105,8 @@
     <div class="lines" id="lines"></div>
   </section>
 
-  <section class="mapwrap" aria-label="小田急小田原線 路線図">
-    <svg id="map" role="img" aria-label="Odakyū Odawara Line map"></svg>
+  <section class="mapwrap" aria-label="小田急小田原線・江ノ島線 路線図">
+    <svg id="map" role="img" aria-label="Odakyū Odawara and Enoshima Line map"></svg>
   </section>
 
   </div>
@@ -121,17 +121,17 @@
           <button id="reset" class="ghost" type="button">↺ リセット</button>
         </div>
       </div>
-      <div class="count"><span id="count">0</span><em>/ 47</em></div>
+      <div class="count"><span id="count">0</span><em>/ 63</em></div>
       <div class="progress">
         <div class="meter"><i id="meter"></i></div>
-        <p class="pct" id="pct">小田原線 0%</p>
+        <p class="pct" id="pct">小田原線・江ノ島線 0%</p>
       </div>
     </section>
 
     <div class="segs" id="segs" aria-hidden="true"></div>
 
     <section class="listwrap">
-      <h2>全 47 駅 <small>STATIONS</small></h2>
+      <h2>全 63 駅 <small>STATIONS</small></h2>
       <ul class="list" id="list"></ul>
     </section>
 
@@ -148,10 +148,10 @@
     </nav>
 </div>
 
-<script src="../shared/lines.js?v=115"></script>
-<script src="line.js?v=115"></script>
-<script src="../shared/core.js?v=115"></script>
-<script src="../shared/scenery.js?v=115"></script>
-<script src="../shared/app.js?v=115"></script>
+<script src="../shared/lines.js?v=117"></script>
+<script src="line.js?v=117"></script>
+<script src="../shared/core.js?v=117"></script>
+<script src="../shared/scenery.js?v=117"></script>
+<script src="../shared/app.js?v=117"></script>
 </body>
 </html>

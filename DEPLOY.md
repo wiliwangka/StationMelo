@@ -39,8 +39,7 @@ public/
   yokohama-green-line/ <- same shape (横浜市営地下鉄グリーンライン G01 中山 – G10 日吉)
   sendai-namboku-line/ <- same shape (仙台市地下鉄南北線 N01 泉中央 – N17 富沢; not the Tokyo namboku-line/)
   sendai-tozai-line/  <- same shape (仙台市地下鉄東西線 T01 八木山動物公園 – T13 荒井)
-  fukuoka-kuko-line/  <- same shape (福岡市地下鉄空港線 K01 姪浜 – K13 福岡空港)
-  fukuoka-hakozaki-line/ <- same shape (福岡市地下鉄箱崎線 H01 中洲川端 – H07 貝塚)
+  fukuoka-kuko-line/  <- same shape (福岡市地下鉄空港線 K01 姪浜 – K13 福岡空港 + 箱崎線 branch from 中洲川端 to H07 貝塚)
   fukuoka-nanakuma-line/ <- same shape (福岡市地下鉄七隈線 N01 橋本 – N18 博多)
   nagoya-higashiyama-line/ nagoya-meiko-line/ nagoya-tsurumai-line/ nagoya-sakura-dori-line/ nagoya-kamiiida-line/
                       <- same shape (名古屋市営地下鉄 東山線 H, 名港線 E, 鶴舞線 T, 桜通線 S, 上飯田線 K)
@@ -50,7 +49,7 @@ public/
   jr-osaka-loop-line/ <- same shape (JR大阪環状線 O01 大阪 – O19 福島, a loop with a geo map like yamanote-line)
   hankyu-kobe-line/   <- same shape (阪急神戸線 HK01 大阪梅田 – HK16 神戸三宮)
   kintetsu-nara-line/ <- same shape (近鉄奈良線 A03 大阪上本町 – A28 近鉄奈良)
-  odakyu-odawara-line/ <- same shape (小田急小田原線 OH01 新宿 – OH47 小田原)
+  odakyu-odawara-line/ <- same shape (小田急小田原線 OH01 新宿 – OH47 小田原 + 江ノ島線 branch from 相模大野 to OE16 片瀬江ノ島)
   keio-line/          <- same shape (京王線 KO01 新宿 – KO34 京王八王子)
   seibu-ikebukuro-line/ <- same shape (西武池袋線 SI01 池袋 – SI31 吾野)
   tobu-tojo-line/     <- same shape (東武東上線 TJ01 池袋 – TJ39 寄居)
@@ -72,7 +71,6 @@ public/
   inokashira-line/    <- same shape (京王井の頭線 IN01 渋谷 – IN17 吉祥寺)
   meguro-line/        <- same shape (東急目黒線 MG01 目黒 – MG13 日吉)
   oimachi-line/       <- same shape (東急大井町線 OM01 大井町 – OM16 溝の口; 二子新地 / 高津 use `pre: "DT"`)
-  odakyu-enoshima-line/ <- same shape (小田急江ノ島線 OH28 相模大野 (`pre: "OH"`) – OE16 片瀬江ノ島)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 tools/bump.py         <- raises the ?v= asset version on every page (after changing code or audio)

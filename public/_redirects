@@ -37,3 +37,9 @@
 # 京急空港線 joined into the 京急本線 page as a branch from 京急蒲田
 /keikyu-airport-line/* /keikyu-line/ 301
 /keikyu-airport-line /keikyu-line/ 301
+
+# 小田急江ノ島線 and 福岡 箱崎線 joined into their parent line's page as branches
+/odakyu-enoshima-line/* /odakyu-odawara-line/ 301
+/odakyu-enoshima-line /odakyu-odawara-line/ 301
+/fukuoka-hakozaki-line/* /fukuoka-kuko-line/ 301
+/fukuoka-hakozaki-line /fukuoka-kuko-line/ 301
