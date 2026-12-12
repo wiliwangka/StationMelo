@@ -29,7 +29,7 @@ public/
                          same for old /shinkansen/?line= links).
                          Transfer panels label both just 新幹線 (app.js).
   toyoko-line/        <- same shape (東急東横線 TY01 渋谷 – TY21 横浜)
-  keikyu-line/        <- same shape (京急本線 泉岳寺–浦賀, gaps in the KK numbers are the 空港線 / 大師線 / 逗子線)
+  keikyu-line/        <- same shape (京急本線 泉岳寺–横浜, gaps in the KK numbers are the 空港線 / 大師線)
   keisei-line/        <- same shape (京成本線 京成上野–成田空港 + 押上線 branch from 青砥, uses station `from`)
   kyoto-karasuma-line/ <- same shape (京都市営地下鉄烏丸線 K01 国際会館 – K15 竹田)
   kyoto-tozai-line/   <- same shape (京都市営地下鉄東西線 T01 六地蔵 – T17 太秦天神川; not the Tokyo tozai-line/)

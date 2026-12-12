@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#040407">
 <title>Keikyū Main Line Station Melodies &amp; Announcements · 京急本線 駅メロディ | Train Explorer</title>
-<meta name="description" content="Ride the Keikyū Main Line from Sengakuji and Shinagawa through Yokohama and Yokosuka to Uraga: play each station's melody (京急 駅メロディ) and onboard announcement, on an interactive map of all 50 stations.">
-<meta name="keywords" content="Keikyu Line, Keikyu Main Line, Shinagawa to Yokohama, Yokosuka, Uraga, train melody, station melody, approach melody, 駅メロディ, 接近メロディ, 京急, 京急本線, 京浜急行, train announcements, train explorer">
+<meta name="description" content="Ride the Keikyū Main Line from Sengakuji and Shinagawa through Kawasaki to Yokohama: play each station's melody (京急 駅メロディ) and onboard announcement, on an interactive map of all 26 stations.">
+<meta name="keywords" content="Keikyu Line, Keikyu Main Line, Shinagawa to Yokohama, Kawasaki, train melody, station melody, approach melody, 駅メロディ, 接近メロディ, 京急, 京急本線, 京浜急行, train announcements, train explorer">
 <link rel="canonical" href="https://train-melody-explorer.pages.dev/keikyu-line/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Train Explorer">
 <meta property="og:title" content="Keikyū Main Line Station Melodies · 京急本線 駅メロディ">
-<meta property="og:description" content="Play the station melody and announcement for all 50 Keikyū Main Line stations, Sengakuji to Uraga via Yokohama.">
+<meta property="og:description" content="Play the station melody and announcement for all 26 Keikyū Main Line stations, Sengakuji to Yokohama via Shinagawa.">
 <meta property="og:url" content="https://train-melody-explorer.pages.dev/keikyu-line/">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/styles.css?v=113">
+<link rel="stylesheet" href="../shared/styles.css?v=114">
 <style>
 /* 京急 blue (station-number colour): generated with  python3 tools/theme.py 198 */
 :root {
@@ -74,7 +74,7 @@
         <a class="home" href="../" title="Train Explorer · 路線一覧へ  All lines" aria-label="Train Explorer: all lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hb" d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><rect class="hw" x="6.5" y="5.5" width="11" height="5.5" rx="1"/><circle class="hw" cx="8" cy="14.5" r="1.3"/><circle class="hw" cx="16" cy="14.5" r="1.3"/><path class="hb" d="M7.5 18 5 21.5h2.2L9.4 18zM16.5 18l2.5 3.5h-2.2L14.6 18z"/></svg></a>
         <h1>京急本線</h1>
       </div>
-      <p class="sub">Keikyū Explorer · 泉岳寺–横浜–浦賀 · 50駅 · 56.7km</p>
+      <p class="sub">Keikyū Explorer · 泉岳寺–品川–横浜 · 26駅 · 22.2km</p>
     </div>
     <div class="pills">
       <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
@@ -121,7 +121,7 @@
           <button id="reset" class="ghost" type="button">↺ リセット</button>
         </div>
       </div>
-      <div class="count"><span id="count">0</span><em>/ 50</em></div>
+      <div class="count"><span id="count">0</span><em>/ 26</em></div>
       <div class="progress">
         <div class="meter"><i id="meter"></i></div>
         <p class="pct" id="pct">京急本線 0%</p>
@@ -131,7 +131,7 @@
     <div class="segs" id="segs" aria-hidden="true"></div>
 
     <section class="listwrap">
-      <h2>全 50 駅 <small>STATIONS</small></h2>
+      <h2>全 26 駅 <small>STATIONS</small></h2>
       <ul class="list" id="list"></ul>
     </section>
 
@@ -144,14 +144,14 @@
     <nav class="controls" aria-label="駅の移動">
       <button id="prev" type="button"><span>◀ 泉岳寺</span><small>PREV</small></button>
       <button id="mode" type="button" class="primary on" aria-pressed="false"><span id="modeText">▶ 出発進行</span><small id="modeSub">START · タップで自動運転</small></button>
-      <button id="next" type="button"><span>浦賀 ▶</span><small>NEXT</small></button>
+      <button id="next" type="button"><span>横浜 ▶</span><small>NEXT</small></button>
     </nav>
 </div>
 
-<script src="../shared/lines.js?v=113"></script>
-<script src="line.js?v=113"></script>
-<script src="../shared/core.js?v=113"></script>
-<script src="../shared/scenery.js?v=113"></script>
-<script src="../shared/app.js?v=113"></script>
+<script src="../shared/lines.js?v=114"></script>
+<script src="line.js?v=114"></script>
+<script src="../shared/core.js?v=114"></script>
+<script src="../shared/scenery.js?v=114"></script>
+<script src="../shared/app.js?v=114"></script>
 </body>
 </html>
