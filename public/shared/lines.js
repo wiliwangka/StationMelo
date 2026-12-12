@@ -760,7 +760,7 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
   OE: "odakyu-enoshima-line",
-  KKA: "keikyu-airport-line"
+  KKA: "keikyu-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
 window.STATION_GROUPS.find((g) => g.includes("新宿")).push("西武新宿");

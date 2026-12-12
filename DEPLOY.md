@@ -29,7 +29,7 @@ public/
                          same for old /shinkansen/?line= links).
                          Transfer panels label both just 新幹線 (app.js).
   toyoko-line/        <- same shape (東急東横線 TY01 渋谷 – TY21 横浜)
-  keikyu-line/        <- same shape (京急本線 泉岳寺–横浜, gaps in the KK numbers are the 空港線 / 大師線)
+  keikyu-line/        <- same shape (京急本線 泉岳寺–横浜 + 空港線 branch from 京急蒲田 to 羽田空港, gaps in the KK numbers are the 大師線)
   keisei-line/        <- same shape (京成本線 京成上野–成田空港 + 押上線 branch from 青砥, uses station `from`)
   kyoto-karasuma-line/ <- same shape (京都市営地下鉄烏丸線 K01 国際会館 – K15 竹田)
   kyoto-tozai-line/   <- same shape (京都市営地下鉄東西線 T01 六地蔵 – T17 太秦天神川; not the Tokyo tozai-line/)
@@ -73,7 +73,6 @@ public/
   meguro-line/        <- same shape (東急目黒線 MG01 目黒 – MG13 日吉)
   oimachi-line/       <- same shape (東急大井町線 OM01 大井町 – OM16 溝の口; 二子新地 / 高津 use `pre: "DT"`)
   odakyu-enoshima-line/ <- same shape (小田急江ノ島線 OH28 相模大野 (`pre: "OH"`) – OE16 片瀬江ノ島)
-  keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 tools/bump.py         <- raises the ?v= asset version on every page (after changing code or audio)
@@ -155,7 +154,7 @@ Limits: 25 MiB per file, 20,000 files per deploy.
 
 `tests/` checks the site before it goes live. GitHub runs them on every pull request and on main
 (`.github/workflows/tests.yml`): a red ✗ on a pull request means one of them failed, and its message says what and
-where (e.g. `keikyu-airport-line 天空橋 → KK (keikyu-line): …`). Cloudflare doesn't run them; they live in `tests/` so
+where (e.g. `tokyo-monorail 天空橋 → KKA (keikyu-line): …`). Cloudflare doesn't run them; they live in `tests/` so
 its build never installs anything.
 
 To run them on a computer with Node 20 or newer:

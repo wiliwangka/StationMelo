@@ -33,3 +33,7 @@
 /nambu-line / 301
 /yokohama-line/* / 301
 /yokohama-line / 301
+
+# 京急空港線 joined into the 京急本線 page as a branch from 京急蒲田
+/keikyu-airport-line/* /keikyu-line/ 301
+/keikyu-airport-line /keikyu-line/ 301

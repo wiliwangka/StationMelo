@@ -68,7 +68,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     for (const [from, at, key, to, want] of [
       ["chuo-line", "東京", "JY", "yamanote-line", "東京"],
       ["yamanote-line", "有楽町", "H", "hibiya-line", "日比谷"],
-      ["tokyo-monorail", "天空橋", "KKA", "keikyu-airport-line", "天空橋"]
+      ["tokyo-monorail", "天空橋", "KKA", "keikyu-line", "天空橋"]
     ]) {
       await leaveAtLast(page, to); // so opening at the right station can't be a coincidence
       await page.goto(url(`${from}/#${Core.hereHash(site.loadLine(from).STATIONS.find((s) => s.ja === at))}`), { waitUntil: "load" });
