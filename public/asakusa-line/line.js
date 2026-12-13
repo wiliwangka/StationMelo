@@ -24,10 +24,10 @@ window.MELODIES = {
 // 押上 is Keisei-run (Keisei bells), but its track 1 platform doors have played 素直な心 since 14 Jan 2024 at the
 // conductor's choice, which is the more unique sound, so it gets the melody too. 西馬込 is the end of the ride.
 // 泉岳寺: track 1 (the Keikyu through platform) has no melody; Nishi-magome-bound trains use the Toei platform.
-// Announcements were recorded on a train from 押上 that ran through to Keikyu at 泉岳寺, so A06–A01 have none yet.
+// Announcements: William's final audio folder (2026-12-12), one for every station.
 const M = "sunaonakokoro";
 window.STATIONS = [
-  { n: 20, ja: "押上",       en: "Oshiage", code: "", lat: 35.7104, lon: 139.8130, mel: M, ann: false, tr: ["Z", "KS", "TSK"], thru: ["KSOS"] },
+  { n: 20, ja: "押上",       en: "Oshiage", code: "", lat: 35.7104, lon: 139.8130, mel: M, tr: ["Z", "KS", "TSK"], thru: ["KSOS"] },
   { n: 19, ja: "本所吾妻橋", en: "Honjo-azumabashi", side: "b", code: "", lat: 35.7086, lon: 139.8046, mel: M, tr: [] },
   { n: 18, ja: "浅草",       en: "Asakusa", side: "l", code: "", lat: 35.7107, lon: 139.7971, mel: M, tr: ["G", "TSK"] },
   { n: 17, ja: "蔵前",       en: "Kuramae",            code: "", lat: 35.7031, lon: 139.7909, mel: M, tr: ["E"] },
@@ -41,10 +41,10 @@ window.STATIONS = [
   { n: 9,  ja: "大門",       en: "Daimon",             code: "", lat: 35.6566, lon: 139.7549, mel: M, tr: ["E", "JY", "JK", "MO"] },
   { n: 8,  ja: "三田",       en: "Mita",               code: "", lat: 35.6481, lon: 139.7468, mel: M, tr: ["I", "JY", "JK"] },
   { n: 7,  ja: "泉岳寺",     en: "Sengakuji",          code: "", lat: 35.6386, lon: 139.7401, mel: M, tr: ["KK"] },
-  { n: 6,  ja: "高輪台",     en: "Takanawadai",        code: "", lat: 35.6318, lon: 139.7301, mel: M, ann: false, tr: [] },
-  { n: 5,  ja: "五反田",     en: "Gotanda",            code: "", lat: 35.6259, lon: 139.7236, mel: M, ann: false, tr: ["JY", "IK"] },
-  { n: 4,  ja: "戸越",       en: "Togoshi",            code: "", lat: 35.6146, lon: 139.7166, mel: M, ann: false, tr: ["IK"] },
-  { n: 3,  ja: "中延",       en: "Nakanobu",           code: "", lat: 35.6057, lon: 139.7127, mel: M, ann: false, tr: ["OMT"] },
-  { n: 2,  ja: "馬込",       en: "Magome",             code: "", lat: 35.5963, lon: 139.7118, mel: M, ann: false, tr: [] },
-  { n: 1,  ja: "西馬込",     en: "Nishi-magome",       code: "", lat: 35.5868, lon: 139.7059, mel: null, ann: false, tr: [] }
+  { n: 6,  ja: "高輪台",     en: "Takanawadai",        code: "", lat: 35.6318, lon: 139.7301, mel: M, tr: [] },
+  { n: 5,  ja: "五反田",     en: "Gotanda",            code: "", lat: 35.6259, lon: 139.7236, mel: M, tr: ["JY", "IK"] },
+  { n: 4,  ja: "戸越",       en: "Togoshi",            code: "", lat: 35.6146, lon: 139.7166, mel: M, tr: ["IK"] },
+  { n: 3,  ja: "中延",       en: "Nakanobu",           code: "", lat: 35.6057, lon: 139.7127, mel: M, tr: ["OMT"] },
+  { n: 2,  ja: "馬込",       en: "Magome",             code: "", lat: 35.5963, lon: 139.7118, mel: M, tr: [] },
+  { n: 1,  ja: "西馬込",     en: "Nishi-magome",       code: "", lat: 35.5868, lon: 139.7059, mel: null, tr: [] }
 ];

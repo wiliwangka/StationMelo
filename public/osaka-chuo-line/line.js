@@ -8,11 +8,11 @@ window.LINE = {
   map: { type: "fit", even: 0.8, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
 
-// Display names for melody files in ../audio/melodies/. None yet (no audio on the site for this line),
+// Display names for melody files in ../audio/melodies/. None yet: the audio folder has no melody for this line,
 // so every `mel` is null.
 window.MELODIES = {};
 
-// Announcements are in for every station except 長田, which has no recording yet (`ann: false`).
+// Announcements: William's final audio folder (2026-12-12), one for every station.
 // Announcements: "../audio/announcements/osaka-chuo-line/NN - <en>.mp3", NN = C number (09 夢洲 … 23 長田).
 window.STATIONS = [
   { n: 9,  ja: "夢洲",        en: "Yumeshima",          code: "", lat: 34.6500, lon: 135.3905, mel: null, tr: [] },
@@ -29,5 +29,5 @@ window.STATIONS = [
   { n: 20, ja: "緑橋",        en: "Midoribashi",        code: "", lat: 34.6794, lon: 135.5468, mel: null, tr: ["OMIM"] },
   { n: 21, ja: "深江橋",       en: "Fukaebashi",         code: "", lat: 34.6782, lon: 135.5592, mel: null, tr: [] },
   { n: 22, ja: "高井田",       en: "Takaida",            code: "", lat: 34.6788, lon: 135.5730, mel: null, tr: ["JWF"] },
-  { n: 23, ann: false, ja: "長田",        en: "Nagata",             code: "", lat: 34.6776, lon: 135.5853, mel: null, tr: ["KIK"], thru: ["KIK"] }
+  { n: 23, ja: "長田",        en: "Nagata",             code: "", lat: 34.6776, lon: 135.5853, mel: null, tr: ["KIK"], thru: ["KIK"] }
 ];

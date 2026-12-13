@@ -41,7 +41,7 @@ Object.assign(window.MELODIES, {
 // The ride predates 虎ノ門ヒルズ (2020), so it has no announcement and 神谷町's follows straight from 霞ケ関.
 // The file is "../audio/announcements/hibiya-line/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 22, ann: false, ja: "北千住",       en: "Kita-senju",       code: "",    lat: 35.7497, lon: 139.8048, mel: null, tr: ["JJ", "C", "TSK", "TX"], thru: ["TSK"] },
+  { n: 22, ja: "北千住",       en: "Kita-senju",       code: "",    lat: 35.7497, lon: 139.8048, mel: null, tr: ["JJ", "C", "TSK", "TX"], thru: ["TSK"] },
   { n: 21, ja: "南千住",       en: "Minami-senju",     code: "",    lat: 35.7330, lon: 139.7990, mel: "sakuranokawazutsumi", tr: ["JJ", "TX"] },
   { n: 20, ja: "三ノ輪",       en: "Minowa",           code: "",    lat: 35.7294, lon: 139.7914, mel: "timemachine", tr: ["SA"] },
   { n: 19, ja: "入谷",         en: "Iriya",            code: "",    lat: 35.7203, lon: 139.7843, mel: "ginsen", tr: [] },
@@ -57,7 +57,7 @@ window.STATIONS = [
   { n: 9,  ja: "銀座",         en: "Ginza", side: "b",  code: "",    lat: 35.6717, lon: 139.7640, mel: "ginzanokoic", tr: ["G", "M", "Y"] },
   { n: 8,  ja: "日比谷",       en: "Hibiya", side: "t", code: "",    lat: 35.6745, lon: 139.7600, mel: "ichonoshitade", tr: ["C", "I", "Y", "JY", "JK"] },
   { n: 7,  ja: "霞ケ関",       en: "Kasumigaseki",     code: "",    lat: 35.6735, lon: 139.7503, mel: "ashitahenojosho", tr: ["M", "C"] },
-  { n: 6,  ann: false, ja: "虎ノ門ヒルズ", en: "Toranomon Hills",  code: "",    lat: 35.6669, lon: 139.7487, mel: "kagayakutoshi", tr: ["G"] },
+  { n: 6,  ja: "虎ノ門ヒルズ", en: "Toranomon Hills",  code: "",    lat: 35.6669, lon: 139.7487, mel: "kagayakutoshi", tr: ["G"] },
   { n: 5,  ja: "神谷町",       en: "Kamiyacho",        code: "",    lat: 35.6630, lon: 139.7450, mel: "nobotteorite", tr: [] },
   { n: 4,  ja: "六本木",       en: "Roppongi",         code: "",    lat: 35.6628, lon: 139.7314, mel: "serendipity", tr: ["E"] },
   { n: 3,  ja: "広尾",         en: "Hiroo",            code: "",    lat: 35.6505, lon: 139.7222, mel: "hirusagarinoterrace", tr: [] },

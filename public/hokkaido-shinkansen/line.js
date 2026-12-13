@@ -14,7 +14,7 @@ window.MELODIES = { nebutabayashi: "ねぶた囃子", hokkaidobell: "北海道�
 // Shinkansen bell. Announcements: "../audio/announcements/hokkaido-shinkansen/NN - <en>.mp3", the onboard arrival announcement for each
 // station (下り), so 新青森 (where the line starts) has none.
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "新青森",       en: "Shin-Aomori",      code: "SAO", lat: 40.8279, lon: 140.6936, mel: "nebutabayashi",     tr: ["SKH", "OUL"], thru: ["SKH"] },
+  { n: 1,  ja: "新青森",       en: "Shin-Aomori",      code: "SAO", lat: 40.8279, lon: 140.6936, mel: "nebutabayashi",     tr: ["SKH", "OUL"], thru: ["SKH"] },
   { n: 2,  ja: "奥津軽いまべつ", en: "Okutsugaru-Imabetsu", code: "OIM", lat: 41.1446, lon: 140.5150, mel: "hokkaidobell",          tr: ["TGL"] },
   { n: 3,  ja: "木古内",       en: "Kikonai",          code: "KKN", lat: 41.6782, lon: 140.4339, mel: "hokkaidobell",                tr: ["DIR"] },
   { n: 4,  ja: "新函館北斗",   en: "Shin-Hakodate-Hokuto", code: "SHH", lat: 41.9047, lon: 140.6487, side: "l", mel: "hokkaidobell",  tr: ["HKL"] }

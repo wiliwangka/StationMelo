@@ -16,7 +16,9 @@ window.MELODIES = {
   beyondtheline: "線路の彼方", beautifulhill: "美しき丘", kaigandori: "海岸通り", furuiorgel: "古いオルゴール",
   takibia: "たき火 A", takibib: "たき火 B", yuyake1: "夕焼け小焼け Ver.1", yuyake3: "夕焼け小焼け Ver.3",
   yuyake4: "夕焼け小焼け Ver.4", watercrown: "Water Crown", cieloestrellado: "Cielo Estrellado",
-  vivaldiharu: "ヴィヴァルディ「春」", vivaldiaki: "ヴィヴァルディ「秋」", verderayo: "Verde Rayo", gotadelvient: "Gota del Vient"
+  vivaldiharu: "ヴィヴァルディ「春」", vivaldiaki: "ヴィヴァルディ「秋」", verderayo: "Verde Rayo", gotadelvient: "Gota del Vient",
+  "mel-21ad0724": "一番星みつけた B",
+  "mel-356ae2f5": "一番星みつけた A",
 };
 
 // `mel` = file in ../audio/melodies/ (without .mp3), or null while we don't have the recording yet.
@@ -40,7 +42,7 @@ window.STATIONS = [
   { n: 14, ja: "東小金井",   en: "Higashi-Koganei", code: "",    lat: 35.7003, lon: 139.5246, mel: "sh1", tr: [] },
   { n: 15, ja: "武蔵小金井", en: "Musashi-Koganei", code: "",    lat: 35.7009, lon: 139.5065, mel: "sakuraa", tr: [] },
   { n: 16, ja: "国分寺",     en: "Kokubunji",       code: "",    lat: 35.7003, lon: 139.4807, mel: "sh23", tr: ["SKO", "ST"] },
-  { n: 17, ja: "西国分寺",   en: "Nishi-Kokubunji", code: "",    lat: 35.6996, lon: 139.4655, mel: null, tr: ["JM"] },
+  { n: 17, ja: "西国分寺",   en: "Nishi-Kokubunji", code: "",    lat: 35.6996, lon: 139.4655, mel: "mel-21ad0724", back: "mel-356ae2f5", tr: ["JM"] },
   { n: 18, ja: "国立",       en: "Kunitachi",       code: "",    lat: 35.6990, lon: 139.4466, mel: "holiday", tr: [] },
   { n: 19, ja: "立川",       en: "Tachikawa",       code: "TCK", lat: 35.6981, lon: 139.4136, mel: "hananohorokobi", tr: ["OM", "JN", "TT"] },
   { n: 20, ja: "日野",       en: "Hino",            code: "",    lat: 35.6794, lon: 139.3939, mel: "kaigandori", tr: [] },

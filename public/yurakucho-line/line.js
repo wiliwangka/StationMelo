@@ -46,7 +46,7 @@ Object.assign(window.MELODIES, {
 // (its departure announcement is at the start of 23 - Tatsumi).
 // The file is "../audio/announcements/yurakucho-line/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 24, ann: false, ja: "新木場",       en: "Shin-Kiba",          code: "", lat: 35.6459, lon: 139.8270, mel: "swashitawakitto", tr: ["JE", "R"] },
+  { n: 24, ja: "新木場",       en: "Shin-Kiba",          code: "", lat: 35.6459, lon: 139.8270, mel: "swashitawakitto", tr: ["JE", "R"] },
   { n: 23, ja: "辰巳",         en: "Tatsumi",            code: "", lat: 35.6456, lon: 139.8107, mel: "swkakekomi", tr: [] },
   { n: 22, ja: "豊洲",         en: "Toyosu",             code: "", lat: 35.6547, lon: 139.7965, mel: "swkazewamidorino", tr: ["U"] },
   { n: 21, ja: "月島",         en: "Tsukishima",         code: "", lat: 35.6648, lon: 139.7845, mel: "swtabinozenjitsu", tr: ["E"] },

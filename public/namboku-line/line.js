@@ -39,10 +39,9 @@ Object.assign(window.MELODIES, {
 // 溜池山王 天然水, 永田町 希望の夜明け, 四ツ谷 ソフィアの鐘の音, 市ケ谷 オアシス, 飯田橋 水の戯れ, 後楽園 (same),
 // 東大前 銀杏の並木道, 本駒込 屋敷のある街, 駒込 ツツジ、咲く, 西ケ原 風のゆくえ, 王子 ノッカー, 王子神谷 いつもの駅で,
 // 志茂 月は南に, 赤羽岩淵 リズムガーデン. 目黒 is a Tokyu station and rings Tokyu's departure bell, so it has no melody.
-// Announcement for a station = William's 赤羽岩淵→白金高輪 recording arriving there ("次は…"); 赤羽岩淵 has none of its
-// own, and the video stops at 白金高輪, so 白金台 and 目黒 have none yet. The file is "../audio/announcements/namboku-line/NN - <en>.mp3".
+// Announcements: William's final audio folder (2026-12-12), one for every station. The file is "../audio/announcements/namboku-line/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 19, ann: false, ja: "赤羽岩淵",     en: "Akabane-iwabuchi",  code: "",    lat: 35.7834, lon: 139.7222, mel: "nb-rhythmgarden", tr: ["SR"], thru: ["SR"] },
+  { n: 19, ja: "赤羽岩淵",     en: "Akabane-iwabuchi",  code: "",    lat: 35.7834, lon: 139.7222, mel: "nb-rhythmgarden", tr: ["SR"], thru: ["SR"] },
   { n: 18, ja: "志茂",         en: "Shimo",             code: "",    lat: 35.7786, lon: 139.7323, mel: "nb-tsukiwaminamini", tr: [] },
   { n: 17, ja: "王子神谷",     en: "Oji-kamiya",        code: "",    lat: 35.7652, lon: 139.7360, mel: "nb-itsumonoekide", tr: [] },
   { n: 16, ja: "王子",         en: "Oji",               code: "",    lat: 35.7536, lon: 139.7375, mel: "nb-knocker", tr: ["JK", "SA"] },
@@ -59,6 +58,6 @@ window.STATIONS = [
   { n: 5,  ja: "六本木一丁目", en: "Roppongi-itchome",  code: "",    lat: 35.6655, lon: 139.7395, mel: "nb-hidamari", tr: [] },
   { n: 4,  ja: "麻布十番",     en: "Azabu-juban",       code: "",    lat: 35.6547, lon: 139.7370, mel: "nb-karinnomi", tr: ["E"] },
   { n: 3,  ja: "白金高輪",     en: "Shirokane-takanawa", code: "",   lat: 35.6429, lon: 139.7343, mel: "nb-emeraldgreen", tr: ["I"] },
-  { n: 2,  ann: false, ja: "白金台",       en: "Shirokanedai",      code: "",    lat: 35.6378, lon: 139.7263, mel: "nb-terracotta", tr: ["I"] },
-  { n: 1,  ann: false, ja: "目黒",         en: "Meguro",            code: ""   , lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "I", "MG"], thru: ["MG"] }
+  { n: 2,  ja: "白金台",       en: "Shirokanedai",      code: "",    lat: 35.6378, lon: 139.7263, mel: "nb-terracotta", tr: ["I"] },
+  { n: 1,  ja: "目黒",         en: "Meguro",            code: ""   , lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "I", "MG"], thru: ["MG"] }
 ];

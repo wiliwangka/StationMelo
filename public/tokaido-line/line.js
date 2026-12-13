@@ -40,5 +40,5 @@ window.STATIONS = [
   { n: 18, ja: "根府川", en: "Nebukawa",   code: "",    lat: 35.1990, lon: 139.1376, mel: "watercrown",    tr: [] },
   { n: 19, ja: "真鶴",   en: "Manazuru",   code: "",    lat: 35.1574, lon: 139.1333, mel: "watercrown",    tr: [] },
   { n: 20, ja: "湯河原", en: "Yugawara",   code: "",    lat: 35.1460, lon: 139.1083, side: "l", mel: "watercrown",    tr: [] },
-  { n: 21, ja: "熱海",   en: "Atami",      code: "ATM", lat: 35.1037, lon: 139.0778, mel: "sh53", ann: false,           tr: ["SKT", "IT", "CA"], thru: ["IT"] }
+  { n: 21, ja: "熱海",   en: "Atami",      code: "ATM", lat: 35.1037, lon: 139.0778, mel: "sh53", tr: ["SKT", "IT", "CA"], thru: ["IT"] }
 ];
