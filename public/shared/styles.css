@@ -368,7 +368,9 @@ li.cur .nm { color: var(--g); }
     max-width: 1880px; height: 100vh; height: 100dvh;
     padding: clamp(10px, 1.8vh, 22px) clamp(16px, 2vw, 36px);
     display: grid;
-    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto auto;
+    /* the visited counter's row (the 6th) never gets less than its contents: a long transfer list scrolls instead
+       of squeezing the counter under ◀ / ▶ on shorter screens (iPad landscape) */
+    grid-template-rows: auto auto auto auto auto minmax(calc(50px + clamp(34px, calc(16vh - 64px), 150px)), 1fr) auto auto;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .95fr);
     grid-template-areas:
       "top  top      top"
