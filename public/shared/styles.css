@@ -250,6 +250,7 @@ circle.jn { fill: var(--t-0a1007); stroke: var(--t-5d8c38); stroke-width: 2; str
 .marker.sn i { left: -10px; top: -10px; width: 20px; height: 20px; }
 @keyframes pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
 .scale line { stroke: var(--t-5d8c38); stroke-width: 2; }
+.osm { fill: var(--muted); opacity: .45; font-size: 8px; pointer-events: none; }
 .scale text, .north text { fill: var(--muted); font-size: 12px; font-weight: 700; }
 .north path { fill: var(--t-5d8c38); }
 
@@ -702,3 +703,12 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 }
 
 @media (prefers-reduced-motion: reduce) { .xfer { display: none; } }
+
+/* station number sign in the operator's own shape (app.js adds b-<kind> to .badge): subways (Tokyo Metro, Toei,
+   other cities) use a white disc in a thick ring of the line colour; JR and private railways keep the rounded square */
+.badge.b-ring .num { border-radius: 50%; border-width: clamp(6px, 1.5vw, 11px); }
+.badge.b-ring .num b { margin-top: 3%; }
+.badge.b-ring .num strong { margin-top: 0; letter-spacing: -.03em; }
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
+  .badge.b-ring .num { border-width: clamp(5px, 1vh, 11px); }
+}

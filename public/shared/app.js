@@ -17,6 +17,13 @@
   const { LOOP, LB, M, TO, BR, nextOf, isBr, trk } = R;
   // this page, named the way transfer links name pages ("../chuo-line/"), so no link leads back to it
   const HERE = Core.pageOf(location.pathname);
+  // the station number sign takes this line's own shape: a ring for the subways (Tokyo Metro, Toei and the other
+  // cities' subways), a rounded square for JR and the private railways. `LINE.badge: "ring" | "jr" | "fill"` overrides it.
+  {
+    const own = Object.values(window.LINES).find((l) => l.page === HERE);
+    const b = document.querySelector(".badge");
+    if (b) b.classList.add("b-" + (LINE.badge || (own && own.kind) || "jr"));
+  }
   // `thru: [keys]` (opt-in, on an end station): lines in window.LINES that the trains run on onto past this end
   // (直通 / shared track). The map draws a dotted line past the end for each, labelled with that line's name and
   // linked to its page (opening at this station). nb is the station the line reaches the end from.
@@ -515,7 +522,7 @@
       return projF([x + wx / ws * k, y + wy / ws * k]);
     };
   }
-  // rounded outlines: a Catmull-Rom curve through the points, as cubic Béziers
+  // rivers: a smooth Catmull-Rom curve through the points, as cubic Béziers
   const f1 = (v) => v.toFixed(1);
   function scPath(pts, close) {
     const n = pts.length, at = (i) => close ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
@@ -526,6 +533,49 @@
     }
     return d + (close ? "Z" : "");
   }
+  // parks and lakes: their real outline, straight edges with the corners only just softened (r map units), like a
+  // city map, not a blob
+  function areaPath(pts, r = 1.6) {
+    const n = pts.length;
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+      const la = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, lc = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1;
+      const k = Math.min(r, la / 3, lc / 3);
+      const p = [b[0] + (a[0] - b[0]) * k / la, b[1] + (a[1] - b[1]) * k / la], q = [b[0] + (c[0] - b[0]) * k / lc, b[1] + (c[1] - b[1]) * k / lc];
+      d += `${i ? "L" : "M"}${f1(p[0])} ${f1(p[1])}Q${f1(b[0])} ${f1(b[1])} ${f1(q[0])} ${f1(q[1])}`;
+    }
+    return d + "Z";
+  }
+  // the sea (scenery.js `sea`, the real coast from tools/coast.py): rings of steps in 1e-4°, decoded once
+  let seaRings = null;
+  const seaLL = () => seaRings || (seaRings = (SC.sea || []).map((r) => {
+    let a = 0, o = 0;
+    return r.split(" ").map((s) => { const i = s.indexOf(","); a += +s.slice(0, i); o += +s.slice(i + 1); return [a / 1e4, o / 1e4]; });
+  }));
+  // a projected ring cut to the box [-m, W + m] × [-m, H + m] (Sutherland–Hodgman; the box is convex, so with the
+  // even-odd fill every ring can be cut on its own) and thinned to points at least `gap` units apart
+  function clipRing(pts, m, gap) {
+    const edges = [[(p) => p[0] >= -m, (p, q) => { const t = (-m - p[0]) / (q[0] - p[0]); return [-m, p[1] + t * (q[1] - p[1])]; }],
+      [(p) => p[0] <= W + m, (p, q) => { const t = (W + m - p[0]) / (q[0] - p[0]); return [W + m, p[1] + t * (q[1] - p[1])]; }],
+      [(p) => p[1] >= -m, (p, q) => { const t = (-m - p[1]) / (q[1] - p[1]); return [p[0] + t * (q[0] - p[0]), -m]; }],
+      [(p) => p[1] <= H + m, (p, q) => { const t = (H + m - p[1]) / (q[1] - p[1]); return [p[0] + t * (q[0] - p[0]), H + m]; }]];
+    let out = pts;
+    for (const [inside, cut] of edges) {
+      const src = out;
+      out = [];
+      for (let i = 0; i < src.length; i++) {
+        const p = src[i], q = src[(i + 1) % src.length], pi = inside(p), qi = inside(q);
+        if (pi) out.push(p);
+        if (pi !== qi) out.push(cut(p, q));
+      }
+      if (!out.length) return out;
+    }
+    const thin = [out[0]];
+    for (const p of out) { const l = thin[thin.length - 1]; if (Math.abs(p[0] - l[0]) + Math.abs(p[1] - l[1]) >= gap) thin.push(p); }
+    return thin.length >= 3 ? thin : [];
+  }
+  const ringPath = (c) => "M" + c.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + "Z";
   const inView = (p, m = 0) => p[0] >= -m && p[0] <= W + m && p[1] >= -m && p[1] <= H + m;
   const bbOf = (pts) => {
     let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
@@ -559,13 +609,19 @@
     const water = [...(SC.water || []), ...own.filter((x) => x.t === "water").map((x) => ({ c: x.coords, h: x.holes, n: x.label, at: x.at && [x.at] }))];
     const sea = { kind: "sea", shapes: [], names: [] };
     for (const x of water) {
-      if (x.c.length && x.c.length < 12) continue; // lakes and ponds come below
+      if (x.c.length) continue; // lakes and ponds come below; seas are names only (the coast is SC.sea)
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
       if (x.n && at.length) sea.names.push({ text: x.n, cls: "water", spots: at });
-      if (!x.c.length) continue;
-      const pts = x.c.map((q) => pj(q[0], q[1]));
-      if (visible(bbOf(pts))) sea.shapes.push({ pts, holes: (x.h || []).map((c) => c.map((q) => pj(q[0], q[1]))) });
     }
+    let coast = false;
+    for (const r of seaLL()) {
+      const c = clipRing(r.map((q) => pj(q[0], q[1])), 30, 0.7);
+      if (!c.length) continue;
+      sea.shapes.push(c);
+      coast = coast || c.some((p) => inView(p));
+    }
+    // no coast in view (an inland map): the cut rings would only cancel out, so there is no sea to draw
+    if (!coast) sea.shapes.length = 0;
     if (sea.shapes.length) cand.push({ ...sea, r: 0, o: 0, d: 0 });
     const icons = [...own.filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]), ...(SC.icons || [])]
       .filter((x) => x[4] <= R && ICONS[x[2]]).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
@@ -574,7 +630,7 @@
     cand.push(...icons);
     // a park with a pictogram of the same name goes with that pictogram; other named lakes and parks are items
     const parks = [];
-    const areas = [...water.filter((x) => x.c.length && x.c.length < 12 && x.n).map((x) => ({ ...x, t: "water", r: 1 })),
+    const areas = [...water.filter((x) => x.c.length && x.n).map((x) => ({ ...x, t: "water", r: 1 })),
       ...[...(SC.parks || []), ...own.filter((x) => x.t === "park").map((x) => ({ c: x.coords, n: x.label, r: x.rank || 1, at: x.at && [x.at] }))].map((x) => ({ ...x, t: "park" }))];
     for (const x of areas) {
       if ((x.r || 1) > R) continue;
@@ -601,15 +657,11 @@
     scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(SC_MAX).filter((c) => c.kind === "icon"), names: [], parks };
     for (const c of pick) {
       if (c.kind === "sea") {
-        for (const s of c.shapes) {
-          // islands are cut out of the same path, wound the other way round (no separate fill to match the background)
-          const area2 = (c) => c.reduce((t, p, i) => { const q = c[(i + 1) % c.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0);
-          const sg = Math.sign(area2(s.pts));
-          el("path", { class: "sc-water", d: [s.pts, ...s.holes.map((h) => Math.sign(area2(h)) === sg ? [...h].reverse() : h)].map((c) => scPath(c, true)).join("") }, g);
-        }
+        // one path, filled even-odd: islands and lakes of land are just more rings
+        el("path", { class: "sc-water", "fill-rule": "evenodd", d: c.shapes.map(ringPath).join("") }, g);
         if (c.names.length) scPick.names.push({ alt: c.names }); // one sea name: the first that fits
       } else if (c.kind === "area") {
-        el("path", { class: "sc-" + c.t, d: scPath(c.pts, true) }, g);
+        el("path", { class: "sc-" + c.t, d: areaPath(c.pts) }, g);
         scPick.names.push({ alt: c.names });
       } else if (c.kind === "river") {
         el("path", { class: "sc-river", d: scPath(c.pts), style: `stroke-width:${f1(c.w * Math.min(1, Math.max(0.45, KM / 10)))}` }, g);
@@ -680,7 +732,7 @@
       add(ib); add(nameBox(...ok.slice(0, 2), x[3], ok[2]));
       placed.add(x[3]);
       // its park, if it has one, is drawn with it (under the grid, with the other areas)
-      for (const pk of scPick.parks) if (pk.name === x[3]) el("path", { class: "sc-park", d: scPath(pk.pts, true) }, scPick.areaG);
+      for (const pk of scPick.parks) if (pk.name === x[3]) el("path", { class: "sc-park", d: areaPath(pk.pts) }, scPick.areaG);
       return true;
     };
     const spare = [...scPick.spare];
@@ -918,6 +970,8 @@
     el("text", { x: W - 30, y: 22, "text-anchor": "middle" }, no).textContent = "N";
 
     placeScene(scTop, thruTags);
+    // the coast, lakes and parks are OpenStreetMap's (ODbL asks for the credit where the map is shown)
+    if (scPick.areaG.querySelector(".sc-water, .sc-park")) el("text", { class: "osm", x: W - 4, y: H - 4, "text-anchor": "end" }, map).textContent = "© OpenStreetMap";
 
     // tap targets on top
     P.forEach(([x, y], i) => {
