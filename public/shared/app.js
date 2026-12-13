@@ -1150,8 +1150,17 @@
   function fitList() {
     const nms = rows.map((r) => r.st.querySelector(".nm"));
     for (const nm of nms) nm.style.fontSize = "";
-    const m = nms.map((nm) => [nm.clientWidth, nm.scrollWidth, parseFloat(getComputedStyle(nm).fontSize)]);
-    nms.forEach((nm, i) => { const [cw, sw, f] = m[i]; if (cw && sw > cw + 0.5) nm.style.fontSize = (f * cw / sw * 0.98).toFixed(2) + "px"; });
+    // read all, then write all (one layout per pass); a second pass catches text that doesn't scale evenly
+    let left = nms;
+    for (let pass = 0; pass < 3 && left.length; pass++) {
+      const m = left.map((nm) => [nm.clientWidth, nm.scrollWidth, parseFloat(getComputedStyle(nm).fontSize)]);
+      left = left.filter((nm, i) => {
+        const [cw, sw, f] = m[i];
+        if (!cw || sw <= cw) return false;
+        nm.style.fontSize = (f * cw / sw * 0.97).toFixed(2) + "px";
+        return true;
+      });
+    }
   }
 
   const hereHash = Core.hereHash;
@@ -1708,8 +1717,14 @@
   if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); readSign(); fitList(); });
   addEventListener("resize", readSign); // a height-only resize can change the vh-based sizes too
   for (const id of ["ja", "en", "annName"]) fitRO.observe($(id));
-  let listW = 0;
-  new ResizeObserver(([e]) => { const w = e.contentRect.width; if (w !== listW) { listW = w; fitList(); } }).observe(listEl);
+  // every row's box: a row can change width without the list changing (columns settling, the number column)
+  const rowW = new Map();
+  const listRO = new ResizeObserver((es) => {
+    let changed = false;
+    for (const e of es) { const w = Math.round(e.contentRect.width); if (rowW.get(e.target) !== w) { rowW.set(e.target, w); changed = true; } }
+    if (changed) fitList();
+  });
+  for (const r of rows) listRO.observe(r.st);
   renderState();
   renderArrows();
 

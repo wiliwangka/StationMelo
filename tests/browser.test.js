@@ -253,7 +253,8 @@ describe("pages in a browser", { skip: SKIP }, () => {
           };
           return {
             ja: line("ja"), en: line("en"),
-            cut: [...document.querySelectorAll(".list .nm")].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent)
+            cut: [...document.querySelectorAll(".list .nm")].filter((n) => n.scrollWidth > n.clientWidth + 1)
+              .map((n) => `${n.textContent} (${n.scrollWidth} > ${n.clientWidth} px at ${getComputedStyle(n).fontSize})`)
           };
         });
         for (const k of ["ja", "en"]) if (r[k].rows !== 1 || !r[k].fits) bad.push(`${x.d} ${r[k].text}: ${r[k].rows} lines${r[k].fits ? "" : ", wider than its box"}`);
