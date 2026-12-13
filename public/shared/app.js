@@ -1686,6 +1686,22 @@
   addEventListener("resize", setT);
   setT();
 
+  // Buy Me a Coffee: a small link in the title bar (desktop, where the footer is hidden) and in the footer (phones).
+  // The address is set here and in the home page (public/index.html, COFFEE_URL); leave it empty to hide both links.
+  const COFFEE_URL = "https://buymeacoffee.com/YOUR-USERNAME"; // TODO(William): your Buy Me a Coffee page
+  if (COFFEE_URL) {
+    const coffee = (cls) => {
+      const a = document.createElement("a");
+      a.className = `coffee ${cls}`; a.href = COFFEE_URL; a.target = "_blank"; a.rel = "noopener";
+      a.title = "Buy me a coffee · このサイトを応援"; a.innerHTML = '<span aria-hidden="true">☕</span> Buy me a coffee';
+      return a;
+    };
+    // the sound buttons sit in a .pills box in the title bar (built above); the link goes just before it
+    const sound = document.getElementById("sound"), pills = sound && (sound.closest(".pills") || sound), foot = document.querySelector(".foot");
+    if (pills && pills.parentNode) pills.parentNode.insertBefore(coffee("coffee-top"), pills);
+    if (foot) foot.append(document.createElement("br"), coffee("coffee-foot"));
+  }
+
   renderFast();
   renderMode();
 })();
