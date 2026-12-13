@@ -228,6 +228,43 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  // Station names never wrap: the longest names on the site (by Japanese and by romaji length, plus 京都市役所前,
+  // whose romaji once broke onto a second line) each stay on one line in the sign, and the station list shows every
+  // name whole, on a desktop, a phone and a small phone.
+  for (const [label, opts] of [["desktop", DESK], ["phone", PHONE], ["small phone", { ...PHONE, viewport: { width: 320, height: 568 } }]]) {
+    test(`long station names stay on one line, ${label}`, async () => {
+      const all = dirs.flatMap((d) => site.loadLine(d).STATIONS.map((s) => ({ d, ja: s.ja, en: s.en })));
+      const top = (k) => [...all].sort((a, b) => k(b) - k(a)).slice(0, 4);
+      const picks = [...top((x) => [...x.ja].length), ...top((x) => x.en.length), all.find((x) => x.ja === "京都市役所前")];
+      const ctx = await browser.newContext(opts);
+      const page = await openPage(ctx);
+      const bad = [];
+      for (const x of picks) {
+        await page.goto(url(`${x.d}/?st=${encodeURIComponent(x.en)}`), { waitUntil: "load" });
+        // fitted by a ResizeObserver, which runs before the first paint: wait for that frame
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const r = await page.evaluate(() => {
+          const line = (id) => {
+            const e = document.getElementById(id), rg = document.createRange();
+            rg.selectNodeContents(e);
+            const ink = rg.getBoundingClientRect(), box = e.getBoundingClientRect();
+            const rows = new Set([...e.children].filter((c) => !c.classList.contains("gap")).map((c) => Math.round(c.getBoundingClientRect().top)));
+            return { text: e.textContent, rows: rows.size, fits: ink.left >= box.left - 1 && ink.right <= box.right + 1 };
+          };
+          return {
+            ja: line("ja"), en: line("en"),
+            cut: [...document.querySelectorAll(".list .nm")].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent)
+          };
+        });
+        for (const k of ["ja", "en"]) if (r[k].rows !== 1 || !r[k].fits) bad.push(`${x.d} ${r[k].text}: ${r[k].rows} lines${r[k].fits ? "" : ", wider than its box"}`);
+        if (r.cut.length) bad.push(`${x.d} list cuts ${r.cut.join(", ")}`);
+      }
+      assert.deepEqual(bad, []);
+      assert.deepEqual(page.errors, []);
+      await ctx.close();
+    });
+  }
+
   // Auto mode on the page, sped up with a fake clock, against the ride core.js works out for the same start.
   describe("auto mode rides to the end and stops", () => {
     const cases = [

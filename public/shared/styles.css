@@ -117,14 +117,14 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .bar { flex: none; width: clamp(14px, 3.4vw, 34px); background: var(--g); border-radius: 2px; box-shadow: var(--glow); }
 .name { flex: 1; min-width: 0; container-type: inline-size; display: flex; flex-direction: column; justify-content: center; gap: clamp(4px, 1.6cqw, 12px); padding: 2px 0; }
 .ja, .en { display: flex; justify-content: center; }
-.ja { gap: .12em; }
-.en { gap: .45em; }
+.ja { gap: var(--gap, .12em); }
+.en { gap: var(--gap, .45em); }
+.ja, .en { white-space: nowrap; flex-wrap: nowrap; }
 .ja {
-  --n: 2;
   font-weight: 900; line-height: 1.15;
-  font-size: min(clamp(40px, 21cqw, 104px), calc(100cqw / (var(--n) * 1.14)));
+  font-size: clamp(40px, 21cqw, 104px);
 }
-.en { font-size: clamp(11px, 3cqw, 19px); font-weight: 700; color: var(--t-e4ecdc); flex-wrap: wrap; }
+.en { font-size: clamp(11px, 3cqw, 19px); font-weight: 700; color: var(--t-e4ecdc); }
 .en .gap { width: .4em; }
 .glowline { height: 4px; margin-top: 10px; background: var(--g); border-radius: 2px; box-shadow: 0 0 16px 2px rgba(var(--g-rgb), .7); }
 
@@ -318,7 +318,7 @@ h2 small { font-size: 10px; color: var(--muted); letter-spacing: .2em; margin-le
 .chk::before { content: ""; width: 16px; height: 16px; border: 2px solid var(--t-6b7d62); border-radius: 3px; transition: .2s; }
 li.v .chk::before { border-color: var(--g); background: var(--g); box-shadow: inset 0 0 0 3px var(--t-0a1007), var(--glow); }
 .st { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; min-height: 40px; padding-right: 6px; }
-.st .nm { font-weight: 700; font-size: 15px; color: var(--t-aab8a2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st .nm { font-weight: 700; font-size: 15px; color: var(--t-aab8a2); white-space: nowrap; overflow: hidden; min-width: 0; }
 .st .no { font-size: 10px; color: var(--t-5f7056); letter-spacing: .08em; flex: none; }
 li.v .nm { color: var(--text); }
 li.cur .nm { color: var(--g); }
@@ -398,7 +398,7 @@ li.cur .nm { color: var(--g); }
   .num b { font-size: clamp(11px, 2vh, 22px); }
   .num strong { font-size: clamp(20px, 4.2vh, 44px); }
   .bar { width: clamp(12px, 2.2vh, 28px); }
-  .ja { font-size: min(clamp(36px, 8.4vh, 96px), calc(100cqw / (var(--n) * 1.14))); line-height: 1.05; }
+  .ja { font-size: clamp(36px, 8.4vh, 96px); line-height: 1.05; }
   .en { font-size: clamp(10px, 1.6vh, 18px); }
   .glowline { grid-area: glow; margin: 0; }
 
@@ -490,7 +490,7 @@ li.cur .nm { color: var(--g); }
   .num strong { font-size: 20px; margin-top: 0; }
   .bar { width: 10px; }
   .name { gap: 2px; padding: 0; }
-  .ja { font-size: min(52px, calc(100cqw / (var(--n) * 1.14))); line-height: 1.05; }
+  .ja { font-size: 52px; line-height: 1.05; }
   .en { font-size: 11px; }
   .glowline { height: 3px; }
   .audio { gap: 6px; }
@@ -517,7 +517,7 @@ li.cur .nm { color: var(--g); }
   .num b { font-size: 9px; }
   .num strong { font-size: 17px; }
   .bar { width: 8px; }
-  .ja { font-size: min(40px, calc(100cqw / (var(--n) * 1.14))); }
+  .ja { font-size: 40px; }
   .en { font-size: 10px; }
   .audio button { min-height: 34px; padding: 3px 9px; }
   .audio button i { font-size: 14px; width: 16px; }
