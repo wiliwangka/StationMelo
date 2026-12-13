@@ -854,10 +854,25 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 }
 @media (prefers-reduced-motion: reduce) { .p2hint span { animation: none; } }
 /* station number sign in the operator's own shape (app.js adds b-<kind> to .badge): subways (Tokyo Metro, Toei,
-   other cities) use a white disc in a thick ring of the line colour; JR and private railways keep the rounded square */
-.badge.b-ring .num { border-radius: 50%; border-width: clamp(6px, 1.5vw, 11px); }
-.badge.b-ring .num b { margin-top: 3%; }
-.badge.b-ring .num strong { margin-top: 0; letter-spacing: -.03em; }
+   other cities) use a white disc in a thick ring of the line colour; JR and private railways keep the rounded square.
+   The station's short code above it (e.g. MTK) is left out: the sign alone says it (William, Dec 2026).
+   Ring, letters and number are sized as shares of the sign's width (cqw of .badge), so they keep one proportion
+   at every screen size: the letters and number sit as one block in the middle of the disc. */
+.badge .code { display: none; }
+.badge { justify-content: center; container-type: inline-size; }
+.badge .num { border-width: 8cqw; }
+.badge .num b { font-size: 23cqw; line-height: 1; }
+.badge .num strong { font-size: 44cqw; line-height: .95; margin-top: 2cqw; }
+.badge.b-ring .num { border-radius: 50%; border-width: 11cqw; padding-top: 1cqw; }
+.badge.b-ring .num b { font-size: 19cqw; }
+.badge.b-ring .num strong { font-size: 35cqw; line-height: .9; margin-top: 1.5cqw; letter-spacing: -.03em; }
 @media (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
-  .badge.b-ring .num { border-width: clamp(5px, 1vh, 11px); }
+  .badge { aspect-ratio: 1; }
 }
+/* the same proportions on the small ride-view signs */
+.rd-no.ring { border-width: 3.6px; padding-top: 1px; }
+.rd-no.ring b { font-size: 7.5px; }
+.rd-no.ring strong { font-size: 12.5px; margin-top: .5px; letter-spacing: -.03em; }
+.rd-no.big.ring { border-width: 4.8px; }
+.rd-no.big.ring b { font-size: 9.5px; }
+.rd-no.big.ring strong { font-size: 16px; }
