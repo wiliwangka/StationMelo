@@ -32,8 +32,14 @@ window.MELODIES = {};
 // so every `mel` is null. Announcements: William's final audio folder (2026-12-12), one for every station.
 // Announcements: "../audio/announcements/keisei-line/NN - <en>.mp3", NN = position in this list
 // (01 京成上野 … 42 成田空港, then 43 京成立石 … 47 押上).
+// Melodies (2026-12-13): William's departure-melody folder. `mel` is the tune heard riding ▶, `back` riding ◀ (where the two differ).
+Object.assign(window.MELODIES, {
+  "ks-db1bd8": "芸術",
+  "ks-e6bbd3": "燃えてヒーロー (接近メロディ)",
+  "ks-b7ed8f": "燃えてヒーロー (接近メロディ)"
+});
 window.STATIONS = [
-  { n: 1,  side: "l", ja: "京成上野",     en: "Keisei Ueno",        code: "", lat: 35.7115, lon: 139.7735, mel: null, tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JTK", "JJ", "G", "H"] },
+  { n: 1,  side: "l", ja: "京成上野",     en: "Keisei Ueno",        code: "", lat: 35.7115, lon: 139.7735, mel: "ks-db1bd8", tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JTK", "JJ", "G", "H"] },
   { n: 2,  ja: "日暮里",       en: "Nippori",            code: "", lat: 35.7281, lon: 139.7707, mel: null, tr: ["JY", "JK", "JJ", "NT"] },
   { n: 3,  ja: "新三河島",     en: "Shin-mikawashima",   code: "", lat: 35.7378, lon: 139.7775, mel: null, tr: [] },
   { n: 4,  ja: "町屋",         en: "Machiya",            code: "", lat: 35.7425, lon: 139.7807, mel: null, tr: ["C", "SA"] },
@@ -77,7 +83,7 @@ window.STATIONS = [
   { n: 42, side: "l", ja: "成田空港",     en: "Narita Airport",     code: "", lat: 35.7641, lon: 140.3863, mel: null, tr: ["KSSA", "JNR"] },
   // 押上線, riding out from 青砥
   { n: 49, side: "l", from: 8, ja: "京成立石", en: "Keisei Tateishi",   code: "", lat: 35.7380, lon: 139.8478, mel: null, tr: [] },
-  { n: 48, side: "l", ja: "四ツ木",       en: "Yotsugi",            code: "", lat: 35.7330, lon: 139.8360, mel: null, tr: [] },
+  { n: 48, side: "l", ja: "四ツ木",       en: "Yotsugi",            code: "", lat: 35.7330, lon: 139.8360, mel: "ks-e6bbd3", back: "ks-b7ed8f", tr: [] },
   { n: 47, side: "l", ja: "八広",         en: "Yahiro",             code: "", lat: 35.7265, lon: 139.8287, mel: null, tr: [] },
   { n: 46, side: "l", ja: "京成曳舟",     en: "Keisei Hikifune",    code: "", lat: 35.7195, lon: 139.8186, mel: null, tr: [] },
   { n: 45, side: "l", ja: "押上",         en: "Oshiage",            code: "", lat: 35.7104, lon: 139.8130, mel: null, tr: ["A", "Z", "TSK"], thru: ["A"] }

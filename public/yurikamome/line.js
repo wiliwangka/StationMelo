@@ -9,7 +9,6 @@ window.LINE = {
 window.MELODIES = {};
 
 // Announcements: William's final audio folder (2026-12-12), one for every station.
-//
 // Announcements: "../audio/announcements/yurikamome/NN - <en>.mp3", NN = position in riding order (01 新橋 … 16 豊洲).
 // Melodies (2026-12-13): William's departure-melody folder. `mel` is the tune heard riding ▶, `back` riding ◀ (where the two differ).
 Object.assign(window.MELODIES, {

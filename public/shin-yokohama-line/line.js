@@ -11,10 +11,11 @@ window.LINE = {
 window.MELODIES = {};
 
 // Announcements: William's final audio folder (2026-12-12); 日吉 has none (`ann: false`).
-// No melody recordings for this line yet, so every `mel` is null.
 // Announcements: "../audio/announcements/shin-yokohama-line/NN - <en>.mp3", NN = position in riding order (01 日吉 … 03 新横浜).
+// Melodies (2026-12-13): William's departure-melody folder. `mel` is the tune heard riding ▶, `back` riding ◀ (where the two differ).
+Object.assign(window.MELODIES, { tymukaiya: "東横線 発車サイン音 (向谷実)", "ty-f26866": "東横線発車サイン音 (上り)" });
 window.STATIONS = [
   { n: 13,   pre: "MG", ann: false, ja: "日吉",   en: "Hiyoshi",       code: "", lat: 35.5535, lon: 139.6466, mel: null, tr: ["TY", "MG", "YG"], thru: ["MG"] },
-  { n: 2,    ja: "新綱島", en: "Shin-tsunashima", code: "", lat: 35.5376, lon: 139.6346, mel: null, tr: ["TY"] },
-  { n: 1,    ja: "新横浜", en: "Shin-yokohama",   code: "", lat: 35.5075, lon: 139.6171, mel: null, tr: ["SKT", "YB", "JH", "SO"], thru: ["SO"] }
+  { n: 2,    ja: "新綱島", en: "Shin-tsunashima", code: "", lat: 35.5376, lon: 139.6346, mel: "ty-f26866", back: "tymukaiya", tr: ["TY"] },
+  { n: 1,    ja: "新横浜", en: "Shin-yokohama",   code: "", lat: 35.5075, lon: 139.6171, mel: "ty-f26866", tr: ["SKT", "YB", "JH", "SO"], thru: ["SO"] }
 ];
