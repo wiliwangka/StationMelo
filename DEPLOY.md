@@ -10,7 +10,7 @@ public/
     core.js           <- the rules app.js follows that don't touch the page (the track, auto mode, chips, numbers,
                          file names), loaded before app.js and unit tested on their own
     lines.js          <- transfer-line dictionary (colour, name, optional page link)
-    scenery.js        <- map scenery for every line: landmarks (pictograms), coasts, lakes, parks, rivers
+    scenery.js        <- map scenery for every line: landmarks (pictograms), coasts, lakes, rivers
   audio/              <- all the sound, in one place (see audio/README.md for swapping a file)
     melodies/         <- every departure melody, once (stations on any line share them): <mel>.mp3
     announcements/    <- one folder per line page: announcements/<line-name>/NN - <en>.mp3
@@ -79,7 +79,7 @@ public/
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 tools/bump.py         <- raises the ?v= asset version on every page (after changing code or audio)
-tools/coast.py        <- rebuilds the real coast, lakes and park outlines in shared/scenery.js from OpenStreetMap data
+tools/coast.py        <- rebuilds the real coast and lake outlines in shared/scenery.js from OpenStreetMap data
 tests/                <- checks for the data, the pages and the rules, and the pages in a browser (see Tests below)
 .github/workflows/tests.yml <- runs tests/ on every pull request
 ```
@@ -140,9 +140,9 @@ snake starts from the last station. `LINE.map.flip: true / false` overrides that
 A station's `back: "<file>"` is the melody for the ◀ direction (Toei lines play one tune per direction).
 
 Map scenery: `shared/scenery.js` holds one set of landmarks (`icons`: lat, lon, pictogram, name, rank), the coast
-(`sea`), lakes and sea names (`water`), `parks` and `rivers` for the whole country. The coast, the lakes and the parks'
-outlines are real ones from OpenStreetMap (via Overture Maps), drawn with straight edges like a city map; to refresh
-them or add a park, list it in `tools/coast.py` and run `pip install shapely pyarrow && python3 tools/coast.py`
+(`sea`), lakes and sea names (`water`) and `rivers` for the whole country. Landmarks and parks are a pictogram and a
+name only (no area round them). The coast and the lakes are real outlines from OpenStreetMap (via Overture Maps), drawn
+with straight edges like a city map; to refresh them run `pip install shapely pyarrow && python3 tools/coast.py`
 (maps that draw them credit © OpenStreetMap in the corner, as its licence asks). Every map draws what falls in its view (app.js
 `buildSceneAreas` / `placeScene`), at most 5 items per map (`SC_MAX`; the sea counts as one), the most famous and nearest the line first: rank 1 always, rank 2 from ~4 map units per km, rank 3 from ~12; pictograms and
 names that would cover a station, its name or the track are left out. On maps with `even` spacing the scenery moves

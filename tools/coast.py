@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the real sea outline under the route maps (the `sea` block in public/shared/scenery.js).
+"""Rebuild the real sea and lake outlines under the route maps (the `sea` and lakes blocks in public/shared/scenery.js).
 
 Usage:  pip install shapely pyarrow
         python3 tools/coast.py                 fetch the land from Overture Maps and rewrite the block
@@ -40,17 +40,6 @@ LAKES = [
     (None, ["大濠池"], None),
 ]
 LAKE_NEAR = {"大沼": (140.69, 42.00)}
-# parks: the name a scenery.js `parks` row has (n: "…" or a trailing // comment) → the OSM areas it is made of
-# (substrings of their names; only areas near the row's old outline count). Moats and roads between them are closed.
-PARKS = {
-    "皇居": ["皇居", "北の丸公園"], "新宿御苑": ["新宿御苑"], "明治神宮": ["明治神宮"], "赤坂御用地": ["赤坂御用地"],
-    "上野公園": ["上野公園"], "六義園": ["六義園"], "浜離宮": ["浜離宮"], "芝公園": ["芝公園"],
-    "井の頭公園": ["井の頭恩賜公園", "井の頭公園"], "昭和記念公園": ["昭和記念公園"], "小金井公園": ["小金井公園"],
-    "葛西臨海公園": ["葛西臨海公園"], "大阪城公園": ["大阪城公園"], "鶴見緑地": ["鶴見緑地"], "京都御苑": ["京都御苑"],
-    "名城公園": ["名城公園"], "東山公園": ["東山動植物園", "東山公園"], "熱田神宮": ["熱田神宮"], "舞鶴公園": ["舞鶴公園"],
-    "大通公園": ["大通公園"], "中島公園": ["中島公園"], "円山公園": ["円山公園"], "青葉山": ["青葉山"], "奈良公園": ["奈良公園"],
-    "後楽園": ["後楽園"],
-}
 ROOT = Path(__file__).resolve().parent.parent
 SCENERY = ROOT / "public/shared/scenery.js"
 BOX = (127.4, 26.0, 142.8, 42.2)  # lon0, lat0, lon1, lat1: every line, with sea round it
@@ -101,41 +90,6 @@ def fetch_water():
         (ds.field("bbox", "xmax") > x0) & (ds.field("bbox", "ymin") < y1) & (ds.field("bbox", "ymax") > y0) & \
         ((ds.field("bbox", "xmax") - ds.field("bbox", "xmin")) > 0.004)
     return d.to_table(columns=["geometry", "names"], filter=f)
-
-
-def parks_fix(s):
-    import pyarrow.dataset as ds
-    import pyarrow.fs as pfs
-    rows = []
-    for m in re.finditer(r'^    \{ (?:n: "([^"]+)", )?r: \d, (?:at: \[\[[^\]]*\]\], )?c: (\[\[.*?\]\]) \},?(?: // (\S+))?$', s, flags=re.M):
-        name = m.group(1) or m.group(3)
-        if name in PARKS:
-            pts = [tuple(map(float, q.split(","))) for q in re.findall(r"\[([\d.]+, [\d.]+)\]", m.group(2))]
-            rows.append((name, m.group(2), pts))
-    s3 = pfs.S3FileSystem(anonymous=True, region="us-west-2")
-    d = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme=base/type=land_use/", filesystem=s3, format="parquet")
-    f = None
-    for _, _, pts in rows:
-        la = [p[0] for p in pts]; lo = [p[1] for p in pts]
-        q = (ds.field("bbox", "xmin") < max(lo) + 0.01) & (ds.field("bbox", "xmax") > min(lo) - 0.01) & \
-            (ds.field("bbox", "ymin") < max(la) + 0.01) & (ds.field("bbox", "ymax") > min(la) - 0.01)
-        f = q if f is None else f | q
-    t = d.to_table(columns=["geometry", "names"], filter=f).to_pylist()
-    for name, old, pts in rows:
-        here = Polygon([(p[1], p[0]) for p in pts]).buffer(0.004)
-        found = [make_valid(wkb.loads(r["geometry"])) for r in t
-                 if any(k in ((r["names"] or {}).get("primary") or "") for k in PARKS[name])]
-        found = [g for g in found if g.intersects(here) and g.area < here.area * 6]
-        if not found:
-            print("park not found, kept by hand:", name, file=sys.stderr)
-            continue
-        g = unary_union(found).buffer(0.0007, join_style=2).buffer(-0.0007, join_style=2)
-        g = max(polys(g), key=lambda p: p.area)
-        x0, y0, x1, y1 = g.bounds
-        g = g.simplify(max(0.00006, max(x1 - x0, y1 - y0) / 60), preserve_topology=True)
-        c = "[" + ", ".join(f"[{lat:.4f}, {lon:.4f}]" for lon, lat in list(g.exterior.coords)[:-1]) + "]"
-        s = s.replace("c: " + old + " }", "c: " + c + " }", 1)
-    return s
 
 
 def lakes_block(table):
@@ -238,7 +192,6 @@ def main():
     water = fetch_water()
     lakes = lakes_block(water)
     s = re.sub(r"    // (lakes and ponds|lakes-start).*?(?=    \{ c: \[\[35\.7135)", lambda m: lakes, s, flags=re.S)
-    s = parks_fix(s)
     SCENERY.write_text(s)
     print(f"scenery.js: {len(body) // 1024} KB of coast", file=sys.stderr)
 
