@@ -17,6 +17,13 @@
   const { LOOP, LB, M, TO, BR, nextOf, isBr, trk } = R;
   // this page, named the way transfer links name pages ("../chuo-line/"), so no link leads back to it
   const HERE = Core.pageOf(location.pathname);
+  // the station number sign takes this line's own shape: a ring for the subways (Tokyo Metro, Toei and the other
+  // cities' subways), a rounded square for JR and the private railways. `LINE.badge: "ring" | "jr" | "fill"` overrides it.
+  {
+    const own = Object.values(window.LINES).find((l) => l.page === HERE);
+    const b = document.querySelector(".badge");
+    if (b) b.classList.add("b-" + (LINE.badge || (own && own.kind) || "jr"));
+  }
   // `thru: [keys]` (opt-in, on an end station): lines in window.LINES that the trains run on onto past this end
   // (直通 / shared track). The map draws a dotted line past the end for each, labelled with that line's name and
   // linked to its page (opening at this station). nb is the station the line reaches the end from.
@@ -462,38 +469,54 @@
   }
 
   // ── scenery (shared/scenery.js, plus LINE.map.scene for a line's own extras) ──
-  // Coasts, lakes, parks and rivers are drawn under the 1 km grid; landmark pictograms and the names go just under
+  // Coasts, lakes and rivers are drawn under the 1 km grid; landmark pictograms and the names go just under
   // the track. All of it is static: drawn once per buildMap and never touched while the marker moves. A pictogram or
   // name that would cover a station, its name, the track or another pictogram is left out, and smaller places only
   // show on maps zoomed in far enough (rank). On maps with schematic spacing (LINE.map.even) each point moves with
   // the stations near it, so a landmark stays between the same stations.
-  // Flat line pictograms on a 24-unit grid, in the page once each (<symbol>) and drawn with <use>.
+  // Pictograms on a 24-unit grid: [outline, soft fill] (the fill gives each its shape at a glance: a roof, a deck, a
+  // hull), in the page once each (<symbol>) and drawn with <use>. Each one is the place's own silhouette where it has
+  // one (Tokyo Tower's two decks, the Skytree's spire, Nijūbashi under a yagura for 皇居, a pagoda for temples).
   const ICONS = {
-    tower: "M12 1.5v4M9.6 5.5h4.8M8.6 22.5 11 5.5h2l2.4 17M10 13.5h4M7 22.5h10M10.6 9.5h2.8",
-    skytree: "M12 1v3M10.8 4h2.4M10.2 22.5 11.2 4h1.6l1 18.5M9.5 9h5M9.8 12h4.4M8 22.5h8",
-    torii: "M2.5 5.5c4 1.4 15 1.4 19 0M5 9.5h14M7 5.8v16.7M17 5.8v16.7M12 6.7v2.8",
-    shrine: "M2 11 12 4l10 7M5 10v11M19 10v11M3 21h18M9.5 21v-6h5v6",
-    temple: "M12 1.5v3M6 7.5q6-4 12 0M7.5 7.5v3M16.5 7.5v3M4.5 13q7.5-4.5 15 0M6.5 13v3.5M17.5 13v3.5M3 19.5q9-4.5 18 0M5.5 19.5v3M18.5 19.5v3",
-    castle: "M8 3.5h8M10 3.5V2M14 3.5V2M7 8q5-3.5 10 0M8.5 8v3M15.5 8v3M5 14q7-4.5 14 0M6.5 14v8.5M17.5 14v8.5M4 22.5h16M10.5 22.5V18h3v4.5",
-    palace: "M3 10q9-6 18 0M6 10v10M18 10v10M2.5 20h19M4.5 14.5q7.5-4.5 15 0M10 20v-4h4v4",
-    park: "M8.5 2.5a5.5 5.5 0 0 1 4.3 9H4.2a5.5 5.5 0 0 1 4.3-9zM8.5 11.5v10M16.5 8a4 4 0 0 1 3.2 6.6h-6.4A4 4 0 0 1 16.5 8zM16.5 14.6v6.9M3 21.5h18",
-    city: "M3.5 22.5V10h5v12.5M8.5 22.5V3.5h7v19M15.5 22.5V12h5v10.5M2 22.5h20M10.5 7h3M10.5 10.5h3M10.5 14h3",
-    dome: "M2.5 18.5a9.5 8 0 0 1 19 0zM2 18.5h20M7 18.5v3M17 18.5v3M12 10.5v8",
-    bridge: "M1.5 15h21M4 15V6M20 15V6M4 7q8 9 16 0M8 10.6V15M12 11.8V15M16 10.6V15M4 15v4M20 15v4",
-    mountain: "M1.5 21.5 9 8l3.5 5.5L15.5 9l7 12.5zM6.8 12.2 9 13.4l2-1.4",
-    wheel: "M12 3.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM12 3.5v15M4.5 11h15M6.7 5.7l10.6 10.6M17.3 5.7 6.7 16.3M12 18.5 8 22.5M12 18.5l4 4",
-    plane: "M12 2.5c1 0 1.5 1 1.5 2.5v4.5l8 4.5v2l-8-2.5v5l2.5 2v1.5l-4-1-4 1V21l2.5-2v-5l-8 2.5v-2l8-4.5V5c0-1.5.5-2.5 1.5-2.5z",
-    ship: "M2 16.5h20l-3 5H5zM6 16.5V12h12v4.5M9 12V8h6v4M12 8V3.5",
-    beach: "M3 21.5q9-3 18 0M12 21V6M12 6q-5 0-8 4h16q-3-4-8-4zM12 6V4",
-    stadium: "M2.5 10.5a9.5 4 0 1 0 19 0 9.5 4 0 1 0-19 0zM2.5 10.5v6a9.5 4 0 0 0 19 0v-6M7 14v4.2M12 14.5v5M17 14v4.2",
-    onsen: "M4 14.5a8 5 0 0 0 16 0zM3 14.5h18M8.5 11c-1.5-2 1.5-3.5 0-6M12 11c-1.5-2 1.5-3.5 0-6M15.5 11c-1.5-2 1.5-3.5 0-6",
-    diet: "M2.5 21.5h19M4 21.5v-8h16v8M10 13.5V9h4v4.5M11 9l1-5 1 5M7 16.5v3M17 16.5v3M12 16.5v3",
-    train: "M6 3.5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM4 11h16M8.5 15h.01M15.5 15h.01M7 18.5 5 21.5M17 18.5l2 3",
-    lighthouse: "M9.5 6.5h5l1.5 15h-8zM10 6.5v-2l2-2 2 2v2M8.8 12h6.4M7 21.5h10M4.5 3.5l3 1.5M19.5 3.5l-3 1.5",
-    kofun: "M12 2.5a5 5 0 0 1 3.2 8.8l3.3 10.2h-13l3.3-10.2A5 5 0 0 1 12 2.5z",
-    rocket: "M12 2c3 2.5 4 6 4 10v5H8v-5c0-4 1-7.5 4-10zM8 13l-3 3v4l3-2M16 13l3 3v4l-3-2M10.5 20h3M12 8.5h.01"
+    tower: ["M12 1v3M11 4h2l1.6 7h-5.2zM9.4 11h5.2l1 2.2H8.4zM8.9 13.2 6 22.5M15.1 13.2 18 22.5M7.2 18.4h9.6M4.5 22.5h15M8.6 13.2l7.2 9.3M15.4 13.2 8.2 22.5M10.5 7.5h3",
+      "M11 4h2l1.6 7h-5.2zM9.4 11h5.2l1 2.2H8.4z"],
+    skytree: ["M12 1v4M11.2 5h1.6l.4 6h-2.4zM10 11h4v2h-4zM10.3 16h3.4v1.8h-3.4zM10.8 13 9.4 22.5M13.2 13l1.4 9.5M7.5 22.5h9",
+      "M10 11h4v2h-4zM10.3 16h3.4v1.8h-3.4z"],
+    torii: ["M2 4.5q10 2.2 20 0l-.7 2.4q-9.3 1.8-18.6 0zM4.5 10h15M6.5 6.9v15.6M17.5 6.9v15.6M12 7.5V10M5 22.5h3M16 22.5h3",
+      "M2 4.5q10 2.2 20 0l-.7 2.4q-9.3 1.8-18.6 0zM4.5 9.3h15v1.4h-15z"],
+    shrine: ["M1.5 11.5 12 4l10.5 7.5M4.5 10v11.5M19.5 10v11.5M3 21.5h18M9.5 21.5V15h5v6.5M8 4.8 12 2l4 2.8",
+      "M1.5 11.5 12 4l10.5 7.5-2 .5L12 6 3.5 12z"],
+    temple: ["M12 1v3.5M7.5 6.5q4.5-2.5 9 0M9 6.5v2.5M15 6.5v2.5M6.5 11q5.5-3 11 0M8.5 11v2.5M15.5 11v2.5M5.5 15.5q6.5-3.5 13 0M8 15.5v3M16 15.5v3M4 21q8-4 16 0M7 21v1.5M17 21v1.5M3 22.5h18",
+      "M7.5 6.5q4.5-2.5 9 0zM6.5 11q5.5-3 11 0zM5.5 15.5q6.5-3.5 13 0zM4 21q8-4 16 0z"],
+    castle: ["M9 3.5h6l1.5 3h-9zM10 2v1.5M14 2v1.5M8.5 6.5h7v3h-7zM6 9.5h12l1.5 3h-15zM7 12.5h10V16H7zM3 22.5 5 16h14l2 6.5zM10.5 13.3h3V16h-3",
+      "M9 3.5h6l1.5 3h-9zM6 9.5h12l1.5 3h-15zM3 22.5 5 16h14l2 6.5z"],
+    palace: ["M9 3.5h6M8 5.5q4-2.6 8 0M9 5.5v3h6v-3M6.5 8.5h11M7.5 8.5v3M16.5 8.5v3M5 11.5h14V14H5zM2 16.5h20M3 16.5v5M21 16.5v5M3 21.5q4.5-6.5 9 0q4.5-6.5 9 0",
+      "M9 5.5h6v3H9zM5 11.5h14V14H5z"],
+    park: ["M8.5 2.5a5.5 5.5 0 0 1 4.3 9H4.2a5.5 5.5 0 0 1 4.3-9zM8.5 11.5v10M16.5 8a4 4 0 0 1 3.2 6.6h-6.4A4 4 0 0 1 16.5 8zM16.5 14.6v6.9M3 21.5h18",
+      "M8.5 2.5a5.5 5.5 0 0 1 4.3 9H4.2a5.5 5.5 0 0 1 4.3-9zM16.5 8a4 4 0 0 1 3.2 6.6h-6.4A4 4 0 0 1 16.5 8z"],
+    city: ["M3.5 22.5V10h5v12.5M8.5 22.5V3.5h7v19M15.5 22.5V12h5v10.5M2 22.5h20M10.5 7h3M10.5 10.5h3M10.5 14h3M10.5 17.5h3M5.5 13.5h1M17.5 15h1",
+      "M8.5 3.5h7v19h-7z"],
+    dome: ["M2.5 18.5a9.5 8 0 0 1 19 0zM2 18.5h20M7 18.5v3M17 18.5v3M12 10.5v8M5.2 14.5h13.6", "M2.5 18.5a9.5 8 0 0 1 19 0z"],
+    bridge: ["M1.5 15h21M5 15V5M19 15V5M5 6q7 9 14 0M1.5 9q2 4 3.5 6M22.5 9q-2 4-3.5 6M8.5 11v4M12 12.2V15M15.5 11v4M5 15v4.5M19 15v4.5",
+      "M4 5h2v10H4zM18 5h2v10h-2z"],
+    mountain: ["M1.5 21.5 9 7.5l4 6.5 2.5-3.5 7 11zM6.3 12.5 9 14l2.2-1.6", "M9 7.5l2.2 4.9L9 14l-2.7-1.5z"],
+    wheel: ["M12 3.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM12 3.5v15M4.5 11h15M6.7 5.7l10.6 10.6M17.3 5.7 6.7 16.3M12 18.5 8 22.5M12 18.5l4 4M6.5 22.5h11",
+      "M12 9.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"],
+    plane: ["M12 2.5c1 0 1.5 1 1.5 2.5v4.5l8 4.5v2l-8-2.5v5l2.5 2v1.5l-4-1-4 1V21l2.5-2v-5l-8 2.5v-2l8-4.5V5c0-1.5.5-2.5 1.5-2.5z",
+      "M12 2.5c1 0 1.5 1 1.5 2.5v4.5l8 4.5v2l-8-2.5v5l2.5 2v1.5l-4-1-4 1V21l2.5-2v-5l-8 2.5v-2l8-4.5V5c0-1.5.5-2.5 1.5-2.5z"],
+    ship: ["M2 16.5h20l-3 5H5zM6 16.5V12h12v4.5M9 12V8h6v4M12 8V3.5M12 3.5l4 1.5-4 1.5M8 14.2h1M11.5 14.2h1M15 14.2h1", "M2 16.5h20l-3 5H5z"],
+    beach: ["M3 21.5q9-3 18 0M12 21V6M12 6q-5 0-8 4h16q-3-4-8-4zM12 6V4", "M12 6q-5 0-8 4h16q-3-4-8-4z"],
+    stadium: ["M2.5 10.5a9.5 4 0 1 0 19 0 9.5 4 0 1 0-19 0zM2.5 10.5v6a9.5 4 0 0 0 19 0v-6M7 14v4.2M12 14.5v5M17 14v4.2M6.5 10.5a5.5 2 0 1 0 11 0 5.5 2 0 1 0-11 0z",
+      "M2.5 10.5a9.5 4 0 1 0 19 0 9.5 4 0 1 0-19 0zM6.5 10.5a5.5 2 0 1 0 11 0 5.5 2 0 1 0-11 0z"],
+    onsen: ["M4 14.5a8 5 0 0 0 16 0zM3 14.5h18M8.5 11c-1.5-2 1.5-3.5 0-6M12 11c-1.5-2 1.5-3.5 0-6M15.5 11c-1.5-2 1.5-3.5 0-6", "M4 14.5a8 5 0 0 0 16 0z"],
+    diet: ["M2.5 21.5h19M4 21.5v-8h16v8M10 13.5V9h4v4.5M11 9l1-5 1 5M7 16.5v3M17 16.5v3M12 16.5v3M4 13.5h16", "M10 9h4v4.5h-4zM11 9l1-5 1 5z"],
+    train: ["M6 3.5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM4 11h16M8.5 15h.01M15.5 15h.01M7 18.5 5 21.5M17 18.5l2 3M9 6.5h6",
+      "M6 3.5h12a2 2 0 0 1 2 2V11H4V5.5a2 2 0 0 1 2-2z"],
+    lighthouse: ["M9.5 6.5h5l1.5 15h-8zM10 6.5v-2l2-2 2 2v2M8.8 12h6.4M8.3 16.5h7.4M7 21.5h10M4.5 3.5l3 1.5M19.5 3.5l-3 1.5", "M10 6.5v-2l2-2 2 2v2zM8.8 12h6.4l.45 4.5h-7.3z"],
+    kofun: ["M12 2.5a5 5 0 0 1 3.2 8.8l3.3 10.2h-13l3.3-10.2A5 5 0 0 1 12 2.5z", "M12 2.5a5 5 0 0 1 3.2 8.8l3.3 10.2h-13l3.3-10.2A5 5 0 0 1 12 2.5z"],
+    rocket: ["M12 2c3 2.5 4 6 4 10v5H8v-5c0-4 1-7.5 4-10zM8 13l-3 3v4l3-2M16 13l3 3v4l-3-2M10.5 20h3M12 8.5h.01", "M12 2c3 2.5 4 6 4 10v5H8v-5c0-4 1-7.5 4-10z"]
   };
-  const SC_ICON = 24, SC_F = 11; // pictogram size and name size, map units
+  const SC_ICON = 28, SC_F = 11; // pictogram size and name size, map units
   const SC = window.SCENERY || {};
   const scRank = () => (KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
   // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
@@ -515,7 +538,7 @@
       return projF([x + wx / ws * k, y + wy / ws * k]);
     };
   }
-  // rounded outlines: a Catmull-Rom curve through the points, as cubic Béziers
+  // rivers: a smooth Catmull-Rom curve through the points, as cubic Béziers
   const f1 = (v) => v.toFixed(1);
   function scPath(pts, close) {
     const n = pts.length, at = (i) => close ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
@@ -526,6 +549,49 @@
     }
     return d + (close ? "Z" : "");
   }
+  // lakes: their real outline, straight edges with the corners only just softened (r map units), like a
+  // city map, not a blob
+  function areaPath(pts, r = 1.6) {
+    const n = pts.length;
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+      const la = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, lc = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1;
+      const k = Math.min(r, la / 3, lc / 3);
+      const p = [b[0] + (a[0] - b[0]) * k / la, b[1] + (a[1] - b[1]) * k / la], q = [b[0] + (c[0] - b[0]) * k / lc, b[1] + (c[1] - b[1]) * k / lc];
+      d += `${i ? "L" : "M"}${f1(p[0])} ${f1(p[1])}Q${f1(b[0])} ${f1(b[1])} ${f1(q[0])} ${f1(q[1])}`;
+    }
+    return d + "Z";
+  }
+  // the sea (scenery.js `sea`, the real coast from tools/coast.py): rings of steps in 1e-4°, decoded once
+  let seaRings = null;
+  const seaLL = () => seaRings || (seaRings = (SC.sea || []).map((r) => {
+    let a = 0, o = 0;
+    return r.split(" ").map((s) => { const i = s.indexOf(","); a += +s.slice(0, i); o += +s.slice(i + 1); return [a / 1e4, o / 1e4]; });
+  }));
+  // a projected ring cut to the box [-m, W + m] × [-m, H + m] (Sutherland–Hodgman; the box is convex, so with the
+  // even-odd fill every ring can be cut on its own) and thinned to points at least `gap` units apart
+  function clipRing(pts, m, gap) {
+    const edges = [[(p) => p[0] >= -m, (p, q) => { const t = (-m - p[0]) / (q[0] - p[0]); return [-m, p[1] + t * (q[1] - p[1])]; }],
+      [(p) => p[0] <= W + m, (p, q) => { const t = (W + m - p[0]) / (q[0] - p[0]); return [W + m, p[1] + t * (q[1] - p[1])]; }],
+      [(p) => p[1] >= -m, (p, q) => { const t = (-m - p[1]) / (q[1] - p[1]); return [p[0] + t * (q[0] - p[0]), -m]; }],
+      [(p) => p[1] <= H + m, (p, q) => { const t = (H + m - p[1]) / (q[1] - p[1]); return [p[0] + t * (q[0] - p[0]), H + m]; }]];
+    let out = pts;
+    for (const [inside, cut] of edges) {
+      const src = out;
+      out = [];
+      for (let i = 0; i < src.length; i++) {
+        const p = src[i], q = src[(i + 1) % src.length], pi = inside(p), qi = inside(q);
+        if (pi) out.push(p);
+        if (pi !== qi) out.push(cut(p, q));
+      }
+      if (!out.length) return out;
+    }
+    const thin = [out[0]];
+    for (const p of out) { const l = thin[thin.length - 1]; if (Math.abs(p[0] - l[0]) + Math.abs(p[1] - l[1]) >= gap) thin.push(p); }
+    return thin.length >= 3 ? thin : [];
+  }
+  const ringPath = (c) => "M" + c.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + "Z";
   const inView = (p, m = 0) => p[0] >= -m && p[0] <= W + m && p[1] >= -m && p[1] <= H + m;
   const bbOf = (pts) => {
     let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
@@ -535,7 +601,7 @@
   let scPick = null; // what buildSceneAreas chose for placeScene: { icons, spare, names, budget }
   const SC_MAX = 5; // at most this many scenery items per map (the sea counts as one)
   // Chooses the map's scenery (at most SC_MAX items: the sea, then the most famous places nearest the line),
-  // draws its coasts, lakes, parks and rivers (under the grid) and returns the (still detached) group that the
+  // draws its coasts, lakes and rivers (under the grid) and returns the (still detached) group that the
   // pictograms and names go in.
   function buildSceneAreas() {
     const top = document.createElementNS(SVG, "g");
@@ -548,7 +614,7 @@
     // only near the line: famous places up to ~25 km away (or 45 units), others closer
     const reach = (r) => Math.max([0, 45, 40, 30][r], [0, 25, 5, 2.5][r] * KM);
     const visible = (bb) => !(bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20);
-    const nameSpots = (x, pts, bb) => { // where a lake's or park's name can go
+    const nameSpots = (x, pts, bb) => { // where a lake's name can go
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
       if (x.at) return at;
       if (bb[2] - bb[0] < textW(x.n, SC_F) * 0.7 && bb[3] - bb[1] < 30) return [];
@@ -559,28 +625,30 @@
     const water = [...(SC.water || []), ...own.filter((x) => x.t === "water").map((x) => ({ c: x.coords, h: x.holes, n: x.label, at: x.at && [x.at] }))];
     const sea = { kind: "sea", shapes: [], names: [] };
     for (const x of water) {
-      if (x.c.length && x.c.length < 12) continue; // lakes and ponds come below
+      if (x.c.length) continue; // lakes and ponds come below; seas are names only (the coast is SC.sea)
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
       if (x.n && at.length) sea.names.push({ text: x.n, cls: "water", spots: at });
-      if (!x.c.length) continue;
-      const pts = x.c.map((q) => pj(q[0], q[1]));
-      if (visible(bbOf(pts))) sea.shapes.push({ pts, holes: (x.h || []).map((c) => c.map((q) => pj(q[0], q[1]))) });
     }
+    let coast = false;
+    for (const r of seaLL()) {
+      const c = clipRing(r.map((q) => pj(q[0], q[1])), 30, 0.7);
+      if (!c.length) continue;
+      sea.shapes.push(c);
+      coast = coast || c.some((p) => inView(p));
+    }
+    // no coast in view (an inland map): the cut rings would only cancel out, so there is no sea to draw
+    if (!coast) sea.shapes.length = 0;
     if (sea.shapes.length) cand.push({ ...sea, r: 0, o: 0, d: 0 });
     const icons = [...own.filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]), ...(SC.icons || [])]
       .filter((x) => x[4] <= R && ICONS[x[2]]).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
       .map((o) => ({ kind: "icon", x: o.x, p: o.p, r: o.x[4], o: 0, d: near(o.p) })).filter((o) => o.d <= reach(o.r));
-    const iconNames = new Set(icons.map((o) => o.x[3]));
     cand.push(...icons);
-    // a park with a pictogram of the same name goes with that pictogram; other named lakes and parks are items
-    const parks = [];
-    const areas = [...water.filter((x) => x.c.length && x.c.length < 12 && x.n).map((x) => ({ ...x, t: "water", r: 1 })),
-      ...[...(SC.parks || []), ...own.filter((x) => x.t === "park").map((x) => ({ c: x.coords, n: x.label, r: x.rank || 1, at: x.at && [x.at] }))].map((x) => ({ ...x, t: "park" }))];
+    // named lakes are items (parks and landmarks are just their pictogram: no area drawn round them)
+    const areas = water.filter((x) => x.c.length && x.n).map((x) => ({ ...x, t: "water", r: 1 }));
     for (const x of areas) {
       if ((x.r || 1) > R) continue;
       const pts = x.c.map((q) => pj(q[0], q[1])), bb = bbOf(pts);
       if (!visible(bb) || Math.max(bb[2] - bb[0], bb[3] - bb[1]) < 7) continue;
-      if (x.t === "park" && iconNames.has(x.n)) { parks.push({ name: x.n, pts }); continue; }
       if (!x.n) continue;
       const d = Math.min(...pts.filter((p) => inView(p, 20)).map(near), Infinity);
       if (d > reach(x.r || 1)) continue;
@@ -598,18 +666,14 @@
     }
     cand.sort((a, b) => a.r - b.r || a.o - b.o || a.d - b.d);
     const pick = cand.slice(0, SC_MAX);
-    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(SC_MAX).filter((c) => c.kind === "icon"), names: [], parks };
+    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(SC_MAX).filter((c) => c.kind === "icon"), names: [] };
     for (const c of pick) {
       if (c.kind === "sea") {
-        for (const s of c.shapes) {
-          // islands are cut out of the same path, wound the other way round (no separate fill to match the background)
-          const area2 = (c) => c.reduce((t, p, i) => { const q = c[(i + 1) % c.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0);
-          const sg = Math.sign(area2(s.pts));
-          el("path", { class: "sc-water", d: [s.pts, ...s.holes.map((h) => Math.sign(area2(h)) === sg ? [...h].reverse() : h)].map((c) => scPath(c, true)).join("") }, g);
-        }
+        // one path, filled even-odd: islands and lakes of land are just more rings
+        el("path", { class: "sc-water", "fill-rule": "evenodd", d: c.shapes.map(ringPath).join("") }, g);
         if (c.names.length) scPick.names.push({ alt: c.names }); // one sea name: the first that fits
       } else if (c.kind === "area") {
-        el("path", { class: "sc-" + c.t, d: scPath(c.pts, true) }, g);
+        el("path", { class: "sc-" + c.t, d: areaPath(c.pts) }, g);
         scPick.names.push({ alt: c.names });
       } else if (c.kind === "river") {
         el("path", { class: "sc-river", d: scPath(c.pts), style: `stroke-width:${f1(c.w * Math.min(1, Math.max(0.45, KM / 10)))}` }, g);
@@ -674,18 +738,21 @@
       const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
       const ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
       if (!ok) return false;
-      if (!used.has(x[2])) { used.add(x[2]); el("path", { d: ICONS[x[2]] }, el("symbol", { id: "sym-" + x[2], viewBox: "0 0 24 24" }, defs)); }
+      if (!used.has(x[2])) {
+        used.add(x[2]);
+        const sym = el("symbol", { id: "sym-" + x[2], viewBox: "0 0 24 24" }, defs), [line, fill] = ICONS[x[2]];
+        if (fill) el("path", { class: "f", d: fill }, sym);
+        el("path", { d: line }, sym);
+      }
       el("use", { class: "sc-ic", href: "#sym-" + x[2], x: f1(px - h), y: f1(py - h), width: s, height: s }, top);
       name("ic", ok[0], ok[1], x[3], ok[2]);
       add(ib); add(nameBox(...ok.slice(0, 2), x[3], ok[2]));
       placed.add(x[3]);
-      // its park, if it has one, is drawn with it (under the grid, with the other areas)
-      for (const pk of scPick.parks) if (pk.name === x[3]) el("path", { class: "sc-park", d: scPath(pk.pts, true) }, scPick.areaG);
       return true;
     };
     const spare = [...scPick.spare];
     for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
-    // names of the sea, lakes, rivers and parks
+    // names of the sea, lakes and rivers
     for (const nm of scPick.names) {
       done: for (const alt of nm.alt) for (const [x, y] of alt.spots) {
         const tries = alt.river ? [[x, y - alt.river / 2 - 4], [x, y + alt.river / 2 + SC_F + 1]] : [[x, y + 4], [x, y - 8], [x, y + 16]];
@@ -918,6 +985,8 @@
     el("text", { x: W - 30, y: 22, "text-anchor": "middle" }, no).textContent = "N";
 
     placeScene(scTop, thruTags);
+    // the coast and lakes are OpenStreetMap's (ODbL asks for the credit where the map is shown)
+    if (scPick.areaG.querySelector(".sc-water")) el("text", { class: "osm", x: W - 4, y: H - 4, "text-anchor": "end" }, map).textContent = "© OpenStreetMap";
 
     // tap targets on top
     P.forEach(([x, y], i) => {
@@ -1106,6 +1175,63 @@
   // ── rendering ─────────────────────────────
   const spans = (text) => [...text].map((c) => c === " " || c === "-" ? '<span class="gap"></span>' : `<span>${c}</span>`).join("");
 
+  // Station names always stay on one line, however long (京都市役所前 → KYOTO SHIYAKUSHO MAE): when the text is wider
+  // than its box, first the gaps between letters close up (down to `gapTo` em, for the spaced-out romaji), then
+  // the font shrinks just enough. The text is measured on a canvas and the box width comes from a ResizeObserver,
+  // so a station change never forces a layout; the CSS sizes are the starting point, refitted when the box resizes
+  // or the web font arrives.
+  const measure = document.createElement("canvas").getContext("2d");
+  const box = new Map(); // element → { w, f, font }: content width, CSS font size and font, read when its box resizes
+  function fitLine(el, gapFrom = 0, gapTo = gapFrom) {
+    el.style.fontSize = ""; el.style.removeProperty("--gap");
+    const b = box.get(el);
+    if (!b || !b.w) return; // not shown yet: fitted when it appears
+    measure.font = b.font;
+    // width at 1px font size: the letters, the .4em word gaps, and `n - 1` flex gaps of g em
+    const kids = el.children.length ? [...el.children] : null;
+    const a = kids ? kids.reduce((t, c) => t + (c.classList.contains("gap") ? 0.4 : measure.measureText(c.textContent).width / 100), 0)
+      : measure.measureText(el.textContent).width / 100;
+    const n = kids ? Math.max(0, kids.length - 1) : 0, room = b.w * 0.98;
+    if (b.f * (a + n * gapFrom) <= room) return;
+    const g = n ? (room / b.f - a) / n : -1;
+    if (g >= gapTo) { el.style.setProperty("--gap", g.toFixed(3) + "em"); return; }
+    if (n) el.style.setProperty("--gap", gapTo + "em");
+    el.style.fontSize = (room / (a + n * gapTo)).toFixed(2) + "px";
+  }
+  const signEls = () => [$("ja"), $("en"), $("annName")];
+  const fitSign = () => { fitLine($("ja"), 0.12, 0); fitLine($("en"), 0.45, 0.12); fitLine($("annName")); };
+  // the sizes the CSS gives (they follow the screen: cqw, vh, media queries), read with the fitting taken off
+  function readSign() {
+    const els = signEls();
+    for (const el of els) { el.style.fontSize = ""; el.style.removeProperty("--gap"); }
+    for (const el of els) {
+      const cs = getComputedStyle(el), w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      box.set(el, { w, f: parseFloat(cs.fontSize), font: `${cs.fontWeight} 100px ${cs.fontFamily}` });
+    }
+    fitSign();
+  }
+  let signWs = "";
+  const fitRO = new ResizeObserver(() => {
+    const ws = signEls().map((el) => el.clientWidth).join(); // the observer runs after layout: no extra layout here
+    if (ws !== signWs) { signWs = ws; readSign(); }
+  });
+  // The station list: fitted when its box resizes (not on a station change), so it can read the layout directly.
+  function fitList() {
+    const nms = rows.map((r) => r.st.querySelector(".nm"));
+    for (const nm of nms) nm.style.fontSize = "";
+    // read all, then write all (one layout per pass); a second pass catches text that doesn't scale evenly
+    let left = nms;
+    for (let pass = 0; pass < 3 && left.length; pass++) {
+      const m = left.map((nm) => [nm.clientWidth, nm.scrollWidth, parseFloat(getComputedStyle(nm).fontSize)]);
+      left = left.filter((nm, i) => {
+        const [cw, sw, f] = m[i];
+        if (!cw || sw <= cw) return false;
+        nm.style.fontSize = (f * cw / sw * 0.97).toFixed(2) + "px";
+        return true;
+      });
+    }
+  }
+
   const hereHash = Core.hereHash;
   // Shinkansen: the panel names them just 新幹線 (the line goes underneath). Only the Shinkansen with a page here,
   // 東海道 (SKT), 山陽 (SKS), 東北 (SKH) and 北海道 (SKHK), get a chip, one each, linking to their page; the Shinkansen lines taken off
@@ -1261,15 +1387,14 @@
     const [pre, no] = numOf(s);
     $("num").textContent = no || "—";
     $("num").previousElementSibling.textContent = pre; // e.g. "Mb" on 丸ノ内線's branch, "MM" past 横浜 on 東横線
-    const ja = $("ja");
-    ja.style.setProperty("--n", Math.max(2, [...s.ja].length));
-    ja.innerHTML = spans(s.ja);
+    $("ja").innerHTML = spans(s.ja); // sized to fit its line by fitSign below
     $("en").innerHTML = spans(s.en.toUpperCase());
     renderLines();
     const nl = chips(s).length;
     $("lineCount").textContent = nl > 1 ? `${nl}路線` : "";
     $("melName").textContent = melLabel(s);
     $("annName").textContent = s.ann === false ? "—" : s.en;
+    fitSign();
     if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       $("sign").animate([{ opacity: 0.2, transform: "translateX(14px)" }, { opacity: 1, transform: "none" }],
         { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
@@ -1297,6 +1422,7 @@
     store.set(K_("visited"), [...visited]);
     store.set(K_("cur"), cur);
     syncUrl();
+    renderRide();
   }
 
   // Arriving at a station (by tap, arrow or auto ride) marks it visited.
@@ -1304,7 +1430,8 @@
   function select(i, play) {
     const was = cur;
     cur = R.fix(i);
-    if (BR) { came = cur !== was && R.nbrs(cur).includes(was) ? was : null; closePick(); }
+    if (BR) came = cur !== was && R.nbrs(cur).includes(was) ? was : null;
+    closePick();
     visited.add(cur);
     renderSign(true);
     renderState();
@@ -1433,10 +1560,11 @@
     if (soundOn && !audioLocked) playSeq(() => { autoTimer = setTimeout(autoStep, 700 / speed()); });
     else { stopAudio(); autoTimer = setTimeout(autoStep, 3200 / speed()); }
   }
-  // ── branched lines ──
-  // The track is a tree from station 0: ◀ goes toward station 0 (trk), ▶ away from it. At a junction (a station
-  // a branch starts from) the way on splits, so the arrow that has two or more ways on opens a picker (manual
-  // mode), and auto mode picks the way by station number (R.waysOn, R.endOf, R.nextBy: see route() in core.js).
+  // ── junctions: branched lines and the "6" ──
+  // Where ◀ / ▶ lead from each station is R.ways in core.js. Branched lines: the track is a tree from station 0, ◀
+  // goes toward station 0 (trk), ▶ away from it. At a junction (a station a branch starts from, or 都庁前 on the
+  // 大江戸線's "6") the way on splits, so the arrow that has two or more ways on opens a picker (manual mode), and
+  // auto mode picks the way by station number (R.waysOn, R.endOf, R.nextBy: see route() in core.js).
   // came: the station the ride last arrived from (null after a tap on a far station or a jump), so a junction
   // knows which way is "back" and which ways are on.
   let came = null;
@@ -1451,14 +1579,15 @@
   function openPick(ways) {
     pick.innerHTML = `<div class="bp-head"><b>分岐</b><span>進路を選択 · CHOOSE A BRANCH</span><button type="button" class="bp-x" aria-label="閉じる Close">✕</button></div>`;
     for (const k of ways) {
-      const end = R.endOf(cur, k), n = S[k];
+      // a "6": at loopTo, down the tail (光が丘方面) or back round the loop to the last station (新宿方面)
+      const end = BR ? R.endOf(cur, k) : k === N - 1 ? N - 1 : 0, n = S[k];
       // round a loop (no far end): LINE.loopWays names the two ways, [forward (the list order), back]
       const lw = LINE.loopWays || ["右回り", "左回り"];
       const name = end < 0 ? lw[k === (cur + 1) % M ? 0 : 1] : `${S[end].ja}方面`;
       const b = document.createElement("button");
       b.type = "button"; b.className = "bp-opt";
       b.innerHTML = `<b>${name}</b><small>次は ${numTxt(n)} ${n.ja}</small>`;
-      b.addEventListener("click", () => { closePick(); dir = k === trk(cur) ? -1 : 1; goManual(k); });
+      b.addEventListener("click", () => { closePick(); dir = k === trk(cur) || (!BR && k === N - 1) ? -1 : 1; goManual(k); });
       pick.appendChild(b);
     }
     pick.querySelector(".bp-x").addEventListener("click", closePick);
@@ -1466,12 +1595,23 @@
     pick.querySelector(".bp-opt").focus();
   }
   document.addEventListener("pointerdown", (e) => { if (!pick.hidden && !pick.contains(e.target) && !e.target.closest("#prev, #next")) closePick(); });
-  // At a junction, an arrow that opens the picker says so under its label.
+  // Each arrow's label names where it heads from here: the end of the line that way (R.farEnd), 分岐 at a junction
+  // (and 分岐 · 選択 under it: it opens the picker), dimmed with nothing past the end of the line. Loops, and ways
+  // that go on round a loop, keep the page's own names (外回り / 内回り, 右回り / 左回り).
+  const arrowTxt = {};
+  for (const id of ["prev", "next"]) { const sp = $(id).querySelector("span"); arrowTxt[id] = sp ? sp.textContent : ""; }
+  const mainEnd = BR ? S.findIndex((s, i) => isBr(i)) - 1 : N - 1; // the main line's far end (branches come after it)
   function renderArrows() {
-    if (!BR) return;
     for (const [id, d, word] of [["prev", -1, "PREV"], ["next", 1, "NEXT"]]) {
-      const sm = $(id).querySelector("small");
-      if (sm) sm.textContent = R.waysOn(cur, d, came).length > 1 ? "分岐 · 選択" : word;
+      const btn = $(id), sp = btn.querySelector("span"), sm = btn.querySelector("small");
+      const w = R.ways(cur, d, came), end = R.farEnd(cur, d, came);
+      // the page's own label wherever it still holds (it may be shortened: 八木山 for 八木山動物公園)
+      const own = arrowTxt[id].replace(/[◀▶]/g, "").trim();
+      const txt = w.length > 1 ? "分岐" : end < 0 || (TO == null && end === (d < 0 ? 0 : mainEnd)) ? own : S[end].ja;
+      if (sp) { sp.textContent = d < 0 ? `◀ ${txt}` : `${txt} ▶`; sp.classList.toggle("long", txt.length > 7); }
+      if (sm) sm.textContent = w.length > 1 ? "分岐 · 選択" : word;
+      btn.classList.toggle("end", !w.length);
+      btn.setAttribute("aria-disabled", String(!w.length));
     }
   }
 
@@ -1489,7 +1629,7 @@
   }
   function startAuto() {
     started = true; audioLocked = false;
-    if (BR) closePick();
+    closePick();
     ride = Core.rideStart(R, cur, dir, came, visited); // before cur is marked visited (a full map rides on to the end)
     dir = ride.dir;
     autoOn = true; renderMode();
@@ -1592,6 +1732,26 @@
       if (part === "mel") { stopAudio(); }
     });
   }
+  // Phones: 共有, メロ+放送 and 別メロ go into a "⋯" menu beside 音 ON, so the title bar stays one row however long
+  // the line's name (they wrapped onto two or three rows). On a desktop the menu box is display: contents and its
+  // buttons sit in the bar as before.
+  {
+    const box = sndBtn.parentElement, snd = $("sound");
+    const menu = document.createElement("div");
+    menu.className = "pmenu"; menu.id = "pmenu"; menu.setAttribute("role", "group"); menu.setAttribute("aria-label", "その他 More");
+    for (const b of [...box.children]) if (b !== snd) menu.appendChild(b);
+    const more = document.createElement("button");
+    more.type = "button"; more.className = "pill more"; more.textContent = "⋯";
+    more.title = "共有・再生モード  Share and play options"; more.setAttribute("aria-label", more.title);
+    more.setAttribute("aria-expanded", "false"); more.setAttribute("aria-controls", "pmenu");
+    box.insertBefore(menu, snd); box.insertBefore(more, menu);
+    const setOpen = (on) => { menu.classList.toggle("open", on); more.setAttribute("aria-expanded", String(on)); };
+    more.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!menu.classList.contains("open")); });
+    // a tap anywhere else, or Esc, closes it; 共有 closes it too (メロ+放送 and 別メロ stay open to show their new label)
+    document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+    shareBtn.addEventListener("click", () => setTimeout(() => setOpen(false), 1200));
+  }
   $("pMel").addEventListener("click", () => {
     if (part === "mel") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playSeq(null, true);
@@ -1600,14 +1760,12 @@
     if (part === "ann") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playAnnOnly();
   });
+  // ◀ / ▶: R.ways says where (a "6": ▶ at 新宿 carries on round to 都庁前, ◀ at 都庁前 asks which way)
   const go = (d) => {
-    if (BR) {
-      const w = R.waysOn(cur, d, came);
-      if (w.length > 1) { stopAuto(); if (pick.hidden) openPick(w); else closePick(); return; } // a junction: choose the way on
-      if (!w.length) return;
-      dir = w[0] === trk(cur) ? -1 : 1; goManual(w[0]); return;
-    }
-    dir = d; goManual(cur + d);
+    const w = R.ways(cur, d, came);
+    if (w.length > 1) { stopAuto(); if (pick.hidden) openPick(w); else closePick(); return; } // a junction: choose the way on
+    if (!w.length) return;
+    dir = BR ? (w[0] === trk(cur) ? -1 : 1) : d; goManual(w[0]);
   };
   $("prev").addEventListener("click", () => go(-1));
   $("next").addEventListener("click", () => go(1));
@@ -1631,6 +1789,261 @@
     else if (e.key === " ") { e.preventDefault(); $("mode").click(); }
     else if (e.key === "Escape" && !pick.hidden) closePick();
   });
+
+
+  // ── ride view (phones) ────────────────────
+  // A second way to show the route on a phone, after the screens above train doors: the stations still ahead stacked
+  // up a curved band, the one you're at on the bottom, the next above it, and so on, each with its number, name, how
+  // many stops and km away, and its transfers. A big row is easy to read and to tap on a small screen, where the
+  // whole-line map has to shrink every name. A switch on the map's corner flips between it and the map (kept for
+  // the tab); desktop always shows the map. ⇄ turns the direction round.
+  const rideBox = document.createElement("div");
+  rideBox.className = "ride"; rideBox.hidden = true;
+  const viewTog = document.createElement("div");
+  viewTog.className = "viewtog"; viewTog.setAttribute("role", "group"); viewTog.setAttribute("aria-label", "表示 View");
+  viewTog.innerHTML = `<button type="button" data-v="ride"><b>車内</b><small>RIDE</small></button><button type="button" data-v="map"><b>路線図</b><small>MAP</small></button>`;
+  map.parentElement.append(rideBox, viewTog);
+  let view = store.get("view", "ride") === "map" ? "map" : "ride";
+  const rideOn = () => phoneMQ.matches && view === "ride";
+  viewTog.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.dataset.v === view) return;
+    view = b.dataset.v; store.set("view", view); applyView();
+  });
+  function applyView() {
+    const on = rideOn();
+    map.parentElement.classList.toggle("riding", on);
+    rideBox.hidden = !on;
+    viewTog.hidden = !phoneMQ.matches;
+    for (const b of viewTog.children) b.setAttribute("aria-pressed", String(b.dataset.v === view));
+    if (on) renderRide(); else placeMarker(P[cur], true);
+  }
+  // km along the track between two neighbouring stations (straight line between them: a little under the real distance)
+  const hasGeo = S.every((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon));
+  const kmBetween = (a, b) => {
+    const r = Math.PI / 180, A = S[a], B = S[b];
+    const x = (B.lon - A.lon) * r * Math.cos((A.lat + B.lat) / 2 * r), y = (B.lat - A.lat) * r;
+    return Math.hypot(x, y) * 6371;
+  };
+  // The stations ahead of cur in the direction of travel, the way ◀ / ▶ would take them; stops at an end, or at a
+  // junction (fork: the ways on from there).
+  function aheadOf(n) {
+    const out = [cur];
+    let x = cur, p = came, fork = null;
+    while (out.length < n) {
+      let nx;
+      if (BR) {
+        const w = R.waysOn(x, dir, p);
+        if (w.length > 1) { fork = w; break; }
+        if (!w.length) break;
+        nx = w[0];
+      } else nx = R.fix(x + dir);
+      if (nx === x || nx === cur) break;
+      out.push(nx); p = x; x = nx;
+    }
+    return { list: out, fork };
+  }
+  const rideBadge = (s, big) => {
+    const [pre, no] = numOf(s), kind = (window.LINES[LINE.code] || {}).kind;
+    return `<span class="rd-no${kind === "ring" ? " ring" : ""}${big ? " big" : ""}">${no ? `<b>${pre}</b><strong>${no}</strong>` : "<strong>—</strong>"}</span>`;
+  };
+  const rideChips = (s, max) => {
+    const cs = chips(s);
+    const ics = cs.slice(0, max).map((l) => icHTML(l, l.page ? l.color : "var(--off)")).join("");
+    return cs.length ? `<span class="rd-tr">${ics}${cs.length > max ? `<em>+${cs.length - max}</em>` : ""}</span>` : "";
+  };
+  let rideSize = null; // [w, h] in px
+  let rideFont = ""; // the ride view's font, read once, for measuring names
+  let rideSlideEnd = 0, rideRedo = 0; // when the station-change slide ends, and the redraw waiting for it
+  let rideLast = null; // the station, size and row places the view was last drawn with, so a change can slide from them
+  function renderRide() {
+    if (rideBox.hidden) return;
+    // its size comes from the ResizeObserver below, so a station change never forces a layout
+    if (!rideSize) rideSize = [rideBox.clientWidth, rideBox.clientHeight];
+    const [W, H] = rideSize;
+    if (!W || !H) return;
+    const head = 40, curH = Math.min(96, Math.max(70, H * 0.17)), minRow = 46;
+    const k = Math.max(1, Math.min(8, Math.floor((H - head - curH - 8) / minRow)));
+    const ah = aheadOf(k + 1), list = ah.list;
+    // a junction is drawn as a fork when there's room above it for the two ways (two rows); further up, the band
+    // just runs on off the top until the train gets closer
+    const cut = ah.fork && list.length - 1 > Math.max(0, k - 2), fork = cut ? null : ah.fork;
+    // the end of the line: the station sits in the middle, the band stops there
+    const centred = !fork && !cut && list.length === 1;
+    const rowH = (H - head - curH - 8) / k;
+    // the band: a quarter ellipse from below the bottom edge (upright) to the top left (lying down)
+    const cx = -0.06 * W, rx = 0.45 * W, cy = H * 1.04, ry = cy - head - 10;
+    const xAt = (y) => cx + rx * Math.cos(Math.asin(Math.min(1, Math.max(0, (cy - y) / ry))));
+    const yOf = (j) => j === 0 ? (centred ? head + (H - head) * 0.42 : H - 6 - curH / 2) : H - 6 - curH - rowH * (j - 0.5);
+    const arc = (y1, y2) => {
+      const a1 = Math.asin(Math.min(1, (cy - y1) / ry)), a2 = Math.asin(Math.min(1, (cy - y2) / ry)), pts = [];
+      for (let t = 0; t <= 24; t++) { const a = a1 + (a2 - a1) * t / 24; pts.push(`${(cx + rx * Math.cos(a)).toFixed(1)},${(cy - ry * Math.sin(a)).toFixed(1)}`); }
+      return `M${pts.join("L")}`;
+    };
+    const yCur = yOf(0), yEnd = list.length > 1 ? yOf(list.length - 1) : yCur;
+    const lineEnds = !fork && !cut && list.length < k + 1;
+    let svg = `<svg class="rd-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+    svg += `<path class="rd-back" d="${arc(H + 40, yCur)}"/>`;
+    const band = (d) => `<path class="rd-glow" d="${d}"/><path class="rd-band" d="${d}"/>`;
+    if (centred) {
+      // a buffer stop just past the station
+      const yb = yCur - 30, xb = xAt(yb);
+      svg += `<path class="rd-back" d="${arc(yCur, yb + 6)}"/><path class="rd-buffer" d="M${(xb - 19).toFixed(1)} ${yb}H${(xb + 19).toFixed(1)}M${(xb - 13).toFixed(1)} ${yb}v9M${(xb + 13).toFixed(1)} ${yb}v9"/>`;
+    } else svg += band(arc(yCur, lineEnds ? yEnd : 0));
+    // the stop counters go on after every band (the fork's too), so a band never paints over one
+    let km = 0, rowsHTML = "", stops = "";
+    // names and the romaji · km line are sized here to fit their row on one line (never "…"), measured with the
+    // page's own font like fitLine does for the sign
+    if (!rideFont) rideFont = getComputedStyle(rideBox).fontFamily;
+    const fitPx = (text, weight, max, room, min = 7) => {
+      measure.font = `${weight} 100px ${rideFont}`;
+      const w = measure.measureText(text).width / 100;
+      return w ? Math.max(min, Math.min(max, (room * 0.97) / w)) : max;
+    };
+    list.forEach((i, j) => {
+      const s = S[i], y = yOf(j), x = xAt(y), v = visited.has(i);
+      if (j) km += hasGeo ? kmBetween(list[j - 1], i) : 0;
+      if (j) stops += `<g class="rd-stop${v ? " v" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${j}</text></g>`;
+      const left = x + (j ? 22 : 30), avail = W - left - 10;
+      const tag = j === 0 ? "<i>停車中 NOW</i>" : j === 1 ? "<i>次は NEXT</i>" : "";
+      const end = lineEnds && j === list.length - 1 && j > 0 ? "<i class=\"end\">終点</i>" : "";
+      // the name gets what the badge and (on rows ahead) the transfer icons leave, shrinking to fit
+      const nc = Math.min(j ? 3 : 0, chips(s).length), trW = nc ? nc * 21 + (chips(s).length > nc ? 22 : 0) + 8 : 0;
+      const nameW = avail - (j ? 42 : 52) - trW;
+      const nameF = fitPx(s.ja, 900, j ? 21 : 30, nameW / 1.02, 9);
+      const sub = `${s.en}${j && hasGeo ? ` · ${km.toFixed(1)} km` : ""}`;
+      const subF = fitPx(sub, 700, j ? 10 : 11, nameW);
+      rowsHTML += `<button type="button" class="rd-row${j ? "" : " cur"}${v ? " v" : ""}" data-i="${i}" style="left:${left.toFixed(1)}px;top:${y.toFixed(1)}px;--f:${nameF.toFixed(1)}px;--sf:${subF.toFixed(1)}px" aria-label="${s.ja} ${s.en}${j ? `、${j}駅先` : "（停車中）"}">` +
+        `${rideBadge(s, !j)}<span class="rd-nm"><span class="rd-tags">${tag}${end}</span><b>${s.ja}</b><small>${sub}</small></span>${rideChips(s, j ? 3 : 4)}</button>`;
+    });
+    if (fork) {
+      // the band forks at the junction: the way that keeps to the line's main track runs on up the curve (top left),
+      // the other bends off to the right. Each way is labelled with where it goes and its next station, and is a
+      // button that heads that way.
+      const jn = list[list.length - 1], yj = yOf(list.length - 1), xj = xAt(yj), top = head + 12, span = yj - top;
+      const main = fork.find((w) => w === trk(jn)) ?? fork.find((w) => !isBr(w)) ?? fork[0];
+      const other = fork.find((w) => w !== main);
+      const c1 = [xj + 6, yj - span * 0.5], c2 = [xj + W * 0.22, top + span * 0.06], c3 = [W + 40, top + span * 0.02];
+      const bz = (t) => [0, 1].map((d) => (1 - t) ** 3 * [xj, yj][d] + 3 * (1 - t) ** 2 * t * c1[d] + 3 * (1 - t) * t * t * c2[d] + t ** 3 * c3[d]);
+      svg += band(`M${xj.toFixed(1)} ${yj.toFixed(1)}C${c1.map((v) => v.toFixed(1))} ${c2.map((v) => v.toFixed(1))} ${c3.map((v) => v.toFixed(1))}`);
+      // the main way's label sits beside its circle in the fork; the other way's under its band, against the right edge
+      // On a small screen (half) the two labels sit side by side and the stop counter moves into each label, so
+      // a label never covers a counter on the band.
+      const wayHTML = (w, x, y, cls, ly) => {
+        const e = R.endOf(jn, w), n = S[w], label = e < 0 ? n.ja : `${S[e].ja}方面`;
+        if (!half) stops += `<g class="rd-stop" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${list.length}</text></g>`;
+        const maxW = half ? W / 2 - 12 : ly == null ? W - x - 28 : W * 0.62;
+        const lf = fitPx(label, 900, 14, maxW - (half ? 82 : 58), 9);
+        return `<button type="button" class="rd-way ${cls}" data-w="${w}" style="${half ? `top:${(ly ?? y).toFixed(1)}px;` : ly == null ? `left:${(x + 20).toFixed(1)}px;top:${y.toFixed(1)}px;` : `right:8px;top:${ly.toFixed(1)}px;`}max-width:${maxW.toFixed(0)}px;--wf:${lf.toFixed(1)}px">` +
+          `${half ? `<i class="rd-cnt">${list.length}</i>` : ""}${rideBadge(n)}<span><b>${label}</b><small>次は ${n.ja}</small></span></button>`;
+      };
+      const pb = bz(0.62);
+      let ly = pb[1] + 40, ym = Math.max(ly + 44, top + span * 0.64), half = false;
+      // too little room for the two one above the other (a small phone): side by side, halfway up
+      // (left one by the left way, right one by the right way, on one line just under where the band splits)
+      if (ym > yj - 54) { ym = ly = Math.min(yj - 50, Math.max(top + 30, pb[1] + 30)); half = true; }
+      rowsHTML += `<div class="rd-fork${half ? " half" : ""}" data-jn="${jn}">${wayHTML(main, xAt(ym), ym, "main")}${wayHTML(other, pb[0], pb[1], "side", ly)}</div>`;
+    }
+    else if (centred) {
+      rowsHTML += `<div class="rd-end" style="left:${(xAt(yCur) + 30).toFixed(1)}px;top:${Math.min(yCur + 56, H - 36).toFixed(1)}px"><i>終点</i>End of the line<small>⇄ 反対方向 で折り返し</small></div>`;
+    }
+    svg += stops + "</svg>";
+    // the current station: the map's glowing square, with its pulse
+    const mkHTML = `<div class="rd-here" style="transform:translate(${xAt(yCur).toFixed(1)}px,${yCur.toFixed(1)}px)"><i></i><b></b></div>`;
+    // which way: a loop names its direction (◀ / ▶ label), a line the end it heads for
+    const ahead = list[1] ?? (fork ? fork[0] : null);
+    let way = "";
+    if (LOOP && !BR) way = ($(dir > 0 ? "next" : "prev").querySelector("span").textContent || "").replace(/[◀▶]/g, "").trim();
+    else if (ahead != null) { const e = R.endOf(cur, ahead); way = e < 0 ? S[ahead].ja + "方面" : `${S[e].ja}方面`; }
+    if (fork && list.length === 1) way = "分岐 · 進路を選択";
+    const headHTML = `<div class="rd-head"><span class="rd-dir">${ahead == null ? "終点 · TERMINUS" : `${dir > 0 ? "▶" : "◀"} ${way}`}</span>` +
+      `<button type="button" class="rd-flip" aria-label="向きを変える Reverse direction">⇄<small>反対方向</small></button></div>`;
+    clearTimeout(rideRedo);
+    const oldRows = rideBox.querySelector(".rd-rows"), was = rideLast;
+    rideBox.innerHTML = headHTML + svg + mkHTML + `<div class="rd-rows">${rowsHTML}</div>`;
+    // where each row sits (from what was just written, not read back from the page), for the next change to start from
+    const pos = new Map();
+    list.forEach((i, j) => { const y = yOf(j), left = xAt(y) + (j ? 22 : 30); pos.set(i, { y, off: left - xAt(y), f: +rideBox.querySelector(`.rd-row[data-i="${i}"]`).style.getPropertyValue("--f").replace("px", "") }); });
+    if (was && was.W === W && Math.abs(was.H - H) < 30 && was.cur !== cur && !calmMQ.matches) slideRows(oldRows, was.pos, pos, xAt, rowH);
+    rideLast = { cur, W, H, pos };
+  }
+  // A station change: every row still on screen glides along the band from where it was to its new place (and grows
+  // or shrinks to its new size), the station left behind slides on off the band and fades, and a new one fades in.
+  // Only transform and opacity move, so the phone's compositor runs it without redrawing the page on each frame.
+  const RIDE_MS = 680, RIDE_EASE = "cubic-bezier(.45, .05, .2, 1)";
+  function slideRows(oldRows, from, to, xAt, rowH) {
+    const rows = rideBox.querySelector(".rd-rows");
+    // keyframes that follow the curve (a straight line between two rows would cut across the bend), as offsets from
+    // `at`, the place the element itself is set at
+    const at = (q) => ({ x: xAt(q.y) + q.off, y: q.y });
+    const path = (a, b, ref, sa, sb, o0, o1) => {
+      const ks = [];
+      for (let t = 0; t <= 8; t++) {
+        const u = t / 8, y = a.y + (b.y - a.y) * u, x = xAt(y) + a.off + (b.off - a.off) * u, sc = sa + (sb - sa) * u;
+        ks.push({ transform: `translate(${(x - ref.x).toFixed(1)}px, ${(y - ref.y).toFixed(1)}px) translateY(-50%) scale(${sc.toFixed(3)})`, opacity: o1 < o0 ? Math.max(0, 1 - u * 1.7) : o0 + (o1 - o0) * u }); // a row going fades out early
+      }
+      return ks;
+    };
+    const opt = { duration: RIDE_MS, easing: RIDE_EASE };
+    rideSlideEnd = performance.now() + RIDE_MS;
+    const shared = [...to.keys()].filter((i) => from.has(i));
+    if (!shared.length) { rows.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); return; }
+    // how far the rows move (down when the train goes on), for the rows that come and go
+    const k = shared[0], drop = to.get(k).y - from.get(k).y;
+    // A row coming in at the top enters along the band from above, as if from one more row up: the band runs off the
+    // top there, so its place is carried on from the top three rows (the curve through them, extended one step).
+    const slots = [...to.values()].map(at).sort((a, b) => a.y - b.y); // top first
+    const entry = slots.length >= 3 ? (q) => {
+      const [P1, P2, P3] = slots, ks = [];
+      if (Math.abs(at(q).y - P1.y) > 1) return null;
+      const P0 = { x: 3 * P1.x - 3 * P2.x + P3.x, y: 3 * P1.y - 3 * P2.y + P3.y };
+      for (let t = 0; t <= 8; t++) {
+        const u = t / 8; // the quadratic through P0 (u = 0), P1 (u = 1) and P2 (u = 2)
+        const w0 = (u - 1) * (u - 2) / 2, w1 = -u * (u - 2), w2 = u * (u - 1) / 2;
+        const x = w0 * P0.x + w1 * P1.x + w2 * P2.x, y = w0 * P0.y + w1 * P1.y + w2 * P2.y;
+        ks.push({ transform: `translate(${(x - P1.x).toFixed(1)}px, ${(y - P1.y).toFixed(1)}px) translateY(-50%)`, opacity: Math.min(1, u * 1.6) });
+      }
+      return ks;
+    } : null;
+    for (const r of rows.querySelectorAll(".rd-row")) {
+      const i = +r.dataset.i, q = to.get(i), p = from.get(i);
+      if (p) r.animate(path(p, q, at(q), p.f / q.f, 1, 1, 1), opt);
+      else if (drop > 0 && entry && entry(q)) r.animate(entry(q), opt);
+      else r.animate(path({ y: q.y - drop, off: q.off }, q, at(q), 1, 1, 0, 1), opt); // a new row comes in from one step back
+    }
+    // the rows that went: their old element (still set at its old place) carried on one more step and faded out
+    if (oldRows) for (const r of oldRows.querySelectorAll(".rd-row")) {
+      const i = +r.dataset.i, p = from.get(i);
+      if (to.has(i) || !p) continue;
+      r.classList.add("gone"); rows.appendChild(r);
+      const an = r.animate(path(p, { y: p.y + drop, off: p.off }, at(p), 1, 1, 1, 0), opt);
+      an.onfinish = an.oncancel = () => r.remove();
+    }
+    // the stop counts change under the rows: let them come up softly
+    for (const g of rideBox.querySelectorAll(".rd-stop")) g.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: RIDE_MS * 0.8, easing: "ease-out" });
+  }
+  rideBox.addEventListener("click", (e) => {
+    if (e.target.closest(".rd-flip")) {
+      // turn round (the next ◀ / ▶ and auto ride go this way too)
+      dir = -dir; came = null; renderRide(); return;
+    }
+    const w = e.target.closest(".rd-way");
+    if (w) { const k = +w.dataset.w; dir = k === trk(+w.closest(".rd-fork").dataset.jn) ? -1 : 1; goManual(k); return; }
+    const r = e.target.closest(".rd-row");
+    if (r && +r.dataset.i !== cur) goManual(+r.dataset.i);
+  });
+  new ResizeObserver(([e]) => {
+    const sz = [Math.round(e.contentRect.width), Math.round(e.contentRect.height)];
+    if (rideSize && sz[0] === rideSize[0] && sz[1] === rideSize[1]) return;
+    rideSize = sz.every(Boolean) ? sz : null;
+    // a slide under way finishes first (the box often changes by a few px as the transfer strip changes with the
+    // station): drawing again now would cut it off
+    clearTimeout(rideRedo);
+    const wait = rideSlideEnd - performance.now();
+    if (wait > 0) rideRedo = setTimeout(() => { if (rideOn()) renderRide(); }, wait + 20);
+    else if (rideOn()) renderRide();
+  }).observe(rideBox);
+  deskMQ.addEventListener("change", applyView);
 
   // "fit" maps pick their orientation from the shape of the box they sit in.
   const wrap = map.parentElement;
@@ -1658,9 +2071,33 @@
   }).observe($("lines"));
   phoneMQ.addEventListener("change", renderLines);
   calmMQ.addEventListener("change", renderLines);
-  if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); });
+  if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); readSign(); fitList(); });
+  addEventListener("resize", readSign); // a height-only resize can change the vh-based sizes too
+  for (const id of ["ja", "en", "annName"]) fitRO.observe($(id));
+  // every row's box: a row can change width without the list changing (columns settling, the number column)
+  const rowW = new Map();
+  const listRO = new ResizeObserver((es) => {
+    let changed = false;
+    for (const e of es) { const w = Math.round(e.contentRect.width); if (rowW.get(e.target) !== w) { rowW.set(e.target, w); changed = true; } }
+    if (changed) fitList();
+  });
+  for (const r of rows) listRO.observe(r.st);
   renderState();
   renderArrows();
+  applyView();
+
+  // Phones: a handle at the foot of page 1 says the station list and visited count are below, and takes you there
+  {
+    const p1el = document.querySelector(".p1"), app = document.querySelector(".app");
+    if (p1el && app) {
+      const hint = document.createElement("button");
+      hint.type = "button"; hint.className = "p2hint";
+      hint.innerHTML = `<span aria-hidden="true">▼</span> 全 ${N} 駅 · 訪問 <small>STATIONS</small>`;
+      hint.setAttribute("aria-label", `全${N}駅の一覧と訪問記録へ  Go to all ${N} stations and visited`);
+      hint.addEventListener("click", () => app.scrollTo({ top: p1el.offsetHeight, behavior: calmMQ.matches ? "auto" : "smooth" }));
+      p1el.appendChild(hint);
+    }
+  }
 
   // Phone pages: the swipe between the two pages drives --t (0 = page 1, 1 = page 2) on every scroll frame,
   // and each page's pieces carry their order in --i so they move one after another. --t is set on those pieces
@@ -1685,6 +2122,22 @@
   scroller.addEventListener("scroll", onScroll, { passive: true }); // phones: the pages scroll inside .app
   addEventListener("resize", setT);
   setT();
+
+  // Buy Me a Coffee: a small link in the title bar (desktop, where the footer is hidden) and in the footer (phones).
+  // The address is set here and in the home page (public/index.html, COFFEE_URL); leave it empty to hide both links.
+  const COFFEE_URL = "https://buymeacoffee.com/YOUR-USERNAME"; // TODO(William): your Buy Me a Coffee page
+  if (COFFEE_URL) {
+    const coffee = (cls) => {
+      const a = document.createElement("a");
+      a.className = `coffee ${cls}`; a.href = COFFEE_URL; a.target = "_blank"; a.rel = "noopener";
+      a.title = "Buy me a coffee · このサイトを応援"; a.innerHTML = '<span aria-hidden="true">☕</span> Buy me a coffee';
+      return a;
+    };
+    // the sound buttons sit in a .pills box in the title bar (built above); the link goes just before it
+    const sound = document.getElementById("sound"), pills = sound && (sound.closest(".pills") || sound), foot = document.querySelector(".foot");
+    if (pills && pills.parentNode) pills.parentNode.insertBefore(coffee("coffee-top"), pills);
+    if (foot) foot.append(document.createElement("br"), coffee("coffee-foot"));
+  }
 
   renderFast();
   renderMode();

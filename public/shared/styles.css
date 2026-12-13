@@ -117,14 +117,14 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .bar { flex: none; width: clamp(14px, 3.4vw, 34px); background: var(--g); border-radius: 2px; box-shadow: var(--glow); }
 .name { flex: 1; min-width: 0; container-type: inline-size; display: flex; flex-direction: column; justify-content: center; gap: clamp(4px, 1.6cqw, 12px); padding: 2px 0; }
 .ja, .en { display: flex; justify-content: center; }
-.ja { gap: .12em; }
-.en { gap: .45em; }
+.ja { gap: var(--gap, .12em); }
+.en { gap: var(--gap, .45em); }
+.ja, .en { white-space: nowrap; flex-wrap: nowrap; }
 .ja {
-  --n: 2;
   font-weight: 900; line-height: 1.15;
-  font-size: min(clamp(40px, 21cqw, 104px), calc(100cqw / (var(--n) * 1.14)));
+  font-size: clamp(40px, 21cqw, 104px);
 }
-.en { font-size: clamp(11px, 3cqw, 19px); font-weight: 700; color: var(--t-e4ecdc); flex-wrap: wrap; }
+.en { font-size: clamp(11px, 3cqw, 19px); font-weight: 700; color: var(--t-e4ecdc); }
 .en .gap { width: .4em; }
 .glowline { height: 4px; margin-top: 10px; background: var(--g); border-radius: 2px; box-shadow: 0 0 16px 2px rgba(var(--g-rgb), .7); }
 
@@ -206,10 +206,9 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 /* scenery (app.js buildSceneAreas / placeScene, data in scenery.js): flat, quiet, under the track */
 .sc-water { fill: rgba(70, 140, 200, .13); stroke: rgba(90, 160, 215, .22); stroke-width: 1.2; }
 .sc-river { fill: none; stroke: rgba(80, 150, 210, .26); stroke-linecap: round; stroke-linejoin: round; }
-.sc-park { fill: rgba(100, 170, 80, .13); stroke: rgba(120, 190, 95, .2); stroke-width: 1.2; }
-.sc-ic { fill: none; stroke: rgba(var(--g-rgb), .62); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sc-ic { color: rgba(var(--g-rgb), .78); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.scene symbol .f { fill: currentColor; fill-opacity: .32; stroke: none; }
 .sc-t { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; pointer-events: none; }
-.sc-t.park { fill: rgba(140, 195, 115, .55); }
 .sc-t.water { fill: rgba(115, 175, 225, .6); }
 .sc-t.ic { fill: rgba(var(--g-rgb), .6); font-size: 11px; }
 .palace { fill: var(--t-1c3314); }
@@ -250,6 +249,7 @@ circle.jn { fill: var(--t-0a1007); stroke: var(--t-5d8c38); stroke-width: 2; str
 .marker.sn i { left: -10px; top: -10px; width: 20px; height: 20px; }
 @keyframes pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
 .scale line { stroke: var(--t-5d8c38); stroke-width: 2; }
+.osm { fill: var(--muted); opacity: .45; font-size: 8px; pointer-events: none; }
 .scale text, .north text { fill: var(--muted); font-size: 12px; font-weight: 700; }
 .north path { fill: var(--t-5d8c38); }
 
@@ -287,6 +287,9 @@ h2 small { font-size: 10px; color: var(--muted); letter-spacing: .2em; margin-le
 }
 .controls button small { font-size: 9px; letter-spacing: .18em; color: var(--muted); font-weight: 700; }
 .controls button:active { transform: scale(.97); }
+.controls button.end { opacity: .4; }
+.controls button span.long { font-size: .72em; line-height: 1.2; }
+.controls button.end:active { transform: none; }
 .controls .primary { background: var(--g); color: var(--t-0a1405); border-color: var(--g); box-shadow: var(--glow); }
 .controls .primary small { color: var(--t-2c4a12); }
 .controls .primary:not(.on) { background: var(--t-15220f); color: var(--g); box-shadow: none; }
@@ -318,12 +321,21 @@ h2 small { font-size: 10px; color: var(--muted); letter-spacing: .2em; margin-le
 .chk::before { content: ""; width: 16px; height: 16px; border: 2px solid var(--t-6b7d62); border-radius: 3px; transition: .2s; }
 li.v .chk::before { border-color: var(--g); background: var(--g); box-shadow: inset 0 0 0 3px var(--t-0a1007), var(--glow); }
 .st { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; min-height: 40px; padding-right: 6px; }
-.st .nm { font-weight: 700; font-size: 15px; color: var(--t-aab8a2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st .nm { font-weight: 700; font-size: 15px; color: var(--t-aab8a2); white-space: nowrap; overflow: hidden; min-width: 0; }
 .st .no { font-size: 10px; color: var(--t-5f7056); letter-spacing: .08em; flex: none; }
 li.v .nm { color: var(--text); }
 li.cur .nm { color: var(--g); }
 
 .foot { margin-top: 22px; color: var(--t-5f7056); font-size: 11px; line-height: 1.7; }
+/* Buy Me a Coffee link (added by app.js): in the footer on phones, beside the sound button on desktop */
+.coffee {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--t-3c4a36); color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .03em;
+  text-decoration: none; white-space: nowrap; transition: color .15s, border-color .15s;
+}
+.coffee:hover, .coffee:focus-visible { color: #ffdd00; border-color: #ffdd00; }
+.coffee-foot { margin-top: 10px; }
+.coffee-top { display: none; }
 
 /* ── desktop ─────────────────────────────── */
 @media (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
@@ -382,6 +394,7 @@ li.cur .nm { color: var(--g); }
   }
   .page { display: contents; }
   .foot { display: none; }
+  .coffee-top { display: inline-flex; flex: none; margin-left: auto; align-self: center; }
 
   /* title bar */
   .top { grid-area: top; align-items: center; }
@@ -398,7 +411,7 @@ li.cur .nm { color: var(--g); }
   .num b { font-size: clamp(11px, 2vh, 22px); }
   .num strong { font-size: clamp(20px, 4.2vh, 44px); }
   .bar { width: clamp(12px, 2.2vh, 28px); }
-  .ja { font-size: min(clamp(36px, 8.4vh, 96px), calc(100cqw / (var(--n) * 1.14))); line-height: 1.05; }
+  .ja { font-size: clamp(36px, 8.4vh, 96px); line-height: 1.05; }
   .en { font-size: clamp(10px, 1.6vh, 18px); }
   .glowline { grid-area: glow; margin: 0; }
 
@@ -490,7 +503,7 @@ li.cur .nm { color: var(--g); }
   .num strong { font-size: 20px; margin-top: 0; }
   .bar { width: 10px; }
   .name { gap: 2px; padding: 0; }
-  .ja { font-size: min(52px, calc(100cqw / (var(--n) * 1.14))); line-height: 1.05; }
+  .ja { font-size: 52px; line-height: 1.05; }
   .en { font-size: 11px; }
   .glowline { height: 3px; }
   .audio { gap: 6px; }
@@ -517,7 +530,7 @@ li.cur .nm { color: var(--g); }
   .num b { font-size: 9px; }
   .num strong { font-size: 17px; }
   .bar { width: 8px; }
-  .ja { font-size: min(40px, calc(100cqw / (var(--n) * 1.14))); }
+  .ja { font-size: 40px; }
   .en { font-size: 10px; }
   .audio button { min-height: 34px; padding: 3px 9px; }
   .audio button i { font-size: 14px; width: 16px; }
@@ -704,3 +717,147 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 }
 
 @media (prefers-reduced-motion: reduce) { .xfer { display: none; } }
+
+/* ── ride view (phones; app.js renderRide): the stations ahead stacked up a curved band, like the screen over a
+   train door, with a 車内 / 路線図 switch on the map's corner ── */
+.ride, .viewtog { display: none; }
+@media not all and (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
+  .viewtog:not([hidden]) {
+    display: flex; position: absolute; top: 0; right: 0; z-index: 3; padding: 2px; gap: 2px;
+    background: var(--t-0e160b); border: 1px solid var(--t-2c4520); border-radius: 9px;
+  }
+  .viewtog button { display: flex; flex-direction: column; align-items: center; line-height: 1.05; padding: 3px 9px; border-radius: 7px; color: var(--muted); }
+  .viewtog b { font-size: 11.5px; font-weight: 900; letter-spacing: .06em; }
+  .viewtog small { font-size: 7.5px; font-weight: 700; letter-spacing: .18em; }
+  .viewtog button[aria-pressed="true"] { background: var(--g); color: var(--t-0a1405); box-shadow: 0 0 10px rgba(var(--g-rgb), .45); }
+  .mapwrap.riding #map, .mapwrap.riding .mk { visibility: hidden; }
+  .ride:not([hidden]) { display: block; position: absolute; inset: 0; overflow: hidden; }
+
+  .rd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rd-back { fill: none; stroke: var(--g-dim); stroke-width: 26; stroke-linecap: butt; opacity: .7; }
+  .rd-glow { fill: none; stroke: rgba(var(--g-rgb), .16); stroke-width: 44; stroke-linecap: round; }
+  .rd-band { fill: none; stroke: var(--g); stroke-width: 28; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(var(--g-rgb), .55)); }
+  .rd-stop circle { fill: var(--t-0a1007); stroke: var(--t-0a1405); stroke-width: 2; }
+  .rd-stop text { fill: var(--g); font: 900 13px/1 var(--font); text-anchor: middle; }
+  .rd-stop.v circle { fill: var(--t-eaffd0); }
+  .rd-stop.v text { fill: var(--t-0a1405); }
+
+  .rd-here { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .rd-here b, .rd-here i { position: absolute; box-sizing: border-box; }
+  .rd-here b { left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 9px; background: var(--t-eaffd0); border: 4px solid var(--t-0a1405); box-shadow: 0 0 0 3px var(--g), 0 0 14px rgba(var(--g-rgb), 1); }
+  .rd-here i { left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--t-eaffd0); animation: pulse 1.8s ease-out infinite; }
+
+  .rd-head { position: absolute; top: 0; left: 0; right: 108px; height: 34px; display: flex; align-items: center; gap: 8px; z-index: 2; }
+  .rd-dir {
+    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 13px; font-weight: 900; color: var(--g); letter-spacing: .06em;
+  }
+  .rd-flip {
+    flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 7px;
+    border: 1px solid var(--t-36502a); color: var(--t-cfe9b6); font-size: 14px; font-weight: 900; line-height: 1.2;
+  }
+  .rd-flip small { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; }
+
+  .rd-rows { position: absolute; inset: 0; }
+  .rd-row {
+    position: absolute; right: 8px; transform: translateY(-50%); display: flex; align-items: center; gap: 8px;
+    text-align: left; padding: 3px 0; min-height: 44px;
+  }
+  .rd-no {
+    flex: none; width: 34px; height: 34px; background: #fff; color: #111; border: 3.5px solid var(--g); border-radius: 7px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .95;
+  }
+  .rd-no.ring { border-radius: 50%; }
+  .rd-no b { font-size: 8.5px; font-weight: 700; }
+  .rd-no strong { font-size: 14px; font-weight: 900; }
+  .rd-no.big { width: 44px; height: 44px; border-width: 4.5px; border-radius: 9px; }
+  .rd-no.big.ring { border-radius: 50%; }
+  .rd-no.big b { font-size: 10px; }
+  .rd-no.big strong { font-size: 18px; }
+  .rd-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.12; }
+  /* sizes come from app.js (renderRide), measured so each line fits: names are never cut with "…" */
+  .rd-nm b { font-size: var(--f, 20px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; overflow: visible; letter-spacing: .02em; }
+  .rd-nm small { font-size: var(--sf, 10px); font-weight: 700; color: var(--muted); white-space: nowrap; overflow: visible; margin-top: 1px; }
+  .rd-tags:empty { display: none; }
+  .rd-tags i { font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--g); margin-right: 6px; }
+  .rd-tags i.end { color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 0 4px; }
+  .rd-row { transform-origin: 0 50%; }
+  .rd-row.gone { pointer-events: none; }
+  .rd-row.v .rd-nm b { color: var(--t-cfe9b6); }
+  .rd-row.cur .rd-nm b { color: #fff; text-shadow: 0 0 14px rgba(var(--g-rgb), .45); }
+  .rd-row.cur .rd-nm small { color: var(--t-e4ecdc); }
+  .rd-tr { flex: none; display: flex; align-items: center; gap: 3px; align-self: flex-end; margin-bottom: 4px; }
+  .rd-tr .ic { width: 18px; height: 18px; font-size: 7.5px; border-width: 2.5px; letter-spacing: -.04em; }
+  .rd-tr .ic.jr, .rd-tr .ic.fill, .rd-tr .ic.sk { border-radius: 4px; }
+  .rd-tr .ic.ring { border-width: 3px; }
+  .rd-tr .ic.sk svg { width: 13px; height: 13px; }
+  .rd-tr em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); }
+  .rd-row.cur .rd-tr { display: none; } /* the transfer panel above already lists them */
+  .rd-buffer { fill: none; stroke: var(--g); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(var(--g-rgb), .7)); }
+  .rd-way {
+    position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: 7px; text-align: left;
+    padding: 4px 10px 4px 5px; border: 1px solid var(--t-36502a); border-radius: 9px; background: rgba(0, 0, 0, .55);
+    max-width: calc(100% - 8px);
+  }
+  .rd-way:active { border-color: var(--g); }
+  .rd-way > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .rd-way b { font-size: var(--wf, 14px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; }
+  .rd-way small { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-way .rd-no { width: 28px; height: 28px; border-width: 3px; }
+  .rd-way .rd-no b { font-size: 7.5px; color: #111; }
+  .rd-way .rd-no strong { font-size: 12px; }
+  .rd-fork.half .rd-way { max-width: calc(50% - 12px) !important; }
+  .rd-fork.half .rd-way.main { left: 8px !important; }
+  .rd-fork.half .rd-way small { display: none; }
+  .rd-fork.half .rd-way.side { right: 8px; }
+  /* the stop counter, inside the label when the two ways sit side by side */
+  .rd-cnt { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 900 12px/1 var(--font); font-style: normal; color: var(--g); background: var(--t-0a1007); border: 2px solid var(--t-0a1405); box-shadow: 0 0 0 1.5px var(--g); }
+  .rd-end { position: absolute; right: 8px; font-size: 12px; font-weight: 900; color: var(--t-cfe9b6); line-height: 1.6; }
+  .rd-end i { font-style: normal; font-size: 10px; color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 1px 5px; letter-spacing: .1em; margin-right: 6px; }
+  .rd-end small { display: block; font-size: 10.5px; color: var(--muted); }
+}
+
+/* ── title-bar "⋯" menu (app.js): on a desktop its box is invisible and the buttons sit in the bar as before;
+   on phones 共有 / メロ+放送 / 別メロ drop down from ⋯ so the bar stays one row ── */
+.pmenu { display: contents; }
+.pill.more { display: none; }
+.p2hint { display: none; }
+@media not all and (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
+  .top { position: relative; z-index: 5; }
+  .pills { flex-wrap: nowrap; position: relative; }
+  .brand { min-width: 0; }
+  .brand-row h1 { overflow: hidden; }
+  .pill.more { display: block; min-width: 38px; font-weight: 900; letter-spacing: .05em; }
+  .pmenu { display: none; }
+  .pmenu.open {
+    display: flex; flex-direction: column; align-items: stretch; gap: 6px; position: absolute; top: calc(100% + 6px); right: 0;
+    padding: 8px; min-width: 150px; border-radius: 12px; background: var(--t-0e160b); border: 1px solid var(--t-2c4520);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+  }
+  .pmenu .pill { text-align: left; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+  .pmenu [hidden] { display: none; }
+
+  /* page 2 is as tall as its list: every station shows, no scrolling box inside the page */
+  .p2 { height: auto; min-height: max(100%, 620px); }
+  .p2 .listwrap { flex: none; }
+  .p2 .list { flex: none; overflow: visible; grid-template-rows: repeat(var(--rows, 15), minmax(32px, auto)); }
+  .p2 .st { height: 100%; min-height: 32px; max-height: none; }
+
+  /* the handle at the foot of page 1 that leads to page 2 */
+  .p2hint {
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex: none; margin: -2px auto 0; padding: 2px 14px;
+    font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .04em; border-radius: 999px;
+  }
+  .p2hint span { color: var(--g); font-size: 9px; animation: p2nudge 2.4s ease-in-out infinite; }
+  .p2hint small { font-size: 9px; letter-spacing: .14em; opacity: .8; }
+  @keyframes p2nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(3px); } 90% { transform: translateY(0); } }
+}
+@media (prefers-reduced-motion: reduce) { .p2hint span { animation: none; } }
+/* station number sign in the operator's own shape (app.js adds b-<kind> to .badge): subways (Tokyo Metro, Toei,
+   other cities) use a white disc in a thick ring of the line colour; JR and private railways keep the rounded square */
+.badge.b-ring .num { border-radius: 50%; border-width: clamp(6px, 1.5vw, 11px); }
+.badge.b-ring .num b { margin-top: 3%; }
+.badge.b-ring .num strong { margin-top: 0; letter-spacing: -.03em; }
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
+  .badge.b-ring .num { border-width: clamp(5px, 1vh, 11px); }
+}

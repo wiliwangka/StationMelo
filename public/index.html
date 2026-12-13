@@ -62,6 +62,9 @@
   .line { display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:10px; background:var(--panel); border:1px solid var(--line); min-width:0; height:100%; }
   .line:hover { border-color:var(--c); background:var(--panel2); }
   .foot { color:#5f6f58; font-size:12px; text-align:center; margin-top:28px; }
+  .coffee { display:inline-flex; align-items:center; gap:7px; margin-top:12px; padding:8px 16px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:13px; font-weight:700; letter-spacing:.02em; }
+  .coffee:hover, .coffee:focus-visible { color:#ffdd00; border-color:#ffdd00; }
   @media (max-width:640px) {
     main { padding-top:28px; }
     h1 { font-size:24px; }
@@ -233,7 +236,10 @@
     </ul>
   </details>
 
-  <footer class="foot">79 lines · 駅の位置はおおよそです。</footer>
+  <footer class="foot">79 lines · 駅の位置はおおよそです。<br>
+    <!-- Buy Me a Coffee: the same address is set in shared/app.js (COFFEE_URL) for the line pages. -->
+    <a class="coffee" href="https://buymeacoffee.com/YOUR-USERNAME" target="_blank" rel="noopener" title="Buy me a coffee · このサイトを応援"><span aria-hidden="true">☕</span> Buy me a coffee</a>
+  </footer>
 </main>
 <script>
 // Search: filter every row by its text (Japanese name, English name, line code, route); open groups that match.

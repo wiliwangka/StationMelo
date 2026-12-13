@@ -1,6 +1,7 @@
-// 都営大江戸線 (Toei Ōedo Line), in the order a through train runs: E38 光が丘 → E29 → E01 都庁前 → E02 … E28 新宿.
+// 都営大江戸線 (Toei Ōedo Line), in the order a through train runs: E38 光が丘 → E29 → E28 都庁前 → E01 新宿西口 … E27 新宿.
 // The line is a "6": the tail 光が丘–都庁前 joins a loop 都庁前 → 飯田橋 → 両国 → 大門 → 六本木 → 新宿 → 都庁前.
-// `loopTo` (index of 都庁前) tells ../shared/app.js to also draw the last segment 新宿 → 都庁前.
+// `loopTo` (index of 都庁前) joins the last station 新宿 back to 都庁前: the map draws that segment, ▶ at 新宿 goes on
+// to 都庁前, and auto mode rides like a real train (光が丘 → 都庁前 → once round the loop → 新宿 → ends at 都庁前).
 // Coordinates are approximate.
 window.LINE = {
   code: "E", ja: "都営大江戸線", key: "oedo", loop: false, loopTo: 10, done: "全駅！",

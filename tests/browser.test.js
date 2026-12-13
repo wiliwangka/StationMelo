@@ -228,6 +228,102 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  test("phone ride view: the stations ahead, tap one to go there, ⇄ turns round, 路線図 brings the map back", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await openPage(ctx);
+    const S = site.loadLine("yamanote-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    await page.goto(url(`yamanote-line/#at=${encodeURIComponent("東京")}`), { waitUntil: "load" });
+    await soundOff(page);
+    assert.equal(await page.locator(".ride").isVisible(), true, "the ride view is the phone default");
+    const names = await page.locator(".rd-row .rd-nm b").allTextContents();
+    assert.deepEqual(names.slice(0, 3), ["東京", "神田", "秋葉原"], `rows: ${names.join(" ")}`);
+    // ▶ slides the rows along the band (an animation runs on them), and the row left behind is gone once it ends
+    await page.locator("#next").click();
+    assert.ok(await page.locator(".rd-rows").evaluate((r) => r.getAnimations({ subtree: true }).length > 0), "the rows slide");
+    await page.waitForFunction(() => !document.querySelector(".rd-row.gone"));
+    assert.equal(await page.locator(".rd-row .rd-nm b").first().textContent(), "神田");
+    await page.locator(".rd-row", { hasText: "秋葉原" }).click();
+    assert.equal((await state(page)).cur, at("秋葉原"));
+    assert.equal(await page.locator(".rd-row .rd-nm b").first().textContent(), "秋葉原");
+    await page.locator(".rd-flip").click();
+    assert.equal(await page.locator(".rd-row .rd-nm b").nth(1).textContent(), "神田", "after ⇄ the next station is back the other way");
+    await page.locator('.viewtog [data-v="map"]').click();
+    assert.equal(await page.locator(".ride").isHidden(), true);
+    assert.equal(await page.locator("#map").evaluate((m) => getComputedStyle(m).visibility), "visible");
+    // a junction ahead lists its ways as buttons
+    await page.goto(url(`marunouchi-line/#at=${encodeURIComponent("中野坂上")}`), { waitUntil: "load" });
+    await page.locator('.viewtog [data-v="ride"]').click();
+    await page.locator(".rd-way", { hasText: "方南町" }).click();
+    assert.equal((await state(page)).cur, site.loadLine("marunouchi-line").STATIONS.findIndex((s) => s.ja === "中野新橋"));
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+  // Station names never wrap: the longest names on the site (by Japanese and by romaji length, plus 京都市役所前,
+  // whose romaji once broke onto a second line) each stay on one line in the sign, and the station list shows every
+  // name whole, on a desktop, a phone and a small phone.
+  for (const [label, opts] of [["desktop", DESK], ["phone", PHONE], ["small phone", { ...PHONE, viewport: { width: 320, height: 568 } }]]) {
+    test(`long station names stay on one line, ${label}`, async () => {
+      const all = dirs.flatMap((d) => site.loadLine(d).STATIONS.map((s) => ({ d, ja: s.ja, en: s.en })));
+      const top = (k) => [...all].sort((a, b) => k(b) - k(a)).slice(0, 4);
+      const picks = [...top((x) => [...x.ja].length), ...top((x) => x.en.length), all.find((x) => x.ja === "京都市役所前")];
+      const ctx = await browser.newContext(opts);
+      const page = await openPage(ctx);
+      const bad = [];
+      for (const x of picks) {
+        await page.goto(url(`${x.d}/?st=${encodeURIComponent(x.en)}`), { waitUntil: "load" });
+        // fitted by a ResizeObserver, which runs before the first paint: wait for that frame
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const r = await page.evaluate(() => {
+          const line = (id) => {
+            const e = document.getElementById(id), rg = document.createRange();
+            rg.selectNodeContents(e);
+            const ink = rg.getBoundingClientRect(), box = e.getBoundingClientRect();
+            const rows = new Set([...e.children].filter((c) => !c.classList.contains("gap")).map((c) => Math.round(c.getBoundingClientRect().top)));
+            return { text: e.textContent, rows: rows.size, fits: ink.left >= box.left - 1 && ink.right <= box.right + 1 };
+          };
+          return {
+            ja: line("ja"), en: line("en"),
+            cut: [...document.querySelectorAll(".list .nm")].filter((n) => n.scrollWidth > n.clientWidth + 1)
+              .map((n) => `${n.textContent} (${n.scrollWidth} > ${n.clientWidth} px at ${getComputedStyle(n).fontSize})`)
+          };
+        });
+        for (const k of ["ja", "en"]) if (r[k].rows !== 1 || !r[k].fits) bad.push(`${x.d} ${r[k].text}: ${r[k].rows} lines${r[k].fits ? "" : ", wider than its box"}`);
+        if (r.cut.length) bad.push(`${x.d} list cuts ${r.cut.join(", ")}`);
+      }
+      assert.deepEqual(bad, []);
+      assert.deepEqual(page.errors, []);
+      await ctx.close();
+    });
+  }
+  test('大江戸線\'s "6": ▶ at 新宿 goes on to 都庁前, ◀ at 都庁前 asks, and the labels say where each arrow goes', async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    const S = site.loadLine("oedo-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    const label = (id) => page.locator(`#${id} span`).textContent();
+    await page.goto(url(`oedo-line/#at=${encodeURIComponent("新宿")}`), { waitUntil: "load" });
+    await soundOff(page);
+    assert.equal(await label("next"), "都庁前 ▶", "at 新宿, ▶ is labelled for 都庁前 (it used to say 新宿 and do nothing)");
+    await page.locator("#next").click();
+    assert.equal((await state(page)).cur, at("都庁前"));
+    assert.equal(await label("prev"), "◀ 分岐");
+    await page.locator("#prev").click(); // ◀ at 都庁前: down to 光が丘, or back round to 新宿
+    const opts = await page.locator(".branchpick .bp-opt").allTextContents();
+    assert.equal(opts.length, 2, `picker: ${opts.join(" | ")}`);
+    assert.ok(opts.some((t) => t.includes("光が丘方面")) && opts.some((t) => t.includes("新宿方面")), opts.join(" | "));
+    await page.locator(".branchpick .bp-opt", { hasText: "新宿方面" }).click();
+    assert.equal((await state(page)).cur, at("新宿"));
+    // and from 都庁前 down the tail, to the end of the line, where ◀ is dimmed
+    await page.goto(url(`oedo-line/#at=${encodeURIComponent("西新宿五丁目")}`), { waitUntil: "load" });
+    assert.equal(await label("prev"), "◀ 光が丘");
+    assert.equal(await label("next"), "都庁前 ▶");
+    await page.goto(url(`oedo-line/#at=${encodeURIComponent("光が丘")}`), { waitUntil: "load" });
+    assert.equal(await page.locator("#prev").getAttribute("aria-disabled"), "true");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal((await state(page)).cur, at("光が丘"), "nothing past the end");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   // Auto mode on the page, sped up with a fake clock, against the ride core.js works out for the same start.
   describe("auto mode rides to the end and stops", () => {
     const cases = [

@@ -148,9 +148,12 @@ describe("auto mode on made-up lines", () => {
     assert.deepEqual(ride(loop, 0, { visited: new Set([0, 1, 2, 3, 4, 5]) }).order, [0, 1, 2, 3, 4, 5, 0], "again once every station is visited");
   });
 
-  test('a "6" stops at both ends', () => {
-    assert.deepEqual(ride(six, 0).order, [0, 1, 2, 3, 4, 5]);
-    assert.deepEqual(ride(six, 5).order, [5, 4, 3, 2, 1, 0]);
+  test('a "6" rides like its trains: tail, once round the loop, end back at loopTo', () => {
+    assert.deepEqual(ride(six, 0).order, [0, 1, 2, 3, 4, 5, 2], "tail, once round the loop, ends back at loopTo");
+    assert.deepEqual(ride(six, 5).order, [5, 2], "▶ from the last station: on round to loopTo, then the end");
+    assert.deepEqual(ride(six, 5, { dir: -1 }).order, [5, 4, 3, 2, 1, 0]);
+    assert.deepEqual(ride(six, 2, { dir: -1 }).order, [2, 5, 4, 3, 2, 1, 0], "◀ from loopTo: round the loop first, then the tail");
+    assert.deepEqual(ride(six, 3, { dir: 1 }).order, [3, 4, 5, 2]);
   });
 
   test("branches: out to an end, then a jump to the next station not yet visited", () => {
@@ -189,6 +192,14 @@ describe("auto mode on every line, from every station", () => {
               assert.equal(o.length, N + 1, `${at}: one lap`);
               assert.equal(o[N], i, `${at}: back where it started`);
               assert.equal(new Set(o).size, N, `${at}: every station once`);
+            } else if (R.TO != null) {
+              // a "6": every move is along the track, and the ride ends at 光が丘 (◀) or back at loopTo (▶)
+              for (let k = 1; k < o.length; k++) {
+                const [a, b] = [o[k - 1], o[k]];
+                assert.ok(Math.abs(a - b) === 1 || (a === N - 1 && b === R.TO) || (a === R.TO && b === N - 1), `${at}: ${a} → ${b} is off the track`);
+              }
+              const end = o[o.length - 1];
+              assert.ok(end === 0 || (end === R.TO && o[o.length - 2] === N - 1), `${at}: stops at an end: ${o.join(" ")}`);
             } else if (!R.BR) {
               const step = o.length > 1 ? o[1] - o[0] : 0;
               assert.ok(o.every((x, k) => x === i + k * step), `${at}: station by station`);
@@ -230,6 +241,94 @@ describe("auto mode on every line, from every station", () => {
     const want = [...down(at("霞ケ関"), at("荻窪")), ...down(at("池袋"), at("銀座")), at("方南町"), at("中野富士見町"), at("中野新橋")];
     assert.deepEqual(r.order.map((i) => S[i].ja), want.map((i) => S[i].ja));
   });
+});
+
+// ◀ / ▶ by hand: every move an arrow (or the junction picker it opens) makes must be along the track, and from every
+// station every station the track joins it to must be one press away, whichever way the rider came in.
+// Explores every (station, came-from) state the arrows can reach, starting from a tap on any station (came: null).
+function arrowCheck(R, name = (i) => String(i)) {
+  const seen = new Set(), todo = [];
+  for (let i = 0; i < R.N; i++) todo.push([i, null]);
+  while (todo.length) {
+    const [i, came] = todo.pop(), id = `${i}<${came}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const at = `at ${name(i)}${came == null ? "" : ` (in from ${name(came)})`}`;
+    const links = R.links(i), reach = new Set();
+    for (const d of [-1, 1]) {
+      const w = R.ways(i, d, came);
+      assert.equal(new Set(w).size, w.length, `${at}: ${d > 0 ? "▶" : "◀"} lists a way twice`);
+      for (const k of w) {
+        assert.ok(links.includes(k), `${at}: ${d > 0 ? "▶" : "◀"} jumps off the track to ${name(k)}`);
+        reach.add(k);
+        todo.push([k, R.BR ? i : null]); // only branched lines remember where the rider came from
+      }
+    }
+    for (const k of links) assert.ok(reach.has(k), `${at}: no arrow leads to ${name(k)}, next to it on the track`);
+  }
+  return seen.size;
+}
+
+describe("◀ / ▶ by hand", () => {
+  test("a line: one station each way, nothing past the ends", () => {
+    assert.deepEqual(plain.ways(2, 1), [3]);
+    assert.deepEqual(plain.ways(2, -1), [1]);
+    assert.deepEqual(plain.ways(0, -1), []);
+    assert.deepEqual(plain.ways(4, 1), []);
+    arrowCheck(plain);
+  });
+
+  test("a loop wraps round", () => {
+    assert.deepEqual(loop.ways(5, 1), [0]);
+    assert.deepEqual(loop.ways(0, -1), [5]);
+    arrowCheck(loop);
+  });
+
+  test('a "6": ▶ at the last station goes on round to loopTo, ◀ at loopTo asks which way', () => {
+    // 0-1-2 tail, 2-3-4-5 loop, 5 joins back to 2 (大江戸線: 光が丘 … 都庁前, 新宿西口 … 新宿 → 都庁前)
+    assert.deepEqual(six.links(5), [4, 2]);
+    assert.deepEqual(six.links(2), [1, 3, 5]);
+    assert.deepEqual(six.ways(5, 1), [2], "新宿 ▶ → 都庁前 (it used to stay at 新宿)");
+    assert.deepEqual(six.ways(2, -1), [1, 5], "都庁前 ◀: down the tail or back round to 新宿");
+    assert.deepEqual(six.ways(2, 1), [3], "都庁前 ▶ → 新宿西口, as the trains go");
+    assert.deepEqual(six.ways(0, -1), []);
+    assert.equal(six.farEnd(4, 1), 2, "▶ on a \"6\" ends at loopTo");
+    assert.equal(six.farEnd(4, -1), 0);
+    assert.equal(six.farEnd(2, -1), -1, "a junction has no single end");
+    arrowCheck(six);
+    // loopTo at station 0 (no tail) still reaches everything
+    arrowCheck(Core.route(line(5), { loop: false, loopTo: 0 }));
+  });
+
+  test("branches and a loop with branches", () => {
+    arrowCheck(Y);
+    arrowCheck(Core.route(line(7, { 5: { n: 13, from: 2 }, 6: { n: 14 } }), { loop: true }));
+    // two branches off one station, and a branch off a branch
+    arrowCheck(Core.route(line(9, { 4: { n: 20, from: 1 }, 6: { n: 30, from: 1 }, 8: { n: 40, from: 5 } }), { loop: false }));
+  });
+
+  test("the labels: the end each arrow heads for", () => {
+    assert.equal(plain.farEnd(2, 1), 4);
+    assert.equal(plain.farEnd(2, -1), 0);
+    assert.equal(plain.farEnd(0, -1), -1, "nothing past the end");
+    assert.equal(loop.farEnd(2, 1), -1, "a loop keeps its own names (外回り / 内回り)");
+    assert.equal(Y.farEnd(2, 1), -1, "a junction: the picker names the ways");
+    assert.equal(Y.farEnd(1, 1), 4, "past a junction: straight on along the main line, as the picker names it");
+    assert.equal(Y.farEnd(5, 1), 6);
+    assert.equal(Y.farEnd(5, -1), 0);
+  });
+});
+
+describe("◀ / ▶ by hand on every line: every station reachable from its neighbours, both ways", () => {
+  for (const dir of site.lineDirs()) {
+    test(dir, () => {
+      const { STATIONS: S, LINE } = site.loadLine(dir);
+      const R = Core.route(S, LINE);
+      // every station the map draws a segment to must be in links (the map and the arrows agree on the track)
+      for (let i = 0; i < R.N; i++) for (const k of R.links(i)) assert.ok(R.links(k).includes(i), `${S[i].ja} → ${S[k].ja} is one way only`);
+      arrowCheck(R, (i) => `${S[i].ja} (${i})`);
+    });
+  }
 });
 
 describe("what a station shows", () => {

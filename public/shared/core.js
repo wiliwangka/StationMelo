@@ -83,7 +83,42 @@
       for (let k = 0; k < N; k++) if (!visited.has(k) && (best < 0 || (key(k) - key(best)) * sg < 0)) best = k;
       return best;
     }
-    return { N, M, LOOP, LB, TO, BR, nextOf, isBr, trk, fix, kids, nbrs, waysOn, stepTo, endOf, NUMKEY, key, nextBy, jumpTo };
+    // ── ◀ / ▶ by hand, on every kind of line ──
+    // links(i): every station the track joins i to. ways(i, d, came): where the arrow d (◀ -1, ▶ 1) leads from i, one
+    // station (it goes there), two or more (a junction: the page asks which), or none (the end of the line).
+    // A "6" (大江戸線): ▶ goes on from the last station round to loopTo (新宿 → 都庁前), and ◀ at loopTo can go
+    // either down the tail (都庁前 → 西新宿五丁目 → 光が丘) or back round the loop (都庁前 → 新宿), so it asks.
+    function links(i) {
+      if (BR) return nbrs(i);
+      if (LOOP) return N < 2 ? [] : N === 2 ? [1 - i] : [(i + N - 1) % N, (i + 1) % N];
+      const l = [];
+      if (i > 0) l.push(i - 1);
+      if (i < N - 1) l.push(i + 1);
+      if (TO != null && i === N - 1 && TO < N - 2) l.push(TO);
+      if (TO != null && i === TO && TO < N - 2) l.push(N - 1);
+      return l;
+    }
+    function ways(i, d, came) {
+      if (BR) return waysOn(i, d, came);
+      if (LOOP) return N < 2 ? [] : [fix(i + d)];
+      if (TO != null && TO < N - 2) {
+        if (d > 0 && i === N - 1) return [TO];
+        if (d < 0 && i === TO) return TO > 0 ? [TO - 1, N - 1] : [N - 1];
+      }
+      const j = i + d;
+      return j >= 0 && j < N ? [j] : [];
+    }
+    // How far the arrow d goes from i, for its label: the station at the end of the line that way (on a "6", ▶ always
+    // ends at loopTo, where its trains end), or -1 when it has no single end (round a loop, or a junction next).
+    function farEnd(i, d, came) {
+      const w = ways(i, d, came);
+      if (w.length !== 1) return -1;
+      if (BR) return endOf(i, w[0]);
+      if (LOOP) return -1;
+      if (TO != null && TO < N - 2) return d > 0 ? TO : 0;
+      return d > 0 ? N - 1 : 0;
+    }
+    return { N, M, LOOP, LB, TO, BR, nextOf, isBr, trk, fix, kids, nbrs, waysOn, stepTo, endOf, NUMKEY, key, nextBy, jumpTo, links, ways, farEnd };
   }
 
   // ── auto mode ─────────────────────────────
@@ -92,8 +127,10 @@
   // was already visited as it started, at a terminus). rideStart picks the way; call it before marking `cur` visited.
   function rideStart(R, cur, dir, came, visited) {
     const ride = { dir, sg: 1, full: visited.size === R.N, from: cur, moves: 0, jumped: false };
-    // starting at a terminus that faces off the end of the line: ride the other way
-    if (!R.LOOP && !R.BR && (cur + dir < 0 || cur + dir > R.N - 1)) ride.dir = -dir;
+    // starting at a terminus that faces off the end of the line: ride the other way. On a "6" the last station is not
+    // a terminus riding ▶: the track goes on round to loopTo (新宿 → 都庁前), where the ride ends.
+    const toLoop = R.TO != null && cur === R.N - 1 && dir > 0;
+    if (!R.LOOP && !R.BR && !toLoop && (cur + dir < 0 || cur + dir > R.N - 1)) ride.dir = -dir;
     // branched lines ride by station number: the way the last move went (or the way ◀ / ▶ points), turning round
     // at a terminus
     if (R.BR) {
@@ -119,6 +156,13 @@
         ride.jumped = true;
       }
       return { to, dir: to === R.trk(cur) ? -1 : 1 };
+    }
+    // A "6" (大江戸線) rides like its trains: ▶ 光が丘 → 都庁前 → once round the loop → 新宿 → back to 都庁前, where it
+    // ends; ◀ starting at 都庁前 goes round the other way first (都庁前 → 新宿 → … → 新宿西口 → 都庁前 → 光が丘).
+    if (R.TO != null) {
+      if (ride.closed) return null;
+      if (ride.dir > 0 && cur === R.N - 1) { ride.closed = true; ride.moves++; return { to: R.TO, dir: 1 }; }
+      if (ride.dir < 0 && ride.moves === 0 && cur === R.TO) { ride.moves++; return { to: R.N - 1, dir: -1 }; }
     }
     if (R.LOOP ? ride.moves > 0 && cur === ride.from : cur + ride.dir < 0 || cur + ride.dir > R.N - 1) return null;
     ride.moves++;
