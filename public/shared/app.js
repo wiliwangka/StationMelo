@@ -1361,7 +1361,8 @@
   function select(i, play) {
     const was = cur;
     cur = R.fix(i);
-    if (BR) { came = cur !== was && R.nbrs(cur).includes(was) ? was : null; closePick(); }
+    if (BR) came = cur !== was && R.nbrs(cur).includes(was) ? was : null;
+    closePick();
     visited.add(cur);
     renderSign(true);
     renderState();
@@ -1490,10 +1491,11 @@
     if (soundOn && !audioLocked) playSeq(() => { autoTimer = setTimeout(autoStep, 700 / speed()); });
     else { stopAudio(); autoTimer = setTimeout(autoStep, 3200 / speed()); }
   }
-  // ── branched lines ──
-  // The track is a tree from station 0: ◀ goes toward station 0 (trk), ▶ away from it. At a junction (a station
-  // a branch starts from) the way on splits, so the arrow that has two or more ways on opens a picker (manual
-  // mode), and auto mode picks the way by station number (R.waysOn, R.endOf, R.nextBy: see route() in core.js).
+  // ── junctions: branched lines and the "6" ──
+  // Where ◀ / ▶ lead from each station is R.ways in core.js. Branched lines: the track is a tree from station 0, ◀
+  // goes toward station 0 (trk), ▶ away from it. At a junction (a station a branch starts from, or 都庁前 on the
+  // 大江戸線's "6") the way on splits, so the arrow that has two or more ways on opens a picker (manual mode), and
+  // auto mode picks the way by station number (R.waysOn, R.endOf, R.nextBy: see route() in core.js).
   // came: the station the ride last arrived from (null after a tap on a far station or a jump), so a junction
   // knows which way is "back" and which ways are on.
   let came = null;
@@ -1508,14 +1510,15 @@
   function openPick(ways) {
     pick.innerHTML = `<div class="bp-head"><b>分岐</b><span>進路を選択 · CHOOSE A BRANCH</span><button type="button" class="bp-x" aria-label="閉じる Close">✕</button></div>`;
     for (const k of ways) {
-      const end = R.endOf(cur, k), n = S[k];
+      // a "6": at loopTo, down the tail (光が丘方面) or back round the loop to the last station (新宿方面)
+      const end = BR ? R.endOf(cur, k) : k === N - 1 ? N - 1 : 0, n = S[k];
       // round a loop (no far end): LINE.loopWays names the two ways, [forward (the list order), back]
       const lw = LINE.loopWays || ["右回り", "左回り"];
       const name = end < 0 ? lw[k === (cur + 1) % M ? 0 : 1] : `${S[end].ja}方面`;
       const b = document.createElement("button");
       b.type = "button"; b.className = "bp-opt";
       b.innerHTML = `<b>${name}</b><small>次は ${numTxt(n)} ${n.ja}</small>`;
-      b.addEventListener("click", () => { closePick(); dir = k === trk(cur) ? -1 : 1; goManual(k); });
+      b.addEventListener("click", () => { closePick(); dir = k === trk(cur) || (!BR && k === N - 1) ? -1 : 1; goManual(k); });
       pick.appendChild(b);
     }
     pick.querySelector(".bp-x").addEventListener("click", closePick);
@@ -1523,12 +1526,23 @@
     pick.querySelector(".bp-opt").focus();
   }
   document.addEventListener("pointerdown", (e) => { if (!pick.hidden && !pick.contains(e.target) && !e.target.closest("#prev, #next")) closePick(); });
-  // At a junction, an arrow that opens the picker says so under its label.
+  // Each arrow's label names where it heads from here: the end of the line that way (R.farEnd), 分岐 at a junction
+  // (and 分岐 · 選択 under it: it opens the picker), dimmed with nothing past the end of the line. Loops, and ways
+  // that go on round a loop, keep the page's own names (外回り / 内回り, 右回り / 左回り).
+  const arrowTxt = {};
+  for (const id of ["prev", "next"]) { const sp = $(id).querySelector("span"); arrowTxt[id] = sp ? sp.textContent : ""; }
+  const mainEnd = BR ? S.findIndex((s, i) => isBr(i)) - 1 : N - 1; // the main line's far end (branches come after it)
   function renderArrows() {
-    if (!BR) return;
     for (const [id, d, word] of [["prev", -1, "PREV"], ["next", 1, "NEXT"]]) {
-      const sm = $(id).querySelector("small");
-      if (sm) sm.textContent = R.waysOn(cur, d, came).length > 1 ? "分岐 · 選択" : word;
+      const btn = $(id), sp = btn.querySelector("span"), sm = btn.querySelector("small");
+      const w = R.ways(cur, d, came), end = R.farEnd(cur, d, came);
+      // the page's own label wherever it still holds (it may be shortened: 八木山 for 八木山動物公園)
+      const own = arrowTxt[id].replace(/[◀▶]/g, "").trim();
+      const txt = w.length > 1 ? "分岐" : end < 0 || (TO == null && end === (d < 0 ? 0 : mainEnd)) ? own : S[end].ja;
+      if (sp) { sp.textContent = d < 0 ? `◀ ${txt}` : `${txt} ▶`; sp.classList.toggle("long", txt.length > 7); }
+      if (sm) sm.textContent = w.length > 1 ? "分岐 · 選択" : word;
+      btn.classList.toggle("end", !w.length);
+      btn.setAttribute("aria-disabled", String(!w.length));
     }
   }
 
@@ -1546,7 +1560,7 @@
   }
   function startAuto() {
     started = true; audioLocked = false;
-    if (BR) closePick();
+    closePick();
     ride = Core.rideStart(R, cur, dir, came, visited); // before cur is marked visited (a full map rides on to the end)
     dir = ride.dir;
     autoOn = true; renderMode();
@@ -1677,14 +1691,12 @@
     if (part === "ann") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playAnnOnly();
   });
+  // ◀ / ▶: R.ways says where (a "6": ▶ at 新宿 carries on round to 都庁前, ◀ at 都庁前 asks which way)
   const go = (d) => {
-    if (BR) {
-      const w = R.waysOn(cur, d, came);
-      if (w.length > 1) { stopAuto(); if (pick.hidden) openPick(w); else closePick(); return; } // a junction: choose the way on
-      if (!w.length) return;
-      dir = w[0] === trk(cur) ? -1 : 1; goManual(w[0]); return;
-    }
-    dir = d; goManual(cur + d);
+    const w = R.ways(cur, d, came);
+    if (w.length > 1) { stopAuto(); if (pick.hidden) openPick(w); else closePick(); return; } // a junction: choose the way on
+    if (!w.length) return;
+    dir = BR ? (w[0] === trk(cur) ? -1 : 1) : d; goManual(w[0]);
   };
   $("prev").addEventListener("click", () => go(-1));
   $("next").addEventListener("click", () => go(1));

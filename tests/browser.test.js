@@ -295,6 +295,34 @@ describe("pages in a browser", { skip: SKIP }, () => {
       await ctx.close();
     });
   }
+  test('大江戸線\'s "6": ▶ at 新宿 goes on to 都庁前, ◀ at 都庁前 asks, and the labels say where each arrow goes', async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    const S = site.loadLine("oedo-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    const label = (id) => page.locator(`#${id} span`).textContent();
+    await page.goto(url(`oedo-line/#at=${encodeURIComponent("新宿")}`), { waitUntil: "load" });
+    await soundOff(page);
+    assert.equal(await label("next"), "都庁前 ▶", "at 新宿, ▶ is labelled for 都庁前 (it used to say 新宿 and do nothing)");
+    await page.locator("#next").click();
+    assert.equal((await state(page)).cur, at("都庁前"));
+    assert.equal(await label("prev"), "◀ 分岐");
+    await page.locator("#prev").click(); // ◀ at 都庁前: down to 光が丘, or back round to 新宿
+    const opts = await page.locator(".branchpick .bp-opt").allTextContents();
+    assert.equal(opts.length, 2, `picker: ${opts.join(" | ")}`);
+    assert.ok(opts.some((t) => t.includes("光が丘方面")) && opts.some((t) => t.includes("新宿方面")), opts.join(" | "));
+    await page.locator(".branchpick .bp-opt", { hasText: "新宿方面" }).click();
+    assert.equal((await state(page)).cur, at("新宿"));
+    // and from 都庁前 down the tail, to the end of the line, where ◀ is dimmed
+    await page.goto(url(`oedo-line/#at=${encodeURIComponent("西新宿五丁目")}`), { waitUntil: "load" });
+    assert.equal(await label("prev"), "◀ 光が丘");
+    assert.equal(await label("next"), "都庁前 ▶");
+    await page.goto(url(`oedo-line/#at=${encodeURIComponent("光が丘")}`), { waitUntil: "load" });
+    assert.equal(await page.locator("#prev").getAttribute("aria-disabled"), "true");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal((await state(page)).cur, at("光が丘"), "nothing past the end");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
 
   // Auto mode on the page, sped up with a fake clock, against the ride core.js works out for the same start.
   describe("auto mode rides to the end and stops", () => {

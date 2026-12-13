@@ -287,6 +287,9 @@ h2 small { font-size: 10px; color: var(--muted); letter-spacing: .2em; margin-le
 }
 .controls button small { font-size: 9px; letter-spacing: .18em; color: var(--muted); font-weight: 700; }
 .controls button:active { transform: scale(.97); }
+.controls button.end { opacity: .4; }
+.controls button span.long { font-size: .72em; line-height: 1.2; }
+.controls button.end:active { transform: none; }
 .controls .primary { background: var(--g); color: var(--t-0a1405); border-color: var(--g); box-shadow: var(--glow); }
 .controls .primary small { color: var(--t-2c4a12); }
 .controls .primary:not(.on) { background: var(--t-15220f); color: var(--g); box-shadow: none; }
