@@ -11,20 +11,25 @@ window.LINE = {
 window.MELODIES = {};
 
 // Announcements: William's final audio folder (2026-12-12), one for every station.
-// No melody recordings for this line yet, so every `mel` is null.
+//
 // Announcements: "../audio/announcements/meguro-line/NN - <en>.mp3", NN = position in riding order (01 目黒 … 13 日吉).
+// Melodies (2026-12-13): William's departure-melody folder. `mel` is the tune heard riding ▶, `back` riding ◀ (where the two differ).
+Object.assign(window.MELODIES, {
+  "mg-9c3553": "目黒線系統発車サイン音 (下り)",
+  "mg-86797d": "目黒線系統発車サイン音 (上り)"
+});
 window.STATIONS = [
-  { n: 1,    ja: "目黒",     en: "Meguro",          code: "",     lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "N", "I"], thru: ["N", "I"] },
-  { n: 2,    ja: "不動前",    en: "Fudomae",         code: "",     lat: 35.6257, lon: 139.7133, mel: null, tr: [] },
-  { n: 3,    ja: "武蔵小山",   en: "Musashi-koyama",  code: "",     lat: 35.6206, lon: 139.7043, mel: null, tr: [] },
-  { n: 4,    ja: "西小山",    en: "Nishi-koyama",    code: "",     lat: 35.6157, lon: 139.6990, mel: null, tr: [] },
-  { n: 5,    ja: "洗足",     en: "Senzoku",         code: "",     lat: 35.6105, lon: 139.6942, mel: null, tr: [] },
-  { n: 6,    ja: "大岡山",    en: "Ookayama",        code: "",     lat: 35.6075, lon: 139.6858, mel: null, tr: ["OMT"] },
-  { n: 7,    ja: "奥沢",     en: "Okusawa",         code: "",     lat: 35.6036, lon: 139.6724, mel: null, tr: [] },
-  { n: 8,    ja: "田園調布",   en: "Den-en-chofu",    code: "",     lat: 35.5968, lon: 139.6672, mel: null, tr: ["TY"] },
-  { n: 9,    ja: "多摩川",    en: "Tamagawa",        code: "",     lat: 35.5895, lon: 139.6688, mel: null, tr: ["TY", "TM"] },
-  { n: 10,   ja: "新丸子",    en: "Shin-maruko",     code: "",     lat: 35.5806, lon: 139.6618, mel: null, tr: ["TY"] },
-  { n: 11,   ja: "武蔵小杉",   en: "Musashi-kosugi",  code: "",     lat: 35.5763, lon: 139.6596, mel: null, tr: ["TY", "JN", "JO", "JS"] },
-  { n: 12,   ja: "元住吉",    en: "Motosumiyoshi",   code: "",     lat: 35.5643, lon: 139.6537, mel: null, tr: ["TY"] },
-  { n: 13,   ja: "日吉",     en: "Hiyoshi",         code: "",     lat: 35.5535, lon: 139.6466, mel: null, tr: ["TY", "TSH", "YG"], thru: ["TSH"] }
+  { n: 1,    ja: "目黒",     en: "Meguro",          code: "",     lat: 35.6337, lon: 139.7158, mel: "mg-9c3553", tr: ["JY", "N", "I"], thru: ["N", "I"] },
+  { n: 2,    ja: "不動前",    en: "Fudomae",         code: "",     lat: 35.6257, lon: 139.7133, mel: "mg-9c3553", back: "mg-86797d", tr: [] },
+  { n: 3,    ja: "武蔵小山",   en: "Musashi-koyama",  code: "",     lat: 35.6206, lon: 139.7043, mel: "mg-9c3553", back: "mg-86797d", tr: [] },
+  { n: 4,    ja: "西小山",    en: "Nishi-koyama",    code: "",     lat: 35.6157, lon: 139.6990, mel: "mg-9c3553", back: "mg-86797d", tr: [] },
+  { n: 5,    ja: "洗足",     en: "Senzoku",         code: "",     lat: 35.6105, lon: 139.6942, mel: "mg-9c3553", back: "mg-86797d", tr: [] },
+  { n: 6,    ja: "大岡山",    en: "Ookayama",        code: "",     lat: 35.6075, lon: 139.6858, mel: "mg-9c3553", back: "mg-86797d", tr: ["OMT"] },
+  { n: 7,    ja: "奥沢",     en: "Okusawa",         code: "",     lat: 35.6036, lon: 139.6724, mel: "mg-9c3553", back: "mg-86797d", tr: [] },
+  { n: 8,    ja: "田園調布",   en: "Den-en-chofu",    code: "",     lat: 35.5968, lon: 139.6672, mel: "mg-9c3553", back: "mg-86797d", tr: ["TY"] },
+  { n: 9,    ja: "多摩川",    en: "Tamagawa",        code: "",     lat: 35.5895, lon: 139.6688, mel: "mg-9c3553", back: "mg-86797d", tr: ["TY", "TM"] },
+  { n: 10,   ja: "新丸子",    en: "Shin-maruko",     code: "",     lat: 35.5806, lon: 139.6618, mel: "mg-9c3553", back: "mg-86797d", tr: ["TY"] },
+  { n: 11,   ja: "武蔵小杉",   en: "Musashi-kosugi",  code: "",     lat: 35.5763, lon: 139.6596, mel: "mg-9c3553", back: "mg-86797d", tr: ["TY", "JN", "JO", "JS"] },
+  { n: 12,   ja: "元住吉",    en: "Motosumiyoshi",   code: "",     lat: 35.5643, lon: 139.6537, mel: "mg-9c3553", back: "mg-86797d", tr: ["TY"] },
+  { n: 13,   ja: "日吉",     en: "Hiyoshi",         code: "",     lat: 35.5535, lon: 139.6466, mel: "mg-86797d", tr: ["TY", "TSH", "YG"], thru: ["TSH"] }
 ];

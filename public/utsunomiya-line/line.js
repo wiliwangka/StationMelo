@@ -29,10 +29,15 @@ window.MELODIES = {
 // Announcements: William's final audio folder (2026-12-12), one for every station.
 // Melodies: from the same folder (ekimero.com station recordings, or YouTube cuts where ekimero has none); `mel` plays riding ▶, `back` riding ◀.
 // Announcements: "../audio/announcements/utsunomiya-line/NN - <en>.mp3", NN = position in riding order (01 東京 … 24 宇都宮).
+// Melodies (2026-12-13): William's departure-melody folder. `mel` is the tune heard riding ▶, `back` riding ◀ (where the two differ).
+Object.assign(window.MELODIES, {
+  "jj-9f4b1e": "線路の彼方",
+  "jtk-a7142c": "あざみ野 V2"
+});
 window.STATIONS = [
   { n: 1,    ja: "東京",        en: "Tokyo",               code: "TYO",  lat: 35.6812, lon: 139.7671, mel: "ikst02101", back: "ikst01301", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JT", "JO", "JE", "M"], thru: ["JT"] },
   { n: 2,    ja: "上野",        en: "Ueno",                code: "UEN",  lat: 35.7138, lon: 139.7773, mel: "ikst02101", back: "ikst02102", tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JJ", "G", "H", "KS"] },
-  { n: 3,    ja: "尾久",        en: "Oku",                 code: "",     lat: 35.7470, lon: 139.7537, mel: null, tr: [] },
+  { n: 3,    ja: "尾久",        en: "Oku",                 code: "",     lat: 35.7470, lon: 139.7537, mel: "jj-9f4b1e", back: "jtk-a7142c", tr: [] },
   { n: 4,    ja: "赤羽",        en: "Akabane",             code: "ABN",  lat: 35.7779, lon: 139.7209, mel: "kogen", tr: ["JK", "JA", "JS"] },
   { n: 5,    ja: "浦和",        en: "Urawa",               code: "URW",  lat: 35.8585, lon: 139.6572, mel: "ikst02101-d734", back: "ikst02102-95d7", tr: ["JK", "JS"] },
   { n: 6,    ja: "さいたま新都心",   en: "Saitama-shintoshin",  code: "",     lat: 35.8935, lon: 139.6331, mel: "ikst02101", back: "ikst02102", tr: ["JK"] },
