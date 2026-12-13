@@ -767,6 +767,8 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   .rd-tags:empty { display: none; }
   .rd-tags i { font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--g); margin-right: 6px; }
   .rd-tags i.end { color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 0 4px; }
+  .rd-row { transform-origin: 0 50%; }
+  .rd-row.gone { pointer-events: none; }
   .rd-row.v .rd-nm b { color: var(--t-cfe9b6); }
   .rd-row.cur .rd-nm b { color: #fff; text-shadow: 0 0 14px rgba(var(--g-rgb), .45); }
   .rd-row.cur .rd-nm small { color: var(--t-e4ecdc); font-size: 11px; }

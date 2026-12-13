@@ -237,6 +237,11 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.equal(await page.locator(".ride").isVisible(), true, "the ride view is the phone default");
     const names = await page.locator(".rd-row .rd-nm b").allTextContents();
     assert.deepEqual(names.slice(0, 3), ["東京", "神田", "秋葉原"], `rows: ${names.join(" ")}`);
+    // ▶ slides the rows along the band (an animation runs on them), and the row left behind is gone once it ends
+    await page.locator("#next").click();
+    assert.ok(await page.locator(".rd-rows").evaluate((r) => r.getAnimations({ subtree: true }).length > 0), "the rows slide");
+    await page.waitForFunction(() => !document.querySelector(".rd-row.gone"));
+    assert.equal(await page.locator(".rd-row .rd-nm b").first().textContent(), "神田");
     await page.locator(".rd-row", { hasText: "秋葉原" }).click();
     assert.equal((await state(page)).cur, at("秋葉原"));
     assert.equal(await page.locator(".rd-row .rd-nm b").first().textContent(), "秋葉原");

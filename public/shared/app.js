@@ -1696,7 +1696,8 @@
     return cs.length ? `<span class="rd-tr">${ics}${cs.length > max ? `<em>+${cs.length - max}</em>` : ""}</span>` : "";
   };
   let rideSize = null; // [w, h] in px
-  let rideLast = null; // [cur, dir, next station] the view was last drawn with, so a step forward slides the rows down
+  let rideSlideEnd = 0, rideRedo = 0; // when the station-change slide ends, and the redraw waiting for it
+  let rideLast = null; // the station, size and row places the view was last drawn with, so a change can slide from them
   function renderRide() {
     if (rideBox.hidden) return;
     // its size comes from the ResizeObserver below, so a station change never forces a layout
@@ -1759,14 +1760,53 @@
     if (fork && list.length === 1) way = "分岐 · 進路を選択";
     const headHTML = `<div class="rd-head"><span class="rd-dir">${ahead == null ? "終点 · TERMINUS" : `${dir > 0 ? "▶" : "◀"} ${way}`}</span>` +
       `<button type="button" class="rd-flip" aria-label="向きを変える Reverse direction">⇄<small>反対方向</small></button></div>`;
+    clearTimeout(rideRedo);
+    const oldRows = rideBox.querySelector(".rd-rows"), was = rideLast;
     rideBox.innerHTML = headHTML + svg + mkHTML + `<div class="rd-rows">${rowsHTML}</div>`;
-    // one step forward: the rows slide down into place, as the screen on a train moves on
-    const stepped = rideLast && rideLast[1] === dir && rideLast[2] === cur;
-    if (stepped && !calmMQ.matches) {
-      rideBox.querySelector(".rd-rows").animate([{ transform: `translateY(${-rowH * 0.6}px)`, opacity: 0.3 }, { transform: "none", opacity: 1 }],
-        { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+    // where each row sits (from what was just written, not read back from the page), for the next change to start from
+    const pos = new Map();
+    list.forEach((i, j) => { const y = yOf(j), left = xAt(y) + (j ? 22 : 30); pos.set(i, { y, off: left - xAt(y), f: +rideBox.querySelector(`.rd-row[data-i="${i}"]`).style.getPropertyValue("--f").replace("px", "") }); });
+    if (was && was.W === W && Math.abs(was.H - H) < 30 && was.cur !== cur && !calmMQ.matches) slideRows(oldRows, was.pos, pos, xAt, rowH);
+    rideLast = { cur, W, H, pos };
+  }
+  // A station change: every row still on screen glides along the band from where it was to its new place (and grows
+  // or shrinks to its new size), the station left behind slides on off the band and fades, and a new one fades in.
+  // Only transform and opacity move, so the phone's compositor runs it without redrawing the page on each frame.
+  const RIDE_MS = 680, RIDE_EASE = "cubic-bezier(.45, .05, .2, 1)";
+  function slideRows(oldRows, from, to, xAt, rowH) {
+    const rows = rideBox.querySelector(".rd-rows");
+    // keyframes that follow the curve (a straight line between two rows would cut across the bend), as offsets from
+    // `at`, the place the element itself is set at
+    const at = (q) => ({ x: xAt(q.y) + q.off, y: q.y });
+    const path = (a, b, ref, sa, sb, o0, o1) => {
+      const ks = [];
+      for (let t = 0; t <= 8; t++) {
+        const u = t / 8, y = a.y + (b.y - a.y) * u, x = xAt(y) + a.off + (b.off - a.off) * u, sc = sa + (sb - sa) * u;
+        ks.push({ transform: `translate(${(x - ref.x).toFixed(1)}px, ${(y - ref.y).toFixed(1)}px) translateY(-50%) scale(${sc.toFixed(3)})`, opacity: o1 < o0 ? Math.max(0, 1 - u * 1.7) : o0 + (o1 - o0) * u }); // a row going fades out early
+      }
+      return ks;
+    };
+    const opt = { duration: RIDE_MS, easing: RIDE_EASE };
+    rideSlideEnd = performance.now() + RIDE_MS;
+    const shared = [...to.keys()].filter((i) => from.has(i));
+    if (!shared.length) { rows.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); return; }
+    // how far the rows move (down when the train goes on), for the rows that come and go
+    const k = shared[0], drop = to.get(k).y - from.get(k).y;
+    for (const r of rows.querySelectorAll(".rd-row")) {
+      const i = +r.dataset.i, q = to.get(i), p = from.get(i);
+      if (p) r.animate(path(p, q, at(q), p.f / q.f, 1, 1, 1), opt);
+      else r.animate(path({ y: q.y - drop, off: q.off }, q, at(q), 1, 1, 0, 1), opt); // a new row comes in from one step back
     }
-    rideLast = [cur, dir, list[1]];
+    // the rows that went: their old element (still set at its old place) carried on one more step and faded out
+    if (oldRows) for (const r of oldRows.querySelectorAll(".rd-row")) {
+      const i = +r.dataset.i, p = from.get(i);
+      if (to.has(i) || !p) continue;
+      r.classList.add("gone"); rows.appendChild(r);
+      const an = r.animate(path(p, { y: p.y + drop, off: p.off }, at(p), 1, 1, 1, 0), opt);
+      an.onfinish = an.oncancel = () => r.remove();
+    }
+    // the stop counts change under the rows: let them come up softly
+    for (const g of rideBox.querySelectorAll(".rd-stop")) g.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: RIDE_MS * 0.8, easing: "ease-out" });
   }
   rideBox.addEventListener("click", (e) => {
     if (e.target.closest(".rd-flip")) {
@@ -1782,7 +1822,12 @@
     const sz = [Math.round(e.contentRect.width), Math.round(e.contentRect.height)];
     if (rideSize && sz[0] === rideSize[0] && sz[1] === rideSize[1]) return;
     rideSize = sz.every(Boolean) ? sz : null;
-    if (rideOn()) renderRide();
+    // a slide under way finishes first (the box often changes by a few px as the transfer strip changes with the
+    // station): drawing again now would cut it off
+    clearTimeout(rideRedo);
+    const wait = rideSlideEnd - performance.now();
+    if (wait > 0) rideRedo = setTimeout(() => { if (rideOn()) renderRide(); }, wait + 20);
+    else if (rideOn()) renderRide();
   }).observe(rideBox);
   deskMQ.addEventListener("change", applyView);
 
