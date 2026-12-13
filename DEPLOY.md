@@ -57,6 +57,10 @@ public/
   den-en-toshi-line/  <- same shape (東急田園都市線 DT01 渋谷 – DT27 中央林間)
   saikyo-line/        <- same shape (JR 埼京線 JA08 大崎 – JA26 大宮)
   shonan-shinjuku-line/ <- same shape (湘南新宿ライン JS24 大宮 – JS09 大船 + 横須賀線 branch JS08 北鎌倉 – JS06 逗子, uses station `from`)
+  hankyu-kyoto-line/ hankyu-takarazuka-line/ <- same shape (阪急京都線 HK01 大阪梅田 – HK86 京都河原町, 阪急宝塚線 HK01 – HK56 宝塚)
+  ikegami-line/ tokyu-tamagawa-line/ kodomonokuni-line/ shin-yokohama-line/
+                      <- same shape (東急池上線 IK, 多摩川線 TM, こどもの国線 KD, 新横浜線 日吉–SH01 新横浜)
+  yui-rail/           <- same shape (ゆいレール 1 那覇空港 – 19 てだこ浦西)
   sapporo-namboku-line/ sapporo-tozai-line/ sapporo-toho-line/
                       <- same shape (札幌市営地下鉄 南北線 N01 麻生 – N16 真駒内, 東西線 T01 宮の沢 – T19 新さっぽろ,
                        東豊線 H01 栄町 – H14 福住; not the Tokyo / Sendai / Kyoto 南北線・東西線)

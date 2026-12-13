@@ -24,7 +24,11 @@ const ONE_WAY = new Map(Object.entries({
   // 三田線 大手町 lists the lines at 東京 (an underground walk); the JR 東京 stations don't list 三田線.
   "mita-line 大手町 SKT": "walk to 東京", "mita-line 大手町 SKH": "walk to 東京", "mita-line 大手町 JY": "walk to 東京",
   "mita-line 大手町 JK": "walk to 東京", "mita-line 大手町 JC": "walk to 東京", "mita-line 大手町 JT": "walk to 東京",
-  "mita-line 大手町 JO": "walk to 東京"
+  "mita-line 大手町 JO": "walk to 東京",
+  // The Osaka Metro 梅田 stations list one 阪急 chip (HKU, opening the 神戸線 page), not the 京都線 / 宝塚線 too.
+  "hankyu-kyoto-line 大阪梅田 OMM": "one 阪急 chip", "hankyu-kyoto-line 大阪梅田 OMTN": "one 阪急 chip",
+  "hankyu-kyoto-line 大阪梅田 OMYB": "one 阪急 chip", "hankyu-takarazuka-line 大阪梅田 OMM": "one 阪急 chip",
+  "hankyu-takarazuka-line 大阪梅田 OMTN": "one 阪急 chip", "hankyu-takarazuka-line 大阪梅田 OMYB": "one 阪急 chip"
 }));
 
 // Stations another page leaves off although its line runs there: their links open that page at the nearest station.
