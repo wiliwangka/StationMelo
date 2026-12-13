@@ -30,7 +30,7 @@ window.STATIONS = [
   { n: 8,  ann: false, ja: "下永谷",         en: "Shimonagaya",         code: "", lat: 35.4004, lon: 139.5698, mel: null, tr: [] },
   { n: 9,  ann: false, ja: "上永谷",         en: "Kaminagaya",          code: "", lat: 35.4041, lon: 139.5812, mel: null, tr: [] },
   { n: 10, ann: false, ja: "港南中央",       en: "Konan-Chuo",          code: "", lat: 35.4036, lon: 139.5904, mel: null, tr: [] },
-  { n: 11, ann: false, ja: "上大岡",         en: "Kami-Ooka",           code: "", lat: 35.4093, lon: 139.5967, mel: null, tr: ["KK"] },
+  { n: 11, ann: false, ja: "上大岡",         en: "Kami-Ooka",           code: "", lat: 35.4093, lon: 139.5967, mel: null, tr: [] },
   { n: 12, ann: false, ja: "弘明寺",         en: "Gumyoji",             code: "", lat: 35.4213, lon: 139.5981, mel: null, tr: [] },
   { n: 13, ann: false, ja: "蒔田",           en: "Maita",               code: "", lat: 35.4280, lon: 139.6064, mel: null, tr: [] },
   { n: 14, ann: false, ja: "吉野町",         en: "Yoshinocho",          code: "", lat: 35.4361, lon: 139.6170, mel: null, tr: [] },

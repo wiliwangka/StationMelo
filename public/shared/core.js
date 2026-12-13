@@ -9,16 +9,20 @@
   // Stations in riding order. LINE.loop joins the last station back to the first (山手線). LINE.loopTo (opt-in) is
   // the index of a station the last one also connects back to, for "6"-shaped lines such as 大江戸線 (…→ 都庁前 →
   // loop → 新宿 → 都庁前); the ride still stops at both ends. Branches (opt-in, used by 丸ノ内線): a station with
-  // `from: <index>` starts a branch off that station, and the stations after it continue the branch.
+  // `from: <index>` starts a branch off that station, and the stations after it continue the branch. A loop can have
+  // branches too (LB, 名城線 with the 名港線 and 上飯田線): the loop is stations 0..M-1, the branches come after it.
   function route(S, LINE) {
     const N = S.length;
     const LOOP = !!LINE.loop;
     const TO = !LOOP && Number.isInteger(LINE.loopTo) ? LINE.loopTo : null;
     const nextOf = (i) => i === N - 1 && TO != null ? TO : (i + 1) % N;
     const isBr = (i) => i > 0 && i < N && Number.isInteger(S[i].from);
-    const BR = !LOOP && TO == null && S.some((s, i) => isBr(i));
-    // the station the track reaches i from
-    const trk = (i) => BR && isBr(i) ? S[i].from : i - 1;
+    const BR = TO == null && S.some((s, i) => isBr(i));
+    const LB = LOOP && BR;
+    // LB: the loop's stations are 0..M-1 (M is the first branch station); otherwise every station is on the main run
+    const M = LB ? S.findIndex((s, i) => isBr(i)) : N;
+    // the station the track reaches i from (on a loop with branches, station 0 is reached from the loop's last)
+    const trk = (i) => BR && isBr(i) ? S[i].from : LB && i === 0 ? M - 1 : i - 1;
     // a station index moved past an end: loops wrap round, lines stop at their ends
     const fix = (i) => LOOP ? (i + N) % N : Math.min(N - 1, Math.max(0, i));
 
@@ -26,21 +30,24 @@
     // the stations the track leads to away from station 0, nbrs(i) every station it links i to.
     const kids = (i) => {
       const k = [];
-      if (i + 1 < N && !isBr(i + 1)) k.push(i + 1);
+      if (LB && i < M) k.push((i + 1) % M);
+      else if (i + 1 < N && !isBr(i + 1)) k.push(i + 1);
       for (let j = 1; j < N; j++) if (isBr(j) && S[j].from === i) k.push(j);
       return k;
     };
-    const nbrs = (i) => (i > 0 ? [trk(i)] : []).concat(kids(i));
+    const nbrs = (i) => (i > 0 || LB ? [trk(i)] : []).concat(kids(i));
     // The ways an arrow leads from i: ▶ every way away from station 0; ◀ toward station 0, except that a ride coming
     // in along one way on (`came`, from 成田空港 or from 押上 into 青砥) can carry on into any of the other ways.
     function waysOn(i, d, came) {
       if (d > 0) return kids(i);
       if (came != null && kids(i).includes(came)) return nbrs(i).filter((k) => k !== came);
-      return i > 0 ? [trk(i)] : [];
+      return i > 0 || LB ? [trk(i)] : [];
     }
     const stepTo = (i, d, came) => { const w = waysOn(i, d, came); return w.length === 1 ? w[0] : i; };
     // The far end of the line beyond `to`, riding from `from` (straight on at any later junction).
+    // On a loop with branches, a way that goes on round the loop has no far end: -1.
     function endOf(from, to) {
+      if (LB && to < M) return -1;
       let p = from, x = to;
       for (let guard = 0; guard < N; guard++) {
         const on = nbrs(x).filter((k) => k !== p);
@@ -76,7 +83,7 @@
       for (let k = 0; k < N; k++) if (!visited.has(k) && (best < 0 || (key(k) - key(best)) * sg < 0)) best = k;
       return best;
     }
-    return { N, LOOP, TO, BR, nextOf, isBr, trk, fix, kids, nbrs, waysOn, stepTo, endOf, NUMKEY, key, nextBy, jumpTo };
+    return { N, M, LOOP, LB, TO, BR, nextOf, isBr, trk, fix, kids, nbrs, waysOn, stepTo, endOf, NUMKEY, key, nextBy, jumpTo };
   }
 
   // ── auto mode ─────────────────────────────
@@ -137,8 +144,8 @@
   // `thru: [keys]` (opt-in, on an end station): lines in LINES that the trains run on onto past this end (直通).
   // One entry per end with such lines: { i, keys, nb }, nb being the station the line reaches the end from.
   function thru(S, R, LINES) {
-    if (R.LOOP || R.TO != null) return [];
-    return S.map((s, i) => ({ i, keys: (s.thru || []).filter((k) => LINES[k]) }))
+    if ((R.LOOP && !R.LB) || R.TO != null) return [];
+    return S.map((s, i) => ({ i, keys: (R.LB && i < R.M) ? [] : (s.thru || []).filter((k) => LINES[k]) }))
       .filter((t) => t.keys.length).map((t) => ({ ...t, nb: t.i === 0 ? 1 : R.trk(t.i) }));
   }
   // Station number as [prefix, digits]: `pre` replaces the line code (`pre: ""` keeps a bare number), and `n: null`

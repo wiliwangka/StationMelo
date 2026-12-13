@@ -1,10 +1,12 @@
-// 小田急小田原線 OH01 新宿 → OH47 小田原 (下り order). Read by ../shared/app.js. Coordinates are approximate.
-// Transfers follow Odakyu's station list. The 江ノ島線 (OE, from 相模大野) and 多摩線 (OT, from 新百合ヶ丘) are separate
-// lines and not on this page. Through trains continue from 小田原 onto the 箱根登山鉄道 (../hakone-tozan-line/).
+// 小田急小田原線・江ノ島線: 小田原線 OH01 新宿 → OH47 小田原 (下り order), plus the 江ノ島線 (OE01 東林間 → OE16
+// 片瀬江ノ島, `pre: "OE"`) as a branch from OH28 相模大野. Read by ../shared/app.js. Coordinates are approximate.
+// The branch stations come last; `from: 27` joins 東林間 to 相模大野 (index 27), so the map draws a "Y" and ◀ / ▶ at
+// 相模大野 open the branch picker. The 江ノ島線 had its own page (odakyu-enoshima-line, now redirected here).
+// Transfers follow Odakyu's station list. The 多摩線 (OT, from 新百合ヶ丘) is a separate line and not on this page. Through trains continue from 小田原 onto the 箱根登山鉄道 (../hakone-tozan-line/).
 window.LINE = {
-  code: "OH", ja: "小田急小田原線", key: "oh", loop: false, done: "全駅！",
+  code: "OH", ja: "小田急小田原線・江ノ島線", key: "oh", loop: false, done: "全駅！",
   annNo: (s) => window.STATIONS.indexOf(s) + 1,
-  map: { type: "fit", even: 1, H: 1100, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 50, hLabel: 80, hAngle: 45, hGap: 30 }
+  map: { type: "fit", even: 1, rot: 30, H: 1500, padT: 40, padB: 60, padX: 150, side: "l", hW: 560, hPadX: 50, hLabel: 80, hAngle: 45, hGap: 30 }
 };
 
 // Display names for the melody files in ../audio/melodies/ (none on the site yet, see below).
@@ -16,7 +18,7 @@ window.MELODIES = {
 // - Odakyu stations mostly use a 発車ベル / chime rather than a melody (no per-station list found).
 // - 相模大野: 列車接近メロディ 「ワタリドリ」 ([Alexandros]) on both platforms since 2024-09-02 (ORICON news 2024-04-10).
 // Once William's files are in, set `mel` to the file name and drop `ann: false`.
-// Announcements: "../audio/announcements/odakyu-odawara-line/NN - <en>.mp3", NN = OH number (01 新宿 … 47 小田原).
+// Announcements: "../audio/announcements/odakyu-odawara-line/NN - <en>.mp3", NN = position in riding order (01 新宿 … 47 小田原, then 48 東林間 … 63 片瀬江ノ島).
 window.STATIONS = [
   { n: 1,    ann: false, ja: "新宿",      en: "Shinjuku",            code: "SJK",  lat: 35.6906, lon: 139.6993, mel: null, tr: ["JY", "JC", "JB", "JA", "JS", "KO", "M", "S", "E"] },
   { n: 2,    ann: false, ja: "南新宿",     en: "Minami-shinjuku",     code: "",     lat: 35.6834, lon: 139.6987, mel: null, tr: [] },
@@ -45,7 +47,7 @@ window.STATIONS = [
   { n: 25,   ann: false, ja: "鶴川",      en: "Tsurukawa",           code: "",     lat: 35.5832, lon: 139.4815, mel: null, tr: [] },
   { n: 26,   ann: false, ja: "玉川学園前",   en: "Tamagawagakuen-mae",  code: "",     lat: 35.5636, lon: 139.4630, mel: null, tr: [] },
   { n: 27,   ann: false, ja: "町田",      en: "Machida",             code: "",     lat: 35.5442, lon: 139.4456, mel: null, tr: ["JH"] },
-  { n: 28,   ann: false, ja: "相模大野",    en: "Sagami-ono",          code: "",     lat: 35.5323, lon: 139.4382, mel: null, tr: ["OE"] },
+  { n: 28,   ann: false, ja: "相模大野",    en: "Sagami-ono",          code: "",     lat: 35.5323, lon: 139.4382, mel: null, tr: [] },
   { n: 29,   ann: false, ja: "小田急相模原",  en: "Odakyu-sagamihara",   code: "",     lat: 35.5236, lon: 139.4238, mel: null, tr: [] },
   { n: 30,   ann: false, ja: "相武台前",    en: "Sobudai-mae",         code: "",     lat: 35.5141, lon: 139.4091, mel: null, tr: [] },
   { n: 31,   ann: false, ja: "座間",      en: "Zama",                code: "",     lat: 35.4979, lon: 139.4041, mel: null, tr: [] },
@@ -64,5 +66,22 @@ window.STATIONS = [
   { n: 44,   ann: false, side: "l", ja: "富水",      en: "Tomizu",              code: "",     lat: 35.2967, lon: 139.1342, mel: null, tr: [] },
   { n: 45,   ann: false, ja: "螢田",      en: "Hotaruda",            code: "",     lat: 35.2860, lon: 139.1401, mel: null, tr: [] },
   { n: 46,   ann: false, side: "l", ja: "足柄",      en: "Ashigara",            code: "",     lat: 35.2681, lon: 139.1450, mel: null, tr: [] },
-  { n: 47,   ann: false, ja: "小田原",     en: "Odawara",             code: "ODW",  lat: 35.2564, lon: 139.1554, mel: null, tr: ["SKT", "JT", "HT", "ID"], thru: ["HT"] }
+  { n: 47,   ann: false, ja: "小田原",     en: "Odawara",             code: "ODW",  lat: 35.2564, lon: 139.1554, mel: null, tr: ["SKT", "JT", "HT", "ID"], thru: ["HT"] },
+  // 江ノ島線, riding out from 相模大野
+  { n: 1,    from: 27, pre: "OE", side: "r", ann: false, ja: "東林間", en: "Higashi-Rinkan", code: "", lat: 35.5205, lon: 139.4389, mel: null, tr: [] },
+  { n: 2,    pre: "OE", side: "r", ann: false, ja: "中央林間", en: "Chuo-rinkan", code: "", lat: 35.5081, lon: 139.4441, mel: null, tr: ["DT"] },
+  { n: 3,    pre: "OE", side: "r", ann: false, ja: "南林間", en: "Minami-Rinkan", code: "", lat: 35.4956, lon: 139.4479, mel: null, tr: [] },
+  { n: 4,    pre: "OE", side: "r", ann: false, ja: "鶴間", en: "Tsuruma", code: "", lat: 35.4906, lon: 139.4506, mel: null, tr: [] },
+  { n: 5,    pre: "OE", side: "r", ann: false, ja: "大和", en: "Yamato", code: "", lat: 35.4697, lon: 139.4616, mel: null, tr: ["SO"] },
+  { n: 6,    pre: "OE", side: "r", ann: false, ja: "桜ヶ丘", en: "Sakuragaoka", code: "", lat: 35.4505, lon: 139.4657, mel: null, tr: [] },
+  { n: 7,    pre: "OE", side: "r", ann: false, ja: "高座渋谷", en: "Koza-Shibuya", code: "", lat: 35.4325, lon: 139.4649, mel: null, tr: [] },
+  { n: 8,    pre: "OE", side: "r", ann: false, ja: "長後", en: "Chogo", code: "", lat: 35.4126, lon: 139.4653, mel: null, tr: [] },
+  { n: 9,    pre: "OE", side: "r", ann: false, ja: "湘南台", en: "Shonandai", code: "", lat: 35.3965, lon: 139.4665, mel: null, tr: ["SOI", "YB"] },
+  { n: 10,   pre: "OE", side: "r", ann: false, ja: "六会日大前", en: "Mutsuai-Nichidai-Mae", code: "", lat: 35.3838, lon: 139.4707, mel: null, tr: [] },
+  { n: 11,   pre: "OE", side: "r", ann: false, ja: "善行", en: "Zengyo", code: "", lat: 35.3629, lon: 139.4732, mel: null, tr: [] },
+  { n: 12,   pre: "OE", side: "r", ann: false, ja: "藤沢本町", en: "Fujisawa-Hommachi", code: "", lat: 35.3482, lon: 139.4760, mel: null, tr: [] },
+  { n: 13,   pre: "OE", side: "r", ann: false, ja: "藤沢", en: "Fujisawa", code: "FJS", lat: 35.3389, lon: 139.4873, mel: null, tr: ["JT", "EN"] },
+  { n: 14,   pre: "OE", side: "r", ann: false, ja: "本鵠沼", en: "Hon-Kugenuma", code: "", lat: 35.3311, lon: 139.4754, mel: null, tr: [] },
+  { n: 15,   pre: "OE", side: "r", ann: false, ja: "鵠沼海岸", en: "Kugenuma-Kaigan", code: "", lat: 35.3207, lon: 139.4712, mel: null, tr: [] },
+  { n: 16,   pre: "OE", side: "r", ann: false, ja: "片瀬江ノ島", en: "Katase-Enoshima", code: "", lat: 35.3093, lon: 139.4829, mel: null, tr: ["EN", "SMR"] }
 ];

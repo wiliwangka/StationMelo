@@ -388,12 +388,12 @@ window.LINES.SDN.page = "../sendai-namboku-line/";
 window.LINES.SDT.page = "../sendai-tozai-line/";
 
 // Pages for the 福岡市地下鉄: 空港線 (FKK) and 七隈線 (FKN), both defined by the 東海道新幹線 block above, and
-// 箱崎線 (FKH, its own page; its trains run through onto the 空港線 at 中洲川端). 博多 joins 空港線, 七隈線 and the 山陽 / 九州新幹線, and
+// 箱崎線 (FKH, a branch on the 空港線 page from 中洲川端, where its trains run through). 博多 joins 空港線, 七隈線 and the 山陽 / 九州新幹線, and
 // 空港線 天神 ↔ 七隈線 天神南 is an official walking transfer under a different name.
 window.LINES.FKK.page = "../fukuoka-kuko-line/";
 window.LINES.FKN.page = "../fukuoka-nanakuma-line/";
 window.LINES.FKH = window.LINES.FKH || { kind: "ring", code: "H", color: "#1d63b8", ja: "福岡市地下鉄箱崎線", en: "Fukuoka Subway Hakozaki Line" };
-window.LINES.FKH.page = "../fukuoka-hakozaki-line/";
+window.LINES.FKH.page = "../fukuoka-kuko-line/";
 window.STATION_GROUPS.push(["天神", "天神南"]);
 
 // Pages for the 名古屋市営地下鉄 (six lines). NHG 東山線 and NSD 桜通線 were defined by the 東海道新幹線 block
@@ -414,9 +414,9 @@ for (const [k, v] of Object.entries({
 Object.assign(window.LINES.NHG, { page: "../nagoya-higashiyama-line/" });
 Object.assign(window.LINES.NSD, { page: "../nagoya-sakura-dori-line/" });
 window.LINES.NMJ.page = "../nagoya-meijo-line/";
-window.LINES.NMK.page = "../nagoya-meiko-line/";
+window.LINES.NMK.page = "../nagoya-meijo-line/"; // 名港線 and 上飯田線: branches on the 名城線 page
 window.LINES.NTM.page = "../nagoya-tsurumai-line/";
-window.LINES.NKI.page = "../nagoya-kamiiida-line/";
+window.LINES.NKI.page = "../nagoya-meijo-line/";
 
 // Pages for the 大阪メトロ (Osaka Metro): the eight subway lines and the ニュートラム 南港ポートタウン線.
 // OMM (御堂筋線) was defined by the 東海道新幹線 block above and now links to its page, so 新大阪 joins the two.
@@ -759,8 +759,8 @@ for (const [k, v] of Object.entries({
   SBY:  { kind: "fill", code: "SR", color: "#2ca9e1", ja: "芝山鉄道", en: "Shibayama Railway" }
 })) if (!window.LINES[k]) window.LINES[k] = v;
 for (const [k, page] of Object.entries({
-  OE: "odakyu-enoshima-line",
-  KKA: "keikyu-airport-line"
+  OE: "odakyu-odawara-line",
+  KKA: "keikyu-line"
 })) window.LINES[k].page = `../${page}/`;
 // Stations joined to these lines under another name (official transfers, mostly a short walk).
 window.STATION_GROUPS.find((g) => g.includes("新宿")).push("西武新宿");
