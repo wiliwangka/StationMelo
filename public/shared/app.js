@@ -17,6 +17,13 @@
   const { LOOP, LB, M, TO, BR, nextOf, isBr, trk } = R;
   // this page, named the way transfer links name pages ("../chuo-line/"), so no link leads back to it
   const HERE = Core.pageOf(location.pathname);
+  // the station number sign takes this line's own shape: a ring for the subways (Tokyo Metro, Toei and the other
+  // cities' subways), a rounded square for JR and the private railways. `LINE.badge: "ring" | "jr" | "fill"` overrides it.
+  {
+    const own = Object.values(window.LINES).find((l) => l.page === HERE);
+    const b = document.querySelector(".badge");
+    if (b) b.classList.add("b-" + (LINE.badge || (own && own.kind) || "jr"));
+  }
   // `thru: [keys]` (opt-in, on an end station): lines in window.LINES that the trains run on onto past this end
   // (直通 / shared track). The map draws a dotted line past the end for each, labelled with that line's name and
   // linked to its page (opening at this station). nb is the station the line reaches the end from.
@@ -462,38 +469,54 @@
   }
 
   // ── scenery (shared/scenery.js, plus LINE.map.scene for a line's own extras) ──
-  // Coasts, lakes, parks and rivers are drawn under the 1 km grid; landmark pictograms and the names go just under
+  // Coasts, lakes and rivers are drawn under the 1 km grid; landmark pictograms and the names go just under
   // the track. All of it is static: drawn once per buildMap and never touched while the marker moves. A pictogram or
   // name that would cover a station, its name, the track or another pictogram is left out, and smaller places only
   // show on maps zoomed in far enough (rank). On maps with schematic spacing (LINE.map.even) each point moves with
   // the stations near it, so a landmark stays between the same stations.
-  // Flat line pictograms on a 24-unit grid, in the page once each (<symbol>) and drawn with <use>.
+  // Pictograms on a 24-unit grid: [outline, soft fill] (the fill gives each its shape at a glance: a roof, a deck, a
+  // hull), in the page once each (<symbol>) and drawn with <use>. Each one is the place's own silhouette where it has
+  // one (Tokyo Tower's two decks, the Skytree's spire, Nijūbashi under a yagura for 皇居, a pagoda for temples).
   const ICONS = {
-    tower: "M12 1.5v4M9.6 5.5h4.8M8.6 22.5 11 5.5h2l2.4 17M10 13.5h4M7 22.5h10M10.6 9.5h2.8",
-    skytree: "M12 1v3M10.8 4h2.4M10.2 22.5 11.2 4h1.6l1 18.5M9.5 9h5M9.8 12h4.4M8 22.5h8",
-    torii: "M2.5 5.5c4 1.4 15 1.4 19 0M5 9.5h14M7 5.8v16.7M17 5.8v16.7M12 6.7v2.8",
-    shrine: "M2 11 12 4l10 7M5 10v11M19 10v11M3 21h18M9.5 21v-6h5v6",
-    temple: "M12 1.5v3M6 7.5q6-4 12 0M7.5 7.5v3M16.5 7.5v3M4.5 13q7.5-4.5 15 0M6.5 13v3.5M17.5 13v3.5M3 19.5q9-4.5 18 0M5.5 19.5v3M18.5 19.5v3",
-    castle: "M8 3.5h8M10 3.5V2M14 3.5V2M7 8q5-3.5 10 0M8.5 8v3M15.5 8v3M5 14q7-4.5 14 0M6.5 14v8.5M17.5 14v8.5M4 22.5h16M10.5 22.5V18h3v4.5",
-    palace: "M3 10q9-6 18 0M6 10v10M18 10v10M2.5 20h19M4.5 14.5q7.5-4.5 15 0M10 20v-4h4v4",
-    park: "M8.5 2.5a5.5 5.5 0 0 1 4.3 9H4.2a5.5 5.5 0 0 1 4.3-9zM8.5 11.5v10M16.5 8a4 4 0 0 1 3.2 6.6h-6.4A4 4 0 0 1 16.5 8zM16.5 14.6v6.9M3 21.5h18",
-    city: "M3.5 22.5V10h5v12.5M8.5 22.5V3.5h7v19M15.5 22.5V12h5v10.5M2 22.5h20M10.5 7h3M10.5 10.5h3M10.5 14h3",
-    dome: "M2.5 18.5a9.5 8 0 0 1 19 0zM2 18.5h20M7 18.5v3M17 18.5v3M12 10.5v8",
-    bridge: "M1.5 15h21M4 15V6M20 15V6M4 7q8 9 16 0M8 10.6V15M12 11.8V15M16 10.6V15M4 15v4M20 15v4",
-    mountain: "M1.5 21.5 9 8l3.5 5.5L15.5 9l7 12.5zM6.8 12.2 9 13.4l2-1.4",
-    wheel: "M12 3.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM12 3.5v15M4.5 11h15M6.7 5.7l10.6 10.6M17.3 5.7 6.7 16.3M12 18.5 8 22.5M12 18.5l4 4",
-    plane: "M12 2.5c1 0 1.5 1 1.5 2.5v4.5l8 4.5v2l-8-2.5v5l2.5 2v1.5l-4-1-4 1V21l2.5-2v-5l-8 2.5v-2l8-4.5V5c0-1.5.5-2.5 1.5-2.5z",
-    ship: "M2 16.5h20l-3 5H5zM6 16.5V12h12v4.5M9 12V8h6v4M12 8V3.5",
-    beach: "M3 21.5q9-3 18 0M12 21V6M12 6q-5 0-8 4h16q-3-4-8-4zM12 6V4",
-    stadium: "M2.5 10.5a9.5 4 0 1 0 19 0 9.5 4 0 1 0-19 0zM2.5 10.5v6a9.5 4 0 0 0 19 0v-6M7 14v4.2M12 14.5v5M17 14v4.2",
-    onsen: "M4 14.5a8 5 0 0 0 16 0zM3 14.5h18M8.5 11c-1.5-2 1.5-3.5 0-6M12 11c-1.5-2 1.5-3.5 0-6M15.5 11c-1.5-2 1.5-3.5 0-6",
-    diet: "M2.5 21.5h19M4 21.5v-8h16v8M10 13.5V9h4v4.5M11 9l1-5 1 5M7 16.5v3M17 16.5v3M12 16.5v3",
-    train: "M6 3.5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM4 11h16M8.5 15h.01M15.5 15h.01M7 18.5 5 21.5M17 18.5l2 3",
-    lighthouse: "M9.5 6.5h5l1.5 15h-8zM10 6.5v-2l2-2 2 2v2M8.8 12h6.4M7 21.5h10M4.5 3.5l3 1.5M19.5 3.5l-3 1.5",
-    kofun: "M12 2.5a5 5 0 0 1 3.2 8.8l3.3 10.2h-13l3.3-10.2A5 5 0 0 1 12 2.5z",
-    rocket: "M12 2c3 2.5 4 6 4 10v5H8v-5c0-4 1-7.5 4-10zM8 13l-3 3v4l3-2M16 13l3 3v4l-3-2M10.5 20h3M12 8.5h.01"
+    tower: ["M12 1v3M11 4h2l1.6 7h-5.2zM9.4 11h5.2l1 2.2H8.4zM8.9 13.2 6 22.5M15.1 13.2 18 22.5M7.2 18.4h9.6M4.5 22.5h15M8.6 13.2l7.2 9.3M15.4 13.2 8.2 22.5M10.5 7.5h3",
+      "M11 4h2l1.6 7h-5.2zM9.4 11h5.2l1 2.2H8.4z"],
+    skytree: ["M12 1v4M11.2 5h1.6l.4 6h-2.4zM10 11h4v2h-4zM10.3 16h3.4v1.8h-3.4zM10.8 13 9.4 22.5M13.2 13l1.4 9.5M7.5 22.5h9",
+      "M10 11h4v2h-4zM10.3 16h3.4v1.8h-3.4z"],
+    torii: ["M2 4.5q10 2.2 20 0l-.7 2.4q-9.3 1.8-18.6 0zM4.5 10h15M6.5 6.9v15.6M17.5 6.9v15.6M12 7.5V10M5 22.5h3M16 22.5h3",
+      "M2 4.5q10 2.2 20 0l-.7 2.4q-9.3 1.8-18.6 0zM4.5 9.3h15v1.4h-15z"],
+    shrine: ["M1.5 11.5 12 4l10.5 7.5M4.5 10v11.5M19.5 10v11.5M3 21.5h18M9.5 21.5V15h5v6.5M8 4.8 12 2l4 2.8",
+      "M1.5 11.5 12 4l10.5 7.5-2 .5L12 6 3.5 12z"],
+    temple: ["M12 1v3.5M7.5 6.5q4.5-2.5 9 0M9 6.5v2.5M15 6.5v2.5M6.5 11q5.5-3 11 0M8.5 11v2.5M15.5 11v2.5M5.5 15.5q6.5-3.5 13 0M8 15.5v3M16 15.5v3M4 21q8-4 16 0M7 21v1.5M17 21v1.5M3 22.5h18",
+      "M7.5 6.5q4.5-2.5 9 0zM6.5 11q5.5-3 11 0zM5.5 15.5q6.5-3.5 13 0zM4 21q8-4 16 0z"],
+    castle: ["M9 3.5h6l1.5 3h-9zM10 2v1.5M14 2v1.5M8.5 6.5h7v3h-7zM6 9.5h12l1.5 3h-15zM7 12.5h10V16H7zM3 22.5 5 16h14l2 6.5zM10.5 13.3h3V16h-3",
+      "M9 3.5h6l1.5 3h-9zM6 9.5h12l1.5 3h-15zM3 22.5 5 16h14l2 6.5z"],
+    palace: ["M9 3.5h6M8 5.5q4-2.6 8 0M9 5.5v3h6v-3M6.5 8.5h11M7.5 8.5v3M16.5 8.5v3M5 11.5h14V14H5zM2 16.5h20M3 16.5v5M21 16.5v5M3 21.5q4.5-6.5 9 0q4.5-6.5 9 0",
+      "M9 5.5h6v3H9zM5 11.5h14V14H5z"],
+    park: ["M8.5 2.5a5.5 5.5 0 0 1 4.3 9H4.2a5.5 5.5 0 0 1 4.3-9zM8.5 11.5v10M16.5 8a4 4 0 0 1 3.2 6.6h-6.4A4 4 0 0 1 16.5 8zM16.5 14.6v6.9M3 21.5h18",
+      "M8.5 2.5a5.5 5.5 0 0 1 4.3 9H4.2a5.5 5.5 0 0 1 4.3-9zM16.5 8a4 4 0 0 1 3.2 6.6h-6.4A4 4 0 0 1 16.5 8z"],
+    city: ["M3.5 22.5V10h5v12.5M8.5 22.5V3.5h7v19M15.5 22.5V12h5v10.5M2 22.5h20M10.5 7h3M10.5 10.5h3M10.5 14h3M10.5 17.5h3M5.5 13.5h1M17.5 15h1",
+      "M8.5 3.5h7v19h-7z"],
+    dome: ["M2.5 18.5a9.5 8 0 0 1 19 0zM2 18.5h20M7 18.5v3M17 18.5v3M12 10.5v8M5.2 14.5h13.6", "M2.5 18.5a9.5 8 0 0 1 19 0z"],
+    bridge: ["M1.5 15h21M5 15V5M19 15V5M5 6q7 9 14 0M1.5 9q2 4 3.5 6M22.5 9q-2 4-3.5 6M8.5 11v4M12 12.2V15M15.5 11v4M5 15v4.5M19 15v4.5",
+      "M4 5h2v10H4zM18 5h2v10h-2z"],
+    mountain: ["M1.5 21.5 9 7.5l4 6.5 2.5-3.5 7 11zM6.3 12.5 9 14l2.2-1.6", "M9 7.5l2.2 4.9L9 14l-2.7-1.5z"],
+    wheel: ["M12 3.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM12 3.5v15M4.5 11h15M6.7 5.7l10.6 10.6M17.3 5.7 6.7 16.3M12 18.5 8 22.5M12 18.5l4 4M6.5 22.5h11",
+      "M12 9.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"],
+    plane: ["M12 2.5c1 0 1.5 1 1.5 2.5v4.5l8 4.5v2l-8-2.5v5l2.5 2v1.5l-4-1-4 1V21l2.5-2v-5l-8 2.5v-2l8-4.5V5c0-1.5.5-2.5 1.5-2.5z",
+      "M12 2.5c1 0 1.5 1 1.5 2.5v4.5l8 4.5v2l-8-2.5v5l2.5 2v1.5l-4-1-4 1V21l2.5-2v-5l-8 2.5v-2l8-4.5V5c0-1.5.5-2.5 1.5-2.5z"],
+    ship: ["M2 16.5h20l-3 5H5zM6 16.5V12h12v4.5M9 12V8h6v4M12 8V3.5M12 3.5l4 1.5-4 1.5M8 14.2h1M11.5 14.2h1M15 14.2h1", "M2 16.5h20l-3 5H5z"],
+    beach: ["M3 21.5q9-3 18 0M12 21V6M12 6q-5 0-8 4h16q-3-4-8-4zM12 6V4", "M12 6q-5 0-8 4h16q-3-4-8-4z"],
+    stadium: ["M2.5 10.5a9.5 4 0 1 0 19 0 9.5 4 0 1 0-19 0zM2.5 10.5v6a9.5 4 0 0 0 19 0v-6M7 14v4.2M12 14.5v5M17 14v4.2M6.5 10.5a5.5 2 0 1 0 11 0 5.5 2 0 1 0-11 0z",
+      "M2.5 10.5a9.5 4 0 1 0 19 0 9.5 4 0 1 0-19 0zM6.5 10.5a5.5 2 0 1 0 11 0 5.5 2 0 1 0-11 0z"],
+    onsen: ["M4 14.5a8 5 0 0 0 16 0zM3 14.5h18M8.5 11c-1.5-2 1.5-3.5 0-6M12 11c-1.5-2 1.5-3.5 0-6M15.5 11c-1.5-2 1.5-3.5 0-6", "M4 14.5a8 5 0 0 0 16 0z"],
+    diet: ["M2.5 21.5h19M4 21.5v-8h16v8M10 13.5V9h4v4.5M11 9l1-5 1 5M7 16.5v3M17 16.5v3M12 16.5v3M4 13.5h16", "M10 9h4v4.5h-4zM11 9l1-5 1 5z"],
+    train: ["M6 3.5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM4 11h16M8.5 15h.01M15.5 15h.01M7 18.5 5 21.5M17 18.5l2 3M9 6.5h6",
+      "M6 3.5h12a2 2 0 0 1 2 2V11H4V5.5a2 2 0 0 1 2-2z"],
+    lighthouse: ["M9.5 6.5h5l1.5 15h-8zM10 6.5v-2l2-2 2 2v2M8.8 12h6.4M8.3 16.5h7.4M7 21.5h10M4.5 3.5l3 1.5M19.5 3.5l-3 1.5", "M10 6.5v-2l2-2 2 2v2zM8.8 12h6.4l.45 4.5h-7.3z"],
+    kofun: ["M12 2.5a5 5 0 0 1 3.2 8.8l3.3 10.2h-13l3.3-10.2A5 5 0 0 1 12 2.5z", "M12 2.5a5 5 0 0 1 3.2 8.8l3.3 10.2h-13l3.3-10.2A5 5 0 0 1 12 2.5z"],
+    rocket: ["M12 2c3 2.5 4 6 4 10v5H8v-5c0-4 1-7.5 4-10zM8 13l-3 3v4l3-2M16 13l3 3v4l-3-2M10.5 20h3M12 8.5h.01", "M12 2c3 2.5 4 6 4 10v5H8v-5c0-4 1-7.5 4-10z"]
   };
-  const SC_ICON = 24, SC_F = 11; // pictogram size and name size, map units
+  const SC_ICON = 28, SC_F = 11; // pictogram size and name size, map units
   const SC = window.SCENERY || {};
   const scRank = () => (KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
   // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
@@ -515,7 +538,7 @@
       return projF([x + wx / ws * k, y + wy / ws * k]);
     };
   }
-  // rounded outlines: a Catmull-Rom curve through the points, as cubic Béziers
+  // rivers: a smooth Catmull-Rom curve through the points, as cubic Béziers
   const f1 = (v) => v.toFixed(1);
   function scPath(pts, close) {
     const n = pts.length, at = (i) => close ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
@@ -526,6 +549,49 @@
     }
     return d + (close ? "Z" : "");
   }
+  // lakes: their real outline, straight edges with the corners only just softened (r map units), like a
+  // city map, not a blob
+  function areaPath(pts, r = 1.6) {
+    const n = pts.length;
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+      const la = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, lc = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1;
+      const k = Math.min(r, la / 3, lc / 3);
+      const p = [b[0] + (a[0] - b[0]) * k / la, b[1] + (a[1] - b[1]) * k / la], q = [b[0] + (c[0] - b[0]) * k / lc, b[1] + (c[1] - b[1]) * k / lc];
+      d += `${i ? "L" : "M"}${f1(p[0])} ${f1(p[1])}Q${f1(b[0])} ${f1(b[1])} ${f1(q[0])} ${f1(q[1])}`;
+    }
+    return d + "Z";
+  }
+  // the sea (scenery.js `sea`, the real coast from tools/coast.py): rings of steps in 1e-4°, decoded once
+  let seaRings = null;
+  const seaLL = () => seaRings || (seaRings = (SC.sea || []).map((r) => {
+    let a = 0, o = 0;
+    return r.split(" ").map((s) => { const i = s.indexOf(","); a += +s.slice(0, i); o += +s.slice(i + 1); return [a / 1e4, o / 1e4]; });
+  }));
+  // a projected ring cut to the box [-m, W + m] × [-m, H + m] (Sutherland–Hodgman; the box is convex, so with the
+  // even-odd fill every ring can be cut on its own) and thinned to points at least `gap` units apart
+  function clipRing(pts, m, gap) {
+    const edges = [[(p) => p[0] >= -m, (p, q) => { const t = (-m - p[0]) / (q[0] - p[0]); return [-m, p[1] + t * (q[1] - p[1])]; }],
+      [(p) => p[0] <= W + m, (p, q) => { const t = (W + m - p[0]) / (q[0] - p[0]); return [W + m, p[1] + t * (q[1] - p[1])]; }],
+      [(p) => p[1] >= -m, (p, q) => { const t = (-m - p[1]) / (q[1] - p[1]); return [p[0] + t * (q[0] - p[0]), -m]; }],
+      [(p) => p[1] <= H + m, (p, q) => { const t = (H + m - p[1]) / (q[1] - p[1]); return [p[0] + t * (q[0] - p[0]), H + m]; }]];
+    let out = pts;
+    for (const [inside, cut] of edges) {
+      const src = out;
+      out = [];
+      for (let i = 0; i < src.length; i++) {
+        const p = src[i], q = src[(i + 1) % src.length], pi = inside(p), qi = inside(q);
+        if (pi) out.push(p);
+        if (pi !== qi) out.push(cut(p, q));
+      }
+      if (!out.length) return out;
+    }
+    const thin = [out[0]];
+    for (const p of out) { const l = thin[thin.length - 1]; if (Math.abs(p[0] - l[0]) + Math.abs(p[1] - l[1]) >= gap) thin.push(p); }
+    return thin.length >= 3 ? thin : [];
+  }
+  const ringPath = (c) => "M" + c.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + "Z";
   const inView = (p, m = 0) => p[0] >= -m && p[0] <= W + m && p[1] >= -m && p[1] <= H + m;
   const bbOf = (pts) => {
     let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
@@ -535,7 +601,7 @@
   let scPick = null; // what buildSceneAreas chose for placeScene: { icons, spare, names, budget }
   const SC_MAX = 5; // at most this many scenery items per map (the sea counts as one)
   // Chooses the map's scenery (at most SC_MAX items: the sea, then the most famous places nearest the line),
-  // draws its coasts, lakes, parks and rivers (under the grid) and returns the (still detached) group that the
+  // draws its coasts, lakes and rivers (under the grid) and returns the (still detached) group that the
   // pictograms and names go in.
   function buildSceneAreas() {
     const top = document.createElementNS(SVG, "g");
@@ -548,7 +614,7 @@
     // only near the line: famous places up to ~25 km away (or 45 units), others closer
     const reach = (r) => Math.max([0, 45, 40, 30][r], [0, 25, 5, 2.5][r] * KM);
     const visible = (bb) => !(bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20);
-    const nameSpots = (x, pts, bb) => { // where a lake's or park's name can go
+    const nameSpots = (x, pts, bb) => { // where a lake's name can go
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
       if (x.at) return at;
       if (bb[2] - bb[0] < textW(x.n, SC_F) * 0.7 && bb[3] - bb[1] < 30) return [];
@@ -559,28 +625,30 @@
     const water = [...(SC.water || []), ...own.filter((x) => x.t === "water").map((x) => ({ c: x.coords, h: x.holes, n: x.label, at: x.at && [x.at] }))];
     const sea = { kind: "sea", shapes: [], names: [] };
     for (const x of water) {
-      if (x.c.length && x.c.length < 12) continue; // lakes and ponds come below
+      if (x.c.length) continue; // lakes and ponds come below; seas are names only (the coast is SC.sea)
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
       if (x.n && at.length) sea.names.push({ text: x.n, cls: "water", spots: at });
-      if (!x.c.length) continue;
-      const pts = x.c.map((q) => pj(q[0], q[1]));
-      if (visible(bbOf(pts))) sea.shapes.push({ pts, holes: (x.h || []).map((c) => c.map((q) => pj(q[0], q[1]))) });
     }
+    let coast = false;
+    for (const r of seaLL()) {
+      const c = clipRing(r.map((q) => pj(q[0], q[1])), 30, 0.7);
+      if (!c.length) continue;
+      sea.shapes.push(c);
+      coast = coast || c.some((p) => inView(p));
+    }
+    // no coast in view (an inland map): the cut rings would only cancel out, so there is no sea to draw
+    if (!coast) sea.shapes.length = 0;
     if (sea.shapes.length) cand.push({ ...sea, r: 0, o: 0, d: 0 });
     const icons = [...own.filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]), ...(SC.icons || [])]
       .filter((x) => x[4] <= R && ICONS[x[2]]).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
       .map((o) => ({ kind: "icon", x: o.x, p: o.p, r: o.x[4], o: 0, d: near(o.p) })).filter((o) => o.d <= reach(o.r));
-    const iconNames = new Set(icons.map((o) => o.x[3]));
     cand.push(...icons);
-    // a park with a pictogram of the same name goes with that pictogram; other named lakes and parks are items
-    const parks = [];
-    const areas = [...water.filter((x) => x.c.length && x.c.length < 12 && x.n).map((x) => ({ ...x, t: "water", r: 1 })),
-      ...[...(SC.parks || []), ...own.filter((x) => x.t === "park").map((x) => ({ c: x.coords, n: x.label, r: x.rank || 1, at: x.at && [x.at] }))].map((x) => ({ ...x, t: "park" }))];
+    // named lakes are items (parks and landmarks are just their pictogram: no area drawn round them)
+    const areas = water.filter((x) => x.c.length && x.n).map((x) => ({ ...x, t: "water", r: 1 }));
     for (const x of areas) {
       if ((x.r || 1) > R) continue;
       const pts = x.c.map((q) => pj(q[0], q[1])), bb = bbOf(pts);
       if (!visible(bb) || Math.max(bb[2] - bb[0], bb[3] - bb[1]) < 7) continue;
-      if (x.t === "park" && iconNames.has(x.n)) { parks.push({ name: x.n, pts }); continue; }
       if (!x.n) continue;
       const d = Math.min(...pts.filter((p) => inView(p, 20)).map(near), Infinity);
       if (d > reach(x.r || 1)) continue;
@@ -598,18 +666,14 @@
     }
     cand.sort((a, b) => a.r - b.r || a.o - b.o || a.d - b.d);
     const pick = cand.slice(0, SC_MAX);
-    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(SC_MAX).filter((c) => c.kind === "icon"), names: [], parks };
+    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(SC_MAX).filter((c) => c.kind === "icon"), names: [] };
     for (const c of pick) {
       if (c.kind === "sea") {
-        for (const s of c.shapes) {
-          // islands are cut out of the same path, wound the other way round (no separate fill to match the background)
-          const area2 = (c) => c.reduce((t, p, i) => { const q = c[(i + 1) % c.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0);
-          const sg = Math.sign(area2(s.pts));
-          el("path", { class: "sc-water", d: [s.pts, ...s.holes.map((h) => Math.sign(area2(h)) === sg ? [...h].reverse() : h)].map((c) => scPath(c, true)).join("") }, g);
-        }
+        // one path, filled even-odd: islands and lakes of land are just more rings
+        el("path", { class: "sc-water", "fill-rule": "evenodd", d: c.shapes.map(ringPath).join("") }, g);
         if (c.names.length) scPick.names.push({ alt: c.names }); // one sea name: the first that fits
       } else if (c.kind === "area") {
-        el("path", { class: "sc-" + c.t, d: scPath(c.pts, true) }, g);
+        el("path", { class: "sc-" + c.t, d: areaPath(c.pts) }, g);
         scPick.names.push({ alt: c.names });
       } else if (c.kind === "river") {
         el("path", { class: "sc-river", d: scPath(c.pts), style: `stroke-width:${f1(c.w * Math.min(1, Math.max(0.45, KM / 10)))}` }, g);
@@ -674,18 +738,21 @@
       const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
       const ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
       if (!ok) return false;
-      if (!used.has(x[2])) { used.add(x[2]); el("path", { d: ICONS[x[2]] }, el("symbol", { id: "sym-" + x[2], viewBox: "0 0 24 24" }, defs)); }
+      if (!used.has(x[2])) {
+        used.add(x[2]);
+        const sym = el("symbol", { id: "sym-" + x[2], viewBox: "0 0 24 24" }, defs), [line, fill] = ICONS[x[2]];
+        if (fill) el("path", { class: "f", d: fill }, sym);
+        el("path", { d: line }, sym);
+      }
       el("use", { class: "sc-ic", href: "#sym-" + x[2], x: f1(px - h), y: f1(py - h), width: s, height: s }, top);
       name("ic", ok[0], ok[1], x[3], ok[2]);
       add(ib); add(nameBox(...ok.slice(0, 2), x[3], ok[2]));
       placed.add(x[3]);
-      // its park, if it has one, is drawn with it (under the grid, with the other areas)
-      for (const pk of scPick.parks) if (pk.name === x[3]) el("path", { class: "sc-park", d: scPath(pk.pts, true) }, scPick.areaG);
       return true;
     };
     const spare = [...scPick.spare];
     for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
-    // names of the sea, lakes, rivers and parks
+    // names of the sea, lakes and rivers
     for (const nm of scPick.names) {
       done: for (const alt of nm.alt) for (const [x, y] of alt.spots) {
         const tries = alt.river ? [[x, y - alt.river / 2 - 4], [x, y + alt.river / 2 + SC_F + 1]] : [[x, y + 4], [x, y - 8], [x, y + 16]];
@@ -918,6 +985,8 @@
     el("text", { x: W - 30, y: 22, "text-anchor": "middle" }, no).textContent = "N";
 
     placeScene(scTop, thruTags);
+    // the coast and lakes are OpenStreetMap's (ODbL asks for the credit where the map is shown)
+    if (scPick.areaG.querySelector(".sc-water")) el("text", { class: "osm", x: W - 4, y: H - 4, "text-anchor": "end" }, map).textContent = "© OpenStreetMap";
 
     // tap targets on top
     P.forEach(([x, y], i) => {
