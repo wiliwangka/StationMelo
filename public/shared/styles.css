@@ -779,13 +779,23 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   .rd-tr .ic.sk svg { width: 13px; height: 13px; }
   .rd-tr em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); }
   .rd-row.cur .rd-tr { display: none; } /* the transfer panel above already lists them */
-  .rd-fork {
-    position: absolute; right: 8px; transform: translateY(-50%); font-size: 12px; font-weight: 900; color: var(--t-cfe9b6);
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  .rd-buffer { fill: none; stroke: var(--g); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(var(--g-rgb), .7)); }
+  .rd-way {
+    position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: 7px; text-align: left;
+    padding: 4px 10px 4px 5px; border: 1px solid var(--t-36502a); border-radius: 9px; background: rgba(0, 0, 0, .55);
+    max-width: calc(100% - 8px);
   }
-  .rd-fork > small { flex-basis: 100%; }
-  .rd-way { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 9px; border: 1px solid var(--t-36502a); border-radius: 7px; color: var(--t-cfe9b6); font-size: 12px; font-weight: 900; }
   .rd-way:active { border-color: var(--g); }
-  .rd-fork small { font-size: 10.5px; color: var(--muted); }
-  .rd-fork i { font-style: normal; font-size: 10px; color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 1px 5px; letter-spacing: .1em; }
+  .rd-way > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .rd-way b { font-size: 14px; font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-way small { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-way .rd-no { width: 28px; height: 28px; border-width: 3px; }
+  .rd-way .rd-no b { font-size: 7.5px; color: #111; }
+  .rd-way .rd-no strong { font-size: 12px; }
+  .rd-fork.half .rd-way { max-width: calc(50% - 12px) !important; }
+  .rd-fork.half .rd-way.main { left: 8px !important; }
+  .rd-fork.half .rd-way small { display: none; }
+  .rd-end { position: absolute; right: 8px; font-size: 12px; font-weight: 900; color: var(--t-cfe9b6); line-height: 1.6; }
+  .rd-end i { font-style: normal; font-size: 10px; color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 1px 5px; letter-spacing: .1em; margin-right: 6px; }
+  .rd-end small { display: block; font-size: 10.5px; color: var(--muted); }
 }

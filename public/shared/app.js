@@ -1706,22 +1706,32 @@
     if (!W || !H) return;
     const head = 40, curH = Math.min(96, Math.max(70, H * 0.17)), minRow = 46;
     const k = Math.max(1, Math.min(8, Math.floor((H - head - curH - 8) / minRow)));
-    const { list, fork } = aheadOf(k + 1);
+    const ah = aheadOf(k + 1), list = ah.list;
+    // a junction is drawn as a fork when there's room above it for the two ways (two rows); further up, the band
+    // just runs on off the top until the train gets closer
+    const cut = ah.fork && list.length - 1 > Math.max(0, k - 2), fork = cut ? null : ah.fork;
+    // the end of the line: the station sits in the middle, the band stops there
+    const centred = !fork && !cut && list.length === 1;
     const rowH = (H - head - curH - 8) / k;
     // the band: a quarter ellipse from below the bottom edge (upright) to the top left (lying down)
     const cx = -0.06 * W, rx = 0.45 * W, cy = H * 1.04, ry = cy - head - 10;
     const xAt = (y) => cx + rx * Math.cos(Math.asin(Math.min(1, Math.max(0, (cy - y) / ry))));
-    const yOf = (j) => j === 0 ? H - 6 - curH / 2 : H - 6 - curH - rowH * (j - 0.5);
+    const yOf = (j) => j === 0 ? (centred ? head + (H - head) * 0.42 : H - 6 - curH / 2) : H - 6 - curH - rowH * (j - 0.5);
     const arc = (y1, y2) => {
       const a1 = Math.asin(Math.min(1, (cy - y1) / ry)), a2 = Math.asin(Math.min(1, (cy - y2) / ry)), pts = [];
       for (let t = 0; t <= 24; t++) { const a = a1 + (a2 - a1) * t / 24; pts.push(`${(cx + rx * Math.cos(a)).toFixed(1)},${(cy - ry * Math.sin(a)).toFixed(1)}`); }
       return `M${pts.join("L")}`;
     };
     const yCur = yOf(0), yEnd = list.length > 1 ? yOf(list.length - 1) : yCur;
-    const lineEnds = !fork && list.length < k + 1;
+    const lineEnds = !fork && !cut && list.length < k + 1;
     let svg = `<svg class="rd-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
     svg += `<path class="rd-back" d="${arc(H + 40, yCur)}"/>`;
-    svg += `<path class="rd-glow" d="${arc(yCur, lineEnds ? yEnd : 0)}"/><path class="rd-band" d="${arc(yCur, lineEnds ? yEnd : 0)}"/>`;
+    const band = (d) => `<path class="rd-glow" d="${d}"/><path class="rd-band" d="${d}"/>`;
+    if (centred) {
+      // a buffer stop just past the station
+      const yb = yCur - 30, xb = xAt(yb);
+      svg += `<path class="rd-back" d="${arc(yCur, yb + 6)}"/><path class="rd-buffer" d="M${(xb - 19).toFixed(1)} ${yb}H${(xb + 19).toFixed(1)}M${(xb - 13).toFixed(1)} ${yb}v9M${(xb + 13).toFixed(1)} ${yb}v9"/>`;
+    } else svg += band(arc(yCur, lineEnds ? yEnd : 0));
     let km = 0, rowsHTML = "";
     list.forEach((i, j) => {
       const s = S[i], y = yOf(j), x = xAt(y), v = visited.has(i);
@@ -1739,15 +1749,31 @@
         `${rideBadge(s, !j)}<span class="rd-nm"><span class="rd-tags">${tag}${end}</span><b>${s.ja}</b><small>${sub}</small></span>${rideChips(s, j ? 3 : 4)}</button>`;
     });
     if (fork) {
-      // the ways on from the junction, each a button that heads that way
-      const jn = list[list.length - 1];
-      const ways = fork.map((w) => { const e = R.endOf(jn, w); return `<button type="button" class="rd-way" data-w="${w}">${e < 0 ? S[w].ja : `${S[e].ja}方面`}</button>`; });
-      const y = Math.max(head + 22, yOf(list.length)), x = xAt(y);
-      rowsHTML += `<div class="rd-fork" data-jn="${jn}" style="left:${(x + 22).toFixed(1)}px;top:${y.toFixed(1)}px"><i>分岐</i>${ways.join("")}</div>`;
+      // the band forks at the junction: the way that keeps to the line's main track runs on up the curve (top left),
+      // the other bends off to the right. Each way is labelled with where it goes and its next station, and is a
+      // button that heads that way.
+      const jn = list[list.length - 1], yj = yOf(list.length - 1), xj = xAt(yj), top = head + 12, span = yj - top;
+      const main = fork.find((w) => w === trk(jn)) ?? fork.find((w) => !isBr(w)) ?? fork[0];
+      const other = fork.find((w) => w !== main);
+      const c1 = [xj + 6, yj - span * 0.5], c2 = [xj + W * 0.22, top + span * 0.06], c3 = [W + 40, top + span * 0.02];
+      const bz = (t) => [0, 1].map((d) => (1 - t) ** 3 * [xj, yj][d] + 3 * (1 - t) ** 2 * t * c1[d] + 3 * (1 - t) * t * t * c2[d] + t ** 3 * c3[d]);
+      svg += band(`M${xj.toFixed(1)} ${yj.toFixed(1)}C${c1.map((v) => v.toFixed(1))} ${c2.map((v) => v.toFixed(1))} ${c3.map((v) => v.toFixed(1))}`);
+      // the main way's label sits beside its circle in the fork; the other way's under its band, against the right edge
+      const wayHTML = (w, x, y, cls, ly) => {
+        const e = R.endOf(jn, w), n = S[w];
+        svg += `<g class="rd-stop" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${list.length}</text></g>`;
+        return `<button type="button" class="rd-way ${cls}" data-w="${w}" style="${ly == null ? `left:${(x + 20).toFixed(1)}px;top:${y.toFixed(1)}px;max-width:${(W - x - 28).toFixed(0)}px` : `right:8px;top:${ly.toFixed(1)}px;max-width:${(W * 0.62).toFixed(0)}px`}">` +
+          `${rideBadge(n)}<span><b>${e < 0 ? n.ja : `${S[e].ja}方面`}</b><small>次は ${n.ja}</small></span></button>`;
+      };
+      const pb = bz(0.62);
+      let ly = pb[1] + 40, ym = Math.max(ly + 44, top + span * 0.64), half = false;
+      // too little room for the two one above the other (a small phone): side by side, halfway up
+      // (left one by the left way, right one by the right way, on one line just under where the band splits)
+      if (ym > yj - 54) { ym = ly = Math.min(yj - 50, Math.max(top + 30, pb[1] + 30)); half = true; }
+      rowsHTML += `<div class="rd-fork${half ? " half" : ""}" data-jn="${jn}">${wayHTML(main, xAt(ym), ym, "main")}${wayHTML(other, pb[0], pb[1], "side", ly)}</div>`;
     }
-    else if (list.length === 1) {
-      const y = yOf(1), x = xAt(y);
-      rowsHTML += `<div class="rd-fork" style="left:${(x + 22).toFixed(1)}px;top:${y.toFixed(1)}px"><i>終点</i>ここが終点 · End of the line<small>⇄ 反対方向 で折り返し</small></div>`;
+    else if (centred) {
+      rowsHTML += `<div class="rd-end" style="left:${(xAt(yCur) + 30).toFixed(1)}px;top:${Math.min(yCur + 56, H - 36).toFixed(1)}px"><i>終点</i>End of the line<small>⇄ 反対方向 で折り返し</small></div>`;
     }
     svg += "</svg>";
     // the current station: the map's glowing square, with its pulse
@@ -1792,9 +1818,25 @@
     if (!shared.length) { rows.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); return; }
     // how far the rows move (down when the train goes on), for the rows that come and go
     const k = shared[0], drop = to.get(k).y - from.get(k).y;
+    // A row coming in at the top enters along the band from above, as if from one more row up: the band runs off the
+    // top there, so its place is carried on from the top three rows (the curve through them, extended one step).
+    const slots = [...to.values()].map(at).sort((a, b) => a.y - b.y); // top first
+    const entry = slots.length >= 3 ? (q) => {
+      const [P1, P2, P3] = slots, ks = [];
+      if (Math.abs(at(q).y - P1.y) > 1) return null;
+      const P0 = { x: 3 * P1.x - 3 * P2.x + P3.x, y: 3 * P1.y - 3 * P2.y + P3.y };
+      for (let t = 0; t <= 8; t++) {
+        const u = t / 8; // the quadratic through P0 (u = 0), P1 (u = 1) and P2 (u = 2)
+        const w0 = (u - 1) * (u - 2) / 2, w1 = -u * (u - 2), w2 = u * (u - 1) / 2;
+        const x = w0 * P0.x + w1 * P1.x + w2 * P2.x, y = w0 * P0.y + w1 * P1.y + w2 * P2.y;
+        ks.push({ transform: `translate(${(x - P1.x).toFixed(1)}px, ${(y - P1.y).toFixed(1)}px) translateY(-50%)`, opacity: Math.min(1, u * 1.6) });
+      }
+      return ks;
+    } : null;
     for (const r of rows.querySelectorAll(".rd-row")) {
       const i = +r.dataset.i, q = to.get(i), p = from.get(i);
       if (p) r.animate(path(p, q, at(q), p.f / q.f, 1, 1, 1), opt);
+      else if (drop > 0 && entry && entry(q)) r.animate(entry(q), opt);
       else r.animate(path({ y: q.y - drop, off: q.off }, q, at(q), 1, 1, 0, 1), opt); // a new row comes in from one step back
     }
     // the rows that went: their old element (still set at its old place) carried on one more step and faded out
