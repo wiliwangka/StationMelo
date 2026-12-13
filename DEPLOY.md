@@ -41,9 +41,10 @@ public/
   sendai-tozai-line/  <- same shape (仙台市地下鉄東西線 T01 八木山動物公園 – T13 荒井)
   fukuoka-kuko-line/  <- same shape (福岡市地下鉄空港線 K01 姪浜 – K13 福岡空港 + 箱崎線 branch from 中洲川端 to H07 貝塚)
   fukuoka-nanakuma-line/ <- same shape (福岡市地下鉄七隈線 N01 橋本 – N18 博多)
-  nagoya-higashiyama-line/ nagoya-meiko-line/ nagoya-tsurumai-line/ nagoya-sakura-dori-line/ nagoya-kamiiida-line/
-                      <- same shape (名古屋市営地下鉄 東山線 H, 名港線 E, 鶴舞線 T, 桜通線 S, 上飯田線 K)
-  nagoya-meijo-line/  <- same shape (名古屋市営地下鉄名城線 M01 金山 – M28 西高蔵, a loop with a geo map like yamanote-line)
+  nagoya-higashiyama-line/ nagoya-tsurumai-line/ nagoya-sakura-dori-line/
+                      <- same shape (名古屋市営地下鉄 東山線 H, 鶴舞線 T, 桜通線 S)
+  nagoya-meijo-line/  <- same shape (名古屋市営地下鉄名城線 M01 金山 – M28 西高蔵, a loop with a geo map like yamanote-line,
+                         plus the 名港線 branch from 金山 and the 上飯田線 branch from 平安通)
   osaka-*-line/       <- same shape (大阪メトロ: 御堂筋 M, 谷町 T, 四つ橋 Y, 中央 C, 千日前 S, 堺筋 K,
                        長堀鶴見緑地 N, 今里筋 I; `n` is the real station number, e.g. M11 江坂)
   jr-osaka-loop-line/ <- same shape (JR大阪環状線 O01 大阪 – O19 福島, a loop with a geo map like yamanote-line)

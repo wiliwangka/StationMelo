@@ -43,3 +43,9 @@
 /odakyu-enoshima-line /odakyu-odawara-line/ 301
 /fukuoka-hakozaki-line/* /fukuoka-kuko-line/ 301
 /fukuoka-hakozaki-line /fukuoka-kuko-line/ 301
+
+# 名古屋 名港線 and 上飯田線 joined into the 名城線 page as branches off the loop
+/nagoya-meiko-line/* /nagoya-meijo-line/ 301
+/nagoya-meiko-line /nagoya-meijo-line/ 301
+/nagoya-kamiiida-line/* /nagoya-meijo-line/ 301
+/nagoya-kamiiida-line /nagoya-meijo-line/ 301

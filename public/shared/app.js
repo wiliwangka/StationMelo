@@ -14,7 +14,7 @@
   // branches (BR, used by 丸ノ内線: a station with `from: <index>` starts one). trk(i) is the station the track
   // reaches i from; see route() in core.js.
   const R = Core.route(S, LINE);
-  const { LOOP, TO, BR, nextOf, isBr, trk } = R;
+  const { LOOP, LB, M, TO, BR, nextOf, isBr, trk } = R;
   // this page, named the way transfer links name pages ("../chuo-line/"), so no link leads back to it
   const HERE = Core.pageOf(location.pathname);
   // `thru: [keys]` (opt-in, on an end station): lines in window.LINES that the trains run on onto past this end
@@ -747,11 +747,12 @@
     if (BR) { // one polyline per run; a branch run starts at its junction
       let run = [P[0]];
       const flush = () => { if (run.length > 1) el("polyline", { class: "track", points: run.map(xy).join(" ") }, map); };
-      for (let i = 1; i < N; i++) { if (isBr(i)) { flush(); run = [P[S[i].from]]; } run.push(P[i]); }
+      for (let i = 1; i < N; i++) { if (isBr(i)) { if (LB && i === M) run.push(P[0]); flush(); run = [P[S[i].from]]; } run.push(P[i]); }
       flush();
     } else el(LOOP ? "polygon" : "polyline", { class: "track", points: (TO != null ? [...P, P[TO]] : P).map(xy).join(" ") }, map);
     for (let i = 0; i < (LOOP || TO != null ? N : N - 1); i++) {
-      const a = P[BR ? trk(i + 1) : i], b = P[nextOf(i)];
+      const close = LB && i === N - 1; // a loop with branches: the last segment closes the loop
+      const a = close ? P[M - 1] : P[BR ? trk(i + 1) : i], b = close ? P[0] : P[nextOf(i)];
       segs.push(el("line", { class: "seg", x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, map));
     }
     const thruTags = [];
@@ -771,7 +772,7 @@
 
     // labels point away from the centre of the loop; on a line they go to the side in LINE.map.side ("r" default)
     // with loopTo, stations on the loop part point away from the loop's own centre
-    const LP = TO != null ? P.slice(TO) : P;
+    const LP = TO != null ? P.slice(TO) : LB ? P.slice(0, M) : P;
     const cx = LP.reduce((t, p) => t + p[0], 0) / LP.length, cy = LP.reduce((t, p) => t + p[1], 0) / LP.length;
     const defSide = LOOP ? null : (MC.side || "r");
     const gl = el("g", {}, map), gd = el("g", {}, map), lbDir = [];
@@ -1281,7 +1282,8 @@
       dots[i].classList.toggle("v", v);
       labels[i].classList.toggle("v", v);
       labels[i].classList.toggle("cur", c);
-      if (segs[i]) segs[i].classList.toggle("v", BR ? visited.has(trk(i + 1)) && visited.has(i + 1) : v && visited.has(nextOf(i)));
+      if (segs[i]) segs[i].classList.toggle("v", LB && i === N - 1 ? visited.has(M - 1) && visited.has(0)
+        : BR ? visited.has(trk(i + 1)) && visited.has(i + 1) : v && visited.has(nextOf(i)));
       rows[i].li.classList.toggle("v", v);
       rows[i].li.classList.toggle("cur", c);
       rows[i].st.setAttribute("aria-label", `${S[i].ja}${v ? "（訪問済み）" : ""}`);
@@ -1449,10 +1451,13 @@
   function openPick(ways) {
     pick.innerHTML = `<div class="bp-head"><b>分岐</b><span>進路を選択 · CHOOSE A BRANCH</span><button type="button" class="bp-x" aria-label="閉じる Close">✕</button></div>`;
     for (const k of ways) {
-      const e = S[R.endOf(cur, k)], n = S[k];
+      const end = R.endOf(cur, k), n = S[k];
+      // round a loop (no far end): LINE.loopWays names the two ways, [forward (the list order), back]
+      const lw = LINE.loopWays || ["右回り", "左回り"];
+      const name = end < 0 ? lw[k === (cur + 1) % M ? 0 : 1] : `${S[end].ja}方面`;
       const b = document.createElement("button");
       b.type = "button"; b.className = "bp-opt";
-      b.innerHTML = `<b>${e.ja}方面</b><small>次は ${numTxt(n)} ${n.ja}</small>`;
+      b.innerHTML = `<b>${name}</b><small>次は ${numTxt(n)} ${n.ja}</small>`;
       b.addEventListener("click", () => { closePick(); dir = k === trk(cur) ? -1 : 1; goManual(k); });
       pick.appendChild(b);
     }

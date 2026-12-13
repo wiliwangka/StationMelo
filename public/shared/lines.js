@@ -414,9 +414,9 @@ for (const [k, v] of Object.entries({
 Object.assign(window.LINES.NHG, { page: "../nagoya-higashiyama-line/" });
 Object.assign(window.LINES.NSD, { page: "../nagoya-sakura-dori-line/" });
 window.LINES.NMJ.page = "../nagoya-meijo-line/";
-window.LINES.NMK.page = "../nagoya-meiko-line/";
+window.LINES.NMK.page = "../nagoya-meijo-line/"; // 名港線 and 上飯田線: branches on the 名城線 page
 window.LINES.NTM.page = "../nagoya-tsurumai-line/";
-window.LINES.NKI.page = "../nagoya-kamiiida-line/";
+window.LINES.NKI.page = "../nagoya-meijo-line/";
 
 // Pages for the 大阪メトロ (Osaka Metro): the eight subway lines and the ニュートラム 南港ポートタウン線.
 // OMM (御堂筋線) was defined by the 東海道新幹線 block above and now links to its page, so 新大阪 joins the two.

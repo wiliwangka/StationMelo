@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#040707">
-<title>Nagoya Subway Meijō Line Train Sounds &amp; Announcements · 名古屋市営地下鉄名城線 | Train Explorer</title>
-<meta name="description" content="Ride the Nagoya Municipal Subway Meijō Line, Japan&#39;s first subway loop, round Kanayama, Sakae, Ōzone and Yagoto: play each station&#39;s departure sound and onboard announcement, on an interactive map of all 28 stations.">
-<meta name="keywords" content="Nagoya Subway, Meijo Line, Meijō Line, Nagoya Municipal Subway, Nagoya loop line, Kanayama, Sakae, Ozone, Nagoya, train sounds, departure melody, 発車メロディ, 名古屋市営地下鉄, 名城線, 名古屋市交通局, train announcements, train explorer">
+<title>Nagoya Subway Meijō, Meikō &amp; Kamiiida Line Train Sounds &amp; Announcements · 名古屋市営地下鉄名城線・名港線・上飯田線 | Train Explorer</title>
+<meta name="description" content="Ride the Nagoya Municipal Subway Meijō Line, Japan&#39;s first subway loop, round Kanayama, Sakae, Ōzone and Yagoto, with the Meikō Line to Nagoyakō and the Kamiiida Line: play each station&#39;s departure sound and onboard announcement, on an interactive map of all 35 stations.">
+<meta name="keywords" content="Nagoya Subway, Meijo Line, Meijō Line, Meiko Line, Kamiiida Line, Nagoya Port, Nagoya Municipal Subway, Nagoya loop line, Kanayama, Sakae, Ozone, Nagoya, train sounds, departure melody, 発車メロディ, 名古屋市営地下鉄, 名城線, 名港線, 上飯田線, 名古屋市交通局, train announcements, train explorer">
 <link rel="canonical" href="https://train-melody-explorer.pages.dev/nagoya-meijo-line/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Train Explorer">
-<meta property="og:title" content="Nagoya Subway Meijō Line Train Sounds · 名古屋市営地下鉄名城線">
-<meta property="og:description" content="Play the departure sound and announcement for all 28 Nagoya Subway Meijō Line stations, round the loop.">
+<meta property="og:title" content="Nagoya Subway Meijō, Meikō &amp; Kamiiida Line Train Sounds · 名古屋市営地下鉄名城線・名港線・上飯田線">
+<meta property="og:description" content="Play the departure sound and announcement for all 35 stations of the Nagoya Subway Meijō Line loop and its Meikō and Kamiiida branches.">
 <meta property="og:url" content="https://train-melody-explorer.pages.dev/nagoya-meijo-line/">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/styles.css?v=117">
+<link rel="stylesheet" href="../shared/styles.css?v=118">
 <style>
 /* 名城線 purple: generated with  python3 tools/theme.py 280 */
 :root {
@@ -72,9 +72,9 @@
     <div class="brand">
       <div class="brand-row">
         <a class="home" href="../" title="Train Explorer · 路線一覧へ  All lines" aria-label="Train Explorer: all lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hb" d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><rect class="hw" x="6.5" y="5.5" width="11" height="5.5" rx="1"/><circle class="hw" cx="8" cy="14.5" r="1.3"/><circle class="hw" cx="16" cy="14.5" r="1.3"/><path class="hb" d="M7.5 18 5 21.5h2.2L9.4 18zM16.5 18l2.5 3.5h-2.2L14.6 18z"/></svg></a>
-        <h1>名城線</h1>
+        <h1>名城線・名港線・上飯田線</h1>
       </div>
-      <p class="sub">名古屋市営地下鉄 Meijō Line · 環状線 · 28駅 · 26.4km</p>
+      <p class="sub">名古屋市営地下鉄 Meijō Line · 環状線 + 名港線・上飯田線 · 35駅 · 33.2km</p>
     </div>
     <div class="pills">
       <button id="era" class="pill" type="button" aria-pressed="false" title="もう一つのメロディ（現行 / 旧）に切替  Switch to each station's other melody (current / former)" hidden>⇄ 別メロ</button>
@@ -105,8 +105,8 @@
     <div class="lines" id="lines"></div>
   </section>
 
-  <section class="mapwrap" aria-label="名古屋市営地下鉄名城線 路線図">
-    <svg id="map" role="img" aria-label="Nagoya Subway Meijō Line map"></svg>
+  <section class="mapwrap" aria-label="名古屋市営地下鉄名城線・名港線・上飯田線 路線図">
+    <svg id="map" role="img" aria-label="Nagoya Subway Meijō, Meikō and Kamiiida Line map"></svg>
   </section>
 
   </div>
@@ -121,17 +121,17 @@
           <button id="reset" class="ghost" type="button">↺ リセット</button>
         </div>
       </div>
-      <div class="count"><span id="count">0</span><em>/ 28</em></div>
+      <div class="count"><span id="count">0</span><em>/ 35</em></div>
       <div class="progress">
         <div class="meter"><i id="meter"></i></div>
-        <p class="pct" id="pct">名城線 0%</p>
+        <p class="pct" id="pct">名城線・名港線・上飯田線 0%</p>
       </div>
     </section>
 
     <div class="segs" id="segs" aria-hidden="true"></div>
 
     <section class="listwrap">
-      <h2>全 28 駅 <small>STATIONS</small></h2>
+      <h2>全 35 駅 <small>STATIONS</small></h2>
       <ul class="list" id="list"></ul>
     </section>
 
@@ -148,10 +148,10 @@
     </nav>
 </div>
 
-<script src="../shared/lines.js?v=117"></script>
-<script src="line.js?v=117"></script>
-<script src="../shared/core.js?v=117"></script>
-<script src="../shared/scenery.js?v=117"></script>
-<script src="../shared/app.js?v=117"></script>
+<script src="../shared/lines.js?v=118"></script>
+<script src="line.js?v=118"></script>
+<script src="../shared/core.js?v=118"></script>
+<script src="../shared/scenery.js?v=118"></script>
+<script src="../shared/app.js?v=118"></script>
 </body>
 </html>
