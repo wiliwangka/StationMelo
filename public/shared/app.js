@@ -1106,6 +1106,63 @@
   // ── rendering ─────────────────────────────
   const spans = (text) => [...text].map((c) => c === " " || c === "-" ? '<span class="gap"></span>' : `<span>${c}</span>`).join("");
 
+  // Station names always stay on one line, however long (京都市役所前 → KYOTO SHIYAKUSHO MAE): when the text is wider
+  // than its box, first the gaps between letters close up (down to `gapTo` em, for the spaced-out romaji), then
+  // the font shrinks just enough. The text is measured on a canvas and the box width comes from a ResizeObserver,
+  // so a station change never forces a layout; the CSS sizes are the starting point, refitted when the box resizes
+  // or the web font arrives.
+  const measure = document.createElement("canvas").getContext("2d");
+  const box = new Map(); // element → { w, f, font }: content width, CSS font size and font, read when its box resizes
+  function fitLine(el, gapFrom = 0, gapTo = gapFrom) {
+    el.style.fontSize = ""; el.style.removeProperty("--gap");
+    const b = box.get(el);
+    if (!b || !b.w) return; // not shown yet: fitted when it appears
+    measure.font = b.font;
+    // width at 1px font size: the letters, the .4em word gaps, and `n - 1` flex gaps of g em
+    const kids = el.children.length ? [...el.children] : null;
+    const a = kids ? kids.reduce((t, c) => t + (c.classList.contains("gap") ? 0.4 : measure.measureText(c.textContent).width / 100), 0)
+      : measure.measureText(el.textContent).width / 100;
+    const n = kids ? Math.max(0, kids.length - 1) : 0, room = b.w * 0.98;
+    if (b.f * (a + n * gapFrom) <= room) return;
+    const g = n ? (room / b.f - a) / n : -1;
+    if (g >= gapTo) { el.style.setProperty("--gap", g.toFixed(3) + "em"); return; }
+    if (n) el.style.setProperty("--gap", gapTo + "em");
+    el.style.fontSize = (room / (a + n * gapTo)).toFixed(2) + "px";
+  }
+  const signEls = () => [$("ja"), $("en"), $("annName")];
+  const fitSign = () => { fitLine($("ja"), 0.12, 0); fitLine($("en"), 0.45, 0.12); fitLine($("annName")); };
+  // the sizes the CSS gives (they follow the screen: cqw, vh, media queries), read with the fitting taken off
+  function readSign() {
+    const els = signEls();
+    for (const el of els) { el.style.fontSize = ""; el.style.removeProperty("--gap"); }
+    for (const el of els) {
+      const cs = getComputedStyle(el), w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      box.set(el, { w, f: parseFloat(cs.fontSize), font: `${cs.fontWeight} 100px ${cs.fontFamily}` });
+    }
+    fitSign();
+  }
+  let signWs = "";
+  const fitRO = new ResizeObserver(() => {
+    const ws = signEls().map((el) => el.clientWidth).join(); // the observer runs after layout: no extra layout here
+    if (ws !== signWs) { signWs = ws; readSign(); }
+  });
+  // The station list: fitted when its box resizes (not on a station change), so it can read the layout directly.
+  function fitList() {
+    const nms = rows.map((r) => r.st.querySelector(".nm"));
+    for (const nm of nms) nm.style.fontSize = "";
+    // read all, then write all (one layout per pass); a second pass catches text that doesn't scale evenly
+    let left = nms;
+    for (let pass = 0; pass < 3 && left.length; pass++) {
+      const m = left.map((nm) => [nm.clientWidth, nm.scrollWidth, parseFloat(getComputedStyle(nm).fontSize)]);
+      left = left.filter((nm, i) => {
+        const [cw, sw, f] = m[i];
+        if (!cw || sw <= cw) return false;
+        nm.style.fontSize = (f * cw / sw * 0.97).toFixed(2) + "px";
+        return true;
+      });
+    }
+  }
+
   const hereHash = Core.hereHash;
   // Shinkansen: the panel names them just 新幹線 (the line goes underneath). Only the Shinkansen with a page here,
   // 東海道 (SKT), 山陽 (SKS), 東北 (SKH) and 北海道 (SKHK), get a chip, one each, linking to their page; the Shinkansen lines taken off
@@ -1261,15 +1318,14 @@
     const [pre, no] = numOf(s);
     $("num").textContent = no || "—";
     $("num").previousElementSibling.textContent = pre; // e.g. "Mb" on 丸ノ内線's branch, "MM" past 横浜 on 東横線
-    const ja = $("ja");
-    ja.style.setProperty("--n", Math.max(2, [...s.ja].length));
-    ja.innerHTML = spans(s.ja);
+    $("ja").innerHTML = spans(s.ja); // sized to fit its line by fitSign below
     $("en").innerHTML = spans(s.en.toUpperCase());
     renderLines();
     const nl = chips(s).length;
     $("lineCount").textContent = nl > 1 ? `${nl}路線` : "";
     $("melName").textContent = melLabel(s);
     $("annName").textContent = s.ann === false ? "—" : s.en;
+    fitSign();
     if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       $("sign").animate([{ opacity: 0.2, transform: "translateX(14px)" }, { opacity: 1, transform: "none" }],
         { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
@@ -1899,7 +1955,17 @@
   }).observe($("lines"));
   phoneMQ.addEventListener("change", renderLines);
   calmMQ.addEventListener("change", renderLines);
-  if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); });
+  if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); readSign(); fitList(); });
+  addEventListener("resize", readSign); // a height-only resize can change the vh-based sizes too
+  for (const id of ["ja", "en", "annName"]) fitRO.observe($(id));
+  // every row's box: a row can change width without the list changing (columns settling, the number column)
+  const rowW = new Map();
+  const listRO = new ResizeObserver((es) => {
+    let changed = false;
+    for (const e of es) { const w = Math.round(e.contentRect.width); if (rowW.get(e.target) !== w) { rowW.set(e.target, w); changed = true; } }
+    if (changed) fitList();
+  });
+  for (const r of rows) listRO.observe(r.st);
   renderState();
   renderArrows();
   applyView();
