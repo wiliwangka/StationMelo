@@ -1649,6 +1649,26 @@
       if (part === "mel") { stopAudio(); }
     });
   }
+  // Phones: 共有, メロ+放送 and 別メロ go into a "⋯" menu beside 音 ON, so the title bar stays one row however long
+  // the line's name (they wrapped onto two or three rows). On a desktop the menu box is display: contents and its
+  // buttons sit in the bar as before.
+  {
+    const box = sndBtn.parentElement, snd = $("sound");
+    const menu = document.createElement("div");
+    menu.className = "pmenu"; menu.id = "pmenu"; menu.setAttribute("role", "group"); menu.setAttribute("aria-label", "その他 More");
+    for (const b of [...box.children]) if (b !== snd) menu.appendChild(b);
+    const more = document.createElement("button");
+    more.type = "button"; more.className = "pill more"; more.textContent = "⋯";
+    more.title = "共有・再生モード  Share and play options"; more.setAttribute("aria-label", more.title);
+    more.setAttribute("aria-expanded", "false"); more.setAttribute("aria-controls", "pmenu");
+    box.insertBefore(menu, snd); box.insertBefore(more, menu);
+    const setOpen = (on) => { menu.classList.toggle("open", on); more.setAttribute("aria-expanded", String(on)); };
+    more.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!menu.classList.contains("open")); });
+    // a tap anywhere else, or Esc, closes it; 共有 closes it too (メロ+放送 and 別メロ stay open to show their new label)
+    document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+    shareBtn.addEventListener("click", () => setTimeout(() => setOpen(false), 1200));
+  }
   $("pMel").addEventListener("click", () => {
     if (part === "mel") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playSeq(null, true);
@@ -1752,6 +1772,7 @@
     return cs.length ? `<span class="rd-tr">${ics}${cs.length > max ? `<em>+${cs.length - max}</em>` : ""}</span>` : "";
   };
   let rideSize = null; // [w, h] in px
+  let rideFont = ""; // the ride view's font, read once, for measuring names
   let rideSlideEnd = 0, rideRedo = 0; // when the station-change slide ends, and the redraw waiting for it
   let rideLast = null; // the station, size and row places the view was last drawn with, so a change can slide from them
   function renderRide() {
@@ -1788,20 +1809,30 @@
       const yb = yCur - 30, xb = xAt(yb);
       svg += `<path class="rd-back" d="${arc(yCur, yb + 6)}"/><path class="rd-buffer" d="M${(xb - 19).toFixed(1)} ${yb}H${(xb + 19).toFixed(1)}M${(xb - 13).toFixed(1)} ${yb}v9M${(xb + 13).toFixed(1)} ${yb}v9"/>`;
     } else svg += band(arc(yCur, lineEnds ? yEnd : 0));
-    let km = 0, rowsHTML = "";
+    // the stop counters go on after every band (the fork's too), so a band never paints over one
+    let km = 0, rowsHTML = "", stops = "";
+    // names and the romaji · km line are sized here to fit their row on one line (never "…"), measured with the
+    // page's own font like fitLine does for the sign
+    if (!rideFont) rideFont = getComputedStyle(rideBox).fontFamily;
+    const fitPx = (text, weight, max, room, min = 7) => {
+      measure.font = `${weight} 100px ${rideFont}`;
+      const w = measure.measureText(text).width / 100;
+      return w ? Math.max(min, Math.min(max, (room * 0.97) / w)) : max;
+    };
     list.forEach((i, j) => {
       const s = S[i], y = yOf(j), x = xAt(y), v = visited.has(i);
       if (j) km += hasGeo ? kmBetween(list[j - 1], i) : 0;
-      if (j) svg += `<g class="rd-stop${v ? " v" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${j}</text></g>`;
+      if (j) stops += `<g class="rd-stop${v ? " v" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${j}</text></g>`;
       const left = x + (j ? 22 : 30), avail = W - left - 10;
       const tag = j === 0 ? "<i>停車中 NOW</i>" : j === 1 ? "<i>次は NEXT</i>" : "";
       const end = lineEnds && j === list.length - 1 && j > 0 ? "<i class=\"end\">終点</i>" : "";
       // the name gets what the badge and (on rows ahead) the transfer icons leave, shrinking to fit
       const nc = Math.min(j ? 3 : 0, chips(s).length), trW = nc ? nc * 21 + (chips(s).length > nc ? 22 : 0) + 8 : 0;
-      const nameW = avail - (j ? 42 : 52) - trW, len = Math.max(2, [...s.ja].length) * 1.06;
-      const nameF = Math.max(11, Math.min(j ? 21 : 30, nameW / len));
+      const nameW = avail - (j ? 42 : 52) - trW;
+      const nameF = fitPx(s.ja, 900, j ? 21 : 30, nameW / 1.02, 9);
       const sub = `${s.en}${j && hasGeo ? ` · ${km.toFixed(1)} km` : ""}`;
-      rowsHTML += `<button type="button" class="rd-row${j ? "" : " cur"}${v ? " v" : ""}" data-i="${i}" style="left:${left.toFixed(1)}px;top:${y.toFixed(1)}px;--f:${nameF.toFixed(1)}px" aria-label="${s.ja} ${s.en}${j ? `、${j}駅先` : "（停車中）"}">` +
+      const subF = fitPx(sub, 700, j ? 10 : 11, nameW);
+      rowsHTML += `<button type="button" class="rd-row${j ? "" : " cur"}${v ? " v" : ""}" data-i="${i}" style="left:${left.toFixed(1)}px;top:${y.toFixed(1)}px;--f:${nameF.toFixed(1)}px;--sf:${subF.toFixed(1)}px" aria-label="${s.ja} ${s.en}${j ? `、${j}駅先` : "（停車中）"}">` +
         `${rideBadge(s, !j)}<span class="rd-nm"><span class="rd-tags">${tag}${end}</span><b>${s.ja}</b><small>${sub}</small></span>${rideChips(s, j ? 3 : 4)}</button>`;
     });
     if (fork) {
@@ -1815,11 +1846,15 @@
       const bz = (t) => [0, 1].map((d) => (1 - t) ** 3 * [xj, yj][d] + 3 * (1 - t) ** 2 * t * c1[d] + 3 * (1 - t) * t * t * c2[d] + t ** 3 * c3[d]);
       svg += band(`M${xj.toFixed(1)} ${yj.toFixed(1)}C${c1.map((v) => v.toFixed(1))} ${c2.map((v) => v.toFixed(1))} ${c3.map((v) => v.toFixed(1))}`);
       // the main way's label sits beside its circle in the fork; the other way's under its band, against the right edge
+      // On a small screen (half) the two labels sit side by side and the stop counter moves into each label, so
+      // a label never covers a counter on the band.
       const wayHTML = (w, x, y, cls, ly) => {
-        const e = R.endOf(jn, w), n = S[w];
-        svg += `<g class="rd-stop" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${list.length}</text></g>`;
-        return `<button type="button" class="rd-way ${cls}" data-w="${w}" style="${ly == null ? `left:${(x + 20).toFixed(1)}px;top:${y.toFixed(1)}px;max-width:${(W - x - 28).toFixed(0)}px` : `right:8px;top:${ly.toFixed(1)}px;max-width:${(W * 0.62).toFixed(0)}px`}">` +
-          `${rideBadge(n)}<span><b>${e < 0 ? n.ja : `${S[e].ja}方面`}</b><small>次は ${n.ja}</small></span></button>`;
+        const e = R.endOf(jn, w), n = S[w], label = e < 0 ? n.ja : `${S[e].ja}方面`;
+        if (!half) stops += `<g class="rd-stop" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${list.length}</text></g>`;
+        const maxW = half ? W / 2 - 12 : ly == null ? W - x - 28 : W * 0.62;
+        const lf = fitPx(label, 900, 14, maxW - (half ? 82 : 58), 9);
+        return `<button type="button" class="rd-way ${cls}" data-w="${w}" style="${half ? `top:${(ly ?? y).toFixed(1)}px;` : ly == null ? `left:${(x + 20).toFixed(1)}px;top:${y.toFixed(1)}px;` : `right:8px;top:${ly.toFixed(1)}px;`}max-width:${maxW.toFixed(0)}px;--wf:${lf.toFixed(1)}px">` +
+          `${half ? `<i class="rd-cnt">${list.length}</i>` : ""}${rideBadge(n)}<span><b>${label}</b><small>次は ${n.ja}</small></span></button>`;
       };
       const pb = bz(0.62);
       let ly = pb[1] + 40, ym = Math.max(ly + 44, top + span * 0.64), half = false;
@@ -1831,7 +1866,7 @@
     else if (centred) {
       rowsHTML += `<div class="rd-end" style="left:${(xAt(yCur) + 30).toFixed(1)}px;top:${Math.min(yCur + 56, H - 36).toFixed(1)}px"><i>終点</i>End of the line<small>⇄ 反対方向 で折り返し</small></div>`;
     }
-    svg += "</svg>";
+    svg += stops + "</svg>";
     // the current station: the map's glowing square, with its pulse
     const mkHTML = `<div class="rd-here" style="transform:translate(${xAt(yCur).toFixed(1)}px,${yCur.toFixed(1)}px)"><i></i><b></b></div>`;
     // which way: a loop names its direction (◀ / ▶ label), a line the end it heads for
@@ -1969,6 +2004,19 @@
   renderState();
   renderArrows();
   applyView();
+
+  // Phones: a handle at the foot of page 1 says the station list and visited count are below, and takes you there
+  {
+    const p1el = document.querySelector(".p1"), app = document.querySelector(".app");
+    if (p1el && app) {
+      const hint = document.createElement("button");
+      hint.type = "button"; hint.className = "p2hint";
+      hint.innerHTML = `<span aria-hidden="true">▼</span> 全 ${N} 駅 · 訪問 <small>STATIONS</small>`;
+      hint.setAttribute("aria-label", `全${N}駅の一覧と訪問記録へ  Go to all ${N} stations and visited`);
+      hint.addEventListener("click", () => app.scrollTo({ top: p1el.offsetHeight, behavior: calmMQ.matches ? "auto" : "smooth" }));
+      p1el.appendChild(hint);
+    }
+  }
 
   // Phone pages: the swipe between the two pages drives --t (0 = page 1, 1 = page 2) on every scroll frame,
   // and each page's pieces carry their order in --i so they move one after another. --t is set on those pieces

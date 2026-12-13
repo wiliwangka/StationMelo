@@ -762,8 +762,9 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   .rd-no.big b { font-size: 10px; }
   .rd-no.big strong { font-size: 18px; }
   .rd-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.12; }
-  .rd-nm b { font-size: var(--f, 20px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
-  .rd-nm small { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  /* sizes come from app.js (renderRide), measured so each line fits: names are never cut with "…" */
+  .rd-nm b { font-size: var(--f, 20px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; overflow: visible; letter-spacing: .02em; }
+  .rd-nm small { font-size: var(--sf, 10px); font-weight: 700; color: var(--muted); white-space: nowrap; overflow: visible; margin-top: 1px; }
   .rd-tags:empty { display: none; }
   .rd-tags i { font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--g); margin-right: 6px; }
   .rd-tags i.end { color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 0 4px; }
@@ -771,7 +772,7 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   .rd-row.gone { pointer-events: none; }
   .rd-row.v .rd-nm b { color: var(--t-cfe9b6); }
   .rd-row.cur .rd-nm b { color: #fff; text-shadow: 0 0 14px rgba(var(--g-rgb), .45); }
-  .rd-row.cur .rd-nm small { color: var(--t-e4ecdc); font-size: 11px; }
+  .rd-row.cur .rd-nm small { color: var(--t-e4ecdc); }
   .rd-tr { flex: none; display: flex; align-items: center; gap: 3px; align-self: flex-end; margin-bottom: 4px; }
   .rd-tr .ic { width: 18px; height: 18px; font-size: 7.5px; border-width: 2.5px; letter-spacing: -.04em; }
   .rd-tr .ic.jr, .rd-tr .ic.fill, .rd-tr .ic.sk { border-radius: 4px; }
@@ -787,7 +788,7 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   }
   .rd-way:active { border-color: var(--g); }
   .rd-way > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-  .rd-way b { font-size: 14px; font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-way b { font-size: var(--wf, 14px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; }
   .rd-way small { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rd-way .rd-no { width: 28px; height: 28px; border-width: 3px; }
   .rd-way .rd-no b { font-size: 7.5px; color: #111; }
@@ -795,7 +796,47 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   .rd-fork.half .rd-way { max-width: calc(50% - 12px) !important; }
   .rd-fork.half .rd-way.main { left: 8px !important; }
   .rd-fork.half .rd-way small { display: none; }
+  .rd-fork.half .rd-way.side { right: 8px; }
+  /* the stop counter, inside the label when the two ways sit side by side */
+  .rd-cnt { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 900 12px/1 var(--font); font-style: normal; color: var(--g); background: var(--t-0a1007); border: 2px solid var(--t-0a1405); box-shadow: 0 0 0 1.5px var(--g); }
   .rd-end { position: absolute; right: 8px; font-size: 12px; font-weight: 900; color: var(--t-cfe9b6); line-height: 1.6; }
   .rd-end i { font-style: normal; font-size: 10px; color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 1px 5px; letter-spacing: .1em; margin-right: 6px; }
   .rd-end small { display: block; font-size: 10.5px; color: var(--muted); }
 }
+
+/* ── title-bar "⋯" menu (app.js): on a desktop its box is invisible and the buttons sit in the bar as before;
+   on phones 共有 / メロ+放送 / 別メロ drop down from ⋯ so the bar stays one row ── */
+.pmenu { display: contents; }
+.pill.more { display: none; }
+.p2hint { display: none; }
+@media not all and (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
+  .top { position: relative; z-index: 5; }
+  .pills { flex-wrap: nowrap; position: relative; }
+  .brand { min-width: 0; }
+  .brand-row h1 { overflow: hidden; }
+  .pill.more { display: block; min-width: 38px; font-weight: 900; letter-spacing: .05em; }
+  .pmenu { display: none; }
+  .pmenu.open {
+    display: flex; flex-direction: column; align-items: stretch; gap: 6px; position: absolute; top: calc(100% + 6px); right: 0;
+    padding: 8px; min-width: 150px; border-radius: 12px; background: var(--t-0e160b); border: 1px solid var(--t-2c4520);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+  }
+  .pmenu .pill { text-align: left; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+  .pmenu [hidden] { display: none; }
+
+  /* page 2 is as tall as its list: every station shows, no scrolling box inside the page */
+  .p2 { height: auto; min-height: max(100%, 620px); }
+  .p2 .listwrap { flex: none; }
+  .p2 .list { flex: none; overflow: visible; grid-template-rows: repeat(var(--rows, 15), minmax(32px, auto)); }
+  .p2 .st { height: 100%; min-height: 32px; max-height: none; }
+
+  /* the handle at the foot of page 1 that leads to page 2 */
+  .p2hint {
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex: none; margin: -2px auto 0; padding: 2px 14px;
+    font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .04em; border-radius: 999px;
+  }
+  .p2hint span { color: var(--g); font-size: 9px; animation: p2nudge 2.4s ease-in-out infinite; }
+  .p2hint small { font-size: 9px; letter-spacing: .14em; opacity: .8; }
+  @keyframes p2nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(3px); } 90% { transform: translateY(0); } }
+}
+@media (prefers-reduced-motion: reduce) { .p2hint span { animation: none; } }
