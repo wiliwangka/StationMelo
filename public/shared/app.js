@@ -1297,6 +1297,7 @@
     store.set(K_("visited"), [...visited]);
     store.set(K_("cur"), cur);
     syncUrl();
+    renderRide();
   }
 
   // Arriving at a station (by tap, arrow or auto ride) marks it visited.
@@ -1632,6 +1633,159 @@
     else if (e.key === "Escape" && !pick.hidden) closePick();
   });
 
+
+  // ── ride view (phones) ────────────────────
+  // A second way to show the route on a phone, after the screens above train doors: the stations still ahead stacked
+  // up a curved band, the one you're at on the bottom, the next above it, and so on, each with its number, name, how
+  // many stops and km away, and its transfers. A big row is easy to read and to tap on a small screen, where the
+  // whole-line map has to shrink every name. A switch on the map's corner flips between it and the map (kept for
+  // the tab); desktop always shows the map. ⇄ turns the direction round.
+  const rideBox = document.createElement("div");
+  rideBox.className = "ride"; rideBox.hidden = true;
+  const viewTog = document.createElement("div");
+  viewTog.className = "viewtog"; viewTog.setAttribute("role", "group"); viewTog.setAttribute("aria-label", "表示 View");
+  viewTog.innerHTML = `<button type="button" data-v="ride"><b>車内</b><small>RIDE</small></button><button type="button" data-v="map"><b>路線図</b><small>MAP</small></button>`;
+  map.parentElement.append(rideBox, viewTog);
+  let view = store.get("view", "ride") === "map" ? "map" : "ride";
+  const rideOn = () => phoneMQ.matches && view === "ride";
+  viewTog.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.dataset.v === view) return;
+    view = b.dataset.v; store.set("view", view); applyView();
+  });
+  function applyView() {
+    const on = rideOn();
+    map.parentElement.classList.toggle("riding", on);
+    rideBox.hidden = !on;
+    viewTog.hidden = !phoneMQ.matches;
+    for (const b of viewTog.children) b.setAttribute("aria-pressed", String(b.dataset.v === view));
+    if (on) renderRide(); else placeMarker(P[cur], true);
+  }
+  // km along the track between two neighbouring stations (straight line between them: a little under the real distance)
+  const hasGeo = S.every((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon));
+  const kmBetween = (a, b) => {
+    const r = Math.PI / 180, A = S[a], B = S[b];
+    const x = (B.lon - A.lon) * r * Math.cos((A.lat + B.lat) / 2 * r), y = (B.lat - A.lat) * r;
+    return Math.hypot(x, y) * 6371;
+  };
+  // The stations ahead of cur in the direction of travel, the way ◀ / ▶ would take them; stops at an end, or at a
+  // junction (fork: the ways on from there).
+  function aheadOf(n) {
+    const out = [cur];
+    let x = cur, p = came, fork = null;
+    while (out.length < n) {
+      let nx;
+      if (BR) {
+        const w = R.waysOn(x, dir, p);
+        if (w.length > 1) { fork = w; break; }
+        if (!w.length) break;
+        nx = w[0];
+      } else nx = R.fix(x + dir);
+      if (nx === x || nx === cur) break;
+      out.push(nx); p = x; x = nx;
+    }
+    return { list: out, fork };
+  }
+  const rideBadge = (s, big) => {
+    const [pre, no] = numOf(s), kind = (window.LINES[LINE.code] || {}).kind;
+    return `<span class="rd-no${kind === "ring" ? " ring" : ""}${big ? " big" : ""}">${no ? `<b>${pre}</b><strong>${no}</strong>` : "<strong>—</strong>"}</span>`;
+  };
+  const rideChips = (s, max) => {
+    const cs = chips(s);
+    const ics = cs.slice(0, max).map((l) => icHTML(l, l.page ? l.color : "var(--off)")).join("");
+    return cs.length ? `<span class="rd-tr">${ics}${cs.length > max ? `<em>+${cs.length - max}</em>` : ""}</span>` : "";
+  };
+  let rideSize = null; // [w, h] in px
+  let rideLast = null; // [cur, dir, next station] the view was last drawn with, so a step forward slides the rows down
+  function renderRide() {
+    if (rideBox.hidden) return;
+    // its size comes from the ResizeObserver below, so a station change never forces a layout
+    if (!rideSize) rideSize = [rideBox.clientWidth, rideBox.clientHeight];
+    const [W, H] = rideSize;
+    if (!W || !H) return;
+    const head = 40, curH = Math.min(96, Math.max(70, H * 0.17)), minRow = 46;
+    const k = Math.max(1, Math.min(8, Math.floor((H - head - curH - 8) / minRow)));
+    const { list, fork } = aheadOf(k + 1);
+    const rowH = (H - head - curH - 8) / k;
+    // the band: a quarter ellipse from below the bottom edge (upright) to the top left (lying down)
+    const cx = -0.06 * W, rx = 0.45 * W, cy = H * 1.04, ry = cy - head - 10;
+    const xAt = (y) => cx + rx * Math.cos(Math.asin(Math.min(1, Math.max(0, (cy - y) / ry))));
+    const yOf = (j) => j === 0 ? H - 6 - curH / 2 : H - 6 - curH - rowH * (j - 0.5);
+    const arc = (y1, y2) => {
+      const a1 = Math.asin(Math.min(1, (cy - y1) / ry)), a2 = Math.asin(Math.min(1, (cy - y2) / ry)), pts = [];
+      for (let t = 0; t <= 24; t++) { const a = a1 + (a2 - a1) * t / 24; pts.push(`${(cx + rx * Math.cos(a)).toFixed(1)},${(cy - ry * Math.sin(a)).toFixed(1)}`); }
+      return `M${pts.join("L")}`;
+    };
+    const yCur = yOf(0), yEnd = list.length > 1 ? yOf(list.length - 1) : yCur;
+    const lineEnds = !fork && list.length < k + 1;
+    let svg = `<svg class="rd-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+    svg += `<path class="rd-back" d="${arc(H + 40, yCur)}"/>`;
+    svg += `<path class="rd-glow" d="${arc(yCur, lineEnds ? yEnd : 0)}"/><path class="rd-band" d="${arc(yCur, lineEnds ? yEnd : 0)}"/>`;
+    let km = 0, rowsHTML = "";
+    list.forEach((i, j) => {
+      const s = S[i], y = yOf(j), x = xAt(y), v = visited.has(i);
+      if (j) km += hasGeo ? kmBetween(list[j - 1], i) : 0;
+      if (j) svg += `<g class="rd-stop${v ? " v" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${j}</text></g>`;
+      const left = x + (j ? 22 : 30), avail = W - left - 10;
+      const tag = j === 0 ? "<i>停車中 NOW</i>" : j === 1 ? "<i>次は NEXT</i>" : "";
+      const end = lineEnds && j === list.length - 1 && j > 0 ? "<i class=\"end\">終点</i>" : "";
+      // the name gets what the badge and (on rows ahead) the transfer icons leave, shrinking to fit
+      const nc = Math.min(j ? 3 : 0, chips(s).length), trW = nc ? nc * 21 + (chips(s).length > nc ? 22 : 0) + 8 : 0;
+      const nameW = avail - (j ? 42 : 52) - trW, len = Math.max(2, [...s.ja].length) * 1.06;
+      const nameF = Math.max(11, Math.min(j ? 21 : 30, nameW / len));
+      const sub = `${s.en}${j && hasGeo ? ` · ${km.toFixed(1)} km` : ""}`;
+      rowsHTML += `<button type="button" class="rd-row${j ? "" : " cur"}${v ? " v" : ""}" data-i="${i}" style="left:${left.toFixed(1)}px;top:${y.toFixed(1)}px;--f:${nameF.toFixed(1)}px" aria-label="${s.ja} ${s.en}${j ? `、${j}駅先` : "（停車中）"}">` +
+        `${rideBadge(s, !j)}<span class="rd-nm"><span class="rd-tags">${tag}${end}</span><b>${s.ja}</b><small>${sub}</small></span>${rideChips(s, j ? 3 : 4)}</button>`;
+    });
+    if (fork) {
+      // the ways on from the junction, each a button that heads that way
+      const jn = list[list.length - 1];
+      const ways = fork.map((w) => { const e = R.endOf(jn, w); return `<button type="button" class="rd-way" data-w="${w}">${e < 0 ? S[w].ja : `${S[e].ja}方面`}</button>`; });
+      const y = Math.max(head + 22, yOf(list.length)), x = xAt(y);
+      rowsHTML += `<div class="rd-fork" data-jn="${jn}" style="left:${(x + 22).toFixed(1)}px;top:${y.toFixed(1)}px"><i>分岐</i>${ways.join("")}</div>`;
+    }
+    else if (list.length === 1) {
+      const y = yOf(1), x = xAt(y);
+      rowsHTML += `<div class="rd-fork" style="left:${(x + 22).toFixed(1)}px;top:${y.toFixed(1)}px"><i>終点</i>ここが終点 · End of the line<small>⇄ 反対方向 で折り返し</small></div>`;
+    }
+    svg += "</svg>";
+    // the current station: the map's glowing square, with its pulse
+    const mkHTML = `<div class="rd-here" style="transform:translate(${xAt(yCur).toFixed(1)}px,${yCur.toFixed(1)}px)"><i></i><b></b></div>`;
+    // which way: a loop names its direction (◀ / ▶ label), a line the end it heads for
+    const ahead = list[1] ?? (fork ? fork[0] : null);
+    let way = "";
+    if (LOOP && !BR) way = ($(dir > 0 ? "next" : "prev").querySelector("span").textContent || "").replace(/[◀▶]/g, "").trim();
+    else if (ahead != null) { const e = R.endOf(cur, ahead); way = e < 0 ? S[ahead].ja + "方面" : `${S[e].ja}方面`; }
+    if (fork && list.length === 1) way = "分岐 · 進路を選択";
+    const headHTML = `<div class="rd-head"><span class="rd-dir">${ahead == null ? "終点 · TERMINUS" : `${dir > 0 ? "▶" : "◀"} ${way}`}</span>` +
+      `<button type="button" class="rd-flip" aria-label="向きを変える Reverse direction">⇄<small>反対方向</small></button></div>`;
+    rideBox.innerHTML = headHTML + svg + mkHTML + `<div class="rd-rows">${rowsHTML}</div>`;
+    // one step forward: the rows slide down into place, as the screen on a train moves on
+    const stepped = rideLast && rideLast[1] === dir && rideLast[2] === cur;
+    if (stepped && !calmMQ.matches) {
+      rideBox.querySelector(".rd-rows").animate([{ transform: `translateY(${-rowH * 0.6}px)`, opacity: 0.3 }, { transform: "none", opacity: 1 }],
+        { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+    rideLast = [cur, dir, list[1]];
+  }
+  rideBox.addEventListener("click", (e) => {
+    if (e.target.closest(".rd-flip")) {
+      // turn round (the next ◀ / ▶ and auto ride go this way too)
+      dir = -dir; came = null; renderRide(); return;
+    }
+    const w = e.target.closest(".rd-way");
+    if (w) { const k = +w.dataset.w; dir = k === trk(+w.closest(".rd-fork").dataset.jn) ? -1 : 1; goManual(k); return; }
+    const r = e.target.closest(".rd-row");
+    if (r && +r.dataset.i !== cur) goManual(+r.dataset.i);
+  });
+  new ResizeObserver(([e]) => {
+    const sz = [Math.round(e.contentRect.width), Math.round(e.contentRect.height)];
+    if (rideSize && sz[0] === rideSize[0] && sz[1] === rideSize[1]) return;
+    rideSize = sz.every(Boolean) ? sz : null;
+    if (rideOn()) renderRide();
+  }).observe(rideBox);
+  deskMQ.addEventListener("change", applyView);
+
   // "fit" maps pick their orientation from the shape of the box they sit in.
   const wrap = map.parentElement;
   const wantOrient = () => MC.type !== "fit" ? "geo" : SNAKE_OK && phoneMQ.matches ? "s"
@@ -1661,6 +1815,7 @@
   if (document.fonts) document.fonts.ready.then(() => { lastLinesW = 0; renderLines(); });
   renderState();
   renderArrows();
+  applyView();
 
   // Phone pages: the swipe between the two pages drives --t (0 = page 1, 1 = page 2) on every scroll frame,
   // and each page's pieces carry their order in --i so they move one after another. --t is set on those pieces

@@ -704,3 +704,86 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 }
 
 @media (prefers-reduced-motion: reduce) { .xfer { display: none; } }
+
+/* ── ride view (phones; app.js renderRide): the stations ahead stacked up a curved band, like the screen over a
+   train door, with a 車内 / 路線図 switch on the map's corner ── */
+.ride, .viewtog { display: none; }
+@media not all and (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
+  .viewtog:not([hidden]) {
+    display: flex; position: absolute; top: 0; right: 0; z-index: 3; padding: 2px; gap: 2px;
+    background: var(--t-0e160b); border: 1px solid var(--t-2c4520); border-radius: 9px;
+  }
+  .viewtog button { display: flex; flex-direction: column; align-items: center; line-height: 1.05; padding: 3px 9px; border-radius: 7px; color: var(--muted); }
+  .viewtog b { font-size: 11.5px; font-weight: 900; letter-spacing: .06em; }
+  .viewtog small { font-size: 7.5px; font-weight: 700; letter-spacing: .18em; }
+  .viewtog button[aria-pressed="true"] { background: var(--g); color: var(--t-0a1405); box-shadow: 0 0 10px rgba(var(--g-rgb), .45); }
+  .mapwrap.riding #map, .mapwrap.riding .mk { visibility: hidden; }
+  .ride:not([hidden]) { display: block; position: absolute; inset: 0; overflow: hidden; }
+
+  .rd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rd-back { fill: none; stroke: var(--g-dim); stroke-width: 26; stroke-linecap: butt; opacity: .7; }
+  .rd-glow { fill: none; stroke: rgba(var(--g-rgb), .16); stroke-width: 44; stroke-linecap: round; }
+  .rd-band { fill: none; stroke: var(--g); stroke-width: 28; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(var(--g-rgb), .55)); }
+  .rd-stop circle { fill: var(--t-0a1007); stroke: var(--t-0a1405); stroke-width: 2; }
+  .rd-stop text { fill: var(--g); font: 900 13px/1 var(--font); text-anchor: middle; }
+  .rd-stop.v circle { fill: var(--t-eaffd0); }
+  .rd-stop.v text { fill: var(--t-0a1405); }
+
+  .rd-here { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .rd-here b, .rd-here i { position: absolute; box-sizing: border-box; }
+  .rd-here b { left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 9px; background: var(--t-eaffd0); border: 4px solid var(--t-0a1405); box-shadow: 0 0 0 3px var(--g), 0 0 14px rgba(var(--g-rgb), 1); }
+  .rd-here i { left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--t-eaffd0); animation: pulse 1.8s ease-out infinite; }
+
+  .rd-head { position: absolute; top: 0; left: 0; right: 108px; height: 34px; display: flex; align-items: center; gap: 8px; z-index: 2; }
+  .rd-dir {
+    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 13px; font-weight: 900; color: var(--g); letter-spacing: .06em;
+  }
+  .rd-flip {
+    flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 7px;
+    border: 1px solid var(--t-36502a); color: var(--t-cfe9b6); font-size: 14px; font-weight: 900; line-height: 1.2;
+  }
+  .rd-flip small { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; }
+
+  .rd-rows { position: absolute; inset: 0; }
+  .rd-row {
+    position: absolute; right: 8px; transform: translateY(-50%); display: flex; align-items: center; gap: 8px;
+    text-align: left; padding: 3px 0; min-height: 44px;
+  }
+  .rd-no {
+    flex: none; width: 34px; height: 34px; background: #fff; color: #111; border: 3.5px solid var(--g); border-radius: 7px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .95;
+  }
+  .rd-no.ring { border-radius: 50%; }
+  .rd-no b { font-size: 8.5px; font-weight: 700; }
+  .rd-no strong { font-size: 14px; font-weight: 900; }
+  .rd-no.big { width: 44px; height: 44px; border-width: 4.5px; border-radius: 9px; }
+  .rd-no.big.ring { border-radius: 50%; }
+  .rd-no.big b { font-size: 10px; }
+  .rd-no.big strong { font-size: 18px; }
+  .rd-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.12; }
+  .rd-nm b { font-size: var(--f, 20px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
+  .rd-nm small { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .rd-tags:empty { display: none; }
+  .rd-tags i { font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--g); margin-right: 6px; }
+  .rd-tags i.end { color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 0 4px; }
+  .rd-row.v .rd-nm b { color: var(--t-cfe9b6); }
+  .rd-row.cur .rd-nm b { color: #fff; text-shadow: 0 0 14px rgba(var(--g-rgb), .45); }
+  .rd-row.cur .rd-nm small { color: var(--t-e4ecdc); font-size: 11px; }
+  .rd-tr { flex: none; display: flex; align-items: center; gap: 3px; align-self: flex-end; margin-bottom: 4px; }
+  .rd-tr .ic { width: 18px; height: 18px; font-size: 7.5px; border-width: 2.5px; letter-spacing: -.04em; }
+  .rd-tr .ic.jr, .rd-tr .ic.fill, .rd-tr .ic.sk { border-radius: 4px; }
+  .rd-tr .ic.ring { border-width: 3px; }
+  .rd-tr .ic.sk svg { width: 13px; height: 13px; }
+  .rd-tr em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); }
+  .rd-row.cur .rd-tr { display: none; } /* the transfer panel above already lists them */
+  .rd-fork {
+    position: absolute; right: 8px; transform: translateY(-50%); font-size: 12px; font-weight: 900; color: var(--t-cfe9b6);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  }
+  .rd-fork > small { flex-basis: 100%; }
+  .rd-way { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 9px; border: 1px solid var(--t-36502a); border-radius: 7px; color: var(--t-cfe9b6); font-size: 12px; font-weight: 900; }
+  .rd-way:active { border-color: var(--g); }
+  .rd-fork small { font-size: 10.5px; color: var(--muted); }
+  .rd-fork i { font-style: normal; font-size: 10px; color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 1px 5px; letter-spacing: .1em; }
+}

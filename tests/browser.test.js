@@ -228,6 +228,32 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  test("phone ride view: the stations ahead, tap one to go there, ⇄ turns round, 路線図 brings the map back", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await openPage(ctx);
+    const S = site.loadLine("yamanote-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    await page.goto(url(`yamanote-line/#at=${encodeURIComponent("東京")}`), { waitUntil: "load" });
+    await soundOff(page);
+    assert.equal(await page.locator(".ride").isVisible(), true, "the ride view is the phone default");
+    const names = await page.locator(".rd-row .rd-nm b").allTextContents();
+    assert.deepEqual(names.slice(0, 3), ["東京", "神田", "秋葉原"], `rows: ${names.join(" ")}`);
+    await page.locator(".rd-row", { hasText: "秋葉原" }).click();
+    assert.equal((await state(page)).cur, at("秋葉原"));
+    assert.equal(await page.locator(".rd-row .rd-nm b").first().textContent(), "秋葉原");
+    await page.locator(".rd-flip").click();
+    assert.equal(await page.locator(".rd-row .rd-nm b").nth(1).textContent(), "神田", "after ⇄ the next station is back the other way");
+    await page.locator('.viewtog [data-v="map"]').click();
+    assert.equal(await page.locator(".ride").isHidden(), true);
+    assert.equal(await page.locator("#map").evaluate((m) => getComputedStyle(m).visibility), "visible");
+    // a junction ahead lists its ways as buttons
+    await page.goto(url(`marunouchi-line/#at=${encodeURIComponent("中野坂上")}`), { waitUntil: "load" });
+    await page.locator('.viewtog [data-v="ride"]').click();
+    await page.locator(".rd-way", { hasText: "方南町" }).click();
+    assert.equal((await state(page)).cur, site.loadLine("marunouchi-line").STATIONS.findIndex((s) => s.ja === "中野新橋"));
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   // Auto mode on the page, sped up with a fake clock, against the ride core.js works out for the same start.
   describe("auto mode rides to the end and stops", () => {
     const cases = [
