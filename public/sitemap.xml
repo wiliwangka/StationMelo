@@ -44,14 +44,11 @@
   <url><loc>https://train-melody-explorer.pages.dev/sendai-namboku-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/sendai-tozai-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/fukuoka-kuko-line/</loc></url>
-  <url><loc>https://train-melody-explorer.pages.dev/fukuoka-hakozaki-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/fukuoka-nanakuma-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/nagoya-higashiyama-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/nagoya-meijo-line/</loc></url>
-  <url><loc>https://train-melody-explorer.pages.dev/nagoya-meiko-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/nagoya-tsurumai-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/nagoya-sakura-dori-line/</loc></url>
-  <url><loc>https://train-melody-explorer.pages.dev/nagoya-kamiiida-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/osaka-midosuji-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/osaka-tanimachi-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/osaka-yotsubashi-line/</loc></url>
@@ -77,6 +74,11 @@
   <url><loc>https://train-melody-explorer.pages.dev/inokashira-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/meguro-line/</loc></url>
   <url><loc>https://train-melody-explorer.pages.dev/oimachi-line/</loc></url>
-  <url><loc>https://train-melody-explorer.pages.dev/odakyu-enoshima-line/</loc></url>
-  <url><loc>https://train-melody-explorer.pages.dev/keikyu-airport-line/</loc></url>
+  <url><loc>https://train-melody-explorer.pages.dev/hankyu-kyoto-line/</loc></url>
+  <url><loc>https://train-melody-explorer.pages.dev/hankyu-takarazuka-line/</loc></url>
+  <url><loc>https://train-melody-explorer.pages.dev/ikegami-line/</loc></url>
+  <url><loc>https://train-melody-explorer.pages.dev/tokyu-tamagawa-line/</loc></url>
+  <url><loc>https://train-melody-explorer.pages.dev/kodomonokuni-line/</loc></url>
+  <url><loc>https://train-melody-explorer.pages.dev/shin-yokohama-line/</loc></url>
+  <url><loc>https://train-melody-explorer.pages.dev/yui-rail/</loc></url>
 </urlset>

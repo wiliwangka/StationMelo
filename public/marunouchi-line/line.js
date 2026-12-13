@@ -47,17 +47,17 @@ Object.assign(window.MELODIES, {
 // ランダムショット, Tokyo Line, 明日の扉, らくらく乗降, 快適乗降, Safety, ハートレール, 素敵にハート, マウンテン, もうすぐ扉が閉まります,
 // フランソワ; branch ロッキンメトロ, コサージュ, 希望の電車; 中野坂上 branch platform ベリル (to 方南町) / ラッキーボーイ.
 // Announcement = arriving at the station riding 荻窪 → 池袋, and 中野坂上 → 方南町 on the branch ("次は…").
-// William's recording only covers 新宿 → 池袋 (09–25); 荻窪–新宿 and the branch have none yet. 茗荷谷's buzzer is not recorded.
+// Announcements: William's final audio folder (2026-12-12), one for every station. 茗荷谷's buzzer is not recorded.
 // Melodies are cut from William's 全発車メロディ集 recording; the other direction's files are in ../audio/melodies/ too.
 window.STATIONS = [
-  { n: 1,  ann: false, ja: "荻窪",         en: "Ogikubo",           code: "", lat: 35.7046, lon: 139.6200, mel: "heartbatake", tr: ["JC", "JB"] },
-  { n: 2,  ann: false, ja: "南阿佐ケ谷",   en: "Minami-Asagaya",    code: "", lat: 35.6997, lon: 139.6355, mel: "yumeikistep", tr: [] },
-  { n: 3,  ann: false, ja: "新高円寺",     en: "Shin-Koenji",       code: "", lat: 35.6978, lon: 139.6481, mel: "heartstyle", tr: [] },
-  { n: 4,  ann: false, ja: "東高円寺",     en: "Higashi-Koenji",    code: "", lat: 35.6978, lon: 139.6578, mel: "ekinithankyou", tr: [] },
-  { n: 5,  ann: false, ja: "新中野",       en: "Shin-Nakano",       code: "", lat: 35.6975, lon: 139.6693, mel: "sweetmoon", tr: [] },
-  { n: 6,  ann: false, ja: "中野坂上",     en: "Nakano-Sakaue",     code: "", lat: 35.6972, lon: 139.6826, mel: "kadowomagareba", tr: ["MB", "E"] },
-  { n: 7,  ann: false, ja: "西新宿",       en: "Nishi-Shinjuku",    code: "", lat: 35.6943, lon: 139.6928, mel: "pianoman", tr: [] },
-  { n: 8,  ann: false, ja: "新宿",         en: "Shinjuku",          code: "", lat: 35.6922, lon: 139.7006, mel: "kiramekuogawa", tr: ["JY", "JC", "JB", "JA", "JS", "KO", "OH", "S", "E", "SS"] },
+  { n: 1,  ja: "荻窪",         en: "Ogikubo",           code: "", lat: 35.7046, lon: 139.6200, mel: "heartbatake", tr: ["JC", "JB"] },
+  { n: 2,  ja: "南阿佐ケ谷",   en: "Minami-Asagaya",    code: "", lat: 35.6997, lon: 139.6355, mel: "yumeikistep", tr: [] },
+  { n: 3,  ja: "新高円寺",     en: "Shin-Koenji",       code: "", lat: 35.6978, lon: 139.6481, mel: "heartstyle", tr: [] },
+  { n: 4,  ja: "東高円寺",     en: "Higashi-Koenji",    code: "", lat: 35.6978, lon: 139.6578, mel: "ekinithankyou", tr: [] },
+  { n: 5,  ja: "新中野",       en: "Shin-Nakano",       code: "", lat: 35.6975, lon: 139.6693, mel: "sweetmoon", tr: [] },
+  { n: 6,  ja: "中野坂上",     en: "Nakano-Sakaue",     code: "", lat: 35.6972, lon: 139.6826, mel: "kadowomagareba", tr: ["MB", "E"] },
+  { n: 7,  ja: "西新宿",       en: "Nishi-Shinjuku",    code: "", lat: 35.6943, lon: 139.6928, mel: "pianoman", tr: [] },
+  { n: 8,  ja: "新宿",         en: "Shinjuku",          code: "", lat: 35.6922, lon: 139.7006, mel: "kiramekuogawa", tr: ["JY", "JC", "JB", "JA", "JS", "KO", "OH", "S", "E", "SS"] },
   { n: 9,  ja: "新宿三丁目",   en: "Shinjuku-Sanchome", code: "", lat: 35.6909, lon: 139.7046, mel: "hitoyasumi", tr: ["F", "S"] },
   { n: 10, ja: "新宿御苑前",   en: "Shinjuku-Gyoemmae", code: "", lat: 35.6884, lon: 139.7107, mel: "ekimemory", tr: [] },
   { n: 11, ja: "四谷三丁目",   en: "Yotsuya-Sanchome",  code: "", lat: 35.6880, lon: 139.7203, mel: "cieloazur", tr: [] },
@@ -76,9 +76,9 @@ window.STATIONS = [
   { n: 24, ja: "新大塚",       en: "Shin-Otsuka",       code: "", lat: 35.7253, lon: 139.7300, mel: "dreameki", tr: [] },
   { n: 25, ja: "池袋",         en: "Ikebukuro",         code: "", lat: 35.7301, lon: 139.7110, mel: "kiraritrain", tr: ["JY", "JA", "JS", "Y", "F", "TJ", "SI"] },
   // 方南町支線
-  { n: 3, ann: false, pre: "Mb", from: 5, ja: "中野新橋",   en: "Nakano-Shimbashi", code: "", lat: 35.6919, lon: 139.6741, mel: "ochibanohodo", tr: [] },
-  { n: 4, ann: false, pre: "Mb",          ja: "中野富士見町", en: "Nakano-Fujimicho", code: "", lat: 35.6884, lon: 139.6669, mel: "stylebook", tr: [] },
-  { n: 5, ann: false, pre: "Mb",          ja: "方南町",     en: "Honancho",         code: "", lat: 35.6832, lon: 139.6566, mel: "specialguest", tr: [] }
+  { n: 3, pre: "Mb", from: 5, ja: "中野新橋",   en: "Nakano-Shimbashi", code: "", lat: 35.6919, lon: 139.6741, mel: "ochibanohodo", tr: [] },
+  { n: 4, pre: "Mb",          ja: "中野富士見町", en: "Nakano-Fujimicho", code: "", lat: 35.6884, lon: 139.6669, mel: "stylebook", tr: [] },
+  { n: 5, pre: "Mb",          ja: "方南町",     en: "Honancho",         code: "", lat: 35.6832, lon: 139.6566, mel: "specialguest", tr: [] }
 ];
 
 // Label placement. Desktop (map turned so east is down): branch labels to the left, the U's bottom spread out.

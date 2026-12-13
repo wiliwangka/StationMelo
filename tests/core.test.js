@@ -66,7 +66,26 @@ describe("route: the track", () => {
     assert.deepEqual(Y.nbrs(2), [1, 3, 5]);
     assert.deepEqual(Y.nbrs(0), [1]);
     assert.deepEqual(Y.nbrs(6), [5]);
-    assert.ok(!Core.route(ySt, { loop: true }).BR, "no branches on a loop");
+  });
+
+  // an "O" with a tail: loop 0-1-2-3-4 (numbered 1-5), a branch 2-5-6 (numbered 13, 14), as 名城線 with 名港線
+  const oSt = line(7, { 5: { n: 13, from: 2 }, 6: { n: 14 } });
+  const O = Core.route(oSt, { loop: true });
+  test("a loop with a branch: the loop closes, the branch hangs off it", () => {
+    assert.ok(O.LOOP && O.BR && O.LB);
+    assert.equal(O.M, 5, "the loop is stations 0-4");
+    assert.equal(O.trk(0), 4, "station 0 is reached from the loop's last station");
+    assert.equal(O.trk(5), 2);
+    assert.deepEqual(O.kids(4), [0], "round the loop, not into the branch");
+    assert.deepEqual(O.kids(2), [3, 5]);
+    assert.deepEqual(O.nbrs(0), [4, 1]);
+    assert.deepEqual(O.nbrs(6), [5]);
+    assert.deepEqual(O.waysOn(2, 1, null), [3, 5], "▶ at the junction: on round the loop, or into the branch");
+    assert.deepEqual(O.waysOn(2, -1, 3), [1, 5], "◀ coming round from 3: on round the loop, or into the branch");
+    assert.deepEqual(O.waysOn(0, -1, null), [4], "◀ at station 0 goes on round the loop");
+    assert.equal(O.endOf(2, 3), -1, "round the loop has no far end");
+    assert.equal(O.endOf(2, 5), 6);
+    assert.equal(O.endOf(5, 2), -1, "back onto the loop: no far end either");
   });
 
   test("waysOn: ▶ leads every way away from station 0, ◀ back, or on into the other ways after coming in from one", () => {
@@ -166,7 +185,7 @@ describe("auto mode on every line, from every station", () => {
             const r = ride(R, i, { dir: d, visited });
             assert.ok(r.ended, `${at}: the ride never stops`);
             const o = r.order;
-            if (R.LOOP) {
+            if (R.LOOP && !R.BR) {
               assert.equal(o.length, N + 1, `${at}: one lap`);
               assert.equal(o[N], i, `${at}: back where it started`);
               assert.equal(new Set(o).size, N, `${at}: every station once`);

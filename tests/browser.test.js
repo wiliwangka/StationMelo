@@ -62,13 +62,35 @@ describe("pages in a browser", { skip: SKIP }, () => {
     });
   }
 
+  test("wide screens that are not tall (iPad landscape): the visited counter is never squeezed under ◀ / ▶", async () => {
+    const problems = [];
+    for (const viewport of [{ width: 1180, height: 540 }, { width: 1180, height: 640 }, { width: 960, height: 540 }]) {
+      const ctx = await browser.newContext({ viewport });
+      const page = await openPage(ctx);
+      for (const dir of dirs) {
+        await page.goto(url(`${dir}/`), { waitUntil: "load" });
+        const r = await page.evaluate(() => {
+          const g = (s) => document.querySelector(s).getBoundingClientRect();
+          const head = g(".stat-head"), count = g(".count"), pct = g("#pct"), ctl = g(".controls"), segs = g(".segs");
+          return { head: head.bottom - count.top, ctl: Math.max(count.bottom, pct.bottom) - ctl.top, fit: segs.bottom - innerHeight };
+        });
+        const at = `${dir} at ${viewport.width}×${viewport.height}`;
+        if (r.head > 1) problems.push(`${at}: the counter overlaps 訪問 VISITED by ${Math.round(r.head)}px`);
+        if (r.ctl > 1) problems.push(`${at}: ◀ / ▶ cover the counter by ${Math.round(r.ctl)}px`);
+        if (r.fit > 1) problems.push(`${at}: the page runs ${Math.round(r.fit)}px off the screen`);
+      }
+      await ctx.close();
+    }
+    assert.deepEqual(problems.slice(0, 10), []);
+  });
+
   test("a transfer chip opens the other line at the same station (by name, and joined under another name)", async () => {
     const ctx = await browser.newContext({ ...DESK, reducedMotion: "reduce" }); // no walk animation: the link opens at once
     const page = await openPage(ctx);
     for (const [from, at, key, to, want] of [
       ["chuo-line", "東京", "JY", "yamanote-line", "東京"],
       ["yamanote-line", "有楽町", "H", "hibiya-line", "日比谷"],
-      ["tokyo-monorail", "天空橋", "KKA", "keikyu-airport-line", "天空橋"]
+      ["tokyo-monorail", "天空橋", "KKA", "keikyu-line", "天空橋"]
     ]) {
       await leaveAtLast(page, to); // so opening at the right station can't be a coincidence
       await page.goto(url(`${from}/#${Core.hereHash(site.loadLine(from).STATIONS.find((s) => s.ja === at))}`), { waitUntil: "load" });

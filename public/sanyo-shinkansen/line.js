@@ -30,7 +30,7 @@ window.MELODIES = {
 {
 const B = "jrcbell", H = "hikarichime", G = { mel: "ginga999a", back: "ginga999sabi" };
 window.STATIONS = [
-  { n: 1,  ja: "新大阪",   en: "Shin-Osaka",      code: "SOS", lat: 34.7334, lon: 135.5002, ann: false, mel: B, tr: ["SKT", "JWA", "JWF", "OMM"], thru: ["SKT"] },
+  { n: 1,  ja: "新大阪",   en: "Shin-Osaka",      code: "SOS", lat: 34.7334, lon: 135.5002, mel: B, tr: ["SKT", "JWA", "JWF", "OMM"], thru: ["SKT"] },
   { n: 2,  ja: "新神戸",   en: "Shin-Kobe",       code: "SKB", lat: 34.7066, lon: 135.1955, ...G, tr: ["KBS"] },
   { n: 3,  ja: "西明石",   en: "Nishi-Akashi",    code: "",    lat: 34.6669, lon: 134.9601, mel: H, tr: ["JWA"] },
   { n: 4,  ja: "姫路",     en: "Himeji",          code: "HMJ", lat: 34.8268, lon: 134.6907, side: "l", ...G, tr: ["JWA", "BTN", "KSN", "SYE"] },

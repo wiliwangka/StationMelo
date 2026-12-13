@@ -29,7 +29,7 @@ public/
                          same for old /shinkansen/?line= links).
                          Transfer panels label both just 新幹線 (app.js).
   toyoko-line/        <- same shape (東急東横線 TY01 渋谷 – TY21 横浜)
-  keikyu-line/        <- same shape (京急本線 泉岳寺–浦賀, gaps in the KK numbers are the 空港線 / 大師線 / 逗子線)
+  keikyu-line/        <- same shape (京急本線 泉岳寺–横浜 + 空港線 branch from 京急蒲田 to 羽田空港, gaps in the KK numbers are the 大師線)
   keisei-line/        <- same shape (京成本線 京成上野–成田空港 + 押上線 branch from 青砥, uses station `from`)
   kyoto-karasuma-line/ <- same shape (京都市営地下鉄烏丸線 K01 国際会館 – K15 竹田)
   kyoto-tozai-line/   <- same shape (京都市営地下鉄東西線 T01 六地蔵 – T17 太秦天神川; not the Tokyo tozai-line/)
@@ -39,24 +39,28 @@ public/
   yokohama-green-line/ <- same shape (横浜市営地下鉄グリーンライン G01 中山 – G10 日吉)
   sendai-namboku-line/ <- same shape (仙台市地下鉄南北線 N01 泉中央 – N17 富沢; not the Tokyo namboku-line/)
   sendai-tozai-line/  <- same shape (仙台市地下鉄東西線 T01 八木山動物公園 – T13 荒井)
-  fukuoka-kuko-line/  <- same shape (福岡市地下鉄空港線 K01 姪浜 – K13 福岡空港)
-  fukuoka-hakozaki-line/ <- same shape (福岡市地下鉄箱崎線 H01 中洲川端 – H07 貝塚)
+  fukuoka-kuko-line/  <- same shape (福岡市地下鉄空港線 K01 姪浜 – K13 福岡空港 + 箱崎線 branch from 中洲川端 to H07 貝塚)
   fukuoka-nanakuma-line/ <- same shape (福岡市地下鉄七隈線 N01 橋本 – N18 博多)
-  nagoya-higashiyama-line/ nagoya-meiko-line/ nagoya-tsurumai-line/ nagoya-sakura-dori-line/ nagoya-kamiiida-line/
-                      <- same shape (名古屋市営地下鉄 東山線 H, 名港線 E, 鶴舞線 T, 桜通線 S, 上飯田線 K)
-  nagoya-meijo-line/  <- same shape (名古屋市営地下鉄名城線 M01 金山 – M28 西高蔵, a loop with a geo map like yamanote-line)
+  nagoya-higashiyama-line/ nagoya-tsurumai-line/ nagoya-sakura-dori-line/
+                      <- same shape (名古屋市営地下鉄 東山線 H, 鶴舞線 T, 桜通線 S)
+  nagoya-meijo-line/  <- same shape (名古屋市営地下鉄名城線 M01 金山 – M28 西高蔵, a loop with a geo map like yamanote-line,
+                         plus the 名港線 branch from 金山 and the 上飯田線 branch from 平安通)
   osaka-*-line/       <- same shape (大阪メトロ: 御堂筋 M, 谷町 T, 四つ橋 Y, 中央 C, 千日前 S, 堺筋 K,
                        長堀鶴見緑地 N, 今里筋 I; `n` is the real station number, e.g. M11 江坂)
   jr-osaka-loop-line/ <- same shape (JR大阪環状線 O01 大阪 – O19 福島, a loop with a geo map like yamanote-line)
   hankyu-kobe-line/   <- same shape (阪急神戸線 HK01 大阪梅田 – HK16 神戸三宮)
   kintetsu-nara-line/ <- same shape (近鉄奈良線 A03 大阪上本町 – A28 近鉄奈良)
-  odakyu-odawara-line/ <- same shape (小田急小田原線 OH01 新宿 – OH47 小田原)
+  odakyu-odawara-line/ <- same shape (小田急小田原線 OH01 新宿 – OH47 小田原 + 江ノ島線 branch from 相模大野 to OE16 片瀬江ノ島)
   keio-line/          <- same shape (京王線 KO01 新宿 – KO34 京王八王子)
   seibu-ikebukuro-line/ <- same shape (西武池袋線 SI01 池袋 – SI31 吾野)
   tobu-tojo-line/     <- same shape (東武東上線 TJ01 池袋 – TJ39 寄居)
   den-en-toshi-line/  <- same shape (東急田園都市線 DT01 渋谷 – DT27 中央林間)
   saikyo-line/        <- same shape (JR 埼京線 JA08 大崎 – JA26 大宮)
   shonan-shinjuku-line/ <- same shape (湘南新宿ライン JS24 大宮 – JS09 大船 + 横須賀線 branch JS08 北鎌倉 – JS06 逗子, uses station `from`)
+  hankyu-kyoto-line/ hankyu-takarazuka-line/ <- same shape (阪急京都線 HK01 大阪梅田 – HK86 京都河原町, 阪急宝塚線 HK01 – HK56 宝塚)
+  ikegami-line/ tokyu-tamagawa-line/ kodomonokuni-line/ shin-yokohama-line/
+                      <- same shape (東急池上線 IK, 多摩川線 TM, こどもの国線 KD, 新横浜線 日吉–SH01 新横浜)
+  yui-rail/           <- same shape (ゆいレール 1 那覇空港 – 19 てだこ浦西)
   sapporo-namboku-line/ sapporo-tozai-line/ sapporo-toho-line/
                       <- same shape (札幌市営地下鉄 南北線 N01 麻生 – N16 真駒内, 東西線 T01 宮の沢 – T19 新さっぽろ,
                        東豊線 H01 栄町 – H14 福住; not the Tokyo / Sendai / Kyoto 南北線・東西線)
@@ -72,8 +76,6 @@ public/
   inokashira-line/    <- same shape (京王井の頭線 IN01 渋谷 – IN17 吉祥寺)
   meguro-line/        <- same shape (東急目黒線 MG01 目黒 – MG13 日吉)
   oimachi-line/       <- same shape (東急大井町線 OM01 大井町 – OM16 溝の口; 二子新地 / 高津 use `pre: "DT"`)
-  odakyu-enoshima-line/ <- same shape (小田急江ノ島線 OH28 相模大野 (`pre: "OH"`) – OE16 片瀬江ノ島)
-  keikyu-airport-line/ <- same shape (京急空港線 KK11 京急蒲田 – KK17 羽田空港第1・第2ターミナル)
   sitemap.xml, robots.txt, _headers, _redirects
 tools/theme.py        <- re-tints the green theme for another line colour
 tools/bump.py         <- raises the ?v= asset version on every page (after changing code or audio)
@@ -155,7 +157,7 @@ Limits: 25 MiB per file, 20,000 files per deploy.
 
 `tests/` checks the site before it goes live. GitHub runs them on every pull request and on main
 (`.github/workflows/tests.yml`): a red ✗ on a pull request means one of them failed, and its message says what and
-where (e.g. `keikyu-airport-line 天空橋 → KK (keikyu-line): …`). Cloudflare doesn't run them; they live in `tests/` so
+where (e.g. `tokyo-monorail 天空橋 → KKA (keikyu-line): …`). Cloudflare doesn't run them; they live in `tests/` so
 its build never installs anything.
 
 To run them on a computer with Node 20 or newer:

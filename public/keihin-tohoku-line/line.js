@@ -47,7 +47,7 @@ window.STATIONS = [
   { n: 24, ja: "新橋",             en: "Shimbashi",          code: "SMB", lat: 35.6664, lon: 139.7583, mel: "sh1",           tr: ["JY", "JT", "JO", "G", "A", "E", "U"] },
   { n: 23, ja: "浜松町",           en: "Hamamatsucho",       code: "HMC", lat: 35.6554, lon: 139.7570, mel: "springbox",     tr: ["JY", "MO", "A", "E"] },
   { n: 22, ja: "田町",             en: "Tamachi",            code: "",    lat: 35.6457, lon: 139.7476, mel: "springbox",     tr: ["JY", "A", "I"] },
-  { n: 21, ja: "高輪ゲートウェイ", en: "Takanawa Gateway",   code: "TGW", lat: 35.6355, lon: 139.7407, mel: "flowershop",    ann: false, tr: ["JY"] }, // no announcement recording yet: "27 - Takanawa Gateway.mp3"
+  { n: 21, ja: "高輪ゲートウェイ", en: "Takanawa Gateway",   code: "TGW", lat: 35.6355, lon: 139.7407, mel: "flowershop",    tr: ["JY"] }, // no announcement recording yet: "27 - Takanawa Gateway.mp3"
   { n: 20, ja: "品川",             en: "Shinagawa",          code: "SGW", lat: 35.6285, lon: 139.7388, mel: "railroadsongb", tr: ["SKT", "JY", "JT", "JO", "KK"] },
   { n: 19, ja: "大井町",           en: "Oimachi",            code: "",    lat: 35.6065, lon: 139.7349, mel: "vivaldiharujk",          tr: ["OMT", "R"] },
   { n: 18, ja: "大森",             en: "Omori",              code: "",    lat: 35.5884, lon: 139.7280, mel: "harutrem",      tr: [] },

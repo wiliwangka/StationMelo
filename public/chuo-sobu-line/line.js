@@ -65,5 +65,5 @@ window.STATIONS = [
   { n: 36, ja: "新検見川",   en: "Shin-Kemigawa",    code: "",    lat: 35.6510, lon: 140.0710, mel: "ikst00302", old: "gotadelvient", tr: [] },
   { n: 37, ja: "稲毛",       en: "Inage",            code: "",    lat: 35.6374, lon: 140.0925, mel: "ikst00302", old: "gotadelvient", tr: ["JO"] },
   { n: 38, ja: "西千葉",     en: "Nishi-Chiba",      code: "",    lat: 35.6239, lon: 140.1035, mel: "ikst00302", old: "sh23", tr: [] },
-  { n: 39, ann: false, ja: "千葉",       en: "Chiba",            code: "CHB", lat: 35.6130, lon: 140.1130, mel: null, tr: ["JO", "UC", "KSCB", "CM"] }
+  { n: 39, ja: "千葉",       en: "Chiba",            code: "CHB", lat: 35.6130, lon: 140.1130, mel: "ikst00301", tr: ["JO", "UC", "KSCB", "CM"] }
 ];

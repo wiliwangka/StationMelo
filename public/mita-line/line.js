@@ -32,7 +32,11 @@ window.MELODIES = {
   mitaf25: "春愁秋思（仮想）",
   mitaf26: "坂をのぼれば（仮想）",
   mitaf27: "夕堤の涼風（仮想）",
-  otonashigawa: "音無川の流れ", sunaonakokoro: "素直な心", toeimelody: "メロディー（都営）"
+  otonashigawa: "音無川の流れ", sunaonakokoro: "素直な心", toeimelody: "メロディー（都営）",
+  "nb-ginnoshizuku": "銀のしずく",
+  "nb-terracotta": "テラコッタ",
+  "nb-tsukanoma": "つかの間の",
+  "nb-sutekinaomise": "素敵なお店",
 };
 
 // `mel` = file in ../audio/melodies/ (without .mp3), or null while we don't have the recording yet.
@@ -74,9 +78,9 @@ window.MELODIES = {
 // The announcement file is "../audio/announcements/mita-line/NN - <en>.mp3": the approach to station NN from the one before
 // (目黒 has none, as the ride starts there).
 window.STATIONS = [
-  { n: 1,  ja: "目黒",         en: "Meguro", side: "r",                code: "",    lat: 35.6337, lon: 139.7158, mel: null, ann: false, tr: ["JY", "N", "MG"], thru: ["MG"] },
-  { n: 2,  ja: "白金台",       en: "Shirokanedai", side: "t",          code: "",    lat: 35.6378, lon: 139.7262, mel: null, tr: ["N"] },
-  { n: 3,  ja: "白金高輪",     en: "Shirokane-takanawa", side: "b",    code: "",    lat: 35.6428, lon: 139.7343, mel: null, tr: ["N"] },
+  { n: 1,  ja: "目黒",         en: "Meguro", side: "r",                code: "",    lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "N", "MG"], thru: ["MG"] },
+  { n: 2,  ja: "白金台",       en: "Shirokanedai", side: "t",          code: "",    lat: 35.6378, lon: 139.7262, mel: "nb-ginnoshizuku", back: "nb-terracotta", tr: ["N"] },
+  { n: 3,  ja: "白金高輪",     en: "Shirokane-takanawa", side: "b",    code: "",    lat: 35.6428, lon: 139.7343, mel: "nb-tsukanoma", back: "nb-sutekinaomise", tr: ["N"] },
   { n: 4,  ja: "三田",         en: "Mita", side: "l",                  code: "",    lat: 35.6485, lon: 139.7466, mel: "mitaf04", tr: ["A", "JY", "JK"] },
   { n: 5,  ja: "芝公園",       en: "Shibakoen", side: "l",             code: "",    lat: 35.6545, lon: 139.7495, mel: "mitaf05", tr: [] },
   { n: 6,  ja: "御成門",       en: "Onarimon",              code: "",    lat: 35.6610, lon: 139.7514, mel: "mitaf06", tr: [] },

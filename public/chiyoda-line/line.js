@@ -38,8 +38,8 @@ Object.assign(window.MELODIES, {
 // (the ride starts at 綾瀬; its departure announcement is at the start of 18 - Kita-Senju).
 // The file is "../audio/announcements/chiyoda-line/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 20, ann: false, ja: "北綾瀬",       en: "Kita-Ayase",           code: "",    lat: 35.7773, lon: 139.8317, mel: "chitosemidori", tr: [] },
-  { n: 19, ann: false, ja: "綾瀬",         en: "Ayase",                code: "",    lat: 35.7622, lon: 139.8250, mel: "senryoku", tr: ["JJ"] },
+  { n: 20, ja: "北綾瀬",       en: "Kita-Ayase",           code: "",    lat: 35.7773, lon: 139.8317, mel: "chitosemidori", tr: [] },
+  { n: 19, ja: "綾瀬",         en: "Ayase",                code: "",    lat: 35.7622, lon: 139.8250, mel: "senryoku", tr: ["JJ"] },
   { n: 18, ja: "北千住",       en: "Kita-Senju",           code: "",    lat: 35.7497, lon: 139.8053, mel: null, tr: ["JJ", "H", "TSK", "TX"] },
   { n: 17, ja: "町屋",         en: "Machiya",              code: "",    lat: 35.7425, lon: 139.7807, mel: "kibunwaswing", tr: ["KS", "SA"] },
   { n: 16, ja: "西日暮里",     en: "Nishi-Nippori",        code: "",    lat: 35.7320, lon: 139.7668, mel: "sodasui", tr: ["JY", "JK", "NT"] },

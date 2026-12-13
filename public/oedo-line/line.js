@@ -20,7 +20,7 @@ Object.assign(window.LINES, {
 });
 
 // n = official station number: E01 新宿西口 … E27 新宿, E28 都庁前, E29 西新宿五丁目 … E38 光が丘.
-// The announcement file is "../audio/announcements/oedo-line/NN - <en>.mp3"; we have E01–E14 (都庁前 → 清澄白河 run) so far.
+// The announcement file is "../audio/announcements/oedo-line/NN - <en>.mp3"; every station has one.
 const M = "toeimelody", B = "sunaonakokoro";
 window.STATIONS = [
   { n: 38, ja: "光が丘",         en: "Hikarigaoka",            code: "", lat: 35.7583, lon: 139.6286, mel: M, tr: [] },
@@ -62,4 +62,3 @@ window.STATIONS = [
   { n: 26, ja: "代々木",         en: "Yoyogi",                 code: "", lat: 35.6833, lon: 139.7020, side: "l", mel: M, back: B, tr: ["JY", "JB"] },
   { n: 27, ja: "新宿",           en: "Shinjuku",               code: "", lat: 35.6886, lon: 139.6996, side: "l", hSide: "r", mel: M, back: B, tr: ["JY", "JC", "JB", "JA", "JS", "M", "S", "KO", "OH"] }
 ];
-window.STATIONS.forEach((s) => { if (s.n > 14) s.ann = false; }); // no recording yet

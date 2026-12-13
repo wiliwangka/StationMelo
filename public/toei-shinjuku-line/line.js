@@ -20,7 +20,7 @@ window.MELODIES = {
 // The announcement file is "../audio/announcements/toei-shinjuku-line/NN - <en>.mp3": the approach to station NN from the one before,
 // so 新宿 (the first stop) has none (`ann: false`).
 window.STATIONS = [
-  { n: 1,  ja: "新宿",       en: "Shinjuku", side: "t",   code: "", lat: 35.6884, lon: 139.6995, mel: "sunaonakokoro", ann: false, tr: ["JY", "JC", "JB", "JA", "JS", "KO", "OH", "M", "E"], thru: ["KO"] },
+  { n: 1,  ja: "新宿",       en: "Shinjuku", side: "t",   code: "", lat: 35.6884, lon: 139.6995, mel: "sunaonakokoro", tr: ["JY", "JC", "JB", "JA", "JS", "KO", "OH", "M", "E"], thru: ["KO"] },
   { n: 2,  ja: "新宿三丁目", en: "Shinjuku-sanchome", side: "l", code: "", lat: 35.6906, lon: 139.7065, mel: "sunaonakokoro", tr: ["M", "F"] },
   { n: 3,  ja: "曙橋",       en: "Akebonobashi",      code: "", lat: 35.6922, lon: 139.7229, mel: "sunaonakokoro", tr: [] },
   { n: 4,  ja: "市ヶ谷",     en: "Ichigaya",          code: "", lat: 35.6920, lon: 139.7357, mel: "sunaonakokoro", tr: ["JB", "Y", "N"] },

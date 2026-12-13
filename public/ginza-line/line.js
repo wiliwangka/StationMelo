@@ -43,7 +43,7 @@ Object.assign(window.MELODIES, {
 // (its departure announcement is at the start of 18 - Tawaramachi).
 // The file is "../audio/announcements/ginza-line/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 19, ann: false, ja: "浅草",       en: "Asakusa",         code: "", lat: 35.7115, lon: 139.7976, mel: "hana",           tr: ["A", "TBS"] },
+  { n: 19, ja: "浅草",       en: "Asakusa",         code: "", lat: 35.7115, lon: 139.7976, mel: "hana",           tr: ["A", "TBS"] },
   { n: 18, ja: "田原町",     en: "Tawaramachi",     code: "", lat: 35.7099, lon: 139.7905, mel: "tawaramachi",    tr: [] },
   { n: 17, ja: "稲荷町",     en: "Inaricho",        code: "", lat: 35.7114, lon: 139.7826, mel: "inaricho",       tr: [] },
   { n: 16, ja: "上野",       en: "Ueno",            code: "", lat: 35.7114, lon: 139.7766, mel: "sakuradokushosabi",  tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JTK", "JJ", "H", "KS"] },

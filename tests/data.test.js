@@ -24,7 +24,11 @@ const ONE_WAY = new Map(Object.entries({
   // 三田線 大手町 lists the lines at 東京 (an underground walk); the JR 東京 stations don't list 三田線.
   "mita-line 大手町 SKT": "walk to 東京", "mita-line 大手町 SKH": "walk to 東京", "mita-line 大手町 JY": "walk to 東京",
   "mita-line 大手町 JK": "walk to 東京", "mita-line 大手町 JC": "walk to 東京", "mita-line 大手町 JT": "walk to 東京",
-  "mita-line 大手町 JO": "walk to 東京"
+  "mita-line 大手町 JO": "walk to 東京",
+  // The Osaka Metro 梅田 stations list one 阪急 chip (HKU, opening the 神戸線 page), not the 京都線 / 宝塚線 too.
+  "hankyu-kyoto-line 大阪梅田 OMM": "one 阪急 chip", "hankyu-kyoto-line 大阪梅田 OMTN": "one 阪急 chip",
+  "hankyu-kyoto-line 大阪梅田 OMYB": "one 阪急 chip", "hankyu-takarazuka-line 大阪梅田 OMM": "one 阪急 chip",
+  "hankyu-takarazuka-line 大阪梅田 OMTN": "one 阪急 chip", "hankyu-takarazuka-line 大阪梅田 OMYB": "one 阪急 chip"
 }));
 
 // Stations another page leaves off although its line runs there: their links open that page at the nearest station.
@@ -127,23 +131,23 @@ describe("stations (window.STATIONS)", () => {
         // hSide: the phone label's side, above / below the line ("6"-shaped lines: any side, like `side`)
         if (s.hSide !== undefined) assert.ok((R.TO != null ? ["l", "r", "t", "b"] : ["t", "b"]).includes(s.hSide), `${at}: hSide "${s.hSide}"`);
 
-        // branches: `from` is an earlier station, on lines that are neither loops nor "6"-shaped
+        // branches: `from` is an earlier station, on lines that aren't "6"-shaped (a loop can have them: 名城線)
         if (s.from !== undefined) {
           assert.ok(Number.isInteger(s.from) && s.from >= 0 && s.from < i, `${at}: from ${s.from}`);
-          assert.ok(!LINE.loop && LINE.loopTo === undefined, `${at}: branches can't be on a loop`);
+          assert.ok(LINE.loopTo === undefined, `${at}: branches can't be on a "6"`);
         }
 
         // through-running: only past the end of the line (or the end of a branch's main line)
         if (s.thru !== undefined) {
           assert.ok(Array.isArray(s.thru) && s.thru.length > 0, `${at}: thru`);
-          assert.ok(!R.LOOP && R.TO == null, `${at}: thru on a loop is never drawn`);
+          assert.ok((!R.LOOP || (R.LB && i >= R.M)) && R.TO == null, `${at}: thru on a loop is never drawn (only past a branch's end)`);
           assert.ok(i === 0 || i === S.length - 1 || R.isBr(i + 1), `${at}: thru is only drawn at an end of the line`);
         }
       });
 
       // neighbours along the track are a real distance apart: catches swapped or mistyped coordinates
       for (let i = 0; i < S.length; i++) {
-        const prev = R.LOOP ? [(i - 1 + S.length) % S.length] : i > 0 ? [R.trk(i)] : [];
+        const prev = R.LOOP && !R.LB ? [(i - 1 + S.length) % S.length] : i > 0 || R.LB ? [R.trk(i)] : [];
         if (R.TO != null && i === S.length - 1) prev.push(R.TO);
         for (const p of prev) {
           const d = site.km(S[p], S[i]);
