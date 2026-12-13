@@ -53,9 +53,15 @@ window.MELODIES = {
 // Announcements: William's final audio folder (2026-12-12); the 9 各停-only stops 綾瀬–北柏 have none (`ann: false`).
 // Melodies: from the same folder (ekimero.com station recordings, or YouTube cuts where ekimero has none); `mel` plays riding ▶, `back` riding ◀.
 // Announcements: "../audio/announcements/joban-line/NN - <en>.mp3", NN = position in riding order (01 上野 … 19 取手 … 79 岩沼).
+// Melodies (2026-12-13): William's departure-melody folder. `mel` is the tune heard riding ▶, `back` riding ◀ (where the two differ).
+Object.assign(window.MELODIES, {
+  "jj-9f4b1e": "線路の彼方",
+  "jj-b6e46c": "sunrise",
+  "jj-254b17": "すすきの高原 V2"
+});
 window.STATIONS = [
   { n: 1,    ja: "上野",    en: "Ueno",           code: "UEN",  lat: 35.7138, lon: 139.7773, mel: "ikst01302", back: "ikst02001", tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JU", "JTK", "G", "H", "KS"], thru: ["JT"] },
-  { n: 2,    ja: "日暮里",   en: "Nippori",        code: "NPR",  lat: 35.7281, lon: 139.7707, mel: null, tr: ["JY", "JK", "KS", "NT"] },
+  { n: 2,    ja: "日暮里",   en: "Nippori",        code: "NPR",  lat: 35.7281, lon: 139.7707, mel: "jj-9f4b1e", back: "jj-b6e46c", tr: ["JY", "JK", "KS", "NT"] },
   { n: 3,    ja: "三河島",   en: "Mikawashima",    code: "",     lat: 35.7333, lon: 139.7772, mel: "ikst01302", back: "ikst01301", tr: [] },
   { n: 4,    ja: "南千住",   en: "Minami-senju",   code: "",     lat: 35.7335, lon: 139.7990, mel: "ikst01302", back: "ikst01301", tr: ["H", "TX"] },
   { n: 5,    ja: "北千住",   en: "Kita-senju",     code: "KTS",  lat: 35.7497, lon: 139.8049, mel: "mel-daa0bedc", back: "mel-b9aa716b", tr: ["JL", "H", "C", "TSK", "TX"] },
@@ -70,7 +76,7 @@ window.STATIONS = [
   { n: 27,   ann: false, pre: "JL", ja: "南柏",    en: "Minami-kashiwa", code: "",     lat: 35.8448, lon: 139.9545, mel: null, tr: [] },
   { n: 7,    ja: "柏",     en: "Kashiwa",        code: "KSW",  lat: 35.8622, lon: 139.9708, mel: "ikst01302", back: "ikst01301", tr: ["JL", "TD"] },
   { n: 29,   ann: false, pre: "JL", ja: "北柏",    en: "Kita-kashiwa",   code: "",     lat: 35.8756, lon: 139.9890, mel: null, tr: [] },
-  { n: 8,    ja: "我孫子",   en: "Abiko",          code: "",     lat: 35.8728, lon: 140.0108, mel: null, tr: ["JL", "JNR"] },
+  { n: 8,    ja: "我孫子",   en: "Abiko",          code: "",     lat: 35.8728, lon: 140.0108, mel: "jj-b6e46c", back: "jj-254b17", tr: ["JL", "JNR"] },
   { n: 9,    ja: "天王台",   en: "Tennodai",       code: "",     lat: 35.8731, lon: 140.0414, mel: "mel-21db6aa4", back: "sf3", tr: ["JL"] },
   { n: 10,   ja: "取手",    en: "Toride",         code: "",     lat: 35.8955, lon: 140.0631, mel: "ikst02002", back: "ikst01301", tr: ["JL", "KTD"] },
   // 取手 → 岩沼: no station numbers (`n: null`), served by 中距離 / 特急 trains. 岩沼 is where the 常磐線 ends;
