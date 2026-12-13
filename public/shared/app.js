@@ -1607,7 +1607,8 @@
       if (!w.length) return;
       dir = w[0] === trk(cur) ? -1 : 1; goManual(w[0]); return;
     }
-    dir = d; goManual(cur + d);
+    // a "6": ▶ at the last station carries on round to loopTo (大江戸線 新宿 → 都庁前)
+    dir = d; goManual(TO != null && d > 0 && cur === N - 1 ? TO : cur + d);
   };
   $("prev").addEventListener("click", () => go(-1));
   $("next").addEventListener("click", () => go(1));
