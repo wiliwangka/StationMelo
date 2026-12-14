@@ -460,7 +460,6 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.ok(Math.abs(q[0] - p[0]) < 0.3 * Math.abs(q[1] - p[1]), `the line runs down the view at the station: ${p} → ${q}`);
     await page.click(".zm-btn"); await settle();
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
-    assert.ok(await page.evaluate(() => document.querySelector(".mapwrap .nx").hidden), "no card on the whole map");
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
@@ -496,6 +495,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.ok(await page.locator("#map .xs-l").count() > 0, "transfer stubs on the zoomed map");
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
+    assert.ok(await page.evaluate(() => document.querySelector(".mapwrap .nx").hidden), "no card on the whole map");
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
     // RIDE view (山手線): nothing of the map (zoom's fading copy, ⤢ 全体, marker) shows through while stepping
     await page.goto(url("yamanote-line/"), { waitUntil: "load" });
