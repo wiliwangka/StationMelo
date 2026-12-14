@@ -428,9 +428,9 @@
     marker.style.transform = `translate(${(x0 + x * s).toFixed(2)}px, ${(y0 + y * s).toFixed(2)}px) scale(${s.toFixed(4)})`;
     if (jump) { getComputedStyle(marker).transform; marker.style.transition = ""; }
   }
-  const newMarker = (sn) => {
+  const newMarker = () => {
     marker = document.createElement("div");
-    marker.className = "marker" + (sn ? " sn" : "");
+    marker.className = "marker";
     marker.innerHTML = "<i></i><b></b>";
     mk.replaceChildren(marker);
     placeMarker(null); // starts at the map's origin, as the SVG one did
@@ -460,10 +460,13 @@
   // stretch only slides the drawing (compositor, no redraw); where the line bends, the map is drawn again at the new
   // turn and the old drawing turns into the new one while it fades. Quick taps slide first and turn once they stop.
   // Nothing outside the map's box moves. ⤢ 全体 shows the whole line again.
-  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
+  // Phones (William, 2026-12-14): the 路線図 / MAP tab shows this same map for every line that isn't a loop, already
+  // zoomed in when the page opens (about ZOOM_SPAN_PHONE stations in view), and following the station the same way.
+  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 9, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
   const ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
   const zm = { on: false, want: false, live: null, plan: null, key: "", btn: null, t: "", busy: false, rt: 0 };
-  const zoomOK = () => N >= ZOOM_MIN_N && MC.type === "fit" && ORIENT === "v" && deskMQ.matches;
+  const PHONE_ZOOM = MC.type === "fit" && !LOOP && TO == null && N >= ZOOM_MIN_N_PHONE;
+  const zoomOK = () => MC.type === "fit" && ORIENT === "v" && (deskMQ.matches ? N >= ZOOM_MIN_N : PHONE_ZOOM);
   const zoomBox = () => [map.parentElement.clientWidth, map.parentElement.clientHeight];
   const zoomCenter = (p, v, L) => (v >= L ? L / 2 : Math.min(Math.max(p, v / 2), L - v / 2));
   // How far to zoom in this box, worked out on the whole-line drawing: `m` is how much closer the track gets, the
@@ -471,7 +474,7 @@
   // stations) still shows ZOOM_SPAN stations; `s` is the zoomed drawing's px per map unit, so names are about
   // ZOOM_FONT_PX tall (never smaller than on the whole map); `K` the zoomed layout's scale.
   function zoomPlan() {
-    const [bw, bh] = zoomBox(), key = `${ORIENT}|${bw}|${bh}`;
+    const [bw, bh] = zoomBox(), desk = deskMQ.matches, key = `${ORIENT}|${bw}|${bh}|${desk}`, span = desk ? ZOOM_SPAN : ZOOM_SPAN_PHONE;
     if (zm.key === key) return zm.plan;
     if (ZK) { ZK = 0; layout(ORIENT); }
     const s0 = Math.min(bw / W, bh / H) || 1;
@@ -486,7 +489,7 @@
       return n.sort((a, b) => a - b)[N >> 1];
     };
     let m = 1;
-    while (m < 8 && seen(m * 1.06) >= ZOOM_SPAN) m *= 1.06;
+    while (m < 8 && seen(m * 1.06) >= span) m *= 1.06;
     const lb = map.querySelector(".lb"), f = lb ? parseFloat(getComputedStyle(lb).fontSize) || 17 : 17;
     const s = Math.max(s0, ZOOM_FONT_PX / f);
     zm.key = key;
@@ -616,16 +619,22 @@
     }
     zm.want = true;
     const p = zoomPlan();
-    if (p) zoomSet(p, true); else zoomBtn();
+    if (p) zoomSet(p, deskMQ.matches); else zoomBtn();
+  }
+  // phones open zoomed in, with no move needed (desktop waits for the first move)
+  function zoomPhone() {
+    if (zm.on || deskMQ.matches || !zoomOK()) return;
+    zoomStart();
   }
   // the box changed size (window, transfer strip …) or the page left the desktop layout: zoom for the new box
   let zoomRT = 0;
   new ResizeObserver(() => {
     clearTimeout(zoomRT);
     zoomRT = setTimeout(() => {
+      zoomPhone();
       if (!zm.on) return;
       if (!zoomOK()) { if (zm.live) zoomSet(null, false); zoomBtn(); return; }
-      if (`${ORIENT}|${zoomBox().join("|")}` === zm.key && (!zm.want || zm.live)) return;
+      if (`${ORIENT}|${zoomBox().join("|")}|${deskMQ.matches}` === zm.key && (!zm.want || zm.live)) return;
       const p = zm.want ? zoomPlan() : null;
       if (p || zm.live) zoomSet(p, false);
     }, 120);
@@ -956,8 +965,6 @@
   function buildMap(orient) {
     map.replaceChildren();
     dots = []; labels = []; segs = [];
-    map.classList.toggle("sn", orient === "s");
-    if (orient === "s") { ORIENT = "s"; buildSnake(); return; }
     layout(orient);
     map.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const scTop = buildSceneAreas();
@@ -1158,7 +1165,7 @@
 
     for (const [k, i, x, y, anchor] of thruTags) thruTag(map, k, i, x, y, anchor, THRU_F);
 
-    newMarker(false);
+    newMarker();
 
     // scale + north (the bar is a round distance long enough to read: 1 km is a few pixels on the long lines)
     const sc = el("g", { class: "scale" }, map);
@@ -1185,164 +1192,6 @@
     // through-running tags above the tap targets: a tag next to the end station was under its circle, so a tap
     // on the tag picked the station instead of opening the other line's page
     for (const t of map.querySelectorAll(".thru-t")) map.appendChild(t);
-  }
-
-  // ── phone "snake" diagram ─────────────────
-  // On the phone layout, lines that aren't loops are drawn as a schematic that runs left → right, turns,
-  // runs right → left, and so on, sized to the map box in real pixels so the labels stay readable.
-  // Stations per row: the fewest (5 or more) that still leave ≥ 46px between rows; on a 360–400px phone
-  // that is 5 for most lines and 6–7 for the longest (京浜東北線, 47 stations). Labels alternate above and
-  // below by column, so each name can use about two columns of width. A branch (stations with `from`)
-  // gets its own row(s) at the bottom, starting from a small ring that names its junction station.
-  const SNAKE_OK = MC.type === "fit" && !LOOP && TO == null;
-  const SN = { pitch: 46, maxPitch: 70, ext: 20, side: 32, top: 28, bot: 30, font: 12.5, minFont: 9 };
-  function buildSnake() {
-    W = Math.max(240, Math.round(wrap.clientWidth)); H = Math.max(160, Math.round(wrap.clientHeight));
-    map.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    // runs: the main line, then each branch (a station with `from` starts one)
-    const runs = [[]];
-    for (let i = 0; i < N; i++) { if (BR && isBr(i)) runs.push([]); runs[runs.length - 1].push(i); }
-    if (FLIP) runs[0].reverse(); // north-heading line: start the snake from the last (northern) station
-    // branch rows start with the junction's ring, so they hold one item more
-    const items = runs.map((r, k) => (k ? [-1 - S[r[0]].from, ...r] : r));
-    const inner = W - SN.side * 2, avail = H - SN.top - SN.bot;
-    const rowsFor = (c) => items.reduce((t, r) => t + Math.ceil(r.length / c), 0);
-    const pitchFor = (c) => { const R = rowsFor(c); return R > 1 ? avail / (R - 1) : SN.maxPitch; };
-    const cMax = Math.max(5, Math.min(10, Math.floor(inner / 40) + 1));
-    let C = 5;
-    while (C < cMax && pitchFor(C) < SN.pitch) C++;
-    const R = rowsFor(C), p = Math.min(SN.maxPitch, pitchFor(C)), sp = inner / (C - 1);
-    const y0 = SN.top + (avail - p * (R - 1)) / 2;
-    P = new Array(N);
-    const place = []; // every drawn point: { i (station, or -1-j for the ring of junction j), x, y, row, col, run, rr }
-    let g = 0;
-    items.forEach((r, k) => {
-      for (let j = 0; j < r.length; j++) {
-        const rr = Math.floor(j / C), col = rr % 2 ? C - 1 - (j % C) : j % C;
-        const pt = { i: r[j], x: SN.side + col * sp, y: y0 + (g + rr) * p, row: g + rr, col, run: k, rr };
-        place.push(pt);
-        if (r[j] >= 0) P[r[j]] = [pt.x, pt.y];
-      }
-      g += Math.ceil(r.length / C);
-    });
-    const at = new Map(place.map((q) => [q.i, q]));
-    // path from one point to the next one in its run (straight, or round the turn at the row's end)
-    const link = (a, b) => {
-      if (a.row === b.row) return `M${a.x.toFixed(1)},${a.y.toFixed(1)}L${b.x.toFixed(1)},${b.y.toFixed(1)}`;
-      const right = a.rr % 2 === 0, xt = a.x + (right ? SN.ext : -SN.ext), q = Math.min(p / 2, 14), s = right ? 1 : 0;
-      const xi = xt + (right ? -q : q);
-      return `M${a.x.toFixed(1)},${a.y.toFixed(1)}L${xi.toFixed(1)},${a.y.toFixed(1)}A${q},${q} 0 0 ${s} ${xt.toFixed(1)},${(a.y + q).toFixed(1)}` +
-        `L${xt.toFixed(1)},${(b.y - q).toFixed(1)}A${q},${q} 0 0 ${s} ${xi.toFixed(1)},${b.y.toFixed(1)}L${b.x.toFixed(1)},${b.y.toFixed(1)}`;
-    };
-    const seq = items.map((r) => r.map((i) => at.get(i)));
-    for (const r of seq) if (r.length > 1) el("path", { class: "track", d: r.slice(1).map((b, j) => link(r[j], b)).join("") }, map);
-    for (let i = 0; i < N - 1; i++) {
-      const b = at.get(i + 1), a = BR && isBr(i + 1) ? at.get(-1 - S[i + 1].from) : at.get(BR ? trk(i + 1) : i);
-      segs.push(el("path", { class: "seg", d: FLIP && a.run === 0 && b.run === 0 ? link(b, a) : link(a, b) }, map));
-    }
-    // labels: above on even columns, below on odd; kept inside the box and clear of the turns, and nudged
-    // apart (then shrunk) where two in the same lane would touch
-    const wOf = textW;
-    const lanes = new Map();
-    for (const q of place) {
-      const up = q.col % 2 === 0, name = q.i >= 0 ? S[q.i].ja : S[-1 - q.i].ja;
-      const f = Math.max(SN.minFont, Math.min(SN.font, (sp * 2 - 8) / wOf(name, 1)));
-      const lab = { q, up, name, f, w: wOf(name, f) };
-      const key = q.row * 2 + (up ? 0 : 1);
-      if (!lanes.has(key)) lanes.set(key, []);
-      lanes.get(key).push(lab);
-    }
-    // through-running: a dotted line on past the end, along its row (into the margin when the end sits at the
-    // row's end), and a tag per line in the lane on the other side of the row from the end station's own name
-    const TF = 10.5;
-    for (const t of THRU) {
-      const q = at.get(t.i), r = seq[q.run], j = r.indexOf(q), rowDir = q.rr % 2 ? -1 : 1;
-      const dir = j === 0 ? -rowDir : rowDir, edge = dir > 0 ? q.col === C - 1 : q.col === 0;
-      const len = edge ? SN.ext + 6 : Math.min(34, sp * 0.45), up = q.col % 2 === 1;
-      t.keys.forEach((k, n) => {
-        const dy = (n - (t.keys.length - 1) / 2) * 7;
-        thruLine(q.x, q.y, q.x + dir * len, q.y + dy, k);
-      });
-      let x = q.x + dir * len;
-      for (const k of t.keys) {
-        const w = wOf(window.LINES[k].ja, TF) + 10;
-        const lab = { q: { ...q, x: x + dir * w / 2 }, up, name: window.LINES[k].ja, f: TF, w, thru: { k, i: t.i } };
-        x += dir * (w + 4);
-        const key = q.row * 2 + (up ? 0 : 1);
-        if (!lanes.has(key)) lanes.set(key, []);
-        lanes.get(key).push(lab);
-      }
-    }
-    const turnX = (row, below) => { // the turn in this lane's gap, if any: its side and the x of its outer edge
-      const gr = below ? row : row - 1;
-      for (const r of seq) for (let j = 1; j < r.length; j++) if (r[j - 1].row === gr && r[j].row === gr + 1) {
-        const right = r[j - 1].rr % 2 === 0;
-        return { right, x: r[j - 1].x + (right ? SN.ext : -SN.ext) };
-      }
-      return null;
-    };
-    let squeezed = false; // some name had to shrink to fit: thin the names out (as sThin) instead
-    for (const [key, L] of lanes) {
-      const row = key >> 1, below = key % 2 === 1, t = turnX(row, below);
-      const lo = t && !t.right ? t.x + 6 : 3, hi = t && t.right ? t.x - 6 : W - 3;
-      L.sort((a, b) => a.q.x - b.q.x);
-      for (const l of L) l.x = Math.min(hi - l.w, Math.max(lo, l.q.x - l.w / 2));
-      for (let k = 1; k < L.length; k++) L[k].x = Math.max(L[k].x, L[k - 1].x + L[k - 1].w + 5);
-      for (let k = L.length - 1; k >= 0; k--) {
-        const lim = k === L.length - 1 ? hi : L[k + 1].x - 5;
-        if (L[k].x + L[k].w > lim) L[k].x = lim - L[k].w;
-      }
-      for (let k = 0; k < L.length; k++) { // still squeezed: shrink to fit the room left
-        const left = k ? L[k - 1].x + L[k - 1].w + 5 : lo;
-        if (L[k].x < left) { squeezed = true; const room = (k < L.length - 1 ? L[k + 1].x - 5 : hi) - left; L[k].f *= Math.max(0.7, room / L[k].w); L[k].w = wOf(L[k].name, L[k].f) + (L[k].thru ? 10 : 0); L[k].x = left; }
-      }
-    }
-    // LINE.map.sThin (opt-in, for very long lines): when the rows are too close for every name, labels that
-    // would still touch another one (in their own lane or the facing lane across the gap) show only while
-    // they're current, keeping the ends and the stations with most transfers first
-    const hide = new Set();
-    // (also on its own when names had to shrink, or the rows hold 8+ stations: the names then keep a clear gap)
-    const busy = squeezed || C >= 8;
-    if (MC.sThin || busy) {
-      if (busy) for (const L of lanes.values()) for (const l of L) { if (l.thru) continue; l.f = Math.max(l.f, SN.font * 0.85); l.w = wOf(l.name, l.f); l.x = Math.min(W - 3 - l.w, Math.max(3, l.q.x - l.w / 2)); }
-      const all = [...lanes.values()].flat().map((l) => {
-        const y = l.q.y + (l.up ? -10 : 10 + l.f * 0.85);
-        const gap = busy ? 6 : 2;
-        return { l, x0: l.x - gap, x1: l.x + l.w + gap, y0: y - l.f * 0.9, y1: y + l.f * 0.2 };
-      });
-      const pri = (b) => b.l.q.i < 0 || b.l.thru ? 99 : (b.l.q.i === 0 || b.l.q.i === N - 1 ? 50 : 0) + S[b.l.q.i].tr.length;
-      all.sort((a, b) => pri(b) - pri(a) || a.l.q.i - b.l.q.i);
-      const kept = [];
-      for (const b of all) {
-        if (kept.some((k) => b.x0 < k.x1 && k.x0 < b.x1 && b.y0 < k.y1 && k.y0 < b.y1)) hide.add(b.l);
-        else kept.push(b);
-      }
-    }
-    const gl = el("g", {}, map), gd = el("g", {}, map), gt = el("g", {}, map);
-    labels = new Array(N); dots = new Array(N);
-    for (const L of lanes.values()) for (const l of L) {
-      if (l.thru) { // centred on the line where a name of this lane would sit
-        const yb = l.q.y + (l.up ? -10 : 10 + l.f * 0.85);
-        thruTag(gt, l.thru.k, l.thru.i, l.x, yb - l.f * 0.36, "start", l.f);
-        continue;
-      }
-      const t = el("text", { class: "lb sn" + (l.q.i < 0 ? " jn" : "") + (hide.has(l) ? " minor" : ""), x: l.x.toFixed(1), y: (l.q.y + (l.up ? -10 : 10 + l.f * 0.85)).toFixed(1) }, gl);
-      t.style.fontSize = l.f.toFixed(1) + "px";
-      t.textContent = l.name;
-      if (l.q.i >= 0) labels[l.q.i] = t;
-    }
-    for (const q of place) {
-      if (q.i >= 0) dots[q.i] = el("circle", { class: "dot", cx: q.x, cy: q.y, r: 5 }, gd);
-      else el("circle", { class: "jn", cx: q.x, cy: q.y, r: 4 }, gd);
-    }
-    newMarker(true);
-    for (const q of place) {
-      const i = q.i >= 0 ? q.i : -1 - q.i;
-      const h = el("circle", { class: "hit", cx: q.x, cy: q.y, r: Math.min(18, sp / 2, p / 2) }, map);
-      el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}`;
-      h.addEventListener("click", () => goManual(i));
-    }
-    map.appendChild(gt); // through-running tags above the tap targets (see buildMap)
   }
 
   // ── list + segment bar ────────────────────
@@ -2325,17 +2174,15 @@
 
   // "fit" maps pick their orientation from the shape of the box they sit in.
   const wrap = map.parentElement;
-  const wantOrient = () => MC.type !== "fit" ? "geo" : SNAKE_OK && phoneMQ.matches ? "s"
+  // Phones keep the tall layout for lines that zoom in, so the line runs down the box like it does zoomed.
+  const wantOrient = () => MC.type !== "fit" ? "geo" : PHONE_ZOOM && phoneMQ.matches ? "v"
     : (wrap.clientWidth > wrap.clientHeight * 1.05 ? "h" : "v");
   buildMap(wantOrient());
   if (MC.type === "fit") {
-    // the snake is drawn in real pixels, so it is redrawn when its box changes size (small height changes,
-    // such as the transfer strip growing at a busy station, just scale it so the marker keeps gliding)
-    let sized = [wrap.clientWidth, wrap.clientHeight];
+    // the box changed shape (window, phone turned): draw the map again if it wants the other orientation
     const refit = () => {
-      const o = wantOrient(), sz = [wrap.clientWidth, wrap.clientHeight];
-      const moved = o === "s" && (Math.abs(sz[0] - sized[0]) > 2 || Math.abs(sz[1] - sized[1]) > 24);
-      if (o !== ORIENT || moved) { sized = sz; buildMap(o); renderState(); }
+      const o = wantOrient();
+      if (o !== ORIENT) { buildMap(o); renderState(); }
     };
     new ResizeObserver(refit).observe(wrap);
     deskMQ.addEventListener("change", refit);
@@ -2363,6 +2210,7 @@
   renderState();
   renderArrows();
   applyView();
+  zoomPhone();
 
   // Phones: a handle at the foot of page 1 says the station list and visited count are below, and takes you there
   {
