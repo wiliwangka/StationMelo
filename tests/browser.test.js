@@ -329,6 +329,31 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
+  test("phone: the title bar is one row with 共有 and メロ+放送 in it, and tapping them never resizes a button", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await openPage(ctx);
+    const bad = [];
+    for (const dir of dirs) {
+      await page.goto(url(`${dir}/`), { waitUntil: "load" });
+      await soundOff(page);
+      const r = await page.evaluate(async () => {
+        const top = document.querySelector("header.top"), out = [];
+        const ids = ["share", "sndMode", "sound"], el = (id) => document.getElementById(id);
+        for (const id of ids) if (!el(id) || !el(id).getClientRects().length || !top.contains(el(id))) out.push(`#${id} not in the bar`);
+        if (top.querySelector(".pmenu, .pill.more")) out.push("still has the ⋯ menu");
+        const rows = new Set(ids.filter((id) => el(id)).map((id) => Math.round(el(id).getBoundingClientRect().top)));
+        if (rows.size > 1) out.push("buttons on more than one row");
+        const w = () => ids.map((id) => el(id).getBoundingClientRect().width.toFixed(1)).join(",");
+        const w0 = w();
+        for (let i = 0; i < 3; i++) { el("sndMode").click(); await new Promise((r) => requestAnimationFrame(r)); if (w() !== w0) out.push(`メロ+放送 tap resized: ${w0} → ${w()}`); }
+        return out;
+      });
+      if (r.length) bad.push(`${dir}: ${r.join("; ")}`);
+    }
+    assert.deepEqual(bad, []);
+    await ctx.close();
+  });
+
   test("phone: no panel moves or changes size between stations", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
