@@ -463,8 +463,8 @@
   // Nothing outside the map's box moves. ⤢ 全体 shows the whole line again.
   // Phones (William, 2026-12-14): the 路線図 / MAP tab shows this same map for every line of ZOOM_MIN_N_PHONE+
   // stations, loops included (山手線, 大阪環状線, 名城線, 大江戸線), already zoomed in when the page opens (about
-  // ZOOM_SPAN_PHONE stations in view), and following the station the same way. On phones the map is turned so the
-  // way the train is heading (次の駅) always points up the screen; turning round turns the map round.
+  // ZOOM_SPAN_PHONE stations in view), and following the station the same way. On phones the zoomed map keeps the
+  // whole map's angle (north up on the loops, the tall layout's turn on the others): it slides, never turns.
   const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 9, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
   const ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
   const zm = { on: false, want: false, live: null, plan: null, key: "", btn: null, t: "", busy: false, rt: 0 };
@@ -501,11 +501,12 @@
     return zm.plan;
   }
   // The turn that points the line straight down at station i (as the whole map points first → last down, or up
-  // on a flipped map): the direction from two stations back to two ahead, on the flat (unturned) map. Phones: the
-  // way the train is heading (dir) points up instead.
+  // on a flipped map): the direction from two stations back to two ahead, on the flat (unturned) map. Phones keep
+  // the whole map's turn.
   let flatF = null;
   const PLAIN_LOOP = LOOP && !BR;
   function zoomRot(i) {
+    if (!deskMQ.matches) return MC.type === "fit" ? VROT : 0;
     flatF = flatF || flatPts();
     const back = (j) => (PLAIN_LOOP ? (j + N - 1) % N : j > 0 || LB ? trk(j) : j);
     const ahead = (j) => {
@@ -515,7 +516,7 @@
     };
     const a = flatF[back(back(i))], b = flatF[ahead(ahead(i))];
     let r = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2;
-    if (deskMQ.matches ? FLIP : dir > 0) r += Math.PI;
+    if (FLIP) r += Math.PI;
     return Math.atan2(Math.sin(r), Math.cos(r));
   }
   const turnDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180 / Math.PI;
@@ -640,17 +641,20 @@
     zoomStart();
   }
   // the box changed size (window, transfer strip …) or the page left the desktop layout: zoom for the new box
+  // (under the RIDE view it waits until the map shows again: drawing the map there redraws the ride view and cuts
+  // its slide off)
   let zoomRT = 0;
+  function zoomRefit() {
+    zoomPhone();
+    if (!zm.on) return;
+    if (!zoomOK()) { if (zm.live) zoomSet(null, false); zoomBtn(); return; }
+    if (`${ORIENT}|${zoomBox().join("|")}|${deskMQ.matches}` === zm.key && (!zm.want || zm.live)) return;
+    const p = zm.want ? zoomPlan() : null;
+    if (p || zm.live) zoomSet(p, false);
+  }
   new ResizeObserver(() => {
     clearTimeout(zoomRT);
-    zoomRT = setTimeout(() => {
-      zoomPhone();
-      if (!zm.on) return;
-      if (!zoomOK()) { if (zm.live) zoomSet(null, false); zoomBtn(); return; }
-      if (`${ORIENT}|${zoomBox().join("|")}|${deskMQ.matches}` === zm.key && (!zm.want || zm.live)) return;
-      const p = zm.want ? zoomPlan() : null;
-      if (p || zm.live) zoomSet(p, false);
-    }, 120);
+    zoomRT = setTimeout(() => { if (!map.parentElement.classList.contains("riding")) zoomRefit(); }, 120);
   }).observe(map.parentElement);
 
   // through-running: a dotted line in the other line's colour, and a tag in its colour with its name
@@ -1919,6 +1923,8 @@
   // many stops and km away, and its transfers. A big row is easy to read and to tap on a small screen, where the
   // whole-line map has to shrink every name. A switch on the map's corner flips between it and the map (kept for
   // the tab); desktop always shows the map. ⇄ turns the direction round.
+  // Only lines with LINE.ride (山手線, 大阪環状線: William, 2026-12-14) have it; every other line shows the map, with
+  // no switch.
   const rideBox = document.createElement("div");
   rideBox.className = "ride"; rideBox.hidden = true;
   const viewTog = document.createElement("div");
@@ -1926,7 +1932,8 @@
   viewTog.innerHTML = `<button type="button" data-v="ride"><b>車内</b><small>RIDE</small></button><button type="button" data-v="map"><b>路線図</b><small>MAP</small></button>`;
   map.parentElement.append(rideBox, viewTog);
   let view = store.get("view", "ride") === "map" ? "map" : "ride";
-  const rideOn = () => phoneMQ.matches && view === "ride";
+  const RIDE = !!LINE.ride;
+  const rideOn = () => RIDE && phoneMQ.matches && view === "ride";
   viewTog.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.dataset.v === view) return;
@@ -1936,9 +1943,9 @@
     const on = rideOn();
     map.parentElement.classList.toggle("riding", on);
     rideBox.hidden = !on;
-    viewTog.hidden = !phoneMQ.matches;
+    viewTog.hidden = !(RIDE && phoneMQ.matches);
     for (const b of viewTog.children) b.setAttribute("aria-pressed", String(b.dataset.v === view));
-    if (on) renderRide(); else { placeMarker(P[cur], true); zoomFollow(true); }
+    if (on) renderRide(); else { placeMarker(P[cur], true); zoomRefit(); zoomFollow(true); }
   }
   // km along the track between two neighbouring stations (straight line between them: a little under the real distance)
   const hasGeo = S.every((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon));

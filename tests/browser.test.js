@@ -314,11 +314,11 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await page.locator('.viewtog [data-v="map"]').click();
     assert.equal(await page.locator(".ride").isHidden(), true);
     assert.equal(await page.locator("#map").evaluate((m) => getComputedStyle(m).visibility), "visible");
-    // a junction ahead lists its ways as buttons
+    // William (2026-12-14): only 山手線 and 大阪環状線 have the ride view; other lines show the map, with no switch
     await page.goto(url(`marunouchi-line/#at=${encodeURIComponent("中野坂上")}`), { waitUntil: "load" });
-    await page.locator('.viewtog [data-v="ride"]').click();
-    await page.locator(".rd-way", { hasText: "方南町" }).click();
-    assert.equal((await state(page)).cur, site.loadLine("marunouchi-line").STATIONS.findIndex((s) => s.ja === "中野新橋"));
+    assert.equal(await page.locator(".viewtog").isHidden(), true, "no RIDE / MAP switch");
+    assert.equal(await page.locator(".ride").isHidden(), true, "no ride view");
+    assert.equal(await page.locator("#map").evaluate((m) => getComputedStyle(m).visibility), "visible");
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
@@ -492,7 +492,9 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
-    // RIDE view: nothing of the map (zoom's fading copy, ⤢ 全体, marker) shows through while stepping
+    // RIDE view (山手線): nothing of the map (zoom's fading copy, ⤢ 全体, marker) shows through while stepping
+    await page.goto(url("yamanote-line/"), { waitUntil: "load" });
+    await soundOff(page); await page.waitForTimeout(300);
     await page.click('.viewtog [data-v="ride"]');
     let seen = 0;
     for (let n = 0; n < 8; n++) {
@@ -507,37 +509,34 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await page.click('.viewtog [data-v="map"]'); await page.waitForTimeout(600);
     const d = await look();
     assert.notEqual(d.t, "none", "back on MAP: still zoomed in");
-    assert.ok(Math.abs(d.mk[0] - 0.5) < 0.08 && Math.abs(d.mk[1] - 0.5) < 0.08, `back on MAP: the station in the middle, at ${d.mk}`);
+    // (the view stays inside the map, so on the loop's edge the station sits off the middle)
+    assert.ok(d.mk.every((v) => v > 0.1 && v < 0.9), `back on MAP: the station in view, at ${d.mk}`);
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
 
-  // William (2026-12-14): on phones the zoomed map is turned so 次の駅 always lies up the screen (turning round in
-  // the RIDE view turns the map round too), and loop lines open zoomed in like the others.
-  test("phone: zoomed map, loops too, with the next station up the screen", async () => {
+  // William (2026-12-14): on phones loop lines open zoomed in like the others, and the zoomed map keeps the whole
+  // map's angle (it slides along, never turns).
+  test("phone: zoomed map, loops too, at the whole map's angle", async () => {
     const ctx = await browser.newContext(PHONE);
     await ctx.addInitScript(() => sessionStorage.setItem("view", JSON.stringify("map")));
     const page = await openPage(ctx);
-    // where the stations either side of the current one sit, relative to the marker (px, y down)
-    const look = () => page.evaluate(() => {
-      const m = document.querySelector(".marker b").getBoundingClientRect(), mx = m.x + m.width / 2, my = m.y + m.height / 2;
-      const ja = document.getElementById("ja").textContent, i = window.STATIONS.findIndex((s) => s.ja === ja);
-      const at = (j) => { const b = document.querySelectorAll("#map .dot")[j].getBoundingClientRect(); return [b.x + b.width / 2 - mx, b.y + b.height / 2 - my]; };
-      return { t: getComputedStyle(document.getElementById("map")).transform, i, prev: at(i - 1), next: at(i + 1) };
-    });
+    // the map's transform and the north arrow's turn (the map's angle)
+    const look = () => page.evaluate(() => ({
+      t: getComputedStyle(document.getElementById("map")).transform,
+      north: (document.querySelector("#map .north").getAttribute("transform") || "").replace(/ [-\d.]+ [-\d.]+\)$/, ")")
+    }));
     for (const dir of ["yamanote-line", "jr-osaka-loop-line", "oedo-line", "odakyu-odawara-line"]) {
       await page.goto(url(`${dir}/`), { waitUntil: "load" });
       await soundOff(page);
-      for (let n = 0; n < 4; n++) { await page.click("#next"); await page.waitForTimeout(60); }
+      for (let n = 0; n < 6; n++) { await page.click("#next"); await page.waitForTimeout(60); }
       await page.waitForTimeout(1200);
       const a = await look();
       assert.notEqual(a.t, "none", `${dir}: zoomed in`);
-      assert.ok(a.next[1] < -10 && a.prev[1] > 10, `${dir}: 次の駅 above, 前の駅 below (${a.next}, ${a.prev})`);
-      await page.click('.viewtog [data-v="ride"]'); await page.waitForTimeout(200);
-      await page.click(".rd-flip"); await page.waitForTimeout(200);
-      await page.click('.viewtog [data-v="map"]'); await page.waitForTimeout(1200);
+      await page.click(".zm-btn"); await page.waitForTimeout(1100);
       const b = await look();
-      assert.ok(b.prev[1] < -10 && b.next[1] > 10, `${dir}: turned round, the way on (now the lower number) is up (${b.prev}, ${b.next})`);
+      assert.equal(b.t, "none", `${dir}: ⤢ 全体 shows the whole map`);
+      assert.equal(a.north, b.north, `${dir}: zoomed in at the whole map's angle`);
     }
     assert.deepEqual(page.errors, []);
     await ctx.close();
