@@ -666,26 +666,17 @@
     const col = `rgb(${rgb.map((v) => Math.round(v + (255 - v) * m)).join(",")})`;
     el("line", { class: "thru", x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), style: `stroke:${col}` }, map);
   }
-  function thruTag(parent, k, i, x, y, anchor, f, xfer) {
+  function thruTag(parent, k, i, x, y, anchor, f) {
     const l = window.LINES[k], s = S[i], w = textW(l.ja, f) + 10, h = f + 6;
     const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
     // linked to the line's page, unless that is this page (みなとみらい線, past 横浜 on the 東横線 page)
     const g = l.page && l.page !== HERE ? el("a", { class: "thru-t link", "data-k": k, href: `${l.page}#${hereHash(s)}` }, parent) : el("g", { class: "thru-t" }, parent);
-    el("title", {}, g).textContent = (xfer ? `${s.ja}で${l.ja}に乗換 · change to the ${l.en}` : `${s.ja}から${l.ja}へ直通 · through service onto the ${l.en}`) + (l.page ? "" : "（ページなし / no page yet）");
+    el("title", {}, g).textContent = `${s.ja}から${l.ja}へ直通 · through service onto the ${l.en}` + (l.page ? "" : "（ページなし / no page yet）");
     const hex = l.color.replace("#", ""), [r, gg, b] = [0, 2, 4].map((o) => parseInt(hex.slice(o, o + 2), 16) / 255);
     const light = 0.2126 * r + 0.7152 * gg + 0.0722 * b > 0.55;
     el("rect", { x: x0.toFixed(1), y: (y - h / 2).toFixed(1), width: w.toFixed(1), height: h, rx: h / 2, style: `fill:${l.color}` }, g);
     const t = el("text", { x: (x0 + w / 2).toFixed(1), y: (y + f * 0.36).toFixed(1), "text-anchor": "middle", style: `font-size:${f}px;fill:${light ? "#10140c" : "#fff"}` }, g);
     t.textContent = l.ja;
-  }
-
-  // a hub's tag on the zoomed phone map: grey, "乗換 N" (the 乗換 panel above names them all)
-  function hubTag(parent, i, x, y, anchor, txt) {
-    const f = THRU_F, w = textW(txt, f) + 10, h = f + 6, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
-    const g = el("g", { class: "thru-t xh-t" }, parent);
-    el("title", {}, g).textContent = `${S[i].ja}: ${txt.replace(/\D/g, "")}路線に乗換 · ${txt.replace(/\D/g, "")} lines to change to`;
-    el("rect", { x: x0.toFixed(1), y: (y - h / 2).toFixed(1), width: w.toFixed(1), height: h, rx: h / 2 }, g);
-    el("text", { x: (x0 + w / 2).toFixed(1), y: (y + f * 0.36).toFixed(1), "text-anchor": "middle", style: `font-size:${f}px` }, g).textContent = txt;
   }
 
   // ── scenery (shared/scenery.js, plus LINE.map.scene for a line's own extras) ──
@@ -738,7 +729,9 @@
   };
   const SC_ICON = 28, SC_F = 11; // pictogram size and name size, map units
   const SC = window.SCENERY || {};
-  const scRank = () => (KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
+  // rank 4: the zoomed phone map only (William, 2026-12-14: "add way more if you're zoomed")
+  const zoomPh = () => !!(ZK && !deskMQ.matches);
+  const scRank = () => (zoomPh() ? 4 : KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
   // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
   function scProj() {
     // (LINE.map.sceneWarp: 0 keeps the scenery where it really is, for maps with few, far-apart stations)
@@ -819,7 +812,7 @@
     return [a, b, c, d];
   };
   let scPick = null; // what buildSceneAreas chose for placeScene: { icons, spare, names, budget }
-  const SC_MAX = 5; // at most this many scenery items per map (the sea counts as one)
+  const SC_MAX = 5, SC_MAX_ZOOM = 400; // at most this many scenery items per map (the sea counts as one); zoomed phone map
   // Chooses the map's scenery (at most SC_MAX items: the sea, then the most famous places nearest the line),
   // draws its coasts, lakes and rivers (under the grid) and returns the (still detached) group that the
   // pictograms and names go in.
@@ -832,7 +825,7 @@
     const centre = [W / 2, H / 2], byCentre = (a, b) => Math.hypot(a[0] - centre[0], a[1] - centre[1]) - Math.hypot(b[0] - centre[0], b[1] - centre[1]);
     const near = (p) => { let m = Infinity; for (const q of P) m = Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])); return m; };
     // only near the line: famous places up to ~25 km away (or 45 units), others closer
-    const reach = (r) => Math.max([0, 45, 40, 30][r], [0, 25, 5, 2.5][r] * KM);
+    const reach = (r) => Math.max([0, 45, 40, 30, 30][r], [0, 25, 5, 2.5, 2][r] * KM);
     const visible = (bb) => !(bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20);
     const nameSpots = (x, pts, bb) => { // where a lake's name can go
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
@@ -888,8 +881,11 @@
       cand.push({ kind: "river", pts, w: x.w || 4, r: x.r || 1, o: 2, d, names: x.n && R > 1 && mids.length ? [{ text: x.n, cls: "water", spots: mids, river: x.w || 4 }] : [] });
     }
     cand.sort((a, b) => a.r - b.r || a.o - b.o || a.d - b.d);
-    const pick = cand.slice(0, SC_MAX);
-    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(SC_MAX).filter((c) => c.kind === "icon"), names: [] };
+    // zoomed in on a phone the view shows ~9 stations of a drawing of the whole line: every landmark near the line is
+    // tried (the ones that would cover the track, a name or another landmark still drop out)
+    const max = zoomPh() ? SC_MAX_ZOOM : SC_MAX;
+    const pick = cand.slice(0, max);
+    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(max).filter((c) => c.kind === "icon"), names: [] };
     for (const c of pick) {
       if (c.kind === "sea") {
         // one path, filled even-odd: islands and lakes of land are just more rings
@@ -920,7 +916,6 @@
     };
     for (const s of segs) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 7);
     for (const s of map.querySelectorAll("line.thru")) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 5);
-    for (const { seg } of xsBoxes) line(...seg, 5);
     for (const [x, y] of P) add([x - 9, y - 9, x + 9, y + 9]);
     const boxes = labels.map((t) => t.classList.contains("minor") ? null : t.getBBox()); // one layout for all
     labels.forEach((t, i) => {
@@ -934,8 +929,8 @@
       const cy = b.y + b.height / 2, n = Math.ceil(b.width / 10);
       for (let k = 0; k <= n; k++) { const [x, y] = turn(b.x + b.width * k / n, cy); add([x - 10, y - 10, x + 10, y + 10]); }
     });
-    for (const [k, , x, y, anchor, , txt] of thruTags) {
-      const w = textW(txt || window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+    for (const [k, , x, y, anchor] of thruTags) {
+      const w = textW(window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
       add([x0 - 3, y - THRU_H / 2 - 3, x0 + w + 3, y + THRU_H / 2 + 3]);
     }
     for (const sel of [".scale", ".north"]) {
@@ -956,11 +951,19 @@
     // the chosen pictograms; one that can't be placed gives its slot to the next one in line
     const used = new Set(), placed = new Set(), s = SC_ICON, h = s / 2;
     const defs = el("defs", {}, top);
+    // (zoomed phone map: most of the extra places are within a few hundred metres of a station, under the track or a
+    // name at this scale, so a pictogram may also sit a little way off its spot, the nearest free one first)
+    const nudge = zoomPh() ? [0, 18, 30, 42, 54].flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d, Math.sin(k * Math.PI / 4) * d]) : [[0, 0]]) : [[0, 0]];
     const tryIcon = ({ x, p }) => {
-      const [px, py] = p, ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
-      if (placed.has(x[3]) || hit(ib)) return false;
-      const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
-      const ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
+      if (placed.has(x[3])) return false;
+      let px, py, ib, ok;
+      for (const [dx, dy] of nudge) {
+        [px, py] = [p[0] + dx, p[1] + dy]; ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
+        if (hit(ib)) continue;
+        const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
+        ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
+        if (ok) break;
+      }
       if (!ok) return false;
       if (!used.has(x[2])) {
         used.add(x[2]);
@@ -989,19 +992,6 @@
     }
   }
 
-  // transfer stubs on the zoomed phone map: count, length, fan step (radians) and chip radius, map units
-  // transfer lines on the zoomed phone map (buildMap): most per station, dotted length, a run's distance from the
-  // track (map units), and how many stations in a row make a run
-  const XS_MAX = 3, XS_LEN = 36, XS_OFF = 13, XS_RUN = 3;
-  let xsBoxes = [];
-  // a line's colour, lifted toward white when dark so the dots show on the dark map
-  const xsCol = (k) => {
-    const c = window.LINES[k].color.replace("#", ""), rgb = [0, 2, 4].map((o) => parseInt(c.slice(o, o + 2), 16));
-    const m = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.3 ? 0.4 : 0;
-    return `rgb(${rgb.map((v) => Math.round(v + (255 - v) * m)).join(",")})`;
-  };
-  // a transfer tag at (x, y), on the side the unit vector n points to (k null: a hub's 乗換 N tag, text txt)
-  const xsTag = (k, i, x, y, n, txt) => [k, i, x, y, n[0] > 0.3 ? "start" : n[0] < -0.3 ? "end" : "middle", true, txt];
   function buildMap(orient) {
     map.replaceChildren();
     dots = []; labels = []; segs = [];
@@ -1077,7 +1067,7 @@
     const LP = TO != null ? P.slice(TO) : LB ? P.slice(0, M) : P;
     const cx = LP.reduce((t, p) => t + p[0], 0) / LP.length, cy = LP.reduce((t, p) => t + p[1], 0) / LP.length;
     const defSide = LOOP ? null : (MC.side || "r");
-    const gx0 = el("g", { class: "xs-g" }, map), gl = el("g", {}, map), gd = el("g", {}, map), lbDir = [];
+    const gl = el("g", {}, map), gd = el("g", {}, map), lbDir = [];
     // LINE.map.hGap: on the wide (phone) layout, only label stations at least this far apart, picking
     // the ones with the most transfers first; the others show their name only while they're current.
     let shown = null, upOf = (i) => i % 2 === 0;
@@ -1125,108 +1115,15 @@
       dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
     });
 
-    // Phone, zoomed in (William, 2026-12-14): the lines you can change to, drawn like the through-running lines (a
-    // short dotted line in the line's colour and a tag with its name, which opens its page), on the side away from
-    // the station's name. A line met at XS_RUN or more stations in a row (中央・総武線 beside 中央線快速) runs
-    // alongside the track as one dotted line with one tag, instead of a line at every station. A ♪ follows the name
-    // of a station whose melody no other station on this line plays.
-    xsBoxes = [];
+    // Phone, zoomed in (William, 2026-12-14): a ♪ after the name of a station whose melody no other station on this
+    // line plays
     if (ZK && !deskMQ.matches) {
       const own = Object.create(null);
       for (const s of S) { const m = melOf(s); if (m) own[m] = (own[m] || 0) + 1; }
-      // the free side at each station: across the track, away from its name
-      const nrm = P.map((p, i) => {
-        if (!lbDir[i]) return null;
-        const nb = R.nbrs(i), a = P[nb[0] ?? i], b = nb.length > 1 ? P[nb[nb.length - 1]] : P[i];
-        let [tx, ty] = nb.length > 1 ? unit(a, b) : unit(P[i], a);
-        if (!tx && !ty) [tx, ty] = [0, 1];
-        const n = [-ty, tx];
-        return n[0] * lbDir[i][0] + n[1] * lbDir[i][1] > 0 ? [ty, -tx] : n;
-      });
-      const thruAt = (i) => new Set(THRU.filter((t) => t.i === i).flatMap((t) => t.keys));
-      const keysAt = (i) => (S[i].tr || []).filter((k) => window.LINES[k] && !thruAt(i).has(k));
-      // runs: the same line at stations that follow each other along the track
-      const open = Object.create(null), runs = [];
-      for (let i = 0; i < N; i++) {
-        const pv = i > 0 ? trk(i) : -1;
-        for (const k of keysAt(i)) {
-          const r = open[k];
-          if (r && r[r.length - 1] === pv) r.push(i); else { open[k] = [i]; runs.push([k, open[k]]); }
-        }
-      }
-      // Each run and each station is one group: its dotted lines and tags are drawn all together or not at all, so no
-      // line is left without its name. A group that would lie on a placed tag or line, a station or the track is
-      // left out; runs and the busiest stations choose first. A station with more than XS_MAX lines (東京, 新宿 …)
-      // gets one grey "乗換 N" tag instead of a fan of lines.
-      const inRun = new Set(), groups = [], slot = new Map();
-      for (const [k, r] of runs) {
-        if (r.length < XS_RUN || r.some((i) => !nrm[i])) continue;
-        for (const i of r) inRun.add(k + "@" + i);
-        // runs side by side (丸ノ内線 and 中央・総武線 by 四ツ谷) each take their own lane
-        const lane = Math.max(...r.map((i) => slot.get(i) || 0));
-        for (const i of r) slot.set(i, lane + 1);
-        const off = XS_OFF + lane * 9;
-        // where the whole run doesn't fit (a crowded end), shorter ones are tried: one station less at either end
-        const tries = [];
-        for (let cut = 0; r.length - cut >= XS_RUN; cut++) for (let a = 0; a <= cut; a++) tries.push(r.slice(a, r.length - (cut - a)));
-        groups.push({ rank: 1e3, alts: tries.map((q) => {
-          const pts = q.map((i) => [P[i][0] + nrm[i][0] * off, P[i][1] + nrm[i][1] * off]), m = q[q.length >> 1], n = nrm[m], d = off + 8;
-          return { run: q, poly: [k, pts], segs: pts.slice(1).map((v, j) => [...pts[j], ...v]), tags: [xsTag(k, m, P[m][0] + n[0] * d, P[m][1] + n[1] * d, n)] };
-        }) });
-      }
-      P.forEach(([x, y], i) => {
-        const m = melOf(S[i]);
+      S.forEach((s, i) => {
+        const m = melOf(s);
         if (m && own[m] === 1) { const t = el("tspan", { class: "lb-mel", dx: 4 }, labels[i]); t.textContent = "♪"; }
-        if (!nrm[i]) return;
-        const seen = new Set(), ks = keysAt(i).filter((k) => {
-          const c = window.LINES[k].color;
-          if (inRun.has(k + "@" + i) || seen.has(c)) return false;
-          seen.add(c); return true;
-        });
-        if (!ks.length) return;
-        const n0 = nrm[i];
-        if (ks.length > XS_MAX) { // a hub: one short grey line and a 乗換 N tag
-          const x2 = x + n0[0] * XS_LEN * 0.6, y2 = y + n0[1] * XS_LEN * 0.6, d = XS_LEN * 0.6 + 8;
-          groups.push({ rank: ks.length, lines: [[null, x, y, x2, y2]], segs: [[x, y, x2, y2]], tags: [xsTag(null, i, x + n0[0] * d, y + n0[1] * d, n0, `乗換 ${ks.length}`)] });
-          return;
-        }
-        const L = XS_LEN + (ks.length > 1 ? 6 : 0), lines = ks.map((k, j) => {
-          const u = turnBy(n0, fanOf(ks.length, j));
-          return [k, x, y, x + u[0] * L, y + u[1] * L];
-        });
-        // the tags in a column past the tips, each nearest its own dotted line (as the through-running tags)
-        const side = Math.abs(n0[0]) > Math.abs(n0[1]), sy = n0[1] > 0 ? 1 : -1, lx = x + n0[0] * (L + 8), ly = y + n0[1] * (L + 8);
-        const order = ks.map((k, j) => [k, turnBy(n0, fanOf(ks.length, j))]).sort((a, b) => side ? a[1][1] - b[1][1] : sy * (Math.abs(a[1][0]) - Math.abs(b[1][0])));
-        const tags = order.map(([k], j) => xsTag(k, i, lx, side ? ly + (j - (ks.length - 1) / 2) * (THRU_H + 4) : ly + sy * (THRU_H / 2 + 2 + j * (THRU_H + 4)), n0));
-        groups.push({ rank: ks.length, lines, segs: lines.map((l) => l.slice(1)), tags });
       });
-      const tagBox = ([k, , x, y, an, , txt]) => {
-        const w = textW(txt || window.LINES[k].ja, THRU_F) + 10, x0 = an === "start" ? x : an === "end" ? x - w : x - w / 2;
-        return [x0 - 2, y - THRU_H / 2 - 2, x0 + w + 2, y + THRU_H / 2 + 2];
-      };
-      const segBoxes = (x1, y1, x2, y2, r) => {
-        const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 6)), out = [];
-        for (let q = 0; q <= n; q++) { const x = x1 + (x2 - x1) * q / n, y = y1 + (y2 - y1) * q / n; out.push([x - r, y - r, x + r, y + r]); }
-        return out;
-      };
-      const taken = [...thruTags.map(tagBox), ...P.map(([x, y], i) => Object.assign([x - 8, y - 8, x + 8, y + 8], { who: i }))];
-      for (const sg of segs) taken.push(...segBoxes(+sg.getAttribute("x1"), +sg.getAttribute("y1"), +sg.getAttribute("x2"), +sg.getAttribute("y2"), 3));
-      // (a group's own stations don't count against its lines)
-      const hit = (b, own) => taken.some((o) => !(own && own.has(o.who)) && b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3]);
-      for (const g0 of groups.sort((a, b) => b.rank - a.rank)) for (const g of g0.alts || [g0]) {
-        const tb = g.tags.map(tagBox);
-        // the lines start at their own station: the track right there is not checked
-        const lb = g.segs.flatMap(([x1, y1, x2, y2]) => segBoxes(x1, y1, x2, y2, 2.5).slice(g.poly ? 0 : 3));
-        const own = new Set(g.tags.map((t) => t[1]).concat(g.run || []));
-        if (tb.some((b) => hit(b)) || lb.some((b) => hit(b, own))) continue;
-        taken.push(...tb, ...(g.poly ? [] : lb)); // (a station's lines may cross a run's dotted line, as on a real map)
-        if (g.poly) el("polyline", { class: "thru xd", points: g.poly[1].map((q) => q.map(f1).join(",")).join(" "), style: `stroke:${xsCol(g.poly[0])}` }, gx0);
-        for (const [k, x1, y1, x2, y2] of g.lines || [])
-          el("line", { class: "thru" + (k ? "" : " xh"), x1: f1(x1), y1: f1(y1), x2: f1(x2), y2: f1(y2), style: k ? `stroke:${xsCol(k)}` : "" }, gx0);
-        for (const sg of g.segs) xsBoxes.push({ seg: sg });
-        thruTags.push(...g.tags);
-        break;
-      }
     }
 
     // Station names keep clear of the track: each tries its usual side first, then the other sides round its dot
@@ -1255,10 +1152,9 @@
         stroke(x1, y1, x2, y2, 4, -1);
       }
       for (const s of map.querySelectorAll("line.thru")) stroke(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 4, -1);
-      for (const { seg } of xsBoxes) stroke(...seg, 4, -1);
       P.forEach(([x, y], i) => add([x - 7, y - 7, x + 7, y + 7], i));
-      for (const [k, , x, y, anchor, , txt] of thruTags) {
-        const w = textW(txt || window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      for (const [k, , x, y, anchor] of thruTags) {
+        const w = textW(window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
         add([x0 - 2, y - THRU_H / 2 - 2, x0 + w + 2, y + THRU_H / 2 + 2], -1);
       }
       add([14, H - 44, 130, H - 6], -1); // scale bar
@@ -1308,7 +1204,7 @@
     if (P.some((p, i) => i && Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) < 15))
       labels.forEach((t, i) => { if (t.classList.contains("minor") && i && i !== N - 1) dots[i].classList.add("mi"); });
 
-    for (const [k, i, x, y, anchor, xf, txt] of thruTags) k ? thruTag(map, k, i, x, y, anchor, THRU_F, xf) : hubTag(map, i, x, y, anchor, txt);
+    for (const [k, i, x, y, anchor] of thruTags) thruTag(map, k, i, x, y, anchor, THRU_F);
 
     newMarker();
 

@@ -489,9 +489,6 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await page.waitForTimeout(1100);
     const c = await look();
     assert.ok(Math.abs(c.mk[0] - 0.5) < 0.08 && Math.abs(c.mk[1] - 0.5) < 0.08, `mid-line: the station in the middle, at ${c.mk}`);
-    // transfer lines: dotted, with a tag that names the line (William, 2026-12-14)
-    assert.ok(await page.locator("#map .xs-g line.thru").count() > 0, "dotted transfer lines on the zoomed map");
-    assert.ok(await page.locator("#map .thru-t").count() > 0, "transfer tags on the zoomed map");
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
