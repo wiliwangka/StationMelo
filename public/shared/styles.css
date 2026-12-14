@@ -877,3 +877,25 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 }
 .zm-btn:hover, .zm-btn:focus-visible { border-color: var(--g); }
 .zm-btn[hidden] { display: none; }
+
+/* zoomed phone map (William, 2026-12-14): transfer stubs, ♪ for a station's own melody, and the next-station card */
+.xs { stroke-width: 5; stroke-linecap: round; opacity: .9; }
+.xs-c { stroke: rgba(4, 6, 10, .85); stroke-width: 1.5; }
+.xs-t { font-weight: 800; letter-spacing: -.02em; pointer-events: none; }
+.lb-mel { fill: var(--g); font-size: .8em; }
+.nx {
+  position: absolute; left: 10px; top: 10px; z-index: 2; width: min(42%, 168px); height: 92px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 7px 10px; overflow: hidden;
+  border-radius: 10px; background: rgba(4, 6, 10, .82); border: 1px solid var(--t-3c4a36); border-left: 3px solid var(--g);
+  pointer-events: none; line-height: 1.2; transition: top .35s ease, left .35s ease;
+}
+.nx[hidden] { display: none; }
+.nx > * { display: block; white-space: nowrap; overflow: hidden; }
+.nx small { font-size: 9px; letter-spacing: .12em; color: var(--muted); }
+.nx small b { color: var(--g); letter-spacing: .04em; font-size: 10px; margin-right: 3px; }
+.nx-ja { font-size: 19px; font-weight: 800; color: #fff; }
+.nx-en { font-size: 9.5px; letter-spacing: .08em; color: var(--muted); }
+.nx-km { font-size: 11px; font-weight: 700; color: var(--t-cfe9b6); margin-top: 2px; }
+.nx-mel { font-size: 11px; color: var(--g); }
+.mapwrap.riding .nx { visibility: hidden; }
+.mapwrap.zm-ph #map { overflow: visible; }

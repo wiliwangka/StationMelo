@@ -523,8 +523,12 @@
   // where the drawing sits (translate, px) to show the current station
   function zoomAt(p) {
     const vw = p.bw / p.s, vh = p.bh / p.s;
-    return [p.bw / 2 - zoomCenter(P[cur][0], vw, W) * p.s, p.bh / 2 - zoomCenter(P[cur][1], vh, H) * p.s];
+    // phones: the station sits a little right of the middle, leaving the left side for the next-station card
+    // (not held inside the drawing's width: the grid and scenery go on past it, shown by .mapwrap.zm-ph #map)
+    const cx = deskMQ.matches ? zoomCenter(P[cur][0], vw, W) : P[cur][0] - vw * NX_SHIFT;
+    return [p.bw / 2 - cx * p.s, p.bh / 2 - zoomCenter(P[cur][1], vh, H) * p.s];
   }
+  const NX_SHIFT = 0.13;
   const tf = ([x, y]) => `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
   // set a transform, gliding there from wherever it is on screen now (also mid-glide or mid-turn)
   function glideTo(e, t, ms) {
@@ -602,6 +606,7 @@
     for (const e of [map, mk]) e.style.transform = zm.t;
     mkBox = plan ? [W * plan.s, H * plan.s] : zoomBox();
     map.parentElement.classList.toggle("zm", !!(zm.on && zoomOK()));
+    map.parentElement.classList.toggle("zm-ph", !!(plan && !deskMQ.matches));
     renderState();
     placeMarker(P[cur], true);
     zoomBtn();
@@ -911,6 +916,7 @@
     };
     for (const s of segs) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 7);
     for (const s of map.querySelectorAll("line.thru")) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 5);
+    for (const { seg, box } of xsBoxes) { line(...seg, 5); add(box); }
     for (const [x, y] of P) add([x - 9, y - 9, x + 9, y + 9]);
     const boxes = labels.map((t) => t.classList.contains("minor") ? null : t.getBBox()); // one layout for all
     labels.forEach((t, i) => {
@@ -979,6 +985,9 @@
     }
   }
 
+  // transfer stubs on the zoomed phone map: count, length, fan step (radians) and chip radius, map units
+  const XS_MAX = 3, XS_LEN = 30, XS_FAN = 0.42, XS_R = 9;
+  let xsBoxes = [], lbDirs = [], nxObs = [];
   function buildMap(orient) {
     map.replaceChildren();
     dots = []; labels = []; segs = [];
@@ -1054,7 +1063,7 @@
     const LP = TO != null ? P.slice(TO) : LB ? P.slice(0, M) : P;
     const cx = LP.reduce((t, p) => t + p[0], 0) / LP.length, cy = LP.reduce((t, p) => t + p[1], 0) / LP.length;
     const defSide = LOOP ? null : (MC.side || "r");
-    const gl = el("g", {}, map), gd = el("g", {}, map), lbDir = [];
+    const gx0 = el("g", { class: "xs-g" }, map), gl = el("g", {}, map), gd = el("g", {}, map), lbDir = [];
     // LINE.map.hGap: on the wide (phone) layout, only label stations at least this far apart, picking
     // the ones with the most transfers first; the others show their name only while they're current.
     let shown = null, upOf = (i) => i % 2 === 0;
@@ -1102,6 +1111,48 @@
       dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
     });
 
+    // Phone, zoomed in (William, 2026-12-14): short stubs of the lines you can change to, each in its own colour
+    // with its code on a chip, fanned out on the side away from the station's name, plus a ♪ after the name of a
+    // station whose melody no other station on this line plays. The names below keep clear of the stubs.
+    xsBoxes = []; lbDirs = lbDir;
+    if (ZK && !deskMQ.matches) {
+      const own = Object.create(null);
+      for (const s of S) { const m = melOf(s); if (m) own[m] = (own[m] || 0) + 1; }
+      P.forEach(([x, y], i) => {
+        const m = melOf(S[i]);
+        if (m && own[m] === 1) { const t = el("tspan", { class: "lb-mel", dx: 4 }, labels[i]); t.textContent = "♪"; }
+        const thruHere = new Set(THRU.filter((t) => t.i === i).flatMap((t) => t.keys)), seen = new Set();
+        const ks = (S[i].tr || []).filter((k) => {
+          const l = window.LINES[k];
+          if (!l || thruHere.has(k) || seen.has(l.color)) return false;
+          seen.add(l.color); return true;
+        }).slice(0, XS_MAX);
+        if (!ks.length || !lbDir[i]) return;
+        const nb = R.nbrs(i), a = P[nb[0] ?? i], b = nb.length > 1 ? P[nb[nb.length - 1]] : P[i];
+        let [tx, ty] = nb.length > 1 ? unit(a, b) : unit(P[i], a);
+        if (!tx && !ty) [tx, ty] = [0, 1];
+        let n = [-ty, tx];
+        if (n[0] * lbDir[i][0] + n[1] * lbDir[i][1] > 0) n = [ty, -tx];
+        ks.forEach((k, j) => {
+          const u = turnBy(n, (j - (ks.length - 1) / 2) * XS_FAN), x2 = x + u[0] * XS_LEN, y2 = y + u[1] * XS_LEN, l = window.LINES[k];
+          const hex = l.color.replace("#", ""), rgb = [0, 2, 4].map((o) => parseInt(hex.slice(o, o + 2), 16));
+          const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255, lift = lum < 0.3 ? 0.35 : 0;
+          const col = `rgb(${rgb.map((v) => Math.round(v + (255 - v) * lift)).join(",")})`;
+          const sg = el("g", { class: "xs-l" }, gx0);
+          el("line", { class: "xs", x1: f1(x), y1: f1(y), x2: f1(x2), y2: f1(y2), style: `stroke:${col}` }, sg);
+          el("circle", { class: "xs-c", cx: f1(x2), cy: f1(y2), r: XS_R, style: `fill:${col}` }, sg);
+          const code = l.code || (l.kind === "sk" ? "新" : "");
+          if (code) {
+            const t = el("text", { class: "xs-t", x: f1(x2), y: f1(y2 + (code.length > 2 ? 2.6 : 3.3)), "text-anchor": "middle",
+              style: `fill:${lum + lift * (1 - lum) > 0.55 ? "#10140c" : "#fff"};font-size:${code.length > 2 ? 7 : 9}px` }, sg);
+            t.textContent = code;
+          }
+          el("title", {}, sg).textContent = `${l.ja} ${l.en}`;
+          xsBoxes.push({ seg: [x, y, x2, y2], box: [x2 - XS_R - 1, y2 - XS_R - 1, x2 + XS_R + 1, y2 + XS_R + 1] });
+        });
+      });
+    }
+
     // Station names keep clear of the track: each tries its usual side first, then the other sides round its dot
     // (nearest first), and takes the first spot that touches no track, no other dot, no through-running line or
     // tag, no map edge and no name placed before it. Ends and busy stations choose first. (Not the slanted phone names.)
@@ -1128,6 +1179,7 @@
         stroke(x1, y1, x2, y2, 4, -1);
       }
       for (const s of map.querySelectorAll("line.thru")) stroke(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 4, -1);
+      for (const { seg, box } of xsBoxes) { stroke(...seg, 4, -1); add(box, -1); }
       P.forEach(([x, y], i) => add([x - 7, y - 7, x + 7, y + 7], i));
       for (const [k, , x, y, anchor] of thruTags) {
         const w = textW(window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
@@ -1209,6 +1261,18 @@
     // through-running tags above the tap targets: a tag next to the end station was under its circle, so a tap
     // on the tag picked the station instead of opening the other line's page
     for (const t of map.querySelectorAll(".thru-t")) map.appendChild(t);
+    // what the next-station card must not cover (map units): the track, the dots, the names and the stubs
+    nxObs = [];
+    if (ZK && !deskMQ.matches) {
+      for (const g of segs) {
+        const x1 = +g.getAttribute("x1"), y1 = +g.getAttribute("y1"), x2 = +g.getAttribute("x2"), y2 = +g.getAttribute("y2");
+        const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 8));
+        for (let k = 0; k <= n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; nxObs.push([x - 4, y - 4, x + 4, y + 4]); }
+      }
+      for (const t of labels) { if (t.classList.contains("minor")) continue; const b = t.getBBox(); if (b.width) nxObs.push([b.x, b.y, b.x + b.width, b.y + b.height]); }
+      for (const { box } of xsBoxes) nxObs.push(box);
+      for (const e of map.querySelectorAll(".sc-ic, .sc-t")) { const b = e.getBBox(); if (b.width) nxObs.push([b.x, b.y, b.x + b.width, b.y + b.height]); }
+    }
   }
 
   // ── list + segment bar ────────────────────
@@ -1474,6 +1538,7 @@
     }
     placeMarker(P[cur]);
     zoomFollow();
+    renderNext();
     const n = visited.size, pct = Math.round(n / N * 100);
     $("count").textContent = n;
     $("meter").style.width = pct + "%";
@@ -1482,6 +1547,74 @@
     store.set(K_("cur"), cur);
     syncUrl();
     renderRide();
+  }
+
+  // ── next-station card (phones, zoomed map) ─
+  // (William, 2026-12-14) The zoomed phone map had empty space beside the line: a small card in the bottom corner
+  // on the side away from the station names shows the next stop, how far it is, a rough time and its melody. The
+  // card has a fixed size (names shrink to fit); only its text changes. Minutes are a guess from the distance.
+  const NX_KMH = /新幹線/.test(LINE.ja) ? 170 : 45;
+  let nxCard = null, nxSide = null;
+  function renderNext() {
+    const show = !!(zm.live && !deskMQ.matches);
+    if (!nxCard) {
+      if (!show) return;
+      nxCard = document.createElement("div");
+      nxCard.className = "nx";
+      nxCard.setAttribute("aria-live", "polite");
+      nxCard.innerHTML = '<small><b>次は</b> NEXT</small><b class="nx-ja"></b><span class="nx-en"></span>' +
+        '<span class="nx-km"></span><span class="nx-mel"></span>';
+      map.parentElement.appendChild(nxCard);
+      const fitEls = () => [...nxCard.querySelectorAll(".nx-ja, .nx-en, .nx-mel")];
+      new ResizeObserver(() => {
+        for (const e of fitEls()) {
+          e.style.fontSize = "";
+          const cs = getComputedStyle(e);
+          box.set(e, { w: e.clientWidth, f: parseFloat(cs.fontSize), font: `${cs.fontWeight} 100px ${cs.fontFamily}` });
+        }
+        for (const e of fitEls()) fitLine(e);
+      }).observe(nxCard);
+    }
+    nxCard.hidden = !show;
+    if (!show) return;
+    // the spot down the left or right edge where it covers the least of the map (track, names, stubs, scenery) once
+    // the view has slid to this station; below the ⤢ button.
+    const p = zm.live, [tx, ty] = zoomAt(p), bw = p.bw, bh = p.bh, cw = nxCard.offsetWidth || 160, ch = nxCard.offsetHeight || 92, m = 10, pad = 6;
+    const cost = ([x0, y0]) => {
+      let c = 0;
+      for (const o of nxObs) {
+        const a = tx + o[0] * p.s, b = ty + o[1] * p.s, e = tx + o[2] * p.s, f = ty + o[3] * p.s;
+        if (a < x0 + cw + pad && e > x0 - pad && b < y0 + ch + pad && f > y0 - pad) c++;
+      }
+      return c;
+    };
+    const spots = [];
+    for (const x of [m, bw - m - cw]) for (let y = bh - m - ch; y >= m + 34; y -= 8) spots.push([x, y]);
+    let best = null;
+    for (const sp of spots) {
+      // the fewest things covered; then the spot it is in now (no jumping about), then the lowest, left before right
+      const c = cost(sp) + (nxSide && Math.abs(sp[0] - nxSide[0]) < 1 && Math.abs(sp[1] - nxSide[1]) < 9 ? -0.5 : 0);
+      if (!best || c < best.c) best = { c, sp };
+    }
+    const side = best.sp;
+    nxSide = side;
+    const [lx, ly] = side.map((v) => Math.round(v) + "px");
+    if (nxCard.style.left !== lx) nxCard.style.left = lx;
+    if (nxCard.style.top !== ly) nxCard.style.top = ly;
+    const w = R.ways(cur, dir, came), q = (c) => nxCard.querySelector(c);
+    let ja, en, km = "", mel = "";
+    if (!w.length) { ja = "終点"; en = "Last stop"; }
+    else if (w.length > 1) { ja = w.map((i) => S[i].ja).join("・"); en = "分岐 · Branch"; }
+    else {
+      const s = S[w[0]], k = hasGeo ? kmBetween(cur, w[0]) : 0, mins = Math.max(1, Math.round(k / NX_KMH * 60 + 0.4));
+      ja = s.ja; en = s.en;
+      km = k ? `${k < 10 ? k.toFixed(1) : Math.round(k)} km · 約${mins}分` : "";
+      const m = melOf(s);
+      mel = m ? `♪ ${window.MELODIES[m] || m}` : "♪ —";
+    }
+    q(".nx-ja").textContent = ja; q(".nx-en").textContent = en;
+    q(".nx-km").textContent = km; q(".nx-mel").textContent = mel;
+    for (const e of nxCard.querySelectorAll(".nx-ja, .nx-en, .nx-mel")) fitLine(e);
   }
 
   // Arriving at a station (by tap, arrow or auto ride) marks it visited.
@@ -1708,6 +1841,7 @@
       if (bg >= 0) btn.setAttribute("aria-label", `${txt} ${numTxt(S[bg])} ${S[bg].ja} · Go to the branch line`);
       else btn.removeAttribute("aria-label");
     }
+    renderNext(); // a turn round changes which station is next
   }
 
   // The ride itself (which way it goes, where it turns round or jumps, when it is over) is rideStart / rideNext in

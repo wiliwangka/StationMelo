@@ -460,6 +460,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.ok(Math.abs(q[0] - p[0]) < 0.3 * Math.abs(q[1] - p[1]), `the line runs down the view at the station: ${p} → ${q}`);
     await page.click(".zm-btn"); await settle();
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
+    assert.ok(await page.evaluate(() => document.querySelector(".mapwrap .nx").hidden), "no card on the whole map");
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
@@ -488,7 +489,11 @@ describe("pages in a browser", { skip: SKIP }, () => {
     for (let n = 0; n < 20; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
     await page.waitForTimeout(1100);
     const c = await look();
-    assert.ok(Math.abs(c.mk[0] - 0.5) < 0.08 && Math.abs(c.mk[1] - 0.5) < 0.08, `mid-line: the station in the middle, at ${c.mk}`);
+    // (a little right of the middle: the left side is kept for the next-station card)
+    assert.ok(Math.abs(c.mk[0] - 0.63) < 0.08 && Math.abs(c.mk[1] - 0.5) < 0.08, `mid-line: the station in the middle, at ${c.mk}`);
+    const nx = await page.evaluate(() => { const e = document.querySelector(".mapwrap .nx"); return e && !e.hidden ? e.textContent : ""; });
+    assert.match(nx, /次は.*km · 約\d+分.*♪/, "the next-station card shows the next stop, distance, minutes and melody");
+    assert.ok(await page.locator("#map .xs-l").count() > 0, "transfer stubs on the zoomed map");
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
