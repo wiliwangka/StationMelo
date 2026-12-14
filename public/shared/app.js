@@ -351,9 +351,10 @@
 
   function layout(orient) {
     ORIENT = orient;
-    if (MC.type === "fit") {
-      const F = flatPts();
-      ROT = orient === "v" ? (ZK ? ZROT : VROT) : 0;
+    // zoomed in, every map (the north-up "geo" loops too, on phones) is laid out this way: turned and at scale ZK
+    if (MC.type === "fit" || ZK) {
+      const F = flatPts(), tall = orient !== "h";
+      ROT = ZK ? ZROT : orient === "v" ? VROT : 0;
       const c = Math.cos(-ROT), sn = Math.sin(-ROT);
       const turn = ([x, y]) => [x * c - y * sn, x * sn + y * c];
       const T = F.map(turn);
@@ -364,20 +365,20 @@
       };
       let padL, padT;
       const lab = MC.hLabel || 92; // phones / wide: room for the slanted labels above and below
-      if (orient === "v") { H = MC.H || 826; padT = MC.padT || 40; padL = MC.padX || 150; }
+      if (tall) { H = MC.H || 826; padT = MC.padT || 40; padL = MC.padX || 150; }
       else { W = MC.hW || 600; padL = MC.hPadX || 26; padT = lab; }
-      const fitK = () => ZK || (orient === "v" ? (H - padT - (MC.padB || 56)) / (maxY - minY) : (W - padL * 2) / (maxX - minX));
+      const fitK = () => ZK || (tall ? (H - padT - (MC.padB || 56)) / (maxY - minY) : (W - padL * 2) / (maxX - minX));
       bounds(T); K = fitK();
       // through-running lines: keep room for their dotted lines and labels past the ends (the reach is in
       // map units, so it depends on the scale; a few rounds settle it)
       for (let it = 0; it < 4 && THRU.length; it++) {
         const tips = THRU.flatMap((t) => t.keys.map((k, j) => {
-          const u = turnBy(unit(T[t.i], T[t.nb]), fanOf(t.keys.length, j)), d = thruReach(u, t, orient) / K;
+          const u = turnBy(unit(T[t.i], T[t.nb]), fanOf(t.keys.length, j)), d = thruReach(u, t, tall ? "v" : "h") / K;
           return [T[t.i][0] + u[0] * d, T[t.i][1] + u[1] * d];
         }));
         bounds([...T, ...tips]); K = fitK();
       }
-      if (orient === "v") {
+      if (tall) {
         W = Math.round((maxX - minX) * K + padL * 2);
         // a wide shape (a U or a loop) in the tall box: the map would be scaled down to fit the box's width and the
         // names with it, to unreadable sizes. Draw the line smaller instead, so the map is at most 0.75 as wide as
@@ -399,8 +400,8 @@
       const LON0 = MC.lon0, LAT1 = MC.lat1, PADL = MC.padL || 0, PADT = MC.padT || 0;
       projF = ([x, y]) => [PADL + (x - LON0 * KX) * K, PADT + (LAT1 + y) * K];
       proj = (lat, lon) => [PADL + (lon - LON0) * KX * K, PADT + (LAT1 - lat) * K];
+      P = S.map((s) => proj(s.lat, s.lon));
     }
-    if (MC.type !== "fit") P = S.map((s) => proj(s.lat, s.lon));
     KM = K / 111.19;
   }
 
@@ -460,13 +461,16 @@
   // stretch only slides the drawing (compositor, no redraw); where the line bends, the map is drawn again at the new
   // turn and the old drawing turns into the new one while it fades. Quick taps slide first and turn once they stop.
   // Nothing outside the map's box moves. ⤢ 全体 shows the whole line again.
-  // Phones (William, 2026-12-14): the 路線図 / MAP tab shows this same map for every line that isn't a loop, already
-  // zoomed in when the page opens (about ZOOM_SPAN_PHONE stations in view), and following the station the same way.
+  // Phones (William, 2026-12-14): the 路線図 / MAP tab shows this same map for every line of ZOOM_MIN_N_PHONE+
+  // stations, loops included (山手線, 大阪環状線, 名城線, 大江戸線), already zoomed in when the page opens (about
+  // ZOOM_SPAN_PHONE stations in view), and following the station the same way. On phones the map is turned so the
+  // way the train is heading (次の駅) always points up the screen; turning round turns the map round.
   const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 9, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
   const ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
   const zm = { on: false, want: false, live: null, plan: null, key: "", btn: null, t: "", busy: false, rt: 0 };
-  const PHONE_ZOOM = MC.type === "fit" && !LOOP && TO == null && N >= ZOOM_MIN_N_PHONE;
-  const zoomOK = () => MC.type === "fit" && ORIENT === "v" && (deskMQ.matches ? N >= ZOOM_MIN_N : PHONE_ZOOM);
+  const PHONE_ZOOM = N >= ZOOM_MIN_N_PHONE;
+  const zoomOK = () => deskMQ.matches ? MC.type === "fit" && ORIENT === "v" && N >= ZOOM_MIN_N
+    : PHONE_ZOOM && (MC.type === "fit" ? ORIENT === "v" : true);
   const zoomBox = () => [map.parentElement.clientWidth, map.parentElement.clientHeight];
   const zoomCenter = (p, v, L) => (v >= L ? L / 2 : Math.min(Math.max(p, v / 2), L - v / 2));
   // How far to zoom in this box, worked out on the whole-line drawing: `m` is how much closer the track gets, the
@@ -497,15 +501,21 @@
     return zm.plan;
   }
   // The turn that points the line straight down at station i (as the whole map points first → last down, or up
-  // on a flipped map): the direction from two stations back to two ahead, on the flat (unturned) map.
+  // on a flipped map): the direction from two stations back to two ahead, on the flat (unturned) map. Phones: the
+  // way the train is heading (dir) points up instead.
   let flatF = null;
+  const PLAIN_LOOP = LOOP && !BR;
   function zoomRot(i) {
     flatF = flatF || flatPts();
-    const back = (j) => (j > 0 ? trk(j) : j);
-    const ahead = (j) => { const k = R.nbrs(j).filter((x) => j === 0 || x !== trk(j)); return k.length ? (k.includes(j + 1) ? j + 1 : k[0]) : j; };
+    const back = (j) => (PLAIN_LOOP ? (j + N - 1) % N : j > 0 || LB ? trk(j) : j);
+    const ahead = (j) => {
+      if (PLAIN_LOOP) return (j + 1) % N;
+      if (TO != null && j === N - 1) return TO;
+      const k = R.nbrs(j).filter((x) => j === 0 || x !== trk(j)); return k.length ? (k.includes(j + 1) ? j + 1 : k[0]) : j;
+    };
     const a = flatF[back(back(i))], b = flatF[ahead(ahead(i))];
     let r = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2;
-    if (FLIP) r += Math.PI;
+    if (deskMQ.matches ? FLIP : dir > 0) r += Math.PI;
     return Math.atan2(Math.sin(r), Math.cos(r));
   }
   const turnDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180 / Math.PI;
@@ -527,10 +537,12 @@
   // after each move (renderState) and resize: keep the station in view, and turn the map where the line bends
   function zoomFollow(instant) {
     if (!zm.live || zm.busy) return;
-    const turn = turnDiff(zoomRot(cur), ZROT) > ZOOM_TURN_DEG;
+    // under the RIDE view the map only slides: the turn waits until the map shows again (applyView), as drawing
+    // the map again there would redraw the ride view mid-slide
+    const turn = turnDiff(zoomRot(cur), ZROT) > ZOOM_TURN_DEG && !map.parentElement.classList.contains("riding");
     clearTimeout(zm.rt);
     if (turn && !quick) { zoomSet(zm.live, !instant); return; }
-    if (turn) zm.rt = setTimeout(() => { if (zm.live) zoomSet(zm.live, true); }, SETTLE_MS + 60);
+    if (turn) zm.rt = setTimeout(() => { if (zm.live && !map.parentElement.classList.contains("riding")) zoomSet(zm.live, true); }, SETTLE_MS + 60);
     const t = tf(zoomAt(zm.live));
     if (t === zm.t) return;
     zm.t = t;
@@ -974,7 +986,7 @@
     // (the long Shinkansen maps) they only add up to an even tint, so that tint is drawn as one rectangle
     // instead, about as strong as the lines were (0.9 × 1 - 0.93^(2/KM), measured at 1x–3x).
     const grid = el("g", { class: "grid" }, map);
-    const [ox, oy] = MC.type === "fit" ? P[0] : [MC.padL || 0, MC.padT || 0], R2 = Math.hypot(W, H) * 1.5;
+    const [ox, oy] = MC.type === "fit" || ZK ? P[0] : [MC.padL || 0, MC.padT || 0], R2 = Math.hypot(W, H) * 1.5;
     if (ROT) grid.setAttribute("transform", `rotate(${(-ROT * 180 / Math.PI).toFixed(2)} ${ox} ${oy})`);
     const gx = ox - Math.ceil(R2 / KM) * KM, gy = oy - Math.ceil(R2 / KM) * KM, f1 = (v) => v.toFixed(1);
     if (KM < 2) {
@@ -1926,7 +1938,7 @@
     rideBox.hidden = !on;
     viewTog.hidden = !phoneMQ.matches;
     for (const b of viewTog.children) b.setAttribute("aria-pressed", String(b.dataset.v === view));
-    if (on) renderRide(); else placeMarker(P[cur], true);
+    if (on) renderRide(); else { placeMarker(P[cur], true); zoomFollow(true); }
   }
   // km along the track between two neighbouring stations (straight line between them: a little under the real distance)
   const hasGeo = S.every((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon));

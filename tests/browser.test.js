@@ -512,6 +512,37 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  // William (2026-12-14): on phones the zoomed map is turned so 次の駅 always lies up the screen (turning round in
+  // the RIDE view turns the map round too), and loop lines open zoomed in like the others.
+  test("phone: zoomed map, loops too, with the next station up the screen", async () => {
+    const ctx = await browser.newContext(PHONE);
+    await ctx.addInitScript(() => sessionStorage.setItem("view", JSON.stringify("map")));
+    const page = await openPage(ctx);
+    // where the stations either side of the current one sit, relative to the marker (px, y down)
+    const look = () => page.evaluate(() => {
+      const m = document.querySelector(".marker b").getBoundingClientRect(), mx = m.x + m.width / 2, my = m.y + m.height / 2;
+      const ja = document.getElementById("ja").textContent, i = window.STATIONS.findIndex((s) => s.ja === ja);
+      const at = (j) => { const b = document.querySelectorAll("#map .dot")[j].getBoundingClientRect(); return [b.x + b.width / 2 - mx, b.y + b.height / 2 - my]; };
+      return { t: getComputedStyle(document.getElementById("map")).transform, i, prev: at(i - 1), next: at(i + 1) };
+    });
+    for (const dir of ["yamanote-line", "jr-osaka-loop-line", "oedo-line", "odakyu-odawara-line"]) {
+      await page.goto(url(`${dir}/`), { waitUntil: "load" });
+      await soundOff(page);
+      for (let n = 0; n < 4; n++) { await page.click("#next"); await page.waitForTimeout(60); }
+      await page.waitForTimeout(1200);
+      const a = await look();
+      assert.notEqual(a.t, "none", `${dir}: zoomed in`);
+      assert.ok(a.next[1] < -10 && a.prev[1] > 10, `${dir}: 次の駅 above, 前の駅 below (${a.next}, ${a.prev})`);
+      await page.click('.viewtog [data-v="ride"]'); await page.waitForTimeout(200);
+      await page.click(".rd-flip"); await page.waitForTimeout(200);
+      await page.click('.viewtog [data-v="map"]'); await page.waitForTimeout(1200);
+      const b = await look();
+      assert.ok(b.prev[1] < -10 && b.next[1] > 10, `${dir}: turned round, the way on (now the lower number) is up (${b.prev}, ${b.next})`);
+    }
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   test("phone: no panel moves or changes size between stations", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
