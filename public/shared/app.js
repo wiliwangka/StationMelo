@@ -1655,15 +1655,26 @@
   const arrowTxt = {};
   for (const id of ["prev", "next"]) { const sp = $(id).querySelector("span"); arrowTxt[id] = sp ? sp.textContent : ""; }
   const loopName = (d) => arrowTxt[d > 0 ? "next" : "prev"].replace(/[◀▶]/g, "").trim();
+  // At the end of a branched line, the dimmed 次の駅 turns into "<branch>へ" when a branch is still to ride (William,
+  // 2026-12-14: at 小田原 with the 江ノ島線 unvisited it reads 江ノ島線へ and one tap goes to OE01 東林間). The
+  // branch's name is `leg` on its first station (支線 without one). Same button, same size: only the words change.
+  let brGo = -1;
   function renderArrows() {
+    brGo = -1;
     for (const [id, d, word] of [["prev", -1, "PREV"], ["next", 1, "NEXT"]]) {
       const btn = $(id), sp = btn.querySelector("span"), sm = btn.querySelector("small");
       const w = R.ways(cur, d * dir, came);
-      const txt = w.length > 1 ? "分岐" : d < 0 ? "前の駅" : "次の駅";
-      if (sp) { sp.textContent = d < 0 ? `◀ ${txt}` : `${txt} ▶`; sp.classList.remove("long"); }
-      if (sm) sm.textContent = w.length > 1 ? "分岐 · 選択" : word;
-      btn.classList.toggle("end", !w.length);
-      btn.setAttribute("aria-disabled", String(!w.length));
+      const bg = d > 0 && !w.length ? R.branchLeft(cur, visited) : -1;
+      if (d > 0) brGo = bg;
+      const txt = bg >= 0 ? `${S[bg].leg || "支線"}へ` : w.length > 1 ? "分岐" : d < 0 ? "前の駅" : "次の駅";
+      if (sp) { sp.textContent = d < 0 ? `◀ ${txt}` : `${txt} ▶`; sp.classList.toggle("long", bg >= 0 && [...txt].length > 5); }
+      if (sm) sm.textContent = bg >= 0 ? `${numTxt(S[bg])} ${S[bg].ja}` : w.length > 1 ? "分岐 · 選択" : word;
+      const end = !w.length && bg < 0;
+      btn.classList.toggle("end", end);
+      btn.classList.toggle("brgo", bg >= 0);
+      btn.setAttribute("aria-disabled", String(end));
+      if (bg >= 0) btn.setAttribute("aria-label", `${txt} ${numTxt(S[bg])} ${S[bg].ja} · Go to the branch line`);
+      else btn.removeAttribute("aria-label");
     }
   }
 
@@ -1847,7 +1858,11 @@
     goManual(w[0]);
   };
   $("prev").addEventListener("click", () => go(-1, true));
-  $("next").addEventListener("click", () => go(1, true));
+  $("next").addEventListener("click", () => {
+    // at the end of the line with a branch still to ride: go to the branch's first station, riding out along it
+    if (brGo >= 0) { const t = brGo; closePick(); dir = 1; goManual(t); return; }
+    go(1, true);
+  });
   $("mode").addEventListener("click", () => {
     if (autoOn) { stopAuto(); stopAudio(); } else startAuto();
   });
@@ -2094,7 +2109,9 @@
     };
     const quick = !!rideAnim && performance.now() < rideAnim.t0 + rideAnim.ms;
     const ms = quick ? RIDE_MS_QUICK : RIDE_MS, ease = quick ? RIDE_EASE_QUICK : RIDE_EASE;
-    const opt = { duration: ms, easing: `cubic-bezier(${ease.join(", ")})` };
+    // fill "backwards": a new animation's start time is the next frame's, so for the frame it is made in it hasn't
+    // started and the rows would show at their new places for one frame (a jump up the band on fast taps)
+    const opt = { duration: ms, easing: `cubic-bezier(${ease.join(", ")})`, fill: "backwards" };
     const t0 = performance.now();
     rideSlideEnd = t0 + ms;
     const shared = [...to.keys()].filter((i) => from.has(i));

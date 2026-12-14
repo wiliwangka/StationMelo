@@ -284,6 +284,9 @@ h2 small { font-size: 10px; color: var(--muted); letter-spacing: .2em; margin-le
 .controls button.end { opacity: .4; }
 .controls button span.long { font-size: .72em; line-height: 1.2; }
 .controls button.end:active { transform: none; }
+.controls button.brgo { min-width: 0; border-color: var(--g); color: var(--g); }
+.controls button.brgo small { letter-spacing: .04em; color: var(--g); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
+.controls button.brgo span { white-space: nowrap; overflow: hidden; max-width: 100%; }
 .controls .primary { background: var(--g); color: var(--t-0a1405); border-color: var(--g); box-shadow: var(--glow); }
 .controls .primary small { color: var(--t-2c4a12); }
 .controls .primary:not(.on) { background: var(--t-15220f); color: var(--g); box-shadow: none; }

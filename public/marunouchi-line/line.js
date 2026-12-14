@@ -76,7 +76,7 @@ window.STATIONS = [
   { n: 24, ja: "新大塚",       en: "Shin-Otsuka",       code: "", lat: 35.7253, lon: 139.7300, mel: "dreameki", tr: [] },
   { n: 25, ja: "池袋",         en: "Ikebukuro",         code: "", lat: 35.7301, lon: 139.7110, mel: "kiraritrain", tr: ["JY", "JA", "JS", "Y", "F", "TJ", "SI"] },
   // 方南町支線
-  { n: 3, pre: "Mb", from: 5, ja: "中野新橋",   en: "Nakano-Shimbashi", code: "", lat: 35.6919, lon: 139.6741, mel: "ochibanohodo", tr: [] },
+  { n: 3, pre: "Mb", from: 5, leg: "方南町支線", ja: "中野新橋",   en: "Nakano-Shimbashi", code: "", lat: 35.6919, lon: 139.6741, mel: "ochibanohodo", tr: [] },
   { n: 4, pre: "Mb",          ja: "中野富士見町", en: "Nakano-Fujimicho", code: "", lat: 35.6884, lon: 139.6669, mel: "stylebook", tr: [] },
   { n: 5, pre: "Mb",          ja: "方南町",     en: "Honancho",         code: "", lat: 35.6832, lon: 139.6566, mel: "specialguest", tr: [] }
 ];

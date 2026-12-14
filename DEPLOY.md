@@ -158,6 +158,8 @@ station gets `from: <index of its junction>`. The map draws a "Y", ◀ / ▶ fol
 station number to an end, then jumps to the next station it hasn't been to, until it has been to every station (it
 never rides back through stations it has already been to). A station's `pre` replaces the line code on its number
 (Mb03), and on ordinary (non-loop) lines `hSide: "t" | "b"` pins a slanted phone label above / below the line.
+Give the branch's first station `leg: "<name>"` (江ノ島線): at the end of the line the dimmed 次の駅 then reads
+"<name>へ" while that branch has a station not yet visited, and one tap goes to its first station (支線へ without one).
 
 Limits: 25 MiB per file, 20,000 files per deploy.
 
