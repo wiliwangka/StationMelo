@@ -147,171 +147,73 @@
       o.start(t); o.stop(t + 0.13);
     } catch (e) { /* no Web Audio: walk on in silence */ }
   }
-  // The gate (see .xf-gate in styles.css): standing at the entrance of a ticket gate lane, a row of gate
-  // cabinets drawn in true perspective from a small 3D model (metres, worked out once below). The right-hand
-  // cabinet carries the IC reader and its little display, its front face the ✕ / ↑ lamp, and two flaps close
-  // the lane. A generic transit IC card (not any real card's design) comes in and taps, ピッ, the reader flashes
-  // green, the display shows the fare and balance, the lamp turns to ↑, the flaps slide into the cabinets and
-  // the view walks on through the lane toward the new line's colour.
+  // The gate (see .xf-gate in styles.css): a flat, front-on drawing of a row of ticket gates, in the site's 2D
+  // style. Our lane is in the middle: the right-hand cabinet has the IC reader on top and, on its front, the
+  // little display and the ✕ / ↑ lamp; two flaps close the lane. A generic transit IC card (not any real card's
+  // design) comes in and taps, ピッ, the reader goes green and rings, the display shows the fare and balance, the
+  // lamp turns to ↑, the flaps slide into the cabinets, and the cabinets part as you walk on through the lane.
   // The card is a layer of its own over the gate (.xf-card), so moving it never redraws the gate.
   const XF_SCENE = (() => {
-    const C = [0.14, 1.62, -0.8], th = 0.66, F = 335, CX = 200, CY = 162; // eye, look-down angle, focal, centre
-    const cs = Math.cos(th), sn = Math.sin(th);
-    const P = (x, y, z) => {
-      const dx = x - C[0], dy = y - C[1], dz = z - C[2];
-      const yc = dy * cs + dz * sn, zc = dz * cs - dy * sn;
-      return [CX + F * dx / zc, CY - F * yc / zc];
-    };
-    const f = (n) => Math.round(n * 10) / 10;
-    const pt = (p) => `${f(p[0])} ${f(p[1])}`;
-    const poly = (...q) => "M" + q.map((p) => pt(P(...p))).join(" L") + "Z";
-    const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k);
-    // an affine map from a flat drawing (w × h, u right, v down) onto a 3D rectangle given by a corner and its two
-    // edges, for marks and text lying on a surface (small enough that perspective is near affine there)
-    const onto = (o, ux, vy, w, h) => {
-      const a = P(...o), b = P(...add(o, ux)), c = P(...add(o, vy));
-      return `matrix(${[(b[0] - a[0]) / w, (b[1] - a[1]) / w, (c[0] - a[0]) / h, (c[1] - a[1]) / h, a[0], a[1]].map((n) => Math.round(n * 1000) / 1000).join(" ")})`;
-    };
-    const ring = (cx, y, cz, rx, rz, n = 32) => {
-      const q = [];
-      for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; q.push(P(cx + rx * Math.cos(a), y, cz + rz * Math.sin(a))); }
-      return "M" + q.map(pt).join(" L") + "Z";
-    };
-    const H = 1, D = 1.75, LW = 0.3, CW = 0.24, PITCH = 2 * LW + CW; // cabinet height and length, lane half width, cabinet width
-    // one cabinet from x0 to x1: the face you can see from the camera's side, the top with its dark panel,
-    // brushed lines and rim, the front with a seam and a kick plate, and its shadow on the floor
-    const cab = (x0, x1, cls) => {
-      const side = x0 > C[0] ? x0 : x1, k = x0 > C[0] ? 1 : -1;
-      const brush = [];
-      for (let i = 1; i < 6; i++) { const x = x0 + (x1 - x0) * i / 6; brush.push(poly([x, H, 0.66], [x + 0.002, H, 0.66], [x + 0.002, H, D], [x, H, D])); }
-      return `<g class="${cls}">
-        <path class="foot" d="${poly([x0 - 0.07, 0, -0.06], [x1 + 0.07, 0, -0.06], [x1 + 0.07, 0, D + 0.08], [x0 - 0.07, 0, D + 0.08])}"/>
-        <path class="ao" d="${poly([side - k * 0.03, 0, 0], [side - k * 0.03, 0, D], [side, 0, D], [side, 0, 0])}"/>
-        <path class="refl" d="${poly([x0, 0, 0], [x1, 0, 0], [x1, -0.35, 0], [x0, -0.35, 0])}"/>
-        <path class="cside" d="${poly([side, 0, 0], [side, 0, D], [side, H, D], [side, H, 0])}"/>
-        <path class="cside-hi" d="${poly([side, H - 0.05, 0], [side, H - 0.05, D], [side, H, D], [side, H, 0])}"/>
-        <path class="ckick" d="${poly([side, 0, 0], [side, 0, D], [side, 0.1, D], [side, 0.1, 0])}"/>
-        <path class="cseam" d="${poly([side, 0.1, 0.62], [side, H - 0.05, 0.62], [side, H - 0.05, 0.63], [side, 0.1, 0.63])}"/>
-        <path class="cseam" d="${poly([side, 0.1, 1.3], [side, H - 0.05, 1.3], [side, H - 0.05, 1.31], [side, 0.1, 1.31])}"/>
-        <path class="ctop" d="${poly([x0, H, 0], [x1, H, 0], [x1, H, D], [x0, H, D])}"/>
-        <path class="brush" d="${brush.join("")}"/>
-        <path class="cpanel" d="${poly([x0 + 0.025, H, 0.035], [x1 - 0.025, H, 0.035], [x1 - 0.025, H, 0.62], [x0 + 0.025, H, 0.62])}"/>
-        <path class="crim" d="${poly([side, H, 0], [side, H, D], [side - k * 0.008, H, D], [side - k * 0.008, H, 0])}"/>
-        <path class="rd-off" d="${ring(x0 + 0.12, H + 0.004, 0.18, 0.078, 0.11)}"/>
-        <path class="crim" d="${poly([x0, H, 0], [x1, H, 0], [x1, H, 0.012], [x0, H, 0.012])}"/>
-        <path class="cfront" d="${poly([x0, 0, 0], [x1, 0, 0], [x1, H, 0], [x0, H, 0])}"/>
-        <path class="cseam" d="${poly([x0, 0.5, 0], [x1, 0.5, 0], [x1, 0.505, 0], [x0, 0.505, 0])}"/>
-        <path class="ckick" d="${poly([x0, 0, 0], [x1, 0, 0], [x1, 0.08, 0], [x0, 0.08, 0])}"/>
-        <path class="lw" d="${poly([x0 + 0.05, 0.62, -0.001], [x1 - 0.05, 0.62, -0.001], [x1 - 0.05, 0.82, -0.001], [x0 + 0.05, 0.82, -0.001])}"/>
-        <path class="cedge" d="${poly([side, 0, 0], [side, H, 0], [side + k * 0.006, H, 0], [side + k * 0.006, 0, 0])}"/>
+    const CW = 96, GAP = 84, X0 = 200 - GAP / 2 - CW; // cabinet width, lane width, our left cabinet's left edge
+    const TOP = 168, FL = 292; // front face top, floor
+    // one cabinet at x: top panel and reader, front face with display and lamp, plinth, shadow
+    const cab = (x, lane) => {
+      const on = lane ? "" : " idle";
+      return `<g class="cab${on}">
+        <rect class="cshadow" x="${x - 6}" y="${FL - 3}" width="${CW + 12}" height="8" rx="4"/>
+        <rect class="ctop" x="${x - 3}" y="${TOP - 20}" width="${CW + 6}" height="22" rx="6"/>
+        <rect class="ccap" x="${x - 3}" y="${TOP - 2}" width="${CW + 6}" height="3"/>
+        <rect class="rd${lane ? " live" : ""}" x="${x + 10}" y="${TOP - 17}" width="54" height="14" rx="4"/>
+        ${lane ? `<rect class="rd-ok" x="${x + 10}" y="${TOP - 17}" width="54" height="14" rx="4"/>` : ""}
+        <g class="mark" transform="translate(${x + 39} ${TOP - 10}) scale(.75)"><rect x="-13" y="-6.5" width="15" height="13" rx="3"/><text x="-5.5" y="3.6" text-anchor="middle">IC</text>
+          <path d="M5 -4 q3 4 0 8 M9 -6.5 q5 6.5 0 13"/></g>
+        <rect class="cfront" x="${x}" y="${TOP}" width="${CW}" height="${FL - TOP}"/>
+        <rect class="cslot2" x="${x - 1}" y="${TOP + 34}" width="4" height="32" rx="2"/><rect class="cslot2" x="${x + CW - 3}" y="${TOP + 34}" width="4" height="32" rx="2"/>
+        <rect class="cplinth" x="${x}" y="${FL - 14}" width="${CW}" height="14"/>
+        <rect class="cseam" x="${x + 8}" y="${TOP + 96}" width="${CW - 16}" height="2" rx="1"/>
+        <rect class="cslot" x="${x + CW / 2 - 14}" y="${TOP + 100}" width="28" height="3" rx="1.5"/>
+        <rect class="bez" x="${x + 9}" y="${TOP + 12}" width="${CW - 18}" height="34" rx="5"/>
+        <rect class="scr${lane ? " live" : ""}" x="${x + 12}" y="${TOP + 15}" width="${CW - 24}" height="28" rx="3"/>
+        ${lane ? "" : `<text class="idle-t" x="${x + CW / 2}" y="${TOP + 32.5}">IC専用</text>`}
+        ${lane ? `<g class="before"><text x="${x + CW / 2}" y="${TOP + 26.5}">ICカードを</text><text x="${x + CW / 2}" y="${TOP + 38}">タッチしてください</text></g>
+        <g class="after"><text class="fare" x="${x + CW / 2}" y="${TOP + 29}">178円</text><text class="bal" x="${x + CW / 2}" y="${TOP + 39.5}">残額 1,842円</text></g>` : ""}
+        <rect class="lw" x="${x + CW / 2 - 17}" y="${TOP + 54}" width="34" height="34" rx="6"/>
+        ${lane ? `<path class="no" d="M${x + CW / 2 - 7} ${TOP + 64} l14 14 m0 -14 l-14 14"/>` : ""}
+        <path class="ok${lane ? " live" : ""}" d="M${x + CW / 2} ${TOP + 60} l11 12 h-6.5 v10 h-9 v-10 h-6.5Z"/>
       </g>`;
     };
-    // the row: our lane between Lc and R, more lanes either side
-    const at = (i) => [LW + i * PITCH, LW + CW + i * PITCH];
-    const R = at(0), Lc = at(-1);
-    const far = [-5, -4, -3, 2, 3, 4].map((i) => cab(...at(i), "cab dim")).join("");
-    const near = [-2, 1].map((i) => cab(...at(i), "cab mid")).join("");
-    // the reader on the right cabinet's panel, its display behind it, the lamp on its front face
-    const rd = { x: R[0] + 0.12, z: 0.18, rx: 0.078, rz: 0.11 };
-    const disp = [[R[0] + 0.02, H, 0.38], [R[1] - 0.02, H, 0.38], [R[1] - 0.02, H + 0.1, 0.56], [R[0] + 0.02, H + 0.1, 0.56]];
-    // the flaps: tapered panels across the lane, from the wall to just short of the centre, rounded tip
-    const flapZ = 0.98, fb = [0.54, 0.82], ft = [0.54, 0.82];
-    const flapPts = (s) => {
-      const tip = s * 0.012, r = 0.022, pts = [[s * LW, fb[1]], [tip + s * r, ft[1]]];
-      for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; pts.push([tip + s * r * (1 - Math.sin(a)), ft[1] - r * (1 - Math.cos(a))]); }
-      for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; pts.push([tip + s * r * (1 - Math.cos(a)), ft[0] + r - r * Math.sin(a)]); }
-      pts.push([s * LW, fb[0]]);
-      return pts;
+    const xs = [-3, -2, -1, 0, 1, 2].map((k) => X0 + k * (CW + GAP));
+    const L = X0, R = X0 + CW + GAP, rx = R + 37, ry = TOP - 12; // our cabinets, the reader's centre
+    const left = xs.filter((x) => x <= L).map((x) => cab(x, false)).join("");
+    const right = xs.filter((x) => x >= R).map((x) => cab(x, x === R)).join("");
+    // the flaps: from each cabinet's inner edge to the middle, drawn behind the cabinets so they slide into them
+    const flap = (s) => {
+      const x = s < 0 ? L + CW - 6 : 200 + 1, w = GAP / 2 + 5;
+      return `<g class="flap ${s < 0 ? "l" : "r"}"><path class="fface" d="${s < 0 ? `M${x} ${TOP + 38} H${x + w - 12} a12 12 0 0 1 0 24 H${x}Z` : `M${x + w} ${TOP + 38} H${x + 12} a12 12 0 0 0 0 24 H${x + w}Z`}"/>
+        <rect class="fhi" x="${x + (s < 0 ? 0 : 10)}" y="${TOP + 41}" width="${w - 10}" height="2" rx="1"/></g>`;
     };
-    const flapPath = (s, z = flapZ) => "M" + flapPts(s).map(([x, y]) => pt(P(x, y, z))).join(" L") + "Z";
-    const flapEdge = (s) => { // the bright top edge, wall to tip
-      const tip = s * 0.012, r = 0.022, y = (x) => fb[1] + (ft[1] - fb[1]) * (s * LW - x) / (s * LW - tip - s * r);
-      return poly([s * LW, fb[1], flapZ], [tip + s * r, ft[1], flapZ], [tip + s * r, ft[1] - 0.018, flapZ], [s * LW, y(s * LW) - 0.018, flapZ]);
-    };
-    const slot = (s) => poly([s * LW, fb[0] - 0.04, flapZ - 0.014], [s * LW, fb[1] + 0.04, flapZ - 0.014], [s * LW, fb[1] + 0.04, flapZ + 0.05], [s * LW, fb[0] - 0.04, flapZ + 0.05]);
-    // a flap slides this far (screen units, at its top edge, the widest) to vanish into its cabinet
-    const slide = (s) => { const a = P(s * LW, fb[1], flapZ), b = P(s * 0.012, ft[1], flapZ); return f((a[0] - b[0]) * 1.15); };
-    const wallClip = (s) => { // the lane side of the cabinet's inner face, where the flap comes out
-      const a = P(s * LW, -0.5, flapZ + 0.02), b = P(s * LW, 2, flapZ + 0.02), x = s > 0 ? -900 : 1300;
-      return `M${pt(a)} L${pt(b)} L${x} ${f(b[1])} L${x} ${f(a[1])}Z`;
-    };
-    // the floor: tiles in perspective, and the guide stripe in the new line's colour leading through the lane
-    const tiles = [];
-    for (let i = -14; i <= 14; i++) tiles.push(poly([i * 0.45 - 0.004, 0, -1], [i * 0.45 + 0.004, 0, -1], [i * 0.45 + 0.004, 0, 12], [i * 0.45 - 0.004, 0, 12]));
-    for (let z = -0.6; z < 12; z += 0.45) tiles.push(poly([-8, 0, z], [8, 0, z], [8, 0, z + 0.012], [-8, 0, z + 0.012]));
-    const vp = P(0, H * 0.4, 40), topR = poly([R[0], H + 0.002, 0], [R[1], H + 0.002, 0], [R[1], H + 0.002, 0.64], [R[0], H + 0.002, 0.64]);
-    const VB = 'viewBox="-350 0 1100 320" preserveAspectRatio="xMidYMid slice"';
-    const scene = `<svg class="back" viewBox="-350 0 1100 320" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="xfTop" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eef1f3"/><stop offset="1" stop-color="#aeb6bc"/></linearGradient>
-      <linearGradient id="xfSide" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9aa3aa"/><stop offset=".6" stop-color="#6b747b"/><stop offset="1" stop-color="#3a4147"/></linearGradient>
-      <linearGradient id="xfFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f1ec"/><stop offset=".55" stop-color="#dcd9d2"/><stop offset="1" stop-color="#b3b0a9"/></linearGradient>
-      <linearGradient id="xfPanel" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2a3238"/><stop offset="1" stop-color="#11161a"/></linearGradient>
-      <linearGradient id="xfFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d93650"/><stop offset=".4" stop-color="#a81d3a"/><stop offset="1" stop-color="#5a0c1e"/></linearGradient>
-      <radialGradient id="xfReader" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#6db8ff"/><stop offset=".55" stop-color="#2468c8"/><stop offset="1" stop-color="#0f366f"/></radialGradient>
-      <radialGradient id="xfFar" cx="${f((vp[0] + 350) / 11)}%" cy="${f(vp[1] / 3.2)}%" r="55%"><stop offset="0" stop-color="var(--cl)" stop-opacity=".5"/><stop offset=".3" stop-color="var(--cl)" stop-opacity=".12"/><stop offset="1" stop-color="var(--cl)" stop-opacity="0"/></radialGradient>
-      <linearGradient id="xfStripe" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--cl)"/><stop offset="1" stop-color="var(--cl)" stop-opacity=".2"/></linearGradient>
-      <linearGradient id="xfFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151c1f" stop-opacity="0"/><stop offset=".45" stop-color="#121a1c"/><stop offset="1" stop-color="#182023"/></linearGradient>
-      <linearGradient id="xfPass" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3ee07a" stop-opacity="0"/><stop offset=".35" stop-color="#3ee07a" stop-opacity=".9"/><stop offset="1" stop-color="#3ee07a" stop-opacity="0"/></linearGradient>
-      <linearGradient id="xfRefl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcd9d2" stop-opacity=".16"/><stop offset="1" stop-color="#dcd9d2" stop-opacity="0"/></linearGradient>
-      <clipPath id="xfWr"><path d="${wallClip(1)}"/></clipPath>
-      <clipPath id="xfWl"><path d="${wallClip(-1)}"/></clipPath>
-      <clipPath id="xfTopR"><path d="${topR}"/></clipPath>
-    </defs>
-    <path class="floor" d="${poly([-8, 0, -1], [8, 0, -1], [8, 0, 12], [-8, 0, 12])}"/>
-    <rect x="-350" y="0" width="1100" height="320" fill="url(#xfFar)"/>
-    <path class="tiles" d="${tiles.join("")}"/>
-    ${far}${near}
-    <rect class="fog" x="-350" y="0" width="1100" height="320"/>
-    <path class="stripe" d="${poly([-0.05, 0.001, -0.8], [0.05, 0.001, -0.8], [0.05, 0.001, 14], [-0.05, 0.001, 14])}"/>
-    <path class="pass" d="${poly([-LW + 0.03, 0.002, -0.2], [LW - 0.03, 0.002, -0.2], [LW - 0.03, 0.002, D + 0.6], [-LW + 0.03, 0.002, D + 0.6])}"/>
-  </svg><svg class="front" ${VB}>
-    ${cab(...Lc, "cab")}${cab(...R, "cab")}
-    <path class="slot" d="${slot(1)}"/><path class="slot" d="${slot(-1)}"/>
-    <g class="flap r" clip-path="url(#xfWr)"><g class="fl"><path class="fface" d="${flapPath(1)}"/><path class="fhi" d="${flapEdge(1)}"/></g></g>
-    <g class="flap l" clip-path="url(#xfWl)"><g class="fl"><path class="fface" d="${flapPath(-1)}"/><path class="fhi" d="${flapEdge(-1)}"/></g></g>
-    <g class="lamp"><path class="lw" d="${poly([R[0] + 0.05, 0.62, -0.001], [R[1] - 0.05, 0.62, -0.001], [R[1] - 0.05, 0.82, -0.001], [R[0] + 0.05, 0.82, -0.001])}"/>
-      <g transform="${onto([R[0] + 0.05, 0.82, -0.001], [R[1] - R[0] - 0.1, 0, 0], [0, -0.2, 0], 140, 200)}">
-        <path class="no" d="M46 66 L94 128 M94 66 L46 128"/>
-        <path class="ok" d="M70 44 L112 96 H86 V156 H54 V96 H28Z"/></g></g>
-    <g class="lcd"><path class="house" d="${poly([disp[0][0], H, disp[0][2]], disp[3], [disp[3][0], H, disp[3][2]])}"/>
-      <path class="bez" d="${poly(add(disp[0], [-0.008, 0, -0.01]), add(disp[1], [0.008, 0, -0.01]), add(disp[2], [0.008, 0.008, 0]), add(disp[3], [-0.008, 0.008, 0]))}"/>
-      <path class="bez-hi" d="${poly(add(disp[3], [-0.008, 0.008, 0]), add(disp[2], [0.008, 0.008, 0]), add(disp[2], [0.008, 0.002, -0.012]), add(disp[3], [-0.008, 0.002, -0.012]))}"/>
-      <g transform="${onto(disp[3], [disp[2][0] - disp[3][0], 0, 0], [0, -0.1, -0.18], 160, 70)}">
-        <rect class="scr" x="7" y="6" width="146" height="58" rx="3"/>
-        <g class="before"><text x="80" y="31" text-anchor="middle">ICカードを</text><text x="80" y="54" text-anchor="middle">タッチしてください</text></g>
-        <g class="after"><text x="20" y="31">IC運賃</text><text x="140" y="31" text-anchor="end">178円</text>
-          <text x="20" y="55">残額</text><text x="140" y="55" text-anchor="end">1,842円</text></g></g></g>
-    <g class="reader">
-      <path class="rd-base" d="${ring(rd.x, H + 0.004, rd.z, rd.rx + 0.018, rd.rz + 0.026)}"/>
-      <path class="rd" d="${ring(rd.x, H + 0.008, rd.z, rd.rx, rd.rz)}"/>
-      <path class="rd-ok" d="${ring(rd.x, H + 0.008, rd.z, rd.rx, rd.rz)}"/>
-      <path class="rd-line" d="${ring(rd.x, H + 0.008, rd.z, rd.rx, rd.rz)}"/>
-      <g class="mark" transform="${onto([rd.x - 0.05, H + 0.009, rd.z + 0.06], [0.1, 0, 0], [0, 0, -0.12], 100, 120)}">
-        <rect x="14" y="40" width="44" height="34" rx="7"/><text x="36" y="66" text-anchor="middle">IC</text>
-        <path d="M66 46 q8 11 0 22 M76 40 q14 17 0 34" fill="none"/></g>
-      <g clip-path="url(#xfTopR)">
-        <path class="ripple" d="${ring(rd.x, H + 0.01, rd.z, rd.rx, rd.rz)}"/>
-        <path class="ripple two" d="${ring(rd.x, H + 0.01, rd.z, rd.rx, rd.rz)}"/></g>
-      <path class="shadow" d="${ring(rd.x - 0.008, H + 0.012, rd.z - 0.01, 0.07, 0.085)}"/>
-    </g>
+    const VB = 'viewBox="-200 100 800 220" preserveAspectRatio="xMidYMid slice"';
+    const scene = `<svg class="back" ${VB}>
+    <rect class="wall" x="-200" y="0" width="800" height="${FL}"/>
+    <rect class="floor" x="-200" y="${FL}" width="800" height="${320 - FL}"/>
+    <rect class="floorline" x="-200" y="${FL}" width="800" height="2"/>
+    <rect class="pass" x="${200 - GAP / 2}" y="${FL - 2}" width="${GAP}" height="6" rx="3"/>
+    <rect class="stripe" x="${200 - GAP / 2 + 10}" y="${FL + 8}" width="${GAP - 20}" height="5" rx="2.5"/>
+  </svg><svg class="side l" ${VB}>${flap(-1)}${left}</svg>
+  <svg class="side r" ${VB}>${flap(1)}${right}
   </svg>`;
-    // the card, resting on the reader: its corners projected and the drawing mapped onto them
-    const card = `<div class="xf-card"><svg viewBox="-350 0 1100 320" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="xfCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd39a"/><stop offset="1" stop-color="#0d8a8f"/></linearGradient>
-      <clipPath id="xfCardClip"><rect x="0" y="-3" width="128" height="80" rx="8"/></clipPath>
-      <linearGradient id="xfSheen" x1="0" y1="0" x2="1" y2="0"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-    <g class="fly"><g class="cd" transform="${onto([rd.x - 0.05, H + 0.03, rd.z + 0.08], [0.1, 0, -0.01], [0.007, 0, -0.16], 128, 80)}">
-      <rect x="0" y="0" width="128" height="80" rx="8" fill="#08575b"/>
-      <rect x="0" y="-3" width="128" height="80" rx="8" fill="url(#xfCard)"/>
-      <path d="M0 51 L128 20 V38 L0 69Z" fill="#fff" opacity=".88"/>
-      <rect x="11" y="8" width="27" height="18" rx="4" fill="#fff"/><text class="ct" x="24.5" y="22" text-anchor="middle">IC</text>
-      <path d="M44 11 q5 6 0 12 M50 8 q9 9 0 18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-      <text class="cn" x="118" y="70" text-anchor="end">TRANSIT IC</text>
-      <g clip-path="url(#xfCardClip)"><rect class="sheen" x="-128" y="-3" width="128" height="80" fill="url(#xfSheen)"/></g>
-    </g></g></svg></div>`;
-    const c = P(rd.x, H, rd.z), lane = P(0, H * 0.5, D);
-    return { scene, card, ox: f(c[0]), oy: f(c[1]), sr: slide(1), sl: slide(-1), ly: f(lane[1] / 3.2) };
+    // the card, resting on the reader, tilted a little
+    const card = `<div class="xf-card"><svg ${VB}>
+    <g class="fly"><g transform="translate(${rx} ${TOP - 40}) rotate(-2) scale(1.1)">
+      <rect class="cbody" x="-25" y="-15.5" width="50" height="31" rx="4"/>
+      <path class="cband" d="M-25 5 L25 -7 V0 L-25 12Z"/>
+      <rect class="cchip" x="-20" y="-11" width="11" height="8" rx="2"/><text class="ct" x="-14.5" y="-4.6" text-anchor="middle">IC</text>
+      <text class="cn" x="21" y="12" text-anchor="end">TRANSIT IC</text>
+      <rect class="cline" x="-25" y="-15.5" width="50" height="31" rx="4"/>
+    </g></g>
+      <g class="rings">${[1, 2].map((i) => `<rect class="ring n${i}" x="${R + 10}" y="${TOP - 17}" width="54" height="14" rx="4"/>`).join("")}</g>
+</svg></div>`;
+    return { scene, card, ox: rx, oy: TOP - 40 };
   })();
   function xfGo(a, e) {
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
@@ -337,9 +239,9 @@
             <div class="xf-row">${icHTML(l, l.color)}<span class="tx"><b>${xfEsc(name)}</b><small>${xfEsc(en)}</small></span><span class="xf-arrow" aria-hidden="true">→</span></div>
           </div>
         </div>
-        <div class="xf-gate" aria-hidden="true" style="--ox:${XF_SCENE.ox}px;--oy:${XF_SCENE.oy}px;--ly:${XF_SCENE.ly}%;--sr:${XF_SCENE.sr}px;--sl:${XF_SCENE.sl}px">${XF_SCENE.scene}${XF_SCENE.card}</div>
+        <div class="xf-gate" aria-hidden="true" style="--ox:${XF_SCENE.ox}px;--oy:${XF_SCENE.oy}px">${XF_SCENE.scene}${XF_SCENE.card}</div>
       </div>
-      <div class="xf-wipe"><i class="xf-col"></i><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
+      <div class="xf-wipe"><i class="xf-col"></i><div class="xf-name">${icHTML(l, l.color)}<b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
       <div class="xf-skip" aria-hidden="true">タップでスキップ · tap to skip</div>`;
     document.body.appendChild(ov);
     // The walk covers the whole page, so the page stops drawing underneath it: the transfer strip stops sliding
