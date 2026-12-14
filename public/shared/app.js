@@ -1849,10 +1849,18 @@
   }
 
   // ── wiring ────────────────────────────────
+  // Title-bar buttons are icon + words: <span class="pi">icon</span><span class="pl">words</span><span class="ps">tail</span>.
+  // When the bar is too narrow for the words, fitPills() hides them and the buttons show their icons only.
+  function pillLabel(b, icon, words, tail = "") {
+    if (!b.querySelector(".pi")) b.innerHTML = '<span class="pi"></span><span class="pl"></span><span class="ps"></span>';
+    b.querySelector(".pi").textContent = icon;
+    b.querySelector(".pl").textContent = words;
+    b.querySelector(".ps").textContent = tail;
+  }
   function renderSound() {
     const b = $("sound");
     b.setAttribute("aria-pressed", soundOn);
-    b.textContent = soundOn ? "♪ 音 ON" : "♪ 音 OFF";
+    pillLabel(b, "♪", "音 ", soundOn ? "ON" : "OFF");
   }
   function setSound(on) {
     soundOn = on; store.set(K_("sound"), soundOn); renderSound();
@@ -1861,7 +1869,7 @@
   }
   $("sound").addEventListener("click", () => setSound(!soundOn));
   // Sound mode button, built here so every line page gets it next to ♪ 音.
-  const SND_LABEL = { both: "♫ メロ+放送", mel: "♪ メロのみ", ann: "◉ 放送のみ" };
+  const SND_LABEL = { both: ["♫", "メロ+放送"], mel: ["♪", "メロのみ"], ann: ["◉", "放送のみ"] };
   const SND_TITLE = {
     both: "発車メロディと車内放送を両方再生  Plays melody + announcement (tap to change)",
     mel: "発車メロディのみ再生  Plays melody only (tap to change)",
@@ -1879,7 +1887,7 @@
     box.insertBefore(sndBtn, sb);
   }
   function renderSndMode() {
-    sndBtn.textContent = SND_LABEL[sndMode];
+    pillLabel(sndBtn, ...SND_LABEL[sndMode]);
     sndBtn.title = SND_TITLE[sndMode];
     sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
   }
@@ -1887,16 +1895,16 @@
   // Share button: the phone's share sheet where there is one, otherwise the link is copied.
   const shareBtn = document.createElement("button");
   shareBtn.id = "share"; shareBtn.className = "pill"; shareBtn.type = "button";
-  const SHARE_LABEL = "↗ 共有";
-  shareBtn.textContent = SHARE_LABEL;
+  const SHARE_LABEL = ["↗", "共有"];
+  pillLabel(shareBtn, ...SHARE_LABEL);
   shareBtn.title = "この駅のリンクを共有  Share a link to this station";
   shareBtn.setAttribute("aria-label", shareBtn.title);
   sndBtn.parentElement.insertBefore(shareBtn, sndBtn);
   let shareTimer = 0;
-  const shareSaid = (t) => {
-    shareBtn.textContent = t;
+  const shareSaid = (ok) => {
+    pillLabel(shareBtn, ok ? "✓" : "✕", ok ? "コピー済" : "コピー失敗");
     clearTimeout(shareTimer);
-    shareTimer = setTimeout(() => { shareBtn.textContent = SHARE_LABEL; }, 1800);
+    shareTimer = setTimeout(() => { pillLabel(shareBtn, ...SHARE_LABEL); }, 1800);
   };
   const copyText = async (t) => {
     try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall back below */ }
@@ -1915,7 +1923,7 @@
       try { await navigator.share({ title, text: `${title} 発車メロディ`, url }); return; }
       catch (e) { if (e && e.name === "AbortError") return; /* otherwise copy instead */ }
     }
-    shareSaid(await copyText(url) ? "✓ コピー済" : "コピー失敗");
+    shareSaid(await copyText(url));
   });
   sndBtn.addEventListener("click", () => {
     sndMode = SND_MODES[(SND_MODES.indexOf(sndMode) + 1) % SND_MODES.length];
@@ -1926,7 +1934,7 @@
   const era = $("era");
   if (era && S.some((s) => s.old)) {
     era.hidden = false;
-    const renderEra = () => { era.setAttribute("aria-pressed", swap); era.textContent = swap ? "⇄ 別メロ ON" : "⇄ 別メロ"; };
+    const renderEra = () => { era.setAttribute("aria-pressed", swap); pillLabel(era, "⇄", "別メロ", swap ? " ON" : ""); };
     renderEra();
     era.addEventListener("click", () => {
       swap = !swap; store.set(K_("swap"), swap); renderEra();
@@ -1934,26 +1942,43 @@
       if (part === "mel") { stopAudio(); }
     });
   }
-  // Phones: 共有, メロ+放送 and 別メロ go into a "⋯" menu beside 音 ON, so the title bar stays one row however long
-  // the line's name (they wrapped onto two or three rows). On a desktop the menu box is display: contents and its
-  // buttons sit in the bar as before.
-  {
-    const box = sndBtn.parentElement, snd = $("sound");
-    const menu = document.createElement("div");
-    menu.className = "pmenu"; menu.id = "pmenu"; menu.setAttribute("role", "group"); menu.setAttribute("aria-label", "その他 More");
-    for (const b of [...box.children]) if (b !== snd) menu.appendChild(b);
-    const more = document.createElement("button");
-    more.type = "button"; more.className = "pill more"; more.textContent = "⋯";
-    more.title = "共有・再生モード  Share and play options"; more.setAttribute("aria-label", more.title);
-    more.setAttribute("aria-expanded", "false"); more.setAttribute("aria-controls", "pmenu");
-    box.insertBefore(menu, snd); box.insertBefore(more, menu);
-    const setOpen = (on) => { menu.classList.toggle("open", on); more.setAttribute("aria-expanded", String(on)); };
-    more.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!menu.classList.contains("open")); });
-    // a tap anywhere else, or Esc, closes it; 共有 closes it too (メロ+放送 and 別メロ stay open to show their new label)
-    document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setOpen(false); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
-    shareBtn.addEventListener("click", () => setTimeout(() => setOpen(false), 1200));
+  // The title bar stays one row: 共有 / メロ+放送 / 音 ON sit in it with their words when there is room, and drop
+  // to icons only, one at a time, when the line's name would otherwise be cut: 別メロ, then 共有, then メロ+放送, and
+  // last 音, which keeps its ON / OFF.
+  // The choice and each button's width are worked out from its longest wording, so tapping a button or
+  // copying a link never resizes the bar.
+  const pillBox = sndBtn.parentElement;
+  const PILL_WORDS = new Map([
+    ...($("era") && pillBox.contains($("era")) ? [[$("era"), [["⇄", "別メロ", ""], ["⇄", "別メロ", " ON"]]]] : []),
+    [sndBtn, Object.values(SND_LABEL).map((l) => [l[0], l[1], ""])],
+    [shareBtn, [SHARE_LABEL, ["✓", "コピー済"], ["✕", "コピー失敗"]].map((l) => [l[0], l[1], ""])],
+    [$("sound"), [["♪", "音 ", "ON"], ["♪", "音 ", "OFF"]]]
+  ]);
+  function fitPills() {
+    const top = pillBox.closest(".top"), h1 = top && top.querySelector("h1");
+    if (!top || !h1) return;
+    const now = [...PILL_WORDS.keys()].map((b) => [b, [...b.querySelectorAll("span")].map((x) => x.textContent)]);
+    const set = (b, l) => pillLabel(b, ...l);
+    const widest = () => { // each button at its longest wording; returns those widths
+      const w = new Map();
+      for (const [b, alts] of PILL_WORDS) {
+        let best = 0, bestL = alts[0];
+        for (const l of alts) { set(b, l); const bw = b.getBoundingClientRect().width; if (bw > best) { best = bw; bestL = l; } }
+        set(b, bestL); w.set(b, best);
+      }
+      return w;
+    };
+    const cut = () => h1.scrollWidth > h1.clientWidth + 1 || top.scrollWidth > top.clientWidth + 1;
+    const order = [$("era"), shareBtn, sndBtn, $("sound")].filter((b) => PILL_WORDS.has(b) && !b.hidden);
+    for (const b of PILL_WORDS.keys()) { b.classList.remove("io"); b.style.minWidth = ""; }
+    let w = widest();
+    for (const b of order) { if (!cut()) break; b.classList.add("io"); w = widest(); }
+    for (const [b, px] of w) b.style.minWidth = px + "px";
+    for (const [b, t] of now) set(b, t);
   }
+  fitPills();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPills);
+  { let raf = 0; addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitPills); }); }
   $("pMel").addEventListener("click", () => {
     if (part === "mel") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playSeq(null, true);
