@@ -48,7 +48,7 @@ window.STATIONS = [
   { n: 11, ja: "東戸塚",   en: "Higashi-Totsuka", code: "",    lat: 35.4245, lon: 139.5598, mel: "gotadelvient", tr: ["JO"] },
   { n: 10, ja: "戸塚",     en: "Totsuka",         code: "TTK", lat: 35.4010, lon: 139.5340, mel: "komorebinosanpomichi", tr: ["JT", "JO", "YB"] },
   { n: 9,  ja: "大船",     en: "Ofuna",           code: "OFN", lat: 35.3540, lon: 139.5310, mel: "gotadelvientkyu", tr: ["JT", "JO", "JK", "SMR"], thru: ["JT"] },
-  { n: 8,  from: 15, ja: "北鎌倉", en: "Kita-Kamakura", code: "", lat: 35.3371, lon: 139.5462, mel: "gotadelvient", tr: ["JO"] },
+  { n: 8,  from: 15, leg: "横須賀線", ja: "北鎌倉", en: "Kita-Kamakura", code: "", lat: 35.3371, lon: 139.5462, mel: "gotadelvient", tr: ["JO"] },
   { n: 7,  ja: "鎌倉",     en: "Kamakura",        code: "",    lat: 35.3190, lon: 139.5505, mel: "kiginomezame", tr: ["JO", "EN"] },
   { n: 6,  ja: "逗子",     en: "Zushi",           code: "",    lat: 35.2967, lon: 139.5784, mel: "gotadelvient", tr: ["JO", "KKZ"] }
 ];

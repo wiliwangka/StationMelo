@@ -63,7 +63,7 @@ window.STATIONS = [
   { n: 36, ja: "神奈川",       en: "Kanagawa",           code: "",    lat: 35.4715, lon: 139.6274, mel: "kk-225005", tr: [] },
   { n: 37, ja: "横浜",         en: "Yokohama",           code: "YHM", lat: 35.4658, lon: 139.6223, mel: "kk-5e61eb", tr: ["JK", "JT", "JO", "JS", "JH", "TY", "MM", "SO", "YB"] },
   // 空港線, riding out from 京急蒲田
-  { n: 12, side: "b", from: 11, ja: "糀谷",     en: "Kojiya",             code: "",    lat: 35.5545, lon: 139.7296, mel: "kk-225005", tr: [] },
+  { n: 12, side: "b", from: 11, leg: "空港線", ja: "糀谷",     en: "Kojiya",             code: "",    lat: 35.5545, lon: 139.7296, mel: "kk-225005", tr: [] },
   { n: 13, side: "t", ja: "大鳥居",       en: "Otorii",             code: "",    lat: 35.5525, lon: 139.7394, mel: "kk-225005", tr: [] },
   { n: 14, side: "b", ja: "穴守稲荷",     en: "Anamori-Inari",      code: "",    lat: 35.5503, lon: 139.7467, mel: "kk-225005", tr: [] },
   { n: 15, side: "t", ja: "天空橋",       en: "Tenkubashi",         code: "",    lat: 35.5489, lon: 139.7542, mel: "kk-225005", tr: ["MO"] },

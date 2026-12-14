@@ -53,12 +53,12 @@ window.STATIONS = [
   { n: 27, ja: "熱田神宮西",            en: "Atsuta Jingu Nishi",    code: "", lat: 35.1286, lon: 136.9032, mel: "ngm-1c8fd7", tr: [] },
   { n: 28, ja: "西高蔵",                en: "Nishi-Takakura",        code: "", lat: 35.1349, lon: 136.9030, mel: "ngm-1c8fd7", tr: [] },
   // 名港線, riding out from 金山
-  { n: 2,  from: 0, pre: "E", ja: "日比野",    en: "Hibino",           code: "", lat: 35.1328, lon: 136.8945, mel: "ngm-b3c8ec", back: "ngm-56459d", tr: [] },
+  { n: 2,  from: 0, leg: "名港線", pre: "E", ja: "日比野",    en: "Hibino",           code: "", lat: 35.1328, lon: 136.8945, mel: "ngm-b3c8ec", back: "ngm-56459d", tr: [] },
   { n: 3,  pre: "E", ja: "六番町",    en: "Rokubancho",       code: "", lat: 35.1237, lon: 136.8900, mel: "ngm-b3c8ec", back: "ngm-56459d", tr: [] },
   { n: 4,  pre: "E", ja: "東海通",    en: "Tokai-dori",       code: "", lat: 35.1138, lon: 136.8869, mel: "ngm-b3c8ec", back: "ngm-56459d", tr: [] },
   { n: 5,  pre: "E", ja: "港区役所",  en: "Minato Kuyakusho", code: "", lat: 35.1068, lon: 136.8853, mel: "ngm-b3c8ec", back: "ngm-56459d", tr: [] },
   { n: 6,  pre: "E", ja: "築地口",    en: "Tsukijiguchi",     code: "", lat: 35.0956, lon: 136.8826, mel: "ngm-b3c8ec", back: "ngm-56459d", tr: [] },
   { n: 7,  pre: "E", ja: "名古屋港",  en: "Nagoyako",         code: "", lat: 35.0911, lon: 136.8820, mel: "ngm-56459d", tr: [] },
   // 上飯田線, riding out from 平安通 (trains run on from 上飯田 over the 名鉄小牧線)
-  { n: 1,  from: 10, pre: "K", ja: "上飯田",  en: "Kamiiida",   code: "", lat: 35.2086, lon: 136.9305, mel: null, tr: ["MKM"], thru: ["MKM"] }
+  { n: 1,  from: 10, leg: "上飯田線", pre: "K", ja: "上飯田",  en: "Kamiiida",   code: "", lat: 35.2086, lon: 136.9305, mel: null, tr: ["MKM"], thru: ["MKM"] }
 ];

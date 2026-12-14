@@ -269,6 +269,29 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  for (const [name, opts] of [["desktop", DESK], ["phone", PHONE]]) test(`${name}: at the end of the line the dimmed 次の駅 offers the branch still to ride`, async () => {
+    const ctx = await browser.newContext(opts);
+    const page = await openPage(ctx);
+    const S = site.loadLine("odakyu-odawara-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    await page.goto(url(`odakyu-odawara-line/#at=${encodeURIComponent("小田原")}`), { waitUntil: "load" });
+    await soundOff(page);
+    const next = page.locator("#next");
+    const before = await next.boundingBox();
+    assert.equal((await next.locator("span").textContent()).trim(), "江ノ島線へ ▶");
+    assert.match(await next.locator("small").textContent(), /OE01 東林間/);
+    assert.equal(await next.getAttribute("aria-disabled"), "false");
+    const after = await next.boundingBox();
+    assert.deepEqual([before.width, before.height], [after.width, after.height]);
+    await next.click();
+    assert.equal((await state(page)).cur, at("東林間"));
+    assert.equal((await next.locator("span").textContent()).trim(), "次の駅 ▶", "on the branch: a plain 次の駅 again");
+    assert.deepEqual(await next.boundingBox().then((b) => [b.width, b.height]), [before.width, before.height], "the button keeps its size");
+    await page.locator("#prev").click();
+    assert.equal((await state(page)).cur, at("相模大野"), "◀ goes back to the junction");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   test("phone ride view: the stations ahead, tap one to go there, ⇄ turns round, 路線図 brings the map back", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
@@ -370,6 +393,31 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
+  test("phone: the title bar is one row with 共有 and メロ+放送 in it, and tapping them never resizes a button", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await openPage(ctx);
+    const bad = [];
+    for (const dir of dirs) {
+      await page.goto(url(`${dir}/`), { waitUntil: "load" });
+      await soundOff(page);
+      const r = await page.evaluate(async () => {
+        const top = document.querySelector("header.top"), out = [];
+        const ids = ["share", "sndMode", "sound"], el = (id) => document.getElementById(id);
+        for (const id of ids) if (!el(id) || !el(id).getClientRects().length || !top.contains(el(id))) out.push(`#${id} not in the bar`);
+        if (top.querySelector(".pmenu, .pill.more")) out.push("still has the ⋯ menu");
+        const rows = new Set(ids.filter((id) => el(id)).map((id) => Math.round(el(id).getBoundingClientRect().top)));
+        if (rows.size > 1) out.push("buttons on more than one row");
+        const w = () => ids.map((id) => el(id).getBoundingClientRect().width.toFixed(1)).join(",");
+        const w0 = w();
+        for (let i = 0; i < 3; i++) { el("sndMode").click(); await new Promise((r) => requestAnimationFrame(r)); if (w() !== w0) out.push(`メロ+放送 tap resized: ${w0} → ${w()}`); }
+        return out;
+      });
+      if (r.length) bad.push(`${dir}: ${r.join("; ")}`);
+    }
+    assert.deepEqual(bad, []);
+    await ctx.close();
+  });
+
   // William (2026-12-14): a desktop map of 50+ stations opens whole; the first ▶ zooms in to about 15 stations, and
   // the view then follows the station (kept inside the map, so near an end it stays put) without moving any panel.
   test("desktop: long maps open whole, zoom in on the first move, and the view follows the station", async () => {
@@ -412,6 +460,54 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.ok(Math.abs(q[0] - p[0]) < 0.3 * Math.abs(q[1] - p[1]), `the line runs down the view at the station: ${p} → ${q}`);
     await page.click(".zm-btn"); await settle();
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  // William (2026-12-14): on phones the 路線図 / MAP tab shows the geographic map (not the old snake diagram), already
+  // zoomed in when the page opens, following the station as it moves.
+  test("phone: MAP tab opens zoomed in on the geographic map and follows the station", async () => {
+    const ctx = await browser.newContext(PHONE);
+    await ctx.addInitScript(() => sessionStorage.setItem("view", JSON.stringify("map")));
+    const page = await openPage(ctx);
+    await page.goto(url("odakyu-odawara-line/"), { waitUntil: "load" });
+    await soundOff(page);
+    const look = () => page.evaluate(() => {
+      const w = document.querySelector(".mapwrap").getBoundingClientRect(), m = document.querySelector(".marker b").getBoundingClientRect();
+      const inView = [...document.querySelectorAll("#map .dot")].filter((e) => {
+        const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+        return y >= w.top && y <= w.bottom && x >= w.left && x <= w.right;
+      }).length;
+      return { t: getComputedStyle(document.getElementById("map")).transform, inView, track: !!document.querySelector("#map polyline.track"),
+        mk: [(m.x + m.width / 2 - w.x) / w.width, (m.y + m.height / 2 - w.y) / w.height] };
+    });
+    const a = await look();
+    assert.ok(a.track, "the geographic map is drawn");
+    assert.notEqual(a.t, "none", "zoomed in from the start, no move needed");
+    assert.ok(a.inView >= 5 && a.inView <= 16, `about 9 stations in view, saw ${a.inView}`);
+    for (let n = 0; n < 20; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
+    await page.waitForTimeout(1100);
+    const c = await look();
+    assert.ok(Math.abs(c.mk[0] - 0.5) < 0.08 && Math.abs(c.mk[1] - 0.5) < 0.08, `mid-line: the station in the middle, at ${c.mk}`);
+    await page.click(".zm-btn"); await page.waitForTimeout(1100);
+    assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
+    await page.click(".zm-btn"); await page.waitForTimeout(1100);
+    // RIDE view: nothing of the map (zoom's fading copy, ⤢ 全体, marker) shows through while stepping
+    await page.click('.viewtog [data-v="ride"]');
+    let seen = 0;
+    for (let n = 0; n < 8; n++) {
+      await page.click(n % 3 === 2 ? "#prev" : "#next");
+      for (let k = 0; k < 3; k++) {
+        await page.waitForTimeout(70);
+        seen += await page.evaluate(() => [...document.querySelectorAll(".mapwrap svg, .mapwrap .zm-btn, .mapwrap .mk")]
+          .filter((e) => !e.closest(".ride") && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").length);
+      }
+    }
+    assert.equal(seen, 0, "the map showed through the RIDE view");
+    await page.click('.viewtog [data-v="map"]'); await page.waitForTimeout(600);
+    const d = await look();
+    assert.notEqual(d.t, "none", "back on MAP: still zoomed in");
+    assert.ok(Math.abs(d.mk[0] - 0.5) < 0.08 && Math.abs(d.mk[1] - 0.5) < 0.08, `back on MAP: the station in the middle, at ${d.mk}`);
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
