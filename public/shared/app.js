@@ -2048,7 +2048,9 @@
     };
     const quick = !!rideAnim && performance.now() < rideAnim.t0 + rideAnim.ms;
     const ms = quick ? RIDE_MS_QUICK : RIDE_MS, ease = quick ? RIDE_EASE_QUICK : RIDE_EASE;
-    const opt = { duration: ms, easing: `cubic-bezier(${ease.join(", ")})` };
+    // fill "backwards": a new animation's start time is the next frame's, so for the frame it is made in it hasn't
+    // started and the rows would show at their new places for one frame (a jump up the band on fast taps)
+    const opt = { duration: ms, easing: `cubic-bezier(${ease.join(", ")})`, fill: "backwards" };
     const t0 = performance.now();
     rideSlideEnd = t0 + ms;
     const shared = [...to.keys()].filter((i) => from.has(i));
