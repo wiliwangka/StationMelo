@@ -354,6 +354,52 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  // William (2026-12-14): a desktop map of 50+ stations opens whole; the first ▶ zooms in to about 15 stations, and
+  // the view then follows the station (kept inside the map, so near an end it stays put) without moving any panel.
+  test("desktop: long maps open whole, zoom in on the first move, and the view follows the station", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.goto(url("odakyu-odawara-line/"), { waitUntil: "load" });
+    await soundOff(page);
+    const look = () => page.evaluate(() => {
+      const w = document.querySelector(".mapwrap").getBoundingClientRect(), m = document.querySelector(".marker b").getBoundingClientRect();
+      const boxes = [".sign", ".transfer", ".controls", ".stat", ".listwrap", ".mapwrap"].map((q) => {
+        const b = document.querySelector(q)?.getBoundingClientRect();
+        return b ? [q, Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)].join(" ") : q;
+      });
+      const labels = [...document.querySelectorAll("#map .dot")].filter((e) => {
+        const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+        return y >= w.top && y <= w.bottom && x >= w.left && x <= w.right;
+      }).length;
+      // zoomed in, the map is drawn at its size (sharp: moved, never scaled) and turned so the line runs down
+      const ds = [...document.querySelectorAll("#map .dot")].map((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+      return { t: getComputedStyle(document.getElementById("map")).transform, boxes, labels, ds,
+        fs: parseFloat(getComputedStyle(document.querySelector("#map .lb")).fontSize) * document.getElementById("map").getScreenCTM().a,
+        mk: [(m.x + m.width / 2 - w.x) / w.width, (m.y + m.height / 2 - w.y) / w.height] };
+    });
+    const settle = () => page.waitForTimeout(1100);
+    const a = await look();
+    assert.equal(a.t, "none", "the whole map at first");
+    await page.click("#next"); await settle();
+    const b = await look();
+    assert.notEqual(b.t, "none", "zoomed in after ▶");
+    assert.ok(b.labels >= 10 && b.labels <= 30, `about 15 stations in view, saw ${b.labels}`);
+    assert.deepEqual(b.boxes, a.boxes, "no panel moved");
+    for (let n = 0; n < 15; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
+    await settle();
+    const c = await look();
+    assert.ok(Math.abs(c.mk[0] - 0.5) < 0.05 && Math.abs(c.mk[1] - 0.5) < 0.05, `mid-line: the station in the middle, at ${c.mk}`);
+    assert.deepEqual(c.boxes, a.boxes, "no panel moved");
+    assert.match(c.t, /^matrix\(1, 0, 0, 1, /, "zoomed: moved, not scaled");
+    assert.ok(c.fs > 12 && c.fs < 19, `names at a normal size, ${c.fs}px`);
+    const k = (await state(page)).cur, [p, q] = [c.ds[k - 1], c.ds[k + 1]];
+    assert.ok(Math.abs(q[0] - p[0]) < 0.3 * Math.abs(q[1] - p[1]), `the line runs down the view at the station: ${p} → ${q}`);
+    await page.click(".zm-btn"); await settle();
+    assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   test("phone: no panel moves or changes size between stations", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
