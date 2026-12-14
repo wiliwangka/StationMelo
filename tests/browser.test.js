@@ -295,6 +295,69 @@ describe("pages in a browser", { skip: SKIP }, () => {
       await ctx.close();
     });
   }
+  // William (2026-12-14): moving between stations must never shift the layout, whatever the station has (a long
+  // name, many transfers or none, missing audio). Every panel of the phone's first screen keeps its box at every
+  // station of every page.
+  // William (2026-12-14): tapping 次の駅 fast made the slide jerk. A tap while the rows are still sliding starts the
+  // next slide from where they are on screen, so going on, no row ever steps back up the band, and the transfer strip
+  // and sound catch up once the taps stop.
+  test("phone ride view: fast taps on 次の駅 keep the rows gliding on, never back", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await openPage(ctx);
+    await page.goto(url(`yamanote-line/#at=${encodeURIComponent("上野")}`), { waitUntil: "load" });
+    await soundOff(page);
+    const r = await page.evaluate(async () => {
+      const back = []; let last = new Map(), run = true;
+      const tick = () => {
+        for (const el of document.querySelectorAll(".rd-row:not(.gone)")) {
+          const b = el.getBoundingClientRect(), y = b.top + b.height / 2, i = el.dataset.i;
+          if (last.has(i) && last.get(i) - y > 2) back.push(`${window.STATIONS[i].en} ${Math.round(last.get(i))} → ${Math.round(y)}`);
+          last.set(i, y);
+        }
+        if (run) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      for (let n = 0; n < 8; n++) { document.getElementById("next").click(); await new Promise((r) => setTimeout(r, 110)); }
+      await new Promise((r) => setTimeout(r, 1000)); run = false;
+      const S = window.STATIONS, u = S.findIndex((s) => s.ja === "上野");
+      return { back, cur: document.querySelector(".rd-row.cur .rd-nm b").textContent, want: S[(u + 8) % S.length].ja,
+        strip: !!document.querySelector("#lines .track") };
+    });
+    assert.deepEqual(r.back, [], "rows stepped back up the band");
+    assert.equal(r.cur, r.want, "8 stations on from 上野");
+    assert.ok(r.strip, "the transfer strip caught up");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+  test("phone: no panel moves or changes size between stations", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await openPage(ctx);
+    const bad = [];
+    for (const dir of dirs) {
+      await page.goto(url(`${dir}/`), { waitUntil: "load" });
+      await soundOff(page);
+      const moved = await page.evaluate(async () => {
+        const els = [".top", ".sign", "#ja", "#en", ".audio", "#pMel", "#pAnn", ".transfer", ".transfer-head", "#lines", ".mapwrap", ".ride", ".controls"]
+          .map((q) => [q, document.querySelector(q)]).filter(([, e]) => e && e.getClientRects().length);
+        const box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v)).join(","); };
+        const sts = document.querySelectorAll(".list .st"), first = new Map(), out = [];
+        for (let i = 0; i < sts.length; i++) {
+          sts[i].click();
+          await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+          for (const [q, e] of els) {
+            const b = box(e);
+            if (!first.has(q)) first.set(q, [b, i]);
+            else if (first.get(q)[0] !== b && !out.some((o) => o.startsWith(q))) out.push(`${q} ${first.get(q)[0]} at ${window.STATIONS[first.get(q)[1]].en} → ${b} at ${window.STATIONS[i].en}`);
+          }
+        }
+        return out;
+      });
+      if (moved.length) bad.push(`${dir}: ${moved.join("; ")}`);
+    }
+    assert.deepEqual(bad, []);
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
   test('大江戸線\'s "6": ▶ at 新宿 goes on to 都庁前, ◀ at 都庁前 asks, and the labels say where each arrow goes', async () => {
     const ctx = await browser.newContext(DESK);
     const page = await openPage(ctx);
@@ -302,7 +365,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     const label = (id) => page.locator(`#${id} span`).textContent();
     await page.goto(url(`oedo-line/#at=${encodeURIComponent("新宿")}`), { waitUntil: "load" });
     await soundOff(page);
-    assert.equal(await label("next"), "都庁前 ▶", "at 新宿, ▶ is labelled for 都庁前 (it used to say 新宿 and do nothing)");
+    assert.equal(await label("next"), "次の駅 ▶", "the arrows are plain 前の駅 / 次の駅");
     await page.locator("#next").click();
     assert.equal((await state(page)).cur, at("都庁前"));
     assert.equal(await label("prev"), "◀ 分岐");
@@ -314,8 +377,8 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.equal((await state(page)).cur, at("新宿"));
     // and from 都庁前 down the tail, to the end of the line, where ◀ is dimmed
     await page.goto(url(`oedo-line/#at=${encodeURIComponent("西新宿五丁目")}`), { waitUntil: "load" });
-    assert.equal(await label("prev"), "◀ 光が丘");
-    assert.equal(await label("next"), "都庁前 ▶");
+    assert.equal(await label("prev"), "◀ 前の駅");
+    assert.equal(await label("next"), "次の駅 ▶");
     await page.goto(url(`oedo-line/#at=${encodeURIComponent("光が丘")}`), { waitUntil: "load" });
     assert.equal(await page.locator("#prev").getAttribute("aria-disabled"), "true");
     await page.keyboard.press("ArrowLeft");
