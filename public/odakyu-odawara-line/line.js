@@ -89,7 +89,7 @@ window.STATIONS = [
   { n: 46,   side: "l", ja: "足柄",      en: "Ashigara",            code: "",     lat: 35.2681, lon: 139.1450, mel: null, tr: [] },
   { n: 47,   ja: "小田原",     en: "Odawara",             code: "ODW",  lat: 35.2564, lon: 139.1554, mel: null, tr: ["SKT", "JT", "HT", "ID"], thru: ["HT"] },
   // 江ノ島線, riding out from 相模大野
-  { n: 1,    from: 27, pre: "OE", side: "r", ja: "東林間", en: "Higashi-Rinkan", code: "", lat: 35.5205, lon: 139.4389, mel: null, tr: [] },
+  { n: 1,    from: 27, leg: "江ノ島線", pre: "OE", side: "r", ja: "東林間", en: "Higashi-Rinkan", code: "", lat: 35.5205, lon: 139.4389, mel: null, tr: [] },
   { n: 2,    pre: "OE", side: "r", ja: "中央林間", en: "Chuo-rinkan", code: "", lat: 35.5081, lon: 139.4441, mel: null, tr: ["DT"] },
   { n: 3,    pre: "OE", side: "r", ja: "南林間", en: "Minami-Rinkan", code: "", lat: 35.4956, lon: 139.4479, mel: null, tr: [] },
   { n: 4,    pre: "OE", side: "r", ja: "鶴間", en: "Tsuruma", code: "", lat: 35.4906, lon: 139.4506, mel: null, tr: [] },

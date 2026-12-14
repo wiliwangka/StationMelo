@@ -118,7 +118,17 @@
       if (TO != null && TO < N - 2) return d > 0 ? TO : 0;
       return d > 0 ? N - 1 : 0;
     }
-    return { N, M, LOOP, LB, TO, BR, nextOf, isBr, trk, fix, kids, nbrs, waysOn, stepTo, endOf, NUMKEY, key, nextBy, jumpTo, links, ways, farEnd };
+    // At the end of a line with branches, ▶ offers a branch still to ride (William, 2026-12-14): the first station of
+    // the first branch (in list order) that has a station not yet visited and that `i` is not on, or -1.
+    function branchLeft(i, visited) {
+      if (!BR) return -1;
+      for (const [a, b] of LEGS) {
+        if (!isBr(a) || (i >= a && i <= b)) continue;
+        for (let k = a; k <= b; k++) if (!visited.has(k)) return a;
+      }
+      return -1;
+    }
+    return { N, M, LOOP, LB, TO, BR, nextOf, branchLeft, isBr, trk, fix, kids, nbrs, waysOn, stepTo, endOf, NUMKEY, key, nextBy, jumpTo, links, ways, farEnd };
   }
 
   // ── auto mode ─────────────────────────────

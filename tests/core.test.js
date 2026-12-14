@@ -317,6 +317,16 @@ describe("◀ / ▶ by hand", () => {
     assert.equal(Y.farEnd(5, 1), 6);
     assert.equal(Y.farEnd(5, -1), 0);
   });
+
+  test("at the end of the line ▶ offers a branch still to ride: its first station", () => {
+    assert.equal(Y.branchLeft(4, new Set([0, 1, 2, 3, 4])), 5, "main line ridden, branch 5-6 not: go to 5");
+    assert.equal(Y.branchLeft(4, new Set([0, 1, 2, 3, 4, 5])), 5, "part of the branch still to ride");
+    assert.equal(Y.branchLeft(4, new Set([0, 1, 2, 3, 4, 5, 6])), -1, "every station ridden");
+    assert.equal(Y.branchLeft(6, new Set([5, 6])), -1, "never the branch you are on");
+    assert.equal(plain.branchLeft(4, new Set()), -1, "no branches");
+    const two = Core.route(line(9, { 4: { n: 20, from: 1 }, 6: { n: 30, from: 1 }, 8: { n: 40, from: 5 } }), { loop: false });
+    assert.equal(two.branchLeft(3, new Set([0, 1, 2, 3, 4, 5])), 6, "the first branch with a station not visited");
+  });
 });
 
 describe("◀ / ▶ by hand on every line: every station reachable from its neighbours, both ways", () => {
