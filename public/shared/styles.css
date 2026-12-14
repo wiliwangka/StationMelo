@@ -49,8 +49,6 @@
 @property --t { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --i { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --k { syntax: "<number>"; inherits: false; initial-value: 0; }
-/* audio progress (app.js sets --p on the button every frame while a clip plays): only its two bars take it */
-@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 * { box-sizing: border-box; }
 /* touch-action: manipulation stops iOS from treating two quick taps (on 次駅 / 前駅, the list…) as a
@@ -142,13 +140,14 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .audio button b { font-size: 14px; font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .audio button small { font-size: 11px; line-height: 1.25; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .audio button { position: relative; overflow: hidden; isolation: isolate; }
-/* playback progress: a soft fill behind the text plus a bright bar along the bottom */
-.audio button::before, .audio button::after {
-  content: ""; position: absolute; left: 0; width: 100%; z-index: -1; pointer-events: none;
-  --p: inherit; transform: scaleX(var(--p, 0)); transform-origin: left; will-change: transform; /* own layers: no redraw per frame */
+/* playback progress: a soft fill behind the text plus a bright bar along the bottom (two spans app.js adds to each
+   button and scales by setting their transform every frame while a clip plays) */
+.audio button .pfill, .audio button .pbar {
+  position: absolute; left: 0; width: 100%; z-index: -1; pointer-events: none;
+  transform: scaleX(0); transform-origin: left; will-change: transform; /* own layers: no redraw per frame */
 }
-.audio button::before { top: 0; bottom: 0; background: linear-gradient(90deg, rgba(var(--g2-rgb), .22), rgba(var(--g-rgb), .48)); }
-.audio button::after { bottom: 0; height: 3px; background: var(--g); box-shadow: 0 0 8px rgba(var(--g-rgb), .9); }
+.audio button .pfill { top: 0; bottom: 0; background: linear-gradient(90deg, rgba(var(--g2-rgb), .22), rgba(var(--g-rgb), .48)); }
+.audio button .pbar { bottom: 0; height: 3px; background: var(--g); box-shadow: 0 0 8px rgba(var(--g-rgb), .9); }
 .audio button.playing { border-color: var(--g); background: var(--t-16260f); box-shadow: var(--glow); }
 .audio button.playing small { color: var(--g); }
 

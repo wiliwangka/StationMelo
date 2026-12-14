@@ -178,6 +178,47 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  // William, 2026-12-14: the fill on 発車メロディ / 車内放送 stopped showing how far the clip had played. The bars' drawn
+  // width is read, not just a style value. The clip is a stand-in that "plays" 10 s by the clock without making a
+  // sound, so the test doesn't depend on an audio device or on how fast the machine decodes mp3s.
+  for (const [label, opts] of [["desktop", DESK], ["phone", PHONE]]) {
+    test(`the audio buttons fill as their clip plays, and empty when it stops, ${label}`, async () => {
+      const ctx = await browser.newContext(opts);
+      const page = await openPage(ctx);
+      await page.addInitScript(() => {
+        const P = HTMLMediaElement.prototype, t0 = new WeakMap();
+        P.play = function () { t0.set(this, performance.now()); return Promise.resolve(); };
+        P.pause = function () { t0.delete(this); };
+        Object.defineProperty(P, "duration", { get() { return 10; } });
+        Object.defineProperty(P, "currentTime", { get() { return t0.has(this) ? (performance.now() - t0.get(this)) / 1000 : 0; }, set() {} });
+        Object.defineProperty(P, "src", { get() { return ""; }, set() {} }); // nothing loads, so no load error ends it
+      });
+      await page.goto(url("yokohama-blue-line/"), { waitUntil: "load" });
+      const drawn = (id) => page.evaluate((id) => {
+        const b = document.getElementById(id), w = b.getBoundingClientRect().width;
+        return { h: b.getBoundingClientRect().height, playing: b.classList.contains("playing"),
+          fill: b.querySelector(".pfill").getBoundingClientRect().width / w, bar: b.querySelector(".pbar").getBoundingClientRect().width / w };
+      }, id);
+      const before = await drawn("pAnn");
+      assert.equal(before.fill, 0);
+      assert.equal(before.bar, 0);
+      await page.click("#pAnn");
+      await page.waitForFunction(() => document.querySelector("#pAnn .pfill").getBoundingClientRect().width > 0);
+      const a = await drawn("pAnn");
+      await page.waitForTimeout(1500);
+      const b = await drawn("pAnn");
+      assert.ok(a.playing && b.playing, "車内放送 shows as playing");
+      assert.ok(b.fill > a.fill && b.fill < 1, `the fill grows while the clip plays: ${a.fill} → ${b.fill}`);
+      assert.ok(Math.abs(b.bar - b.fill) < 0.02, `the bottom bar keeps up with the fill: ${b.bar} vs ${b.fill}`);
+      assert.equal(b.h, before.h, "the button keeps its size");
+      await page.click("#pAnn"); // a second tap stops it
+      const c = await drawn("pAnn");
+      assert.ok(!c.playing && c.fill === 0 && c.bar === 0, "stopping empties the button");
+      assert.deepEqual(page.errors, []);
+      await ctx.close();
+    });
+  }
+
   test("no chip or dotted line links a page to itself", async () => {
     const ctx = await browser.newContext(DESK);
     const page = await openPage(ctx);
