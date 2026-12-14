@@ -178,13 +178,21 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
-  // William, 2026-12-14: the fill on 発車メロディ / 車内放送 stopped showing how far the clip had played. Real mp3s here
-  // (openPage answers them with 404), and the bars' drawn width is read, not just a style value.
+  // William, 2026-12-14: the fill on 発車メロディ / 車内放送 stopped showing how far the clip had played. The bars' drawn
+  // width is read, not just a style value. The clip is a stand-in that "plays" 10 s by the clock without making a
+  // sound, so the test doesn't depend on an audio device or on how fast the machine decodes mp3s.
   for (const [label, opts] of [["desktop", DESK], ["phone", PHONE]]) {
     test(`the audio buttons fill as their clip plays, and empty when it stops, ${label}`, async () => {
       const ctx = await browser.newContext(opts);
       const page = await openPage(ctx);
-      await page.unroute(/\.mp3(\?|$)/);
+      await page.addInitScript(() => {
+        const P = HTMLMediaElement.prototype, t0 = new WeakMap();
+        P.play = function () { t0.set(this, performance.now()); return Promise.resolve(); };
+        P.pause = function () { t0.delete(this); };
+        Object.defineProperty(P, "duration", { get() { return 10; } });
+        Object.defineProperty(P, "currentTime", { get() { return t0.has(this) ? (performance.now() - t0.get(this)) / 1000 : 0; }, set() {} });
+        Object.defineProperty(P, "src", { get() { return ""; }, set() {} }); // nothing loads, so no load error ends it
+      });
       await page.goto(url("yokohama-blue-line/"), { waitUntil: "load" });
       const drawn = (id) => page.evaluate((id) => {
         const b = document.getElementById(id), w = b.getBoundingClientRect().width;
