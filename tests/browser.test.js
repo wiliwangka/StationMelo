@@ -484,7 +484,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     const a = await look();
     assert.ok(a.track, "the geographic map is drawn");
     assert.notEqual(a.t, "none", "zoomed in from the start, no move needed");
-    assert.ok(a.inView >= 5 && a.inView <= 16, `about 9 stations in view, saw ${a.inView}`);
+    assert.ok(a.inView >= 3 && a.inView <= 11, `about 6 stations in view, saw ${a.inView}`);
     for (let n = 0; n < 20; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
     await page.waitForTimeout(1100);
     const c = await look();

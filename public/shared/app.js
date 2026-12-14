@@ -465,7 +465,7 @@
   // stations, loops included (山手線, 大阪環状線, 名城線, 大江戸線), already zoomed in when the page opens (about
   // ZOOM_SPAN_PHONE stations in view), and following the station the same way. On phones the zoomed map keeps the
   // whole map's angle (north up on the loops, the tall layout's turn on the others): it slides, never turns.
-  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 9, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
+  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 6, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
   const ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
   const zm = { on: false, want: false, live: null, plan: null, key: "", btn: null, t: "", busy: false, rt: 0 };
   const PHONE_ZOOM = N >= ZOOM_MIN_N_PHONE;
@@ -885,7 +885,7 @@
       cand.push({ kind: "river", pts, w: x.w || 4, r: x.r || 1, o: 2, d, names: x.n && R > 1 && mids.length ? [{ text: x.n, cls: "water", spots: mids, river: x.w || 4 }] : [] });
     }
     cand.sort((a, b) => a.r - b.r || a.o - b.o || a.d - b.d);
-    // zoomed in on a phone the view shows ~9 stations of a drawing of the whole line: every landmark near the line is
+    // zoomed in on a phone the view shows ~6 stations of a drawing of the whole line: every landmark near the line is
     // tried (the ones that would cover the track, a name or another landmark still drop out)
     const max = zoomPh() ? ZS.max : SC_MAX;
     const pick = cand.slice(0, max);
@@ -962,7 +962,7 @@
     const defs = el("defs", {}, top);
     // (zoomed phone map: a famous place right by a station is often just under the track or a name there, so its
     // pictogram may sit a step off its real spot, at most about two and a half kilometres, and never across the track)
-    const nudge = zoomPh() ? [0, .25, .5, .75, 1, 1.25, 1.5, 1.75, 2, 2.5].map((d) => d * KM).flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d, Math.sin(k * Math.PI / 4) * d]) : [[0, 0]]) : [[0, 0]];
+    const nudge = zoomPh() ? Array.from({ length: 21 }, (_, i) => i / 8 * KM).flatMap((d) => d ? Array.from({ length: 16 }, (_, k) => [Math.cos(k * Math.PI / 8) * d, Math.sin(k * Math.PI / 8) * d]) : [[0, 0]]) : [[0, 0]];
     const spots = []; // pictograms placed so far (zoomed phone map: kept ZS.gap apart)
     const tryIcon = ({ x, p }) => {
       if (placed.has(x[3])) return false;
@@ -974,7 +974,7 @@
       const A = P[Math.max(0, si - 1)], B = P[Math.min(N - 1, si + 1)];
       const side = (q) => Math.sign((B[0] - A[0]) * (q[1] - P[si][1]) - (B[1] - A[1]) * (q[0] - P[si][0]));
       // (a place that the drawn line passes right by may go either side)
-      const s0 = Math.abs((B[0] - A[0]) * (p[1] - P[si][1]) - (B[1] - A[1]) * (p[0] - P[si][0])) / (Math.hypot(B[0] - A[0], B[1] - A[1]) || 1) < KM / 2 ? 0 : side(p);
+      const s0 = Math.abs((B[0] - A[0]) * (p[1] - P[si][1]) - (B[1] - A[1]) * (p[0] - P[si][0])) / (Math.hypot(B[0] - A[0], B[1] - A[1]) || 1) < KM / 8 ? 0 : side(p);
       for (const [dx, dy] of nudge) {
         [px, py] = [p[0] + dx, p[1] + dy];
         if (zp && s0 && side([px, py]) !== s0) continue;
@@ -1005,9 +1005,9 @@
     const wards = []; // (kept well apart from each other and from the landmarks, so they never stack)
     if (pjA) for (const [la, lo, text] of ZS.areas) {
       const [x0, y0] = pjA(la, lo), w = textW(text, SC_F) * 1.6; // (.ward: wider letter spacing)
-      // (a ward's middle is often under the track, so its name may sit up to ~4 km off it, on either side)
+      // (a ward's middle is often under the track, so its name may sit up to ~2 km off it, on either side)
       const far = (x, y) => wards.every((q) => Math.hypot(q[0] - x, q[1] - y) >= 110) && spots.every((q) => Math.hypot(q[0] - x, q[1] - y) >= 60);
-      for (const [dx, dy] of [0, 1, 2, 3, 4].flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d * KM, Math.sin(k * Math.PI / 4) * d * KM]) : [[0, 0]])) {
+      for (const [dx, dy] of [0, .5, 1, 1.5, 2].flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d * KM, Math.sin(k * Math.PI / 4) * d * KM]) : [[0, 0]])) {
         if (!far(x0 + dx, y0 + dy)) continue;
         const x = x0 + dx, y = y0 + dy, b = [x - w / 2 - 6, y - SC_F - 5, x + w / 2 + 6, y + 9];
         if (hit(b)) continue;

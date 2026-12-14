@@ -877,6 +877,10 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 }
 .zm-btn:hover, .zm-btn:focus-visible { border-color: var(--g); }
 .zm-btn[hidden] { display: none; }
+/* phones: the zoomed map slides under the button, so it hides what is beneath instead of showing it half */
+@media not ((min-width: 900px) and (orientation: landscape) and (min-height: 540px)) {
+  .zm-btn { background: rgb(6, 8, 12); box-shadow: 0 0 0 4px rgb(6, 8, 12); }
+}
 
 /* zoomed phone map (William, 2026-12-14): ♪ for a station's own melody */
 .lb-mel { fill: var(--g); font-size: .8em; }
