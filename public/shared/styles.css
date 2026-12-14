@@ -609,15 +609,15 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 @keyframes xf-near { from { transform: scale(.97); } to { transform: scale(1.06); } }
 
 /* hanging sign */
-.xf-sign { position: absolute; z-index: 2; left: 50%; top: 7%; width: min(84vw, 460px); transform: translateX(-50%); transform-origin: 50% -40px; animation: xf-drop .5s cubic-bezier(.3, 1.5, .5, 1) .05s both, xf-lift .22s cubic-bezier(.2, 0, .3, 1) .7s both; }
-@keyframes xf-lift { 50% { opacity: 0; } to { translate: 0 -150%; opacity: 0; } } /* lifts away as you walk under it */
+.xf-sign { position: absolute; z-index: 2; left: 50%; top: 7%; width: min(84vw, 460px); transform: translateX(-50%); transform-origin: 50% -40px; animation: xf-drop .5s cubic-bezier(.3, 1.5, .5, 1) .05s both, xf-lift .4s cubic-bezier(.6, 0, .4, 1) .72s both; }
+@keyframes xf-lift { to { translate: 0 -40%; opacity: 0; } } /* lifts away as you walk under it */
 @keyframes xf-drop { from { transform: translate(-50%, -140%) rotate(-3deg); } 60% { transform: translate(-50%, 0) rotate(1.4deg); } to { transform: translate(-50%, 0) rotate(0); } }
 .xf-wire { position: absolute; top: -200px; height: 200px; width: 2px; background: #2a3436; }
 .xf-wire.l { left: 18%; } .xf-wire.r { right: 18%; }
 .xf-board { background: #0b1213; border: 2px solid var(--cl); border-radius: 16px; box-shadow: 0 0 18px color-mix(in srgb, var(--cl) 45%, transparent), 0 12px 30px rgba(0,0,0,.6); overflow: hidden; }
 .xf-top { display: flex; align-items: stretch; justify-content: space-between; background: rgba(255,255,255,.04); font-size: 14px; }
 .xf-top span:first-child { background: var(--cl); color: #0b1213; font-weight: 900; letter-spacing: .3em; padding: 6px 30px 6px 14px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
-.xf-top span:last-child { color: var(--cl); font-weight: 700; letter-spacing: .08em; padding: 6px 16px; align-self: center; }
+.xf-top span:last-child { color: color-mix(in srgb, var(--cl) 60%, #fff); font-weight: 700; letter-spacing: .08em; padding: 6px 16px; align-self: center; }
 .xf-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
 .xf-row .ic { width: 44px; height: 44px; font-size: 17px; }
 .xf-row .tx { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1; }
@@ -626,31 +626,23 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 .xf-arrow { font-size: 34px; font-weight: 900; color: var(--cl); text-shadow: 0 0 12px var(--cl); animation: xf-nudge .5s ease-in-out .3s 2 alternate both; }
 @keyframes xf-nudge { to { transform: translateX(6px); } }
 
-/* The gate (XF_SCENE in app.js): a flat, top-down close-up of our gate, as you see it standing at it. At ~0.5 s
-   the card taps the reader: ピッ, the reader goes green and rings, the display shows the fare and balance, the lamp
-   turns from ✕ to ↑, the flaps snap into the cabinets and the floor arrows light; then the card goes back to
-   your hand and the gate slides past as you walk on through. Two layers (gate, card) so the card never redraws it. */
-.xf-gate { position: absolute; left: 50%; bottom: 0; width: 100vw; height: 100%; transform: translateX(-50%); animation: xf-rise .3s ease-out .05s both; }
-.xf-gate { --mx: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); --my: linear-gradient(transparent 0, #000 15%); -webkit-mask-image: var(--mx), var(--my); -webkit-mask-composite: source-in; mask-image: var(--mx), var(--my); mask-composite: intersect; }
-.xf-gate svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; font-family: var(--font); }
+/* The gate (XF_SCENE in app.js): a flat, top-down close-up of the gate's reader, tap and go. At ~0.5 s the card
+   taps the reader: ピッ, the reader goes green and rings, the display shows the fare and balance and the lamp turns
+   from ✕ to ↑; then the card goes back to your hand and you're through. Two layers (gate, card) so the card never
+   redraws the gate. The cabinet runs off the top and bottom of its box and fades out there. */
+.xf-gate { position: absolute; inset: 0; animation: xf-rise .3s ease-out .05s both; }
+.xf-gate svg { position: absolute; left: 0; right: 0; top: 25%; width: 100%; height: 70%; display: block; overflow: visible; font-family: var(--font); }
+.xf-gate .nb { opacity: .38; }
+@media (max-aspect-ratio: 1 / 1) { .xf-gate svg { top: 30%; height: 64%; } } /* the next gates along, unlit, on wide screens */
 @keyframes xf-rise { from { opacity: 0; translate: 0 16px; } }
-.xf-gate .lane { fill: #0b1113; }
-.xf-gate .chev { fill: none; stroke: #1e2b30; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.xf-gate .chev { animation: xf-chev .01s step-end .48s both; }
-.xf-gate .chev.c1 { animation-delay: .55s; }
-.xf-gate .chev.c2 { animation-delay: .61s; }
-.xf-gate .chev.c3 { animation-delay: .67s; }
-.xf-gate .chev.c4 { animation-delay: .73s; }
-@keyframes xf-chev { to { stroke: #3ee07a; filter: drop-shadow(0 0 5px #3ee07a); } }
-.xf-gate .cslot { fill: #050708; }
 .xf-gate .crim { fill: #c3cacf; }
 .xf-gate .cstripe { fill: #f0c419; }
 .xf-gate .cpanel { fill: #171c20; }
+.xf-gate .cseam { fill: rgba(255, 255, 255, .08); }
 .xf-gate .lbl { fill: #7d8a91; font-size: 11px; font-weight: 900; letter-spacing: .3em; text-anchor: middle; }
 .xf-gate .bez { fill: #07090b; }
 .xf-gate .rdb { stroke: #2f383e; stroke-width: 2; }
-.xf-gate .scr { fill: #0c2a3d; }
-.xf-gate .cab:not(.idle) .scr { animation: xf-scr .01s step-end .48s both; }
+.xf-gate .scr { fill: #0c2a3d; animation: xf-scr .01s step-end .48s both; }
 @keyframes xf-scr { to { fill: #0b2117; } }
 .xf-gate .before text { fill: #8fdcff; font-size: 14px; font-weight: 900; text-anchor: middle; animation: xf-hide .01s step-end .48s both; }
 .xf-gate .after text { fill: #7dffa6; filter: drop-shadow(0 0 3px rgba(62, 224, 122, .6)); font-weight: 900; opacity: 0; animation: xf-show .01s step-end .48s both; }
@@ -661,28 +653,22 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 .xf-gate .lw { fill: #050708; stroke: #2f383e; stroke-width: 1.5; }
 .xf-gate .no { fill: none; stroke: #ff3b55; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 3px #ff3b55); animation: xf-hide .01s step-end .48s both; }
 .xf-gate .ok { fill: #3ee07a; opacity: 0; filter: drop-shadow(0 0 4px #3ee07a); animation: xf-show .01s step-end .48s both; }
-.xf-gate .rd { fill: #1d4f93; stroke: #4b9bff; stroke-width: 2.5; filter: drop-shadow(0 0 6px #3d8bf0); }
-.xf-gate .cab:not(.idle) .rd { animation: xf-hide .01s step-end .48s both; }
-.xf-gate .idle .rd { fill: #1a2b40; stroke: #2c4870; filter: none; }
-.xf-gate .idle .mark, .xf-gate .idle .scr, .xf-gate .idle .lbl { opacity: .4; }
-.xf-gate .idle .scr { fill: #0f1e28; }
-.xf-gate .idle-t { fill: #4f7f97; font-size: 13px; font-weight: 900; text-anchor: middle; letter-spacing: .2em; opacity: .5; }
-.xf-gate .idle .ok { fill: #4a565c; opacity: .5; filter: none; animation: none; }
-.xf-gate .rd-ok { fill: #2ecc71; stroke: #9dffbf; stroke-width: 2.5; opacity: 0; filter: drop-shadow(0 0 10px #36d15e); animation: xf-show .01s step-end .48s both; }
+.xf-gate .rd { fill: #1d4f93; stroke: #4b9bff; stroke-width: 2.5; filter: drop-shadow(0 0 6px #3d8bf0); animation: xf-hide .01s step-end .48s both; }
+.xf-gate .rd-ok { fill: #2ecc71; stroke: #9dffbf; stroke-width: 2.5; opacity: 0; filter: drop-shadow(0 0 6px #36d15e); animation: xf-show .01s step-end .48s both; }
 .xf-gate .mark rect { fill: none; stroke: #fff; stroke-width: 1.6; }
 .xf-gate .mark text { fill: #fff; font: 900 7.5px Arial, sans-serif; }
 .xf-gate .mark path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
-.xf-gate .fface { fill: #e23a55; }
-.xf-gate .fhi { fill: #ff8a9b; }
-.xf-gate .flap.l { animation: xf-open-l .05s cubic-bezier(.4, 0, 1, 1) .47s both; }
-.xf-gate .flap.r { animation: xf-open-r .05s cubic-bezier(.4, 0, 1, 1) .47s both; }
-@keyframes xf-open-l { to { transform: translateX(-50px); } }
-@keyframes xf-open-r { to { transform: translateX(50px); } }
-.xf-card .ring { fill: none; stroke: #7dffa6; stroke-width: 3; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: xf-ring .3s ease-out .48s forwards; }
-.xf-card .ring.n2 { animation-delay: .58s; }
-@keyframes xf-ring { 0% { opacity: .85; transform: scale(1.03); } 100% { opacity: 0; transform: scale(1.4); } }
-/* walking on: you move up the lane, so the gate grows and slides past around you */
-.xf-gate .scene, .xf-card { transform-origin: 37% 40%; animation: xf-pass .4s cubic-bezier(.6, 0, .4, 1) .72s both; }
+.xf-card .ring { fill: none; stroke: #5dff9c; stroke-width: 3; filter: drop-shadow(0 0 4px #3dff8a); vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: xf-ring .35s ease-out .48s forwards; }
+.xf-card .ring.n2 { animation-delay: .56s; }
+.xf-card .ring.n3 { animation-delay: .64s; }
+@keyframes xf-ring { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.4); } }
+.xf-card .flash { fill: #3dff8a; opacity: 0; filter: drop-shadow(0 0 16px #2ecc71); animation: xf-flash .16s ease-out .48s; }
+@keyframes xf-flash { 0% { opacity: .65; } 100% { opacity: 0; } }
+/* the card's shadow on the reader: faint while it's up in your hand, close and dark while it touches */
+.xf-card .csh { fill: #000; opacity: 0; filter: blur(5px); transform-box: view-box; animation: xf-csh 1.35s both; }
+@keyframes xf-csh { 0% { opacity: 0; transform: translate(14px, 22px); } 16% { opacity: .22; transform: translate(8px, 14px); } 22%, 32% { opacity: .7; transform: translate(0, 2px); } 38% { opacity: .25; transform: translate(56px, 48px); } 43%, 100% { opacity: 0; transform: translate(68px, 58px); } }
+/* and go: you walk on, so the gate slides down past you */
+.xf-gate .scene, .xf-card { transform-origin: 50% 50%; animation: xf-pass .4s cubic-bezier(.6, 0, .4, 1) .72s both; }
 @keyframes xf-pass { to { transform: translateY(15%) scale(1.25); opacity: 0; } }
 /* the card (XF_SCENE.card), drawn resting on the reader; it comes from your hand, taps and goes back */
 .xf-card { position: absolute; inset: 0; pointer-events: none; }
@@ -690,11 +676,11 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 @keyframes xf-card {
   0% { transform: translate(150px, 190px) rotate(18deg) scale(1.3); opacity: 0; animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
   10% { opacity: 1; }
-  35% { transform: translate(0, 0) rotate(0) scale(1.03); opacity: 1; animation-timing-function: ease-out; }
-  38% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
-  42% { transform: translate(0, -3px) rotate(-1deg) scale(1.01); opacity: 1; animation-timing-function: cubic-bezier(.55, 0, .9, .6); }
-  52% { transform: translate(60px, 380px) rotate(10deg) scale(1.05); opacity: 1; }
-  52.1%, 100% { transform: translate(60px, 380px) rotate(10deg) scale(1.05); opacity: 0; }
+  22% { transform: translate(0, 2px) rotate(0) scale(.96); opacity: 1; animation-timing-function: ease-out; }
+  26% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+  32% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+  38% { transform: translate(50px, 38px) rotate(6deg) scale(1.04); opacity: 1; animation-timing-function: ease-in; }
+  44%, 100% { transform: translate(64px, 48px) rotate(8deg) scale(1.05); opacity: 0; }
 }
 .xf-card .cbody { fill: #1fae8a; }
 .xf-card .cband { fill: #fff; opacity: .9; }
@@ -708,7 +694,7 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 .xf-wipe { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 /* the colour panel slides in, lit at its leading edge (a bright line, and a glow ahead of it) */
 .xf-col { position: absolute; inset: 0; background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 84%, #000)); transform: translateX(calc(100% + 64px)); animation: xf-sweep .34s cubic-bezier(.6, 0, .3, 1) .7s both; }
-.xf-col::after { content: ""; position: absolute; top: 0; bottom: 0; left: -14px; width: 14px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 55%, #fff)); border-right: 1px solid rgba(255, 255, 255, .85); animation: xf-hide .06s linear .98s forwards; }
+.xf-col::after { content: ""; position: absolute; top: 0; bottom: 0; left: -36px; width: 36px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 40%, transparent), var(--c)); animation: xf-hide .06s linear .98s forwards; }
 @keyframes xf-sweep { to { transform: translateX(0); } }
 .xf-name { text-align: center; color: var(--ink); line-height: 1.15; padding: 0 20px; }
 .xf-name b { display: block; font-size: clamp(34px, 9vw, 64px); font-weight: 900; letter-spacing: .08em; }
@@ -722,7 +708,7 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 @media (min-width: 700px) and (min-height: 560px) { .xf-wipe .xf-name b { font-size: min(8vw, 13vh, 120px); } .xf-wipe .xf-name small { font-size: min(2.2vw, 3.4vh, 30px); } .xf-wipe .xf-name .ic { width: min(9vw, 15vh, 130px); height: min(9vw, 15vh, 130px); font-size: min(3.4vw, 5.6vh, 48px); border-width: min(1.1vw, 1.8vh, 16px); } .xf-wipe .xf-name .ic.sk svg { width: 62%; height: 62%; } }
 @keyframes xf-up { from { opacity: 0; translate: 0 8px; } }
 
-.xf-skip { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); white-space: nowrap; font-size: 11px; color: rgba(255,255,255,.75); letter-spacing: .08em; background: rgba(0,0,0,.55); padding: 4px 12px; border-radius: 99px; }
+.xf-skip { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); white-space: nowrap; font-size: 11px; color: rgba(255,255,255,.75); letter-spacing: .08em; background: rgba(0,0,0,.55); padding: 4px 12px; border-radius: 99px; }
 
 /* arriving: the colour parts like platform screen doors */
 .xfer.in { background: none; pointer-events: auto; }
