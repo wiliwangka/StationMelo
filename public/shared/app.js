@@ -147,73 +147,63 @@
       o.start(t); o.stop(t + 0.13);
     } catch (e) { /* no Web Audio: walk on in silence */ }
   }
-  // The gate (see .xf-gate in styles.css): a flat, front-on drawing of a row of ticket gates, in the site's 2D
-  // style. Our lane is in the middle: the right-hand cabinet has the IC reader on top and, on its front, the
-  // little display and the ✕ / ↑ lamp; two flaps close the lane. A generic transit IC card (not any real card's
-  // design) comes in and taps, ピッ, the reader goes green and rings, the display shows the fare and balance, the
-  // lamp turns to ↑, the flaps slide into the cabinets, and the cabinets part as you walk on through the lane.
-  // The card is a layer of its own over the gate (.xf-card), so moving it never redraws the gate.
+  // The gate (see .xf-gate in styles.css): a flat, top-down close-up of our gate, as you see it standing at it,
+  // in the site's 2D style. Our lane runs up the screen from under your feet, between two cabinets; the right-hand
+  // one has the display, the ✕ / ↑ lamp and the IC reader on top, and two flaps close the lane. A generic transit
+  // IC card (not any real card's design) comes in from your hand and taps, ピッ: the reader goes green and rings,
+  // the display shows the fare and balance, the lamp turns to ↑, the flaps snap into the cabinets and the floor
+  // arrows light; then you walk on up the lane. Wide screens see the next gates along the row too, unlit.
+  // The card is a layer of its own (.xf-card), so moving it never redraws the gate.
   const XF_SCENE = (() => {
-    const CW = 96, GAP = 84, X0 = 200 - GAP / 2 - CW; // cabinet width, lane width, our left cabinet's left edge
-    const TOP = 168, FL = 292; // front face top, floor
-    // one cabinet at x: top panel and reader, front face with display and lamp, plinth, shadow
-    const cab = (x, lane) => {
-      const on = lane ? "" : " idle";
-      return `<g class="cab${on}">
-        <rect class="cshadow" x="${x - 6}" y="${FL - 3}" width="${CW + 12}" height="8" rx="4"/>
-        <rect class="ctop" x="${x - 3}" y="${TOP - 20}" width="${CW + 6}" height="22" rx="6"/>
-        <rect class="ccap" x="${x - 3}" y="${TOP - 2}" width="${CW + 6}" height="3"/>
-        <rect class="rd${lane ? " live" : ""}" x="${x + 10}" y="${TOP - 17}" width="54" height="14" rx="4"/>
-        ${lane ? `<rect class="rd-ok" x="${x + 10}" y="${TOP - 17}" width="54" height="14" rx="4"/>` : ""}
-        <g class="mark" transform="translate(${x + 39} ${TOP - 10}) scale(.75)"><rect x="-13" y="-6.5" width="15" height="13" rx="3"/><text x="-5.5" y="3.6" text-anchor="middle">IC</text>
-          <path d="M5 -4 q3 4 0 8 M9 -6.5 q5 6.5 0 13"/></g>
-        <rect class="cfront" x="${x}" y="${TOP}" width="${CW}" height="${FL - TOP}"/>
-        <rect class="cslot2" x="${x - 1}" y="${TOP + 34}" width="4" height="32" rx="2"/><rect class="cslot2" x="${x + CW - 3}" y="${TOP + 34}" width="4" height="32" rx="2"/>
-        <rect class="cplinth" x="${x}" y="${FL - 14}" width="${CW}" height="14"/>
-        <rect class="cseam" x="${x + 8}" y="${TOP + 96}" width="${CW - 16}" height="2" rx="1"/>
-        <rect class="cslot" x="${x + CW / 2 - 14}" y="${TOP + 100}" width="28" height="3" rx="1.5"/>
-        <rect class="bez" x="${x + 9}" y="${TOP + 12}" width="${CW - 18}" height="34" rx="5"/>
-        <rect class="scr${lane ? " live" : ""}" x="${x + 12}" y="${TOP + 15}" width="${CW - 24}" height="28" rx="3"/>
-        ${lane ? "" : `<text class="idle-t" x="${x + CW / 2}" y="${TOP + 32.5}">IC専用</text>`}
-        ${lane ? `<g class="before"><text x="${x + CW / 2}" y="${TOP + 26.5}">ICカードを</text><text x="${x + CW / 2}" y="${TOP + 38}">タッチしてください</text></g>
-        <g class="after"><text class="fare" x="${x + CW / 2}" y="${TOP + 29}">178円</text><text class="bal" x="${x + CW / 2}" y="${TOP + 39.5}">残額 1,842円</text></g>` : ""}
-        <rect class="lw" x="${x + CW / 2 - 17}" y="${TOP + 54}" width="34" height="34" rx="6"/>
-        ${lane ? `<path class="no" d="M${x + CW / 2 - 7} ${TOP + 64} l14 14 m0 -14 l-14 14"/>` : ""}
-        <path class="ok${lane ? " live" : ""}" d="M${x + CW / 2} ${TOP + 60} l11 12 h-6.5 v10 h-9 v-10 h-6.5Z"/>
-      </g>`;
-    };
-    const xs = [-3, -2, -1, 0, 1, 2].map((k) => X0 + k * (CW + GAP));
-    const L = X0, R = X0 + CW + GAP, rx = R + 37, ry = TOP - 12; // our cabinets, the reader's centre
-    const left = xs.filter((x) => x <= L).map((x) => cab(x, false)).join("");
-    const right = xs.filter((x) => x >= R).map((x) => cab(x, x === R)).join("");
-    // the flaps: from each cabinet's inner edge to the middle, drawn behind the cabinets so they slide into them
-    const flap = (s) => {
-      const x = s < 0 ? L + CW - 6 : 200 + 1, w = GAP / 2 + 5;
-      return `<g class="flap ${s < 0 ? "l" : "r"}"><path class="fface" d="${s < 0 ? `M${x} ${TOP + 38} H${x + w - 12} a12 12 0 0 1 0 24 H${x}Z` : `M${x + w} ${TOP + 38} H${x + 12} a12 12 0 0 0 0 24 H${x + w}Z`}"/>
-        <rect class="fhi" x="${x + (s < 0 ? 0 : 10)}" y="${TOP + 41}" width="${w - 10}" height="2" rx="1"/></g>`;
-    };
-    const VB = 'viewBox="-200 100 800 220" preserveAspectRatio="xMidYMid slice"';
-    const scene = `<svg class="back" ${VB}>
-    <rect class="wall" x="-200" y="0" width="800" height="${FL}"/>
-    <rect class="floor" x="-200" y="${FL}" width="800" height="${320 - FL}"/>
-    <rect class="floorline" x="-200" y="${FL}" width="800" height="2"/>
-    <rect class="pass" x="${200 - GAP / 2}" y="${FL - 2}" width="${GAP}" height="6" rx="3"/>
-    <rect class="stripe" x="${200 - GAP / 2 + 10}" y="${FL + 8}" width="${GAP - 20}" height="5" rx="2.5"/>
-  </svg><svg class="side l" ${VB}>${flap(-1)}${left}</svg>
-  <svg class="side r" ${VB}>${flap(1)}${right}
+    const CW = 232, LW = 90, LX = 50, RX = LX + LW, CX = LX + LW / 2; // cabinet and lane widths, our lane
+    const RD = { x: 72, y: 140, w: 132, h: 108 }; // the reader, from a cabinet's left edge
+    const rcx = RX + RD.x + RD.w / 2, rcy = RD.y + RD.h / 2;
+    const VB = 'viewBox="-70 -180 450 680" preserveAspectRatio="xMidYMax meet"';
+    const Y0 = -400, H = 1000; // cabinets and lanes run off the top and the bottom
+    const cab = (x, live) => `<g class="cab${live ? "" : " idle"}">
+      <rect class="crim" x="${x}" y="${Y0}" width="${CW}" height="${H}"/>
+      <rect class="cstripe" x="${x + 4}" y="${Y0}" width="5" height="${H}"/><rect class="cstripe" x="${x + CW - 9}" y="${Y0}" width="5" height="${H}"/>
+      <rect class="cpanel" x="${x + 20}" y="${Y0}" width="${CW - 40}" height="${H}"/>
+      <rect class="cslot" x="${x}" y="96" width="5" height="30" rx="2"/><rect class="cslot" x="${x + CW - 5}" y="96" width="5" height="30" rx="2"/>
+      ${live ? `<text class="lbl" x="${x + RD.x + RD.w / 2}" y="26">IC専用</text>` : ""}
+      <rect class="bez" x="${x + 64}" y="44" width="148" height="66" rx="9"/>
+      <rect class="scr" x="${x + 70}" y="50" width="136" height="54" rx="5"/>
+      ${live ? `<g class="before"><text x="${x + 138}" y="73">ICカードを</text><text x="${x + 138}" y="92">タッチしてください</text></g>
+      <g class="after"><text class="k" x="${x + 80}" y="74">IC運賃</text><text class="v" x="${x + 196}" y="74">178円</text>
+        <text class="k" x="${x + 80}" y="95">残額</text><text class="v" x="${x + 196}" y="95">1,842円</text></g>` : `<text class="idle-t" x="${x + 138}" y="83">IC専用</text>`}
+      <rect class="lw" x="${x + 28}" y="179" width="32" height="32" rx="7"/>
+      ${live ? `<path class="no" d="M${x + 37} 188 l14 14 m0 -14 l-14 14"/>` : ""}
+      <path class="ok" d="M${x + 44} 184 l11 12 h-6.5 v10 h-9 v-10 h-6.5Z"/>
+      <rect class="bez rdb" x="${x + RD.x}" y="${RD.y}" width="${RD.w}" height="${RD.h}" rx="22"/>
+      <rect class="rd" x="${x + RD.x + 10}" y="${RD.y + 10}" width="${RD.w - 20}" height="${RD.h - 20}" rx="15"/>
+      ${live ? `<rect class="rd-ok" x="${x + RD.x + 10}" y="${RD.y + 10}" width="${RD.w - 20}" height="${RD.h - 20}" rx="15"/>` : ""}
+      <g class="mark" transform="translate(${x + RD.x + RD.w / 2} ${rcy}) scale(1.7)"><rect x="-13" y="-6.5" width="15" height="13" rx="3"/><text x="-5.5" y="3.6" text-anchor="middle">IC</text>
+        <path d="M5 -4 q3 4 0 8 M9 -6.5 q5 6.5 0 13"/></g>
+    </g>`;
+    const chev = (y, i) => `<path class="chev c${i}" d="M${CX - 16} ${y + 10} L${CX} ${y - 4} L${CX + 16} ${y + 10}"/>`;
+    const flap = (s) => s < 0
+      ? `<g class="flap l"><path class="fface" d="M${LX - 20} 98 H${CX - 13} a13 13 0 0 1 0 26 H${LX - 20}Z"/><rect class="fhi" x="${LX - 20}" y="101" width="${CX - LX + 4}" height="3" rx="1.5"/></g>`
+      : `<g class="flap r"><path class="fface" d="M${RX + 20} 98 H${CX + 15} a13 13 0 0 0 0 26 H${RX + 20}Z"/><rect class="fhi" x="${CX + 11}" y="101" width="${RX - CX + 5}" height="3" rx="1.5"/></g>`;
+    const P = CW + LW; // one gate along the row
+    const scene = `<svg class="scene" ${VB}>
+    <rect class="lane" x="${LX - 3 * P}" y="${Y0}" width="${7 * P}" height="${H}"/>
+    ${[392, 336, 280, 224, 168].map(chev).join("")}
+    ${flap(-1)}${flap(1)}
+    ${[-2, -1, 1, 2].map((k) => cab(RX + k * P, false)).join("")}${cab(RX, true)}
   </svg>`;
-    // the card, resting on the reader, tilted a little
+    // the card, resting on the reader, turned a little; the rings spread from the reader's rim around it
     const card = `<div class="xf-card"><svg ${VB}>
-    <g class="fly"><g transform="translate(${rx} ${TOP - 40}) rotate(-2) scale(1.1)">
-      <rect class="cbody" x="-25" y="-15.5" width="50" height="31" rx="4"/>
-      <path class="cband" d="M-25 5 L25 -7 V0 L-25 12Z"/>
-      <rect class="cchip" x="-20" y="-11" width="11" height="8" rx="2"/><text class="ct" x="-14.5" y="-4.6" text-anchor="middle">IC</text>
-      <text class="cn" x="21" y="12" text-anchor="end">TRANSIT IC</text>
-      <rect class="cline" x="-25" y="-15.5" width="50" height="31" rx="4"/>
+    <g class="fly"><g transform="translate(${rcx + 2} ${rcy - 2}) rotate(-7)">
+      <rect class="cbody" x="-56" y="-35" width="112" height="70" rx="8"/>
+      <path class="cband" d="M-56 12 L56 -16 V0 L-56 28Z"/>
+      <rect class="cchip" x="-45" y="-26" width="24" height="17" rx="4"/><text class="ct" x="-33" y="-13" text-anchor="middle">IC</text>
+      <path class="cw" d="M-15 -23 q5 5 0 11 M-9 -27 q9 9 0 19"/>
+      <text class="cn" x="47" y="27" text-anchor="end">TRANSIT IC</text>
+      <rect class="cline" x="-56" y="-35" width="112" height="70" rx="8"/>
     </g></g>
-      <g class="rings">${[1, 2].map((i) => `<rect class="ring n${i}" x="${R + 10}" y="${TOP - 17}" width="54" height="14" rx="4"/>`).join("")}</g>
-</svg></div>`;
-    return { scene, card, ox: rx, oy: TOP - 40 };
+    <g class="rings">${[1, 2].map((i) => `<rect class="ring n${i}" x="${RX + RD.x}" y="${RD.y}" width="${RD.w}" height="${RD.h}" rx="22"/>`).join("")}</g>
+  </svg></div>`;
+    return { scene, card, ox: rcx, oy: rcy };
   })();
   function xfGo(a, e) {
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
