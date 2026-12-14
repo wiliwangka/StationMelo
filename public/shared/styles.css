@@ -632,16 +632,15 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
    redraws the gate. The cabinet runs off the top and bottom of its box and fades out there. */
 .xf-gate { position: absolute; inset: 0; animation: xf-rise .3s ease-out .05s both; }
 .xf-gate svg { position: absolute; left: 0; right: 0; top: 25%; width: 100%; height: 70%; display: block; overflow: visible; font-family: var(--font); }
-.xf-gate .nb { opacity: .38; }
 @media (max-aspect-ratio: 1 / 1) { .xf-gate svg { top: 30%; height: 64%; } } /* the next gates along, unlit, on wide screens */
 @keyframes xf-rise { from { opacity: 0; translate: 0 16px; } }
 .xf-gate .crim { fill: #c3cacf; }
 .xf-gate .cstripe { fill: #f0c419; }
 .xf-gate .cpanel { fill: #171c20; }
-.xf-gate .cseam { fill: rgba(255, 255, 255, .08); }
 .xf-gate .lbl { fill: #7d8a91; font-size: 11px; font-weight: 900; letter-spacing: .3em; text-anchor: middle; }
 .xf-gate .bez { fill: #07090b; }
-.xf-gate .rdb { stroke: #2f383e; stroke-width: 2; }
+.xf-gate .rdb { stroke: none; animation: xf-rdb .01s step-end .48s both; }
+@keyframes xf-rdb { to { fill: #171c20; } } /* once lit, the reader is just its green face */
 .xf-gate .scr { fill: #0c2a3d; animation: xf-scr .01s step-end .48s both; }
 @keyframes xf-scr { to { fill: #0b2117; } }
 .xf-gate .before text { fill: #8fdcff; font-size: 14px; font-weight: 900; text-anchor: middle; animation: xf-hide .01s step-end .48s both; }
@@ -654,19 +653,19 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 .xf-gate .no { fill: none; stroke: #ff3b55; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 3px #ff3b55); animation: xf-hide .01s step-end .48s both; }
 .xf-gate .ok { fill: #3ee07a; opacity: 0; filter: drop-shadow(0 0 4px #3ee07a); animation: xf-show .01s step-end .48s both; }
 .xf-gate .rd { fill: #1d4f93; stroke: #4b9bff; stroke-width: 2.5; filter: drop-shadow(0 0 6px #3d8bf0); animation: xf-hide .01s step-end .48s both; }
-.xf-gate .rd-ok { fill: #2ecc71; stroke: #9dffbf; stroke-width: 2.5; opacity: 0; filter: drop-shadow(0 0 6px #36d15e); animation: xf-show .01s step-end .48s both; }
+.xf-gate .rd-ok { fill: #125a34; stroke: #5dff9c; stroke-width: 2; opacity: 0; filter: drop-shadow(0 0 5px rgba(47, 224, 122, .45)); animation: xf-show .01s step-end .48s both; }
 .xf-gate .mark rect { fill: none; stroke: #fff; stroke-width: 1.6; }
 .xf-gate .mark text { fill: #fff; font: 900 7.5px Arial, sans-serif; }
 .xf-gate .mark path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
-.xf-card .ring { fill: none; stroke: #5dff9c; stroke-width: 3; filter: drop-shadow(0 0 4px #3dff8a); vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: xf-ring .35s ease-out .48s forwards; }
-.xf-card .ring.n2 { animation-delay: .56s; }
-.xf-card .ring.n3 { animation-delay: .64s; }
-@keyframes xf-ring { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.4); } }
-.xf-card .flash { fill: #3dff8a; opacity: 0; filter: drop-shadow(0 0 16px #2ecc71); animation: xf-flash .16s ease-out .48s; }
-@keyframes xf-flash { 0% { opacity: .65; } 100% { opacity: 0; } }
+.xf-card .ring { fill: none; stroke: #5dff9c; stroke-width: 2; filter: drop-shadow(0 0 4px #3dff8a); vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: xf-ring .14s ease-out .48s forwards; }
+@keyframes xf-ring { 0% { opacity: .35; transform: scale(1); } 100% { opacity: 0; transform: scale(1.08); } }
+.xf-card .flash { fill: #f0fff5; opacity: 0; animation: xf-flash .09s ease-out .48s; }
+@keyframes xf-flash { 0% { opacity: .5; } 100% { opacity: 0; } }
+.xf-gate .mark { animation: xf-gap .08s step-end .48s; } /* the clean glyph comes back as the flash ends */
+@keyframes xf-gap { 0%, 100% { opacity: 0; } }
 /* the card's shadow on the reader: faint while it's up in your hand, close and dark while it touches */
 .xf-card .csh { fill: #000; opacity: 0; filter: blur(5px); transform-box: view-box; animation: xf-csh 1.35s both; }
-@keyframes xf-csh { 0% { opacity: 0; transform: translate(14px, 22px); } 16% { opacity: .22; transform: translate(8px, 14px); } 22%, 32% { opacity: .7; transform: translate(0, 2px); } 38% { opacity: .25; transform: translate(56px, 48px); } 43%, 100% { opacity: 0; transform: translate(68px, 58px); } }
+@keyframes xf-csh { 0% { opacity: 0; transform: translate(14px, 22px); } 14% { opacity: .22; transform: translate(8px, 14px); } 20%, 29% { opacity: .7; transform: translate(0, 2px); } 35.5% { opacity: .15; transform: translate(0, 5px); } 38%, 100% { opacity: 0; transform: translate(0, 6px); } }
 /* and go: you walk on, so the gate slides down past you */
 .xf-gate .scene, .xf-card { transform-origin: 50% 50%; animation: xf-pass .4s cubic-bezier(.6, 0, .4, 1) .72s both; }
 @keyframes xf-pass { to { transform: translateY(15%) scale(1.25); opacity: 0; } }
@@ -676,11 +675,11 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 @keyframes xf-card {
   0% { transform: translate(150px, 190px) rotate(18deg) scale(1.3); opacity: 0; animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
   10% { opacity: 1; }
-  22% { transform: translate(0, 2px) rotate(0) scale(.96); opacity: 1; animation-timing-function: ease-out; }
-  26% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
-  32% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
-  38% { transform: translate(50px, 38px) rotate(6deg) scale(1.04); opacity: 1; animation-timing-function: ease-in; }
-  44%, 100% { transform: translate(64px, 48px) rotate(8deg) scale(1.05); opacity: 0; }
+  20% { transform: translate(0, 2px) rotate(0) scale(.96); opacity: 1; animation-timing-function: ease-out; }
+  24% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+  29% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; animation-timing-function: linear; }
+  35.5% { transform: translate(0, 4px) rotate(-1deg) scale(.95); opacity: .35; }
+  40%, 100% { transform: translate(-1px, 6px) rotate(-1.5deg) scale(.92); opacity: 0; }
 }
 .xf-card .cbody { fill: #1fae8a; }
 .xf-card .cband { fill: #fff; opacity: .9; }
@@ -694,7 +693,7 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 .xf-wipe { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 /* the colour panel slides in, lit at its leading edge (a bright line, and a glow ahead of it) */
 .xf-col { position: absolute; inset: 0; background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 84%, #000)); transform: translateX(calc(100% + 64px)); animation: xf-sweep .34s cubic-bezier(.6, 0, .3, 1) .7s both; }
-.xf-col::after { content: ""; position: absolute; top: 0; bottom: 0; left: -36px; width: 36px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 40%, transparent), var(--c)); animation: xf-hide .06s linear .98s forwards; }
+.xf-col::after { content: ""; position: absolute; top: 0; bottom: 0; left: -8px; width: 8px; background: linear-gradient(90deg, transparent, var(--c)); animation: xf-hide .06s linear .98s forwards; }
 @keyframes xf-sweep { to { transform: translateX(0); } }
 .xf-name { text-align: center; color: var(--ink); line-height: 1.15; padding: 0 20px; }
 .xf-name b { display: block; font-size: clamp(34px, 9vw, 64px); font-weight: 900; letter-spacing: .08em; }
