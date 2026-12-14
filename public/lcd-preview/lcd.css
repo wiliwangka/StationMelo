@@ -1,0 +1,287 @@
+/* In-train display prototypes. The display is drawn on a fixed 390 x 620 canvas, scaled to the window, so no
+   panel ever changes size between stations; long names shrink to fit (.fit / .fitv in lcd.js). */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0b0b0b; font-family: "Noto Sans JP", sans-serif; overflow: hidden; }
+#stage { --k: 1; position: absolute; left: 50%; top: 0; width: 390px; height: 620px; transform: translateX(-50%) scale(var(--k)); transform-origin: 50% 0; }
+#scr { position: relative; width: 390px; height: 620px; overflow: hidden; cursor: pointer; user-select: none; }
+#ctl { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; background: #161616; border-top: 1px solid #2a2a2a; }
+#ctl button { flex: 0 0 130px; height: 44px; border-radius: 10px; border: 1px solid #444; background: #262626; color: #eee; font: 700 15px "Noto Sans JP", sans-serif; }
+#ctl button:disabled { opacity: .35; }
+#ctl span { color: #888; font-size: 12px; }
+
+.fit { white-space: nowrap; overflow: hidden; display: block; }
+.fitv { writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; overflow: hidden; }
+
+/* station-number squares and transfer icons */
+.no { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 30px; height: 30px; border: 2.5px solid var(--c, #c9242f); border-radius: 4px; background: #fff; color: #111; font-weight: 700; font-size: 13px; line-height: .95; flex: none; }
+.no small { font-size: 8px; }
+.no.big { width: 58px; height: 58px; font-size: 26px; border-width: 5px; border-radius: 7px; box-shadow: 0 0 0 3px #111; }
+.no.big small { font-size: 15px; }
+.no.ring { border-radius: 50%; }
+.ic { display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 2px; margin-right: 2px; border-radius: 3px; font: 700 8px/1 "Noto Sans JP", sans-serif; font-style: normal; vertical-align: middle; flex: none; }
+.ic.jr { border: 1.5px solid var(--c); color: #111; background: #fff; }
+.ic.ring { border: 2px solid var(--c); border-radius: 50%; color: #111; background: #fff; }
+.ic.fill { background: var(--c); color: #fff; }
+.ic.sk { background: var(--c); color: #fff; border-radius: 3px; }
+
+/* ---------- 1. JR East ---------- */
+.v-jre { position: absolute; inset: 0; background: #e4e4e4; --c: #c9242f; }
+.v-jre .hd { position: relative; height: 178px; background: #1c1c1c; color: #fff; }
+.v-jre .ty { position: absolute; left: 0; top: 0; width: 200px; height: 74px; background: var(--c); clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%); padding: 7px 0 0 10px; }
+.v-jre .ty b { display: inline-block; background: #fff; color: #1e7fd0; border-radius: 4px; padding: 0 8px; font-size: 19px; font-weight: 900; line-height: 30px; }
+.v-jre .ty span { display: block; font-size: 20px; font-weight: 700; margin-top: 2px; }
+.v-jre .ty small { font-size: 12px; margin: 0 3px; }
+.v-jre .meta { position: absolute; right: 8px; top: 6px; display: flex; gap: 10px; align-items: center; font-size: 11px; }
+.v-jre .meta b { background: #fff; color: #111; padding: 0 4px; font-size: 14px; }
+.v-jre .meta .car b { background: none; color: #fff; font-size: 26px; -webkit-text-stroke: 1px #3a8a3a; }
+.v-jre .nxt { position: absolute; left: 8px; right: 8px; top: 80px; height: 92px; display: flex; align-items: center; gap: 10px; }
+.v-jre .lbl { position: absolute; top: -32px; left: 214px; font-size: 18px; font-weight: 700; }
+.v-jre .name { flex: 1; font-size: 54px; font-weight: 700; line-height: 1.1; }
+.v-jre .bd { position: absolute; top: 178px; left: 8px; right: 8px; height: 410px; display: flex; }
+.v-jre .col { width: 53px; flex: none; display: flex; flex-direction: column; align-items: center; }
+.v-jre .nm { height: 220px; width: 100%; position: relative; }
+.v-jre .vn { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); max-height: 210px; font-size: 26px; font-weight: 700; color: #111; line-height: 1; }
+.v-jre .dn { position: absolute; left: 50%; bottom: 8px; width: 210px; transform-origin: 0 100%; transform: rotate(-62deg); }
+.v-jre .dn span { font-size: 17px; font-weight: 700; color: #111; }
+.v-jre .passed .vn, .v-jre .passed .dn span { color: #9a9a9a; }
+.v-jre .cell { position: relative; width: 100%; height: 46px; display: flex; align-items: center; justify-content: center; }
+.v-jre .cell.g { background: #555; }
+.v-jre .cell.r { background: var(--c); }
+.v-jre .cell.tip { clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%); }
+.v-jre .chev { position: absolute; left: -12px; top: 0; width: 20px; height: 46px; background: #1f8a3c; clip-path: polygon(0 0, 50% 0, 100% 50%, 50% 100%, 0 100%, 50% 50%); z-index: 1; }
+.v-jre .min { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: #111; }
+.v-jre .nx .min { background: #e8a92a; }
+.v-jre .col.nx .min { background: #e8a92a; }
+.v-jre .dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.v-jre .cell em { position: absolute; right: 2px; bottom: -13px; font-size: 9px; color: #333; font-style: normal; }
+.v-jre .tip em { right: 8px; }
+.v-jre .sq { margin-top: 6px; height: 32px; }
+.v-jre .passed .no { --c: #9a9a9a; }
+.v-jre .tr { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; align-items: center; }
+.v-jre .ft { position: absolute; bottom: 6px; right: 8px; font-size: 9px; color: #333; }
+
+/* ---------- 2. Tokyo Metro ---------- */
+.v-metro { position: absolute; inset: 0; background: #fff; --c: #f39700; }
+.v-metro .hd { position: relative; height: 170px; border-bottom: 4px solid var(--c); background: linear-gradient(#f4f4f4, #fff 40%); }
+.v-metro .for { position: absolute; left: 14px; top: 8px; font-size: 22px; font-weight: 700; color: #333; }
+.v-metro .car { position: absolute; right: 10px; top: 8px; font-size: 11px; color: #555; display: flex; align-items: center; gap: 4px; }
+.v-metro .car b { background: #444; color: #fff; border-radius: 4px; padding: 0 7px; font-size: 24px; }
+.v-metro .nxt { position: absolute; left: 10px; right: 10px; top: 56px; height: 108px; display: flex; align-items: center; gap: 8px; }
+.v-metro .lbl { font-size: 18px; font-weight: 700; color: #111; }
+.v-metro .rbadge { flex: none; width: 82px; height: 82px; border-radius: 50%; border: 11px solid var(--c); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 26px; line-height: .95; color: #111; }
+.v-metro .rbadge small { font-size: 20px; }
+.v-metro .name { flex: 1; font-size: 50px; font-weight: 900; color: #111; text-align: center; }
+.v-metro .bd { position: absolute; top: 174px; left: 4px; right: 4px; height: 420px; display: flex; }
+.v-metro .col { width: 63.6px; flex: none; display: flex; flex-direction: column; align-items: center; }
+.v-metro .tr { height: 118px; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 1px 4px; gap: 2px; }
+.v-metro .tr div { font-size: 9px; font-weight: 700; color: #222; }
+.v-metro .cell { position: relative; width: 100%; height: 42px; background: linear-gradient(#ffc93c, #f39700 60%, #e58a00); display: flex; align-items: center; justify-content: center; }
+.v-metro .cell.tip { clip-path: polygon(0 0, 80% 0, 100% 50%, 80% 100%, 0 100%); }
+.v-metro .cell b { min-width: 38px; height: 32px; background: linear-gradient(#fff, #ddd); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #222; }
+.v-metro .cell em { position: absolute; right: 2px; bottom: 2px; font-size: 10px; color: #fff; font-style: normal; font-weight: 700; }
+.v-metro .chev { position: absolute; left: -10px; top: 4px; width: 20px; height: 34px; background: #e60012; clip-path: polygon(0 0, 50% 0, 100% 50%, 50% 100%, 0 100%, 50% 50%); z-index: 1; }
+.v-metro .code { margin-top: 3px; font-size: 15px; font-weight: 900; color: #222; }
+.v-metro .vn { margin-top: 4px; height: 196px; font-size: 32px; font-weight: 900; color: #111; line-height: 1; }
+.v-metro .passed .vn, .v-metro .passed .code { color: #aaa; }
+.v-metro .ft { position: absolute; bottom: 6px; right: 8px; font-size: 10px; color: #333; }
+
+/* ---------- 3. JR West curved ---------- */
+.v-jrw { position: absolute; inset: 0; background: #fff; --c: #e8422e; }
+.v-jrw .hd { position: relative; height: 150px; background: #111; color: #fff; }
+.v-jrw .ty { position: absolute; left: 10px; top: 8px; display: flex; align-items: center; gap: 6px; }
+.v-jrw .lc { background: var(--c); width: 24px; height: 24px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+.v-jrw .ty b { font-size: 24px; font-style: italic; font-weight: 900; }
+.v-jrw .dir { position: absolute; left: 10px; top: 42px; width: 150px; font-size: 20px; font-weight: 700; }
+.v-jrw .dir small { display: block; text-align: right; font-size: 12px; }
+.v-jrw .car { position: absolute; right: 10px; top: 6px; font-size: 11px; }
+.v-jrw .car b { font-size: 30px; font-style: italic; margin-right: 2px; }
+.v-jrw .nxt { position: absolute; left: 170px; right: 8px; top: 46px; height: 98px; display: flex; align-items: center; gap: 8px; }
+.v-jrw .lbl { position: absolute; left: 0; top: -38px; font-size: 16px; }
+.v-jrw .no.big { width: 50px; height: 50px; border: 0; background: var(--c); color: #fff; box-shadow: none; }
+.v-jrw .name { flex: 1; font-size: 46px; font-weight: 500; }
+.v-jrw .bd { position: absolute; top: 150px; left: 0; right: 0; height: 470px; overflow: hidden; }
+.v-jrw svg { position: absolute; left: 0; top: 10px; width: 390px; height: 440px; }
+.v-jrw svg .sn { font-family: "Noto Sans JP", sans-serif; font-weight: 700; fill: #222; }
+.v-jrw svg .gone .sn { fill: #9a9a9a; }
+.v-jrw .legend { position: absolute; right: 8px; top: 18px; width: 150px; display: flex; flex-direction: column; gap: 3px; }
+.v-jrw .legend div { font-size: 11px; color: #222; }
+
+/* ---------- 4. Shinkansen ---------- */
+.v-sk { position: absolute; inset: 0; background: #0f1b33; color: #fff; }
+.v-sk .hd { height: 52px; background: #fff; color: #10306b; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-bottom: 4px solid #1b5fae; }
+.v-sk .tn { font-size: 22px; font-weight: 900; white-space: nowrap; }
+.v-sk .tn b { font-size: 26px; margin-left: 4px; }
+.v-sk .dst { flex: 1; font-size: 20px; font-weight: 700; }
+.v-sk .clk { font-size: 18px; font-weight: 700; background: #10306b; color: #fff; padding: 0 6px; border-radius: 3px; }
+.v-sk .nxt { padding: 10px 14px 0; height: 190px; }
+.v-sk .lbl { font-size: 16px; color: #9fc3ff; }
+.v-sk .name { font-size: 56px; font-weight: 700; line-height: 1.15; }
+.v-sk .sub { font-size: 18px; color: #cfdcf5; }
+.v-sk .info { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: #cfdcf5; }
+.v-sk .info b { font-size: 22px; color: #fff; }
+.v-sk .door { background: #f2c230; color: #10306b; padding: 3px 8px; border-radius: 4px; font-weight: 700; }
+.v-sk .door b { color: #10306b; font-size: 16px; }
+.v-sk .stops { position: absolute; top: 252px; left: 10px; right: 10px; height: 290px; background: #fff; border-radius: 6px; color: #10306b; padding: 6px 10px; }
+.v-sk .cap { font-size: 12px; font-weight: 700; color: #1b5fae; }
+.v-sk ul { list-style: none; margin: 4px 0 0; padding: 0 0 0 4px; position: relative; }
+.v-sk ul::before { content: ""; position: absolute; left: 12px; top: 18px; bottom: 18px; width: 6px; background: #1b5fae; }
+.v-sk li { position: relative; display: flex; align-items: center; height: 42px; gap: 14px; }
+.v-sk li i { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid #1b5fae; z-index: 1; flex: none; }
+.v-sk li span { flex: 1; font-size: 22px; font-weight: 700; }
+.v-sk li b { font-size: 20px; font-weight: 700; }
+.v-sk li.gone { color: #aab4c4; }
+.v-sk li.gone i { border-color: #aab4c4; background: #aab4c4; }
+.v-sk li.nx { background: #e8f0ff; border-radius: 4px; }
+.v-sk li.nx i { background: #f2c230; }
+.v-sk .car { position: absolute; right: 18px; top: 258px; font-size: 12px; color: #1b5fae; font-weight: 700; }
+.v-sk .ticker { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #050505; overflow: hidden; border-top: 3px solid #333; }
+.v-sk .ticker span { position: absolute; top: 9px; left: 0; white-space: nowrap; font: 36px/1 "DotGothic16", monospace; color: #ff9a1f; text-shadow: 0 0 6px rgba(255, 140, 0, .6); animation: tick linear infinite; padding-left: 390px; }
+.dots { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 52%, rgba(0, 0, 0, .92) 60%) 0 0 / 4px 4px; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+/* ---------- 5. Arrival / door side ---------- */
+.v-door { position: absolute; inset: 0; background: #ececec; --c: #00b2e5; }
+.v-door .hd { position: relative; height: 150px; background: #1c1c1c; color: #fff; border-bottom: 6px solid var(--c); }
+.v-door .ty { position: absolute; left: 10px; top: 8px; right: 10px; display: flex; gap: 10px; align-items: center; }
+.v-door .ty b { background: var(--c); color: #fff; border-radius: 4px; padding: 0 8px; font-size: 18px; line-height: 28px; flex: none; }
+.v-door .ty span { flex: 1; font-size: 20px; font-weight: 700; }
+.v-door .nxt { position: absolute; left: 10px; right: 10px; top: 46px; height: 98px; display: flex; align-items: center; gap: 10px; }
+.v-door .lbl { position: absolute; top: -4px; left: 0; font-size: 13px; color: #ccc; }
+.v-door .name { flex: 1; font-size: 50px; font-weight: 700; margin-top: 12px; }
+.v-door .no.big { margin-top: 12px; }
+.v-door .msg { height: 56px; margin: 10px 10px 0; background: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #222; }
+.v-door .msg b { color: #d4232d; font-size: 24px; margin: 0 2px; }
+.v-door .unk { font-size: 10px; color: #fff; background: #999; border-radius: 3px; padding: 0 4px; margin-left: 8px; font-weight: 400; }
+.v-door .train { margin: 10px 10px 0; height: 186px; background: #fff; border-radius: 6px; padding: 8px; position: relative; }
+.v-door .plat { height: 26px; background: #cfcfcf; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #444; }
+.v-door .plat.none { background: none; }
+.v-door .cars { position: relative; display: flex; gap: 3px; margin: 30px 0 8px; }
+.v-door .dirn { position: absolute; top: -22px; right: 0; font-size: 11px; color: #666; }
+.v-door .cv { flex: 1; height: 40px; border: 2px solid #777; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #555; background: #fafafa; }
+.v-door .cv:last-child { border-radius: 4px 14px 14px 4px; }
+.v-door .cv.me { background: var(--c); border-color: var(--c); color: #fff; }
+.v-door .here { position: absolute; bottom: 6px; left: 10px; font-size: 13px; color: #333; }
+.v-door .here b { font-size: 18px; color: var(--c); }
+.v-door .xfer { margin: 10px 10px 0; height: 170px; background: #fff; border-radius: 6px; padding: 8px 10px; overflow: hidden; }
+.v-door .xfer .cap { font-size: 13px; font-weight: 700; color: #555; margin-bottom: 4px; }
+.v-door .list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; height: 126px; overflow-y: auto; align-content: start; }
+.v-door .list div { font-size: 13px; font-weight: 700; color: #222; }
+.v-door .list .ic { min-width: 20px; height: 18px; font-size: 10px; margin-right: 4px; }
+.v-door .list .none { color: #999; font-weight: 400; }
+
+/* ---------- 6. LED scroller ---------- */
+.v-led { position: absolute; inset: 0; background: linear-gradient(#d9d6cf, #c8c4bb); }
+.v-led .board { position: absolute; left: 10px; right: 10px; top: 40px; height: 170px; background: #080808; border: 10px solid #3a3a3a; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
+.v-led .row1 { display: flex; align-items: center; gap: 12px; height: 70px; padding: 0 10px; font: 48px/1 "DotGothic16", monospace; }
+.v-led .g { color: #47e04a; text-shadow: 0 0 6px rgba(70, 224, 74, .6); flex: none; }
+.v-led .o { color: #ff9a1f; text-shadow: 0 0 6px rgba(255, 140, 0, .6); }
+.v-led .row1 .o.fit { flex: 1; }
+.v-led .row1 .s { flex: none; }
+.v-led .row2 { position: relative; height: 80px; overflow: hidden; }
+.v-led .row2 span { position: absolute; top: 8px; left: 0; white-space: nowrap; padding-left: 370px; font: 56px/1 "DotGothic16", monospace; color: #ff3b2a; text-shadow: 0 0 6px rgba(255, 50, 30, .6); animation: tick linear infinite; }
+.v-led .doors { position: absolute; left: 30px; right: 30px; top: 240px; bottom: 0; display: flex; gap: 4px; }
+.v-led .door { flex: 1; background: linear-gradient(90deg, #b9b5ad, #d3d0c9); border: 3px solid #9c988f; border-bottom: 0; position: relative; }
+.v-led .door i { position: absolute; left: 22%; right: 22%; top: 30px; height: 180px; background: linear-gradient(#9fb3bd, #c9d6dc); border: 3px solid #8a8780; border-radius: 6px; }
+
+/* ---------- 7. Printed route map with lamps ---------- */
+.v-lamp { position: absolute; inset: 0; background: #d2cfc8; }
+.v-lamp .mini { position: relative; margin: 14px 10px 0; height: 62px; background: #080808; border: 6px solid #3a3a3a; border-radius: 4px; display: flex; align-items: center; gap: 10px; padding: 0 10px; font: 30px/1 "DotGothic16", monospace; overflow: hidden; }
+.v-lamp .mini .g { color: #47e04a; flex: none; }
+.v-lamp .mini .o { color: #ff9a1f; flex: none; font-size: 22px; }
+.v-lamp .mini .r { color: #ff3b2a; flex: 1; }
+.v-lamp .map { position: absolute; left: 6px; right: 6px; top: 96px; bottom: 10px; background: #fbf8ef; border: 2px solid #aaa; border-radius: 4px; box-shadow: inset 0 0 0 4px #fff; }
+.v-lamp .title { margin: 10px 12px 0; font-size: 18px; font-weight: 900; color: var(--c, #d7262f); }
+.v-lamp .title small { font-size: 12px; color: #555; font-weight: 400; }
+.v-lamp .strip { position: absolute; left: 0; right: 0; top: 50px; height: 410px; }
+.v-lamp .ln { position: absolute; left: 10px; right: 10px; top: 200px; height: 8px; background: #d7262f; border-radius: 4px; }
+.v-lamp .st { position: absolute; top: 0; width: 0; height: 100%; }
+.v-lamp .lamp { position: absolute; left: -8px; top: 196px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #555; }
+.v-lamp .st .vn { position: absolute; left: -15px; width: 30px; height: 178px; font-size: 17px; font-weight: 700; color: #222; display: flex; align-items: center; }
+.v-lamp .st.up .vn { top: 4px; justify-content: flex-end; }
+.v-lamp .st.dn .vn { top: 226px; justify-content: flex-start; }
+.v-lamp .vn.xf { color: #0a4fa3; }
+.lamp.off { background: #3c3c3c; }
+.lamp.on { background: #4ef050; box-shadow: 0 0 8px #4ef050; }
+.lamp.blink { background: #ff3b2a; box-shadow: 0 0 10px #ff3b2a; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { background: #3c3c3c; box-shadow: none; } }
+.v-lamp .key { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: #444; }
+.v-lamp .key span { display: flex; align-items: center; gap: 3px; }
+.v-lamp .key .lamp { position: static; width: 11px; height: 11px; border-width: 1.5px; }
+.v-lamp .key .xf { color: #0a4fa3; }
+
+/* ---------- 8. Express stopping pattern ---------- */
+.v-pat { position: absolute; inset: 0; background: #f4f6f8; --c: #2288cc; }
+.v-pat .hd { position: relative; height: 160px; background: linear-gradient(#0f4f9c, #1863b5); color: #fff; }
+.v-pat .ty { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; gap: 10px; align-items: center; }
+.v-pat .ty b { background: #fff; color: #0f4f9c; border-radius: 4px; padding: 0 8px; font-size: 20px; font-weight: 900; line-height: 32px; flex: none; }
+.v-pat .ty span { flex: 1; font-size: 22px; font-weight: 700; }
+.v-pat .nxt { position: absolute; left: 10px; right: 10px; top: 58px; height: 96px; display: flex; align-items: center; gap: 10px; }
+.v-pat .lbl { font-size: 16px; }
+.v-pat .no.big { box-shadow: none; }
+.v-pat .name { flex: 1; font-size: 50px; font-weight: 700; }
+.v-pat .bd { position: absolute; top: 172px; left: 4px; right: 4px; height: 400px; display: flex; }
+.v-pat .col { flex: none; display: flex; flex-direction: column; align-items: center; }
+.v-pat .nmw { height: 250px; display: flex; flex-direction: column; justify-content: flex-end; }
+.v-pat .vn { max-height: 250px; font-weight: 700; line-height: 1; }
+.v-pat .stop .vn { font-size: 24px; color: #111; }
+.v-pat .pass .vn { font-size: 14px; color: #9aa3ad; font-weight: 400; }
+.v-pat .cell { width: 100%; height: 44px; margin-top: 8px; background: var(--c); display: flex; align-items: center; justify-content: center; }
+.v-pat .col:last-child .cell { clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%); }
+.v-pat .gone .cell { background: #9aa3ad; }
+.v-pat .gone .vn { color: #b5bcc4; }
+.v-pat .cell b { width: 32px; height: 32px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; color: #111; }
+.v-pat .nx .cell b { background: #f2c230; }
+.v-pat .cell i { width: 3px; height: 20px; background: rgba(255, 255, 255, .7); }
+.v-pat .code { margin-top: 4px; font-size: 11px; color: #555; }
+.v-pat .pass .code { color: #aab; }
+.v-pat .key { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 16px; font-size: 12px; color: #333; }
+.v-pat .key span { display: flex; align-items: center; gap: 5px; }
+.v-pat .k1 { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 4px solid var(--c); }
+.v-pat .k2 { width: 3px; height: 16px; background: #9aa3ad; }
+
+/* ---------- 9. Whole-line overview ---------- */
+.v-whole { position: absolute; inset: 0; background: #fff; --c: #e5171f; }
+.v-whole .hd { position: relative; height: 150px; background: #222; color: #fff; border-bottom: 6px solid var(--c); }
+.v-whole .for { position: absolute; left: 12px; top: 8px; font-size: 20px; font-weight: 700; }
+.v-whole .for small { font-size: 13px; color: #bbb; margin-left: 6px; }
+.v-whole .nxt { position: absolute; left: 10px; right: 10px; top: 44px; height: 100px; display: flex; align-items: center; gap: 10px; }
+.v-whole .lbl { font-size: 16px; }
+.v-whole .no.big { box-shadow: none; }
+.v-whole .name { flex: 1; font-size: 52px; font-weight: 700; }
+.v-whole .bd { position: absolute; top: 156px; left: 0; right: 0; bottom: 0; }
+.v-whole .cap { margin: 10px 12px; font-size: 15px; font-weight: 700; color: #333; }
+.v-whole .cap small { color: #777; font-weight: 400; }
+.v-whole .strip { position: absolute; left: 0; right: 0; top: 46px; height: 380px; }
+.v-whole .ln { position: absolute; left: 10px; right: 10px; top: 228px; height: 12px; background: var(--c); }
+.v-whole .ln.gone { background: #b5b5b5; right: auto; }
+.v-whole .train { position: absolute; top: 210px; font-size: 22px; color: #1d5fd1; z-index: 2; transform: translateX(-50%); text-shadow: 0 0 3px #fff; }
+.v-whole .st { position: absolute; top: 0; height: 100%; display: flex; flex-direction: column; align-items: center; }
+.v-whole .nmw { height: 214px; display: flex; flex-direction: column; justify-content: flex-end; }
+.v-whole .vn { max-height: 214px; font-size: 16px; font-weight: 700; color: #111; line-height: 1.02; }
+.v-whole .dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2.5px solid #333; margin-top: 12px; z-index: 1; }
+.v-whole .nn { margin-top: 8px; font-size: 10px; color: #555; }
+.v-whole .xd { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.v-whole .xd u { width: 8px; height: 8px; border-radius: 2px; }
+.v-whole .gone .vn, .v-whole .gone .nn { color: #b5b5b5; }
+.v-whole .gone .dot { border-color: #b5b5b5; }
+.v-whole .nx .vn { color: var(--c); }
+.v-whole .nx .dot { background: #f2c230; width: 16px; height: 16px; margin-top: 10px; }
+.v-whole .key { position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: #666; }
+
+/* ---------- 10. Branch route map ---------- */
+.v-branch { position: absolute; inset: 0; background: #fff; --c: #e8383d; }
+.v-branch .hd { position: relative; height: 160px; background: #fff; border-bottom: 5px solid var(--c); }
+.v-branch .ty { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; gap: 10px; align-items: center; }
+.v-branch .ty b { background: var(--c); color: #fff; border-radius: 4px; padding: 0 10px; font-size: 20px; font-weight: 900; line-height: 32px; flex: none; }
+.v-branch .ty span { flex: 1; font-size: 22px; font-weight: 700; color: #111; }
+.v-branch .nxt { position: absolute; left: 10px; right: 10px; top: 56px; height: 98px; display: flex; align-items: center; gap: 10px; color: #111; }
+.v-branch .lbl { font-size: 16px; }
+.v-branch .no { --c: #00a3d9; }
+.v-branch .no.big { box-shadow: none; }
+.v-branch .name { flex: 1; font-size: 46px; font-weight: 700; }
+.v-branch svg { position: absolute; left: 0; top: 170px; width: 390px; height: 400px; font-family: "Noto Sans JP", sans-serif; }
+.v-branch .key { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 14px; font-size: 12px; color: #333; }
+.v-branch .key span { display: flex; align-items: center; gap: 5px; }
+.v-branch .k1 { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid #333; }
+.v-branch .k2 { width: 3px; height: 14px; background: #999; }
+.v-branch .k3 { width: 18px; height: 6px; background: #c9c9c9; }
