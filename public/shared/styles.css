@@ -814,25 +814,17 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   .rd-end small { display: block; font-size: 10.5px; color: var(--muted); }
 }
 
-/* ── title-bar "⋯" menu (app.js): on a desktop its box is invisible and the buttons sit in the bar as before;
-   on phones 共有 / メロ+放送 / 別メロ drop down from ⋯ so the bar stays one row ── */
-.pmenu { display: contents; }
-.pill.more { display: none; }
+/* ── title-bar buttons (app.js fitPills): icon + words, or icon only when the bar is too narrow ── */
+.pill .pi + .pl { margin-left: .35em; }
+.pill.io .pl { display: none; }
+.pill.io:not(#sound) { padding-left: 0; padding-right: 0; min-width: 2.6em; text-align: center; }
+.pill.io .ps { margin-left: .2em; }
 .p2hint { display: none; }
 @media not all and (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
   .top { position: relative; z-index: 5; }
-  .pills { flex-wrap: nowrap; position: relative; }
+  .pills { flex-wrap: nowrap; flex: none; }
   .brand { min-width: 0; }
   .brand-row h1 { overflow: hidden; }
-  .pill.more { display: block; min-width: 38px; font-weight: 900; letter-spacing: .05em; }
-  .pmenu { display: none; }
-  .pmenu.open {
-    display: flex; flex-direction: column; align-items: stretch; gap: 6px; position: absolute; top: calc(100% + 6px); right: 0;
-    padding: 8px; min-width: 150px; border-radius: 12px; background: var(--t-0e160b); border: 1px solid var(--t-2c4520);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
-  }
-  .pmenu .pill { text-align: left; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
-  .pmenu [hidden] { display: none; }
 
   /* page 2 is as tall as its list: every station shows, no scrolling box inside the page */
   .p2 { height: auto; min-height: max(100%, 620px); }
