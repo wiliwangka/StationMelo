@@ -20,11 +20,11 @@ describe("shared scripts and styles", () => {
     });
   }
 
-  // Perf guard: these custom properties are set on many elements on every frame (the phone swipe, the audio
-  // progress). If they inherited, every change would restyle the whole page under them (the lag fixed in v=106).
+  // Perf guard: these custom properties are set on many elements on every frame (the phone swipe).
+  // If they inherited, every change would restyle the whole page under them (the lag fixed in v=106).
   test("the animated custom properties don't inherit", () => {
     const css = site.read("shared/styles.css");
-    for (const p of ["--t", "--i", "--k", "--p"]) {
+    for (const p of ["--t", "--i", "--k"]) {
       const m = css.match(new RegExp(`@property\\s+${p}\\s*\\{([^}]*)\\}`));
       assert.ok(m, `styles.css has no @property ${p}`);
       assert.match(m[1], /inherits:\s*false/, `@property ${p} must have inherits: false`);

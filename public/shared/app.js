@@ -1662,9 +1662,25 @@
   const melUrl = (s) => url(Core.melFile(melOf(s)));
   const annUrl = (s) => url(Core.annFile(s, LINE, HERE));
 
-  // Each audio button fills from left to right as its clip plays.
+  // Each audio button fills from left to right as its clip plays: a soft fill behind the text and a bright bar along
+  // the bottom, two plain spans whose transform is set right here. (They used to be ::before / ::after reading a
+  // custom property --p from the button; Safari doesn't always restyle a pseudo-element when that changes, so the
+  // bars sat still or stuck part way. William, 2026-12-14.)
   let progRaf = 0;
-  const setProg = (id, v) => $(id).style.setProperty("--p", v);
+  const progBars = {};
+  for (const id of ["pMel", "pAnn"]) {
+    progBars[id] = ["pfill", "pbar"].map((c) => {
+      const el = document.createElement("span");
+      el.className = c;
+      el.setAttribute("aria-hidden", "true");
+      $(id).prepend(el);
+      return el;
+    });
+  }
+  const setProg = (id, v) => {
+    const t = `scaleX(${+v || 0})`;
+    for (const el of progBars[id]) if (el.style.transform !== t) el.style.transform = t;
+  };
   function updateProg() {
     if (!part) return;
     const d = player.duration;
