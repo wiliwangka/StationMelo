@@ -423,6 +423,54 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  // William (2026-12-14): on phones the 路線図 / MAP tab shows the geographic map (not the old snake diagram), already
+  // zoomed in when the page opens, following the station as it moves.
+  test("phone: MAP tab opens zoomed in on the geographic map and follows the station", async () => {
+    const ctx = await browser.newContext(PHONE);
+    await ctx.addInitScript(() => sessionStorage.setItem("view", JSON.stringify("map")));
+    const page = await openPage(ctx);
+    await page.goto(url("odakyu-odawara-line/"), { waitUntil: "load" });
+    await soundOff(page);
+    const look = () => page.evaluate(() => {
+      const w = document.querySelector(".mapwrap").getBoundingClientRect(), m = document.querySelector(".marker b").getBoundingClientRect();
+      const inView = [...document.querySelectorAll("#map .dot")].filter((e) => {
+        const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+        return y >= w.top && y <= w.bottom && x >= w.left && x <= w.right;
+      }).length;
+      return { t: getComputedStyle(document.getElementById("map")).transform, inView, track: !!document.querySelector("#map polyline.track"),
+        mk: [(m.x + m.width / 2 - w.x) / w.width, (m.y + m.height / 2 - w.y) / w.height] };
+    });
+    const a = await look();
+    assert.ok(a.track, "the geographic map is drawn");
+    assert.notEqual(a.t, "none", "zoomed in from the start, no move needed");
+    assert.ok(a.inView >= 5 && a.inView <= 16, `about 9 stations in view, saw ${a.inView}`);
+    for (let n = 0; n < 20; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
+    await page.waitForTimeout(1100);
+    const c = await look();
+    assert.ok(Math.abs(c.mk[0] - 0.5) < 0.08 && Math.abs(c.mk[1] - 0.5) < 0.08, `mid-line: the station in the middle, at ${c.mk}`);
+    await page.click(".zm-btn"); await page.waitForTimeout(1100);
+    assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
+    await page.click(".zm-btn"); await page.waitForTimeout(1100);
+    // RIDE view: nothing of the map (zoom's fading copy, ⤢ 全体, marker) shows through while stepping
+    await page.click('.viewtog [data-v="ride"]');
+    let seen = 0;
+    for (let n = 0; n < 8; n++) {
+      await page.click(n % 3 === 2 ? "#prev" : "#next");
+      for (let k = 0; k < 3; k++) {
+        await page.waitForTimeout(70);
+        seen += await page.evaluate(() => [...document.querySelectorAll(".mapwrap svg, .mapwrap .zm-btn, .mapwrap .mk")]
+          .filter((e) => !e.closest(".ride") && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").length);
+      }
+    }
+    assert.equal(seen, 0, "the map showed through the RIDE view");
+    await page.click('.viewtog [data-v="map"]'); await page.waitForTimeout(600);
+    const d = await look();
+    assert.notEqual(d.t, "none", "back on MAP: still zoomed in");
+    assert.ok(Math.abs(d.mk[0] - 0.5) < 0.08 && Math.abs(d.mk[1] - 0.5) < 0.08, `back on MAP: the station in the middle, at ${d.mk}`);
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   test("phone: no panel moves or changes size between stations", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
