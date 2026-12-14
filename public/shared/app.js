@@ -1396,7 +1396,7 @@
     $("num").previousElementSibling.textContent = pre; // e.g. "Mb" on 丸ノ内線's branch, "MM" past 横浜 on 東横線
     $("ja").innerHTML = spans(s.ja); // sized to fit its line by fitSign below
     $("en").innerHTML = spans(s.en.toUpperCase());
-    renderLines();
+    if (!quick) renderLines(); // quick taps: once they stop (select)
     const nl = chips(s).length;
     $("lineCount").textContent = nl > 1 ? `${nl}路線` : "";
     $("melName").textContent = melLabel(s);
@@ -1434,16 +1434,26 @@
 
   // Arriving at a station (by tap, arrow or auto ride) marks it visited.
   // Loops wrap around; lines stop at the two ends.
+  // Taps in quick succession (William, 2026-12-14: tapping 次の駅 fast made the slide lag): the sign, the ride view
+  // and the map follow every tap at once, but the heavier work, building and measuring the transfer strip (a
+  // layout of the whole page while the rows slide) and loading the station's sound, waits until the taps stop.
+  const QUICK_MS = 450, SETTLE_MS = 260;
+  let lastPick = -Infinity, settleT = 0, quick = false;
   function select(i, play) {
-    const was = cur;
+    const was = cur, now = performance.now();
+    quick = play && now - lastPick < QUICK_MS;
+    if (play) lastPick = now;
     cur = R.fix(i);
     if (BR) came = cur !== was && R.nbrs(cur).includes(was) ? was : null;
     closePick();
     visited.add(cur);
+    clearTimeout(settleT);
     renderSign(true);
     renderState();
     renderArrows();
-    if (play) playSeq(); else stopAudio();
+    if (!quick) { if (play) playSeq(); else stopAudio(); return; }
+    stopAudio();
+    settleT = setTimeout(() => { quick = false; renderLines(); playSeq(); }, SETTLE_MS);
   }
 
   // ── audio: departure melody, then the train announcement ──
@@ -1974,13 +1984,40 @@
     // where each row sits (from what was just written, not read back from the page), for the next change to start from
     const pos = new Map();
     list.forEach((i, j) => { const y = yOf(j), left = xAt(y) + (j ? 22 : 30); pos.set(i, { y, off: left - xAt(y), f: +rideBox.querySelector(`.rd-row[data-i="${i}"]`).style.getPropertyValue("--f").replace("px", "") }); });
-    if (was && was.W === W && Math.abs(was.H - H) < 30 && was.cur !== cur && !calmMQ.matches) slideRows(oldRows, oldDots, was.pos, pos, xAt);
+    if (was && was.W === W && Math.abs(was.H - H) < 30 && was.cur !== cur && !calmMQ.matches) slideRows(oldRows, oldDots, rideNow(was.pos), pos, xAt);
+    else rideAnim = null;
     rideLast = { cur, W, H, pos };
   }
   // A station change: every row still on screen glides along the band from where it was to its new place (and grows
   // or shrinks to its new size), the station left behind slides on off the band and fades, and a new one fades in.
   // Only transform and opacity move, so the phone's compositor runs it without redrawing the page on each frame.
-  const RIDE_MS = 680, RIDE_EASE = "cubic-bezier(.45, .05, .2, 1)";
+  const RIDE_MS = 680, RIDE_EASE = [0.45, 0.05, 0.2, 1];
+  // Quick taps (William, 2026-12-14): a tap while a slide is still going starts the next one from where every row
+  // and dot is on screen at that moment, not from where the last slide would have ended, and with an ease-out (it
+  // is already moving), a little quicker. So taps in a row keep the rows gliding instead of snapping back each time.
+  const RIDE_MS_QUICK = 420, RIDE_EASE_QUICK = [0.2, 0.55, 0.3, 1];
+  let rideAnim = null; // the slide under way: { start, to, t0, ms, ease } (start / to: station → { y, off, f, o })
+  const bezier = ([x1, y1, x2, y2]) => (t) => {
+    const at = (a, b, u) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+    let lo = 0, hi = 1, u = t;
+    for (let n = 0; n < 24; n++) { u = (lo + hi) / 2; if (at(x1, x2, u) < t) lo = u; else hi = u; }
+    return at(y1, y2, u);
+  };
+  // where each row is on screen now: the places it was drawn at, or part way along the slide under way
+  function rideNow(drawn) {
+    const a = rideAnim, now = performance.now();
+    if (!a || now >= a.t0 + a.ms) return drawn;
+    // how far along it is: read from one of its own row animations (they start on the next frame), else worked out
+    const pr = a.an && a.an.playState === "running" ? a.an.effect.getComputedTiming().progress : null;
+    const e = pr != null ? pr : bezier(a.ease)(Math.min(1, (now - a.t0) / a.ms)), out = new Map();
+    for (const [i, q] of a.to) {
+      const p = a.start.get(i) || q;
+      if (typeof p === "function") { out.set(i, p(e)); continue; } // a row coming in on its own curve
+      const mix = (k, d) => (p[k] ?? d) + ((q[k] ?? d) - (p[k] ?? d)) * e;
+      out.set(i, { y: mix("y"), off: mix("off"), f: mix("f"), o: mix("o", 1) });
+    }
+    return out;
+  }
   function slideRows(oldRows, oldDots, from, to, xAt) {
     const rows = rideBox.querySelector(".rd-rows");
     // keyframes that follow the curve (a straight line between two rows would cut across the bend), as offsets from
@@ -1994,31 +2031,48 @@
       }
       return ks;
     };
-    const opt = { duration: RIDE_MS, easing: RIDE_EASE };
-    rideSlideEnd = performance.now() + RIDE_MS;
+    const quick = !!rideAnim && performance.now() < rideAnim.t0 + rideAnim.ms;
+    const ms = quick ? RIDE_MS_QUICK : RIDE_MS, ease = quick ? RIDE_EASE_QUICK : RIDE_EASE;
+    const opt = { duration: ms, easing: `cubic-bezier(${ease.join(", ")})` };
+    const t0 = performance.now();
+    rideSlideEnd = t0 + ms;
     const shared = [...to.keys()].filter((i) => from.has(i));
     const svg = rideBox.querySelector(".rd-svg");
-    if (!shared.length) { rows.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); return; }
+    if (!shared.length) { rideAnim = null; rows.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); return; }
     // how far the rows move (down when the train goes on), for the rows that come and go
     const k = shared[0], drop = to.get(k).y - from.get(k).y;
     // A row coming in at the top enters along the band from above, as if from one more row up: the band runs off the
     // top there, so its place is carried on from the top three rows (the curve through them, extended one step).
     const slots = [...to.values()].map(at).sort((a, b) => a.y - b.y); // top first
-    const entry = slots.length >= 3 ? (q) => {
-      const [P1, P2, P3] = slots, ks = [];
+    const entryAt = slots.length >= 3 ? (q) => {
+      const [P1, P2, P3] = slots;
       if (Math.abs(at(q).y - P1.y) > 1) return null;
       const P0 = { x: 3 * P1.x - 3 * P2.x + P3.x, y: 3 * P1.y - 3 * P2.y + P3.y };
-      for (let t = 0; t <= 8; t++) {
-        const u = t / 8; // the quadratic through P0 (u = 0), P1 (u = 1) and P2 (u = 2)
+      return (u) => { // the quadratic through P0 (u = 0), P1 (u = 1) and P2 (u = 2)
         const w0 = (u - 1) * (u - 2) / 2, w1 = -u * (u - 2), w2 = u * (u - 1) / 2;
-        const x = w0 * P0.x + w1 * P1.x + w2 * P2.x, y = w0 * P0.y + w1 * P1.y + w2 * P2.y;
+        return { x: w0 * P0.x + w1 * P1.x + w2 * P2.x, y: w0 * P0.y + w1 * P1.y + w2 * P2.y, P1 };
+      };
+    } : null;
+    const entry = entryAt ? (q) => {
+      const f = entryAt(q), ks = [];
+      if (!f) return null;
+      for (let t = 0; t <= 8; t++) {
+        const u = t / 8, { x, y, P1 } = f(u);
         ks.push({ transform: `translate(${(x - P1.x).toFixed(1)}px, ${(y - P1.y).toFixed(1)}px) translateY(-50%)`, opacity: Math.min(1, u * 1.6) });
       }
       return ks;
     } : null;
+    // kept so a tap before this ends can start the next slide from where the rows are by then (rideNow)
+    const start = new Map();
+    for (const [i, q] of to) {
+      const f = !from.has(i) && drop > 0 && entryAt ? entryAt(q) : null;
+      start.set(i, from.get(i) || (f ? (e) => { const { x, y } = f(e); return { y, off: x - xAt(y), f: q.f, o: Math.min(1, e * 1.6) }; }
+        : { y: q.y - drop, off: q.off, f: q.f, o: 0 }));
+    }
+    rideAnim = { start, to, t0, ms, ease };
     for (const r of rows.querySelectorAll(".rd-row")) {
       const i = +r.dataset.i, q = to.get(i), p = from.get(i);
-      if (p) r.animate(path(p, q, at(q), p.f / q.f, 1, 1, 1), opt);
+      if (p) rideAnim.an = r.animate(path(p, q, at(q), p.f / q.f, 1, p.o ?? 1, 1), opt);
       else if (drop > 0 && entry && entry(q)) r.animate(entry(q), opt);
       else r.animate(path({ y: q.y - drop, off: q.off }, q, at(q), 1, 1, 0, 1), opt); // a new row comes in from one step back
     }

@@ -298,6 +298,37 @@ describe("pages in a browser", { skip: SKIP }, () => {
   // William (2026-12-14): moving between stations must never shift the layout, whatever the station has (a long
   // name, many transfers or none, missing audio). Every panel of the phone's first screen keeps its box at every
   // station of every page.
+  // William (2026-12-14): tapping 次の駅 fast made the slide jerk. A tap while the rows are still sliding starts the
+  // next slide from where they are on screen, so going on, no row ever steps back up the band, and the transfer strip
+  // and sound catch up once the taps stop.
+  test("phone ride view: fast taps on 次の駅 keep the rows gliding on, never back", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await openPage(ctx);
+    await page.goto(url(`yamanote-line/#at=${encodeURIComponent("上野")}`), { waitUntil: "load" });
+    await soundOff(page);
+    const r = await page.evaluate(async () => {
+      const back = []; let last = new Map(), run = true;
+      const tick = () => {
+        for (const el of document.querySelectorAll(".rd-row:not(.gone)")) {
+          const b = el.getBoundingClientRect(), y = b.top + b.height / 2, i = el.dataset.i;
+          if (last.has(i) && last.get(i) - y > 2) back.push(`${window.STATIONS[i].en} ${Math.round(last.get(i))} → ${Math.round(y)}`);
+          last.set(i, y);
+        }
+        if (run) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      for (let n = 0; n < 8; n++) { document.getElementById("next").click(); await new Promise((r) => setTimeout(r, 110)); }
+      await new Promise((r) => setTimeout(r, 1000)); run = false;
+      const S = window.STATIONS, u = S.findIndex((s) => s.ja === "上野");
+      return { back, cur: document.querySelector(".rd-row.cur .rd-nm b").textContent, want: S[(u + 8) % S.length].ja,
+        strip: !!document.querySelector("#lines .track") };
+    });
+    assert.deepEqual(r.back, [], "rows stepped back up the band");
+    assert.equal(r.cur, r.want, "8 stations on from 上野");
+    assert.ok(r.strip, "the transfer strip caught up");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
   test("phone: no panel moves or changes size between stations", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
