@@ -228,6 +228,29 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  for (const [name, opts] of [["desktop", DESK], ["phone", PHONE]]) test(`${name}: at the end of the line the dimmed 次の駅 offers the branch still to ride`, async () => {
+    const ctx = await browser.newContext(opts);
+    const page = await openPage(ctx);
+    const S = site.loadLine("odakyu-odawara-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    await page.goto(url(`odakyu-odawara-line/#at=${encodeURIComponent("小田原")}`), { waitUntil: "load" });
+    await soundOff(page);
+    const next = page.locator("#next");
+    const before = await next.boundingBox();
+    assert.equal((await next.locator("span").textContent()).trim(), "江ノ島線へ ▶");
+    assert.match(await next.locator("small").textContent(), /OE01 東林間/);
+    assert.equal(await next.getAttribute("aria-disabled"), "false");
+    const after = await next.boundingBox();
+    assert.deepEqual([before.width, before.height], [after.width, after.height]);
+    await next.click();
+    assert.equal((await state(page)).cur, at("東林間"));
+    assert.equal((await next.locator("span").textContent()).trim(), "次の駅 ▶", "on the branch: a plain 次の駅 again");
+    assert.deepEqual(await next.boundingBox().then((b) => [b.width, b.height]), [before.width, before.height], "the button keeps its size");
+    await page.locator("#prev").click();
+    assert.equal((await state(page)).cur, at("相模大野"), "◀ goes back to the junction");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   test("phone ride view: the stations ahead, tap one to go there, ⇄ turns round, 路線図 brings the map back", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);

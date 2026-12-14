@@ -82,7 +82,7 @@ window.STATIONS = [
   { n: 41, ja: "空港第2ビル",  en: "Airport Terminal 2", code: "", lat: 35.7731, lon: 140.3876, mel: null, tr: ["KSSA", "JNR"] },
   { n: 42, side: "l", ja: "成田空港",     en: "Narita Airport",     code: "", lat: 35.7641, lon: 140.3863, mel: null, tr: ["KSSA", "JNR"] },
   // 押上線, riding out from 青砥
-  { n: 49, side: "l", from: 8, ja: "京成立石", en: "Keisei Tateishi",   code: "", lat: 35.7380, lon: 139.8478, mel: null, tr: [] },
+  { n: 49, side: "l", from: 8, leg: "押上線", ja: "京成立石", en: "Keisei Tateishi",   code: "", lat: 35.7380, lon: 139.8478, mel: null, tr: [] },
   { n: 48, side: "l", ja: "四ツ木",       en: "Yotsugi",            code: "", lat: 35.7330, lon: 139.8360, mel: "ks-e6bbd3", back: "ks-b7ed8f", tr: [] },
   { n: 47, side: "l", ja: "八広",         en: "Yahiro",             code: "", lat: 35.7265, lon: 139.8287, mel: null, tr: [] },
   { n: 46, side: "l", ja: "京成曳舟",     en: "Keisei Hikifune",    code: "", lat: 35.7195, lon: 139.8186, mel: null, tr: [] },

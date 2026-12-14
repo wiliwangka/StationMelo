@@ -38,7 +38,7 @@ window.STATIONS = [
   { n: 12, side: "l", ja: "東比恵",     en: "Higashi-Hie",     code: "", lat: 33.5859, lon: 130.4318, mel: null, tr: [] },
   { n: 13, side: "l", ja: "福岡空港",   en: "Fukuokakuko",     code: "", lat: 33.5856, lon: 130.4505, mel: null, tr: [] },
   // 箱崎線, riding out from 中洲川端
-  { n: 2, from: 8, pre: "H", ja: "呉服町",         en: "Gofukumachi",            code: "", lat: 33.5967, lon: 130.4116, mel: null, tr: [] },
+  { n: 2, from: 8, leg: "箱崎線", pre: "H", ja: "呉服町",         en: "Gofukumachi",            code: "", lat: 33.5967, lon: 130.4116, mel: null, tr: [] },
   { n: 3, pre: "H", ja: "千代県庁口",     en: "Chiyo-Kenchoguchi",      code: "", lat: 33.6030, lon: 130.4182, mel: null, tr: [] },
   { n: 4, pre: "H", ja: "馬出九大病院前", en: "Maidashi-Kyudaibyoinmae", code: "", lat: 33.6097, lon: 130.4207, mel: null, tr: [] },
   { n: 5, pre: "H", ja: "箱崎宮前",       en: "Hakozakimiyamae",        code: "", lat: 33.6155, lon: 130.4237, mel: null, tr: [] },
