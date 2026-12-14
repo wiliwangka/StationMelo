@@ -2,7 +2,8 @@
 // Coordinates are approximate. Station codes and transfers are a first draft: please check.
 window.LINE = {
   code: "JC", ja: "中央線快速", key: "jc", loop: false, done: "全駅！",
-  map: { type: "fit", H: 826, padT: 40, padB: 60, padX: 150, side: "r", hW: 500, hPadX: 58, hLabel: 80 }
+  map: { type: "fit", H: 826, padT: 40, padB: 60, padX: 150, side: "r", hW: 500, hPadX: 58, hLabel: 80,
+    zoomScene: { max: 12, gap: 110 } } // zoomed phone map: a few landmarks along the line (app.js ZS)
 };
 
 // Display names for the departure-melody files in ../audio/melodies/.

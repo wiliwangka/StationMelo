@@ -5,7 +5,7 @@
 //
 //  sea:    the coast: rings of steps in 1e-4°, filled even-odd (generated, don't edit by hand)
 //  icons:  [lat, lon, pictogram (app.js ICONS), name, rank]   rank 1 = famous, always tried; 2 = on maps zoomed in
-//          to at least ~4 units/km; 3 = only on city-scale maps (≥ ~12 units/km); 4 = only on the zoomed phone map
+//          to at least ~4 units/km; 3 = only on city-scale maps (≥ ~12 units/km); 4 = only on zoomed phone maps of lines with LINE.map.zoomScene
 //  water:  { c: outline [[lat, lon] …], n?: name, at?: name spots (first free one wins) }; c: [] = a sea's name only
 //  rivers: { c: course from upstream, w: width in map units, n?: name, r: rank }
 window.SCENERY = {
@@ -260,58 +260,10 @@ window.SCENERY = {
     [26.2150, 127.6890, "city", "国際通り", 2],
     [26.2150, 127.6710, "torii", "波上宮", 3],
     [26.2045, 127.6735, "stadium", "奥武山公園", 3]
-    // ── zoomed phone map only (rank 4): Tokyo central
-    [35.6812, 139.7649, "train", "東京駅丸の内駅舎", 4],
-    [35.6840, 139.7744, "city", "日本橋", 4],
-    [35.6745, 139.7630, "city", "歌舞伎座", 4],
-    [35.6990, 139.7714, "city", "秋葉原電気街", 4],
-    [35.7075, 139.7600, "torii", "湯島天神", 4],
-    [35.7187, 139.7745, "park", "不忍池", 4],
-    [35.7188, 139.7765, "city", "アメ横", 4],
-    [35.7116, 139.7963, "torii", "浅草神社", 4],
-    [35.6938, 139.7034, "city", "歌舞伎町", 4],
-    [35.6585, 139.6990, "city", "ハチ公像", 4],
-    [35.6714, 139.6951, "park", "代々木公園", 4],
-    [35.6596, 139.7633, "park", "浜離宮恩賜庭園", 4],
-    [35.6800, 139.7375, "city", "迎賓館", 4],
-    [35.6968, 139.7958, "city", "江戸東京博物館", 4],
-    [35.7072, 139.6655, "city", "中野ブロードウェイ", 4],
+    // ── zoomed phone map only (rank 4, lines with LINE.map.zoomScene)
     [35.7030, 139.5600, "city", "三鷹の森ジブリ美術館", 4],
     [35.7090, 139.5060, "city", "江戸東京たてもの園", 4],
     [35.6270, 139.2590, "train", "高尾山ケーブルカー", 4],
-    // ── zoomed phone map only (rank 4): Kanagawa / Yokohama
-    [35.4530, 139.6420, "city", "赤レンガ倉庫", 4],
-    [35.4430, 139.6510, "ship", "氷川丸", 4],
-    [35.4410, 139.6550, "tower", "マリンタワー", 4],
-    [35.3370, 139.5450, "temple", "円覚寺", 4],
-    [35.3120, 139.5360, "temple", "長谷寺", 4],
-    [35.3080, 139.5010, "torii", "江島神社", 4],
-    [35.2450, 139.0480, "city", "彫刻の森美術館", 4],
-    // ── zoomed phone map only (rank 4): Osaka
-    [34.6650, 135.5011, "city", "道頓堀", 4],
-    [34.6687, 135.5013, "city", "グリコサイン", 4],
-    [34.6655, 135.4325, "city", "ユニバーサル・スタジオ・ジャパン", 4],
-    // ── zoomed phone map only (rank 4): Kyoto
-    [34.9881, 135.7851, "temple", "三十三間堂", 4],
-    [35.0036, 135.7750, "city", "祇園", 4],
-    [35.0050, 135.7650, "city", "錦市場", 4],
-    [35.0600, 135.7530, "torii", "上賀茂神社", 4],
-    [35.0170, 135.6730, "park", "嵐山竹林", 4],
-    [35.0345, 135.7185, "temple", "龍安寺", 4],
-    [34.8890, 135.8070, "temple", "平等院", 4],
-    // ── zoomed phone map only (rank 4): Kobe
-    [34.6810, 135.1890, "city", "メリケンパーク", 4],
-    [34.6880, 135.1940, "city", "南京町", 4],
-    [34.6970, 135.1920, "city", "北野異人館", 4],
-    [34.6490, 135.0010, "castle", "明石城", 4],
-    // ── zoomed phone map only (rank 4): Nagoya
-    [35.1700, 136.9090, "park", "オアシス21", 4],
-    // ── zoomed phone map only (rank 4): Fukuoka
-    [33.5953, 130.4040, "city", "キャナルシティ博多", 4],
-    [33.5960, 130.4080, "city", "中洲屋台", 4],
-    // ── zoomed phone map only (rank 4): Sendai / Sapporo / misc
-    [43.0625, 141.3537, "city", "札幌市時計台", 4],
-    [43.0750, 141.3420, "city", "北海道庁旧本庁舎", 4],
   ],
 
   // sea: the real coast, built by tools/coast.py from Overture Maps / OpenStreetMap land (© OpenStreetMap contributors, ODbL).
