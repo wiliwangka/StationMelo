@@ -951,9 +951,9 @@
     // the chosen pictograms; one that can't be placed gives its slot to the next one in line
     const used = new Set(), placed = new Set(), s = SC_ICON, h = s / 2;
     const defs = el("defs", {}, top);
-    // (zoomed phone map: most of the extra places are within a few hundred metres of a station, under the track or a
-    // name at this scale, so a pictogram may also sit a little way off its spot, the nearest free one first)
-    const nudge = zoomPh() ? [0, 18, 30, 42, 54].flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d, Math.sin(k * Math.PI / 4) * d]) : [[0, 0]]) : [[0, 0]];
+    // (zoomed phone map: a famous place right by a station is often just under the track or a name there, so its
+    // pictogram may sit a step off its real spot, at most about half a kilometre)
+    const nudge = zoomPh() ? [0, 8, 14].flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d, Math.sin(k * Math.PI / 4) * d]) : [[0, 0]]) : [[0, 0]];
     const tryIcon = ({ x, p }) => {
       if (placed.has(x[3])) return false;
       let px, py, ib, ok;
