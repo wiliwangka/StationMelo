@@ -560,7 +560,8 @@
     const M0 = new DOMMatrix(getComputedStyle(map).transform === "none" ? undefined : getComputedStyle(map).transform);
     const A = [cur, j].map((i) => M0.transformPoint(new DOMPoint(...localPx(i, was))));
     let ghost = null;
-    if (animate && !calmMQ.matches) {
+    // the ride view covers the map: no fading copy then (nothing would see it move)
+    if (animate && !calmMQ.matches && !map.parentElement.classList.contains("riding")) {
       for (const g of map.parentElement.querySelectorAll(".zm-ghost")) if (g.dataset.old) g.remove(); // at most two
       for (const g of map.parentElement.querySelectorAll(".zm-ghost")) g.dataset.old = "1";
       ghost = map.cloneNode(true);

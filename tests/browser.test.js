@@ -402,6 +402,23 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.ok(Math.abs(c.mk[0] - 0.5) < 0.08 && Math.abs(c.mk[1] - 0.5) < 0.08, `mid-line: the station in the middle, at ${c.mk}`);
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
+    await page.click(".zm-btn"); await page.waitForTimeout(1100);
+    // RIDE view: nothing of the map (zoom's fading copy, ⤢ 全体, marker) shows through while stepping
+    await page.click('.viewtog [data-v="ride"]');
+    let seen = 0;
+    for (let n = 0; n < 8; n++) {
+      await page.click(n % 3 === 2 ? "#prev" : "#next");
+      for (let k = 0; k < 3; k++) {
+        await page.waitForTimeout(70);
+        seen += await page.evaluate(() => [...document.querySelectorAll(".mapwrap svg, .mapwrap .zm-btn, .mapwrap .mk")]
+          .filter((e) => !e.closest(".ride") && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").length);
+      }
+    }
+    assert.equal(seen, 0, "the map showed through the RIDE view");
+    await page.click('.viewtog [data-v="map"]'); await page.waitForTimeout(600);
+    const d = await look();
+    assert.notEqual(d.t, "none", "back on MAP: still zoomed in");
+    assert.ok(Math.abs(d.mk[0] - 0.5) < 0.08 && Math.abs(d.mk[1] - 0.5) < 0.08, `back on MAP: the station in the middle, at ${d.mk}`);
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });

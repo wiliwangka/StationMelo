@@ -727,7 +727,8 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   .viewtog b { font-size: 11.5px; font-weight: 900; letter-spacing: .06em; }
   .viewtog small { font-size: 7.5px; font-weight: 700; letter-spacing: .18em; }
   .viewtog button[aria-pressed="true"] { background: var(--g); color: var(--t-0a1405); box-shadow: 0 0 10px rgba(var(--g-rgb), .45); }
-  .mapwrap.riding #map, .mapwrap.riding .mk { visibility: hidden; }
+  /* the ride view hides everything the map draws: the map, its marker, the zoom's fading copies and ⤢ 全体 */
+  .mapwrap.riding #map, .mapwrap.riding .mk, .mapwrap.riding .zm-ghost, .mapwrap.riding .zm-btn { visibility: hidden; }
   .ride:not([hidden]) { display: block; position: absolute; inset: 0; overflow: hidden; }
 
   .rd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
