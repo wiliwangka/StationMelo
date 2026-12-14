@@ -884,3 +884,13 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 .rd-no.big.ring { border-width: 4.8px; }
 .rd-no.big.ring b { font-size: 9.5px; }
 .rd-no.big.ring strong { font-size: 16px; }
+
+/* zoom and follow on long lines (app.js zoomFollow): the zoomed map stays inside its box; ⤢ 全体 in its corner */
+.mapwrap.zm { overflow: hidden; }
+.zm-btn {
+  position: absolute; left: 10px; top: 10px; z-index: 2; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; letter-spacing: .04em; color: var(--g);
+  background: rgba(4, 6, 10, .78); border: 1px solid var(--t-3c4a36);
+}
+.zm-btn:hover, .zm-btn:focus-visible { border-color: var(--g); }
+.zm-btn[hidden] { display: none; }
