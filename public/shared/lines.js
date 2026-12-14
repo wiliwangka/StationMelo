@@ -821,3 +821,5 @@ for (const [k, page] of Object.entries({
 })) window.LINES[k].page = `../${page}/`;
 // 浅草線 戸越 and 東急池上線 戸越銀座 are an official transfer (a short walk).
 window.STATION_GROUPS.push(["戸越", "戸越銀座"]);
+// 京成押上線 is drawn on the 京成線 page (the branch from 青砥), so 浅草線's through-running tag at 押上 links there.
+window.LINES.KSOS.page = "../keisei-line/";

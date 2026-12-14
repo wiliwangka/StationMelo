@@ -630,8 +630,11 @@
       if (x.n && at.length) sea.names.push({ text: x.n, cls: "water", spots: at });
     }
     let coast = false;
+    // cut far outside the view box (as far as the 1 km grid reaches): the map's box is often wider or taller than
+    // the view box, and a cut edge any closer showed there as a straight line down / across the map
+    const seaM = Math.hypot(W, H) * 1.5;
     for (const r of seaLL()) {
-      const c = clipRing(r.map((q) => pj(q[0], q[1])), 30, 0.7);
+      const c = clipRing(r.map((q) => pj(q[0], q[1])), seaM, 0.7);
       if (!c.length) continue;
       sea.shapes.push(c);
       coast = coast || c.some((p) => inView(p));
@@ -994,6 +997,9 @@
       el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}`;
       h.addEventListener("click", () => goManual(i));
     });
+    // through-running tags above the tap targets: a tag next to the end station was under its circle, so a tap
+    // on the tag picked the station instead of opening the other line's page
+    for (const t of map.querySelectorAll(".thru-t")) map.appendChild(t);
   }
 
   // ── phone "snake" diagram ─────────────────
@@ -1151,6 +1157,7 @@
       el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}`;
       h.addEventListener("click", () => goManual(i));
     }
+    map.appendChild(gt); // through-running tags above the tap targets (see buildMap)
   }
 
   // ── list + segment bar ────────────────────
