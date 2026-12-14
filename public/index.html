@@ -65,7 +65,82 @@
   .coffee { display:inline-flex; align-items:center; gap:7px; margin-top:12px; padding:8px 16px; border-radius:999px;
     border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:13px; font-weight:700; letter-spacing:.02em; }
   .coffee:hover, .coffee:focus-visible { color:#ffdd00; border-color:#ffdd00; }
+
+  /* Route finder (乗換案内): pick two stations, see the lines and transfers between them. route.js finds the way. */
+  .route { margin:0 0 16px; padding:14px; border-radius:14px; background:var(--panel); border:1px solid var(--line); }
+  .rt-h { display:flex; align-items:baseline; gap:8px; margin:0 0 10px; font-size:15px; }
+  .rt-h small { color:var(--muted); font-size:12px; font-weight:400; }
+  .rt-form { display:grid; grid-template-columns:1fr auto; gap:6px 8px; align-items:center; }
+  .rt-field { position:relative; grid-column:1; min-width:0; display:flex; align-items:center; gap:9px; background:var(--bg);
+    border:1px solid var(--line); border-radius:10px; padding:0 10px; }
+  .rt-field:focus-within { border-color:var(--g); }
+  .rt-field.bad { border-color:#e0794a; }
+  .rt-field > span { flex:none; font-size:11px; font-weight:700; letter-spacing:.04em; color:var(--muted); width:30px; }
+  .rt-field input { flex:1; min-width:0; background:none; border:0; outline:0; color:var(--text); font:inherit; font-size:16px; padding:11px 0; }
+  .rt-field input::placeholder { color:#55644f; }
+  .rt-clear { flex:none; width:28px; height:28px; border:0; border-radius:50%; background:none; color:var(--muted); font-size:18px; cursor:pointer; }
+  .rt-clear:hover { color:var(--text); }
+  .rt-swap { grid-column:2; grid-row:1 / span 2; width:40px; height:40px; border-radius:10px; border:1px solid var(--line);
+    background:var(--bg); color:var(--muted); font-size:18px; cursor:pointer; }
+  .rt-swap:hover, .rt-swap:focus-visible { color:var(--g); border-color:var(--g); }
+  .rt-list { position:absolute; left:-1px; right:-1px; top:calc(100% + 4px); z-index:5; list-style:none; margin:0; padding:4px;
+    background:#0d150b; border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,.6); max-height:320px; overflow-y:auto; }
+  .rt-list[hidden] { display:none; }
+  .rt-list li { display:flex; align-items:center; gap:10px; padding:8px; border-radius:7px; cursor:pointer; min-width:0; }
+  .rt-list li[aria-selected="true"] { background:rgba(155,224,74,.14); }
+  .rt-list .nm { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.25; }
+  .rt-list .nm b { font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rt-list .nm small { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rt-list .note { color:var(--muted); font-size:13px; cursor:default; }
+  .chips { flex:none; display:flex; gap:3px; max-width:46%; overflow:hidden; }
+  .chip { flex:none; min-width:22px; height:18px; padding:0 4px; border-radius:4px; display:grid; place-items:center;
+    font:900 10px/1 "Helvetica Neue",Arial,sans-serif; color:var(--f,#111); background:var(--c); }
+  .chips .more { color:var(--muted); font-size:11px; align-self:center; }
+  .rt-hint { margin:8px 2px 0; font-size:12.5px; color:var(--muted); }
+  .rt-hint.bad { color:#e0794a; }
+  .rt-out:empty { display:none; }
+  .rt-out { margin-top:12px; }
+  .rt-tabs { display:flex; gap:6px; margin-bottom:10px; }
+  .rt-tabs button { flex:1; min-width:0; text-align:left; padding:8px 10px; border-radius:10px; border:1px solid var(--line);
+    background:var(--bg); color:var(--muted); font:inherit; cursor:pointer; line-height:1.3; }
+  .rt-tabs button b { display:block; font-size:12px; letter-spacing:.03em; }
+  .rt-tabs button span { font-size:12px; white-space:nowrap; }
+  .rt-tabs button[aria-pressed="true"] { border-color:var(--g); color:var(--text); background:rgba(155,224,74,.08); }
+  .rt-tabs button[aria-pressed="true"] b { color:var(--g); }
+  .rt-sum { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin:0 2px 12px; }
+  .rt-sum b { font-size:22px; } .rt-sum b small { font-size:13px; font-weight:400; color:var(--muted); margin-left:2px; }
+  .rt-sum span { font-size:13px; color:var(--muted); }
+  .rt-path { list-style:none; margin:0; padding:0; }
+  .rt-path > li { position:relative; padding-left:30px; min-width:0; }
+  .rt-st { display:flex; align-items:center; min-height:34px; min-width:0; }
+  .rt-st::before { content:""; position:absolute; left:6px; width:12px; height:12px; border-radius:50%; background:var(--bg);
+    border:3px solid var(--c, var(--text)); box-sizing:border-box; }
+  .rt-st.end::before { width:16px; height:16px; left:4px; background:var(--c, var(--text)); border-color:var(--text); }
+  .rt-name { display:flex; align-items:baseline; gap:8px; min-width:0; flex:1; white-space:nowrap; overflow:hidden; }
+  .rt-name a { font-size:16px; font-weight:700; white-space:nowrap; }
+  .rt-name a:hover { text-decoration:underline; text-decoration-color:var(--muted); }
+  .rt-name small { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .rt-leg { padding:4px 0 8px; }
+  .rt-leg::before { content:""; position:absolute; left:9px; top:-6px; bottom:-6px; width:6px; border-radius:3px; background:var(--c); }
+  .rt-walk::before { content:""; position:absolute; left:10px; top:0; bottom:0; border-left:4px dotted #5f6f58; }
+  .rt-line { display:flex; align-items:center; gap:9px; min-width:0; padding:8px 10px; border-radius:10px; background:var(--panel2); border:1px solid var(--line); }
+  .rt-line .tag { width:30px; height:30px; border-radius:7px; font-size:11.5px; }
+  .rt-line .tx b { font-size:14px; } .rt-line .tx small { font-size:12px; overflow:visible; text-overflow:clip; }
+  .rt-line .cnt { margin-left:auto; flex:none; font-size:12px; color:var(--muted); text-align:right; line-height:1.3; }
+  .rt-leg details { margin-top:4px; }
+  .rt-leg summary { cursor:pointer; color:var(--muted); font-size:12px; padding:4px 2px; list-style:none; }
+  .rt-leg summary::-webkit-details-marker { display:none; }
+  .rt-leg summary::before { content:"› "; display:inline-block; transition:transform .15s; }
+  .rt-leg details[open] summary::before { transform:rotate(90deg); }
+  .rt-leg ol { list-style:none; margin:0; padding:0 0 2px 4px; }
+  .rt-leg ol li { font-size:13px; color:#b8c4b2; padding:2px 0; white-space:nowrap; overflow:hidden; }
+  .rt-leg ol li small { color:var(--muted); margin-left:6px; font-size:11.5px; }
+  .rt-xfer { padding:6px 0; font-size:12.5px; color:var(--muted); }
+  .rt-xfer b { color:#e8c24a; font-weight:700; margin-right:6px; }
+  .rt-note { margin:12px 2px 0; font-size:11.5px; color:#5f6f58; line-height:1.5; }
   @media (max-width:640px) {
+    .route { padding:12px; margin-left:-4px; margin-right:-4px; }
+    .rt-line .cnt { font-size:11.5px; }
     main { padding-top:28px; }
     h1 { font-size:24px; }
     .group ul { grid-template-columns:1fr; gap:6px; }
@@ -86,6 +161,29 @@
     <span class="tx"><small class="kick">Start here · まずはここから</small><b>山手線 <span>Yamanote Line</span></b><span class="meta">30 stations · Tokyo's loop line</span></span>
     <span class="go" aria-hidden="true">›</span>
   </a>
+
+  <section class="route" id="route" aria-labelledby="rt-h">
+    <h2 class="rt-h" id="rt-h">乗換案内 <small>Route finder · この中の路線で</small></h2>
+    <div class="rt-form">
+      <div class="rt-field" id="rt-from-f">
+        <span>出発<br>FROM</span>
+        <input id="rt-from" type="text" placeholder="駅名を入力 · Type a station" autocomplete="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rt-from-l" aria-label="出発駅 From station">
+        <button class="rt-clear" type="button" aria-label="Clear" hidden>×</button>
+        <ul class="rt-list" id="rt-from-l" role="listbox" hidden></ul>
+      </div>
+      <button class="rt-swap" id="rt-swap" type="button" title="入れ替え · Swap" aria-label="Swap From and To">⇅</button>
+      <div class="rt-field" id="rt-to-f">
+        <span>到着<br>TO</span>
+        <input id="rt-to" type="text" placeholder="駅名を入力 · Type a station" autocomplete="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rt-to-l" aria-label="到着駅 To station">
+        <button class="rt-clear" type="button" aria-label="Clear" hidden>×</button>
+        <ul class="rt-list" id="rt-to-l" role="listbox" hidden></ul>
+      </div>
+    </div>
+    <p class="rt-hint" id="rt-hint">2つの駅を選ぶと経路と乗換を表示します。 Pick two stations to see the lines and transfers.</p>
+    <div class="rt-out" id="rt-out" aria-live="polite"></div>
+  </section>
 
   <div class="tools">
     <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="路線名・地名・コードで検索 · Search lines" autocomplete="off" aria-label="Search lines"></label>
@@ -267,6 +365,188 @@
   if (matchMedia("(max-width: 640px)").matches) for (const g of groups) { g.open = g.id.startsWith("tokyo"); saved.set(g, g.open); }
   // Jump links open the group they point to.
   for (const a of document.querySelectorAll(".jump a")) a.addEventListener("click", () => { const g = document.querySelector(a.getAttribute("href")); if (g) { g.open = true; saved.set(g, true); } });
+})();
+</script>
+<script>
+// Route finder (乗換案内). The two boxes only take stations from the list they show (stations on this site's lines);
+// once both are picked the route appears at once. The network (shared/network.js, 140 kB) and the search
+// (shared/route.js) load when the page is idle, or as soon as a box is used. ?from=<station>&to=<station> in the
+// address opens a route (the English name as a slug, as the line pages' ?st= links).
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const out = $("rt-out"), hint = $("rt-hint");
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const slug = (t) => String(t || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  let NET = null, R = null, loading = null;
+  function load() {
+    if (loading) return loading;
+    const add = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+    loading = Promise.all([add("shared/network.js?v=133"), add("shared/route.js?v=133")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
+    return loading;
+  }
+
+  // Station names stay on one line: shrink the text to fit rather than wrap or cut it (as fitLine on the line pages).
+  function fit(el) {
+    el.style.fontSize = "";
+    const box = el.parentElement;
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    for (let k = 0; k < 12 && box.scrollWidth > box.clientWidth + 0.5 && fs > 10; k++) { fs -= 1; el.style.fontSize = fs + "px"; }
+  }
+
+  const chipsOf = (pi, max) => {
+    const m = NET.places[pi][2], seen = [];
+    for (let k = 0; k < m.length; k += 2) if (!seen.includes(m[k])) seen.push(m[k]);
+    const chip = (li) => { const l = NET.lines[li]; return `<span class="chip" style="--c:${l.c};--f:${l.f}" title="${esc(l.ja)} ${esc(l.en)}">${esc(l.t || "·")}</span>`; };
+    return seen.slice(0, max).map(chip).join("") + (seen.length > max ? `<span class="more">+${seen.length - max}</span>` : "");
+  };
+
+  // ── the two boxes ──
+  const pick = { from: null, to: null };
+  function box(key) {
+    const input = $(`rt-${key}`), field = $(`rt-${key}-f`), list = $(`rt-${key}-l`), clear = field.querySelector(".rt-clear");
+    let hits = [], sel = -1;
+    const open = (on) => { list.hidden = !on; input.setAttribute("aria-expanded", on ? "true" : "false"); };
+    const label = (pi) => NET.places[pi][0];
+    function show() {
+      const q = input.value.trim();
+      clear.hidden = !input.value;
+      if (!q) { hits = []; open(false); return; }
+      if (!NET) { list.innerHTML = '<li class="note">読み込み中… Loading stations</li>'; open(true); load().then(show); return; }
+      hits = R.find(NET, q, 8); sel = hits.length ? 0 : -1;
+      list.innerHTML = hits.length
+        ? hits.map((pi, k) => `<li role="option" id="rt-${key}-o${k}" data-k="${k}" aria-selected="${k === sel}"><span class="nm"><b>${esc(NET.places[pi][0])}</b><small>${esc(NET.places[pi][1])}</small></span><span class="chips">${chipsOf(pi, 5)}</span></li>`).join("")
+        : '<li class="note">この駅はまだありません。 No station on our lines matches.</li>';
+      input.setAttribute("aria-activedescendant", sel >= 0 ? `rt-${key}-o${sel}` : "");
+      open(true);
+    }
+    function mark(k) {
+      sel = k;
+      list.querySelectorAll("li[role=option]").forEach((li, i) => li.setAttribute("aria-selected", i === k));
+      const li = list.children[k]; if (li) li.scrollIntoView({ block: "nearest" });
+      input.setAttribute("aria-activedescendant", k >= 0 ? `rt-${key}-o${k}` : "");
+    }
+    function choose(pi, quiet) {
+      pick[key] = pi;
+      input.value = pi == null ? "" : label(pi);
+      clear.hidden = !input.value;
+      field.classList.remove("bad");
+      open(false);
+      if (!quiet) run();
+    }
+    input.addEventListener("focus", () => { load(); if (pick[key] != null) input.select(); });
+    input.addEventListener("input", () => { pick[key] = null; field.classList.remove("bad"); show(); run(); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (list.hidden) { show(); return; }
+        e.preventDefault();
+        if (hits.length) mark((sel + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length);
+      } else if (e.key === "Enter") {
+        if (!list.hidden && sel >= 0) { e.preventDefault(); choose(hits[sel]); if (key === "from" && pick.to == null) $("rt-to").focus(); else input.blur(); }
+      } else if (e.key === "Escape") open(false);
+    });
+    // only a station from the list counts: anything else typed goes red and is not searched
+    input.addEventListener("blur", () => setTimeout(() => {
+      open(false);
+      if (pick[key] == null && input.value.trim()) {
+        const exact = NET && hits.find((pi) => R.fold(NET.places[pi][0]) === R.fold(input.value) || R.fold(NET.places[pi][1]) === R.fold(input.value));
+        if (exact != null) choose(exact); else { field.classList.add("bad"); run(); }
+      }
+    }, 120));
+    list.addEventListener("pointerdown", (e) => e.preventDefault());  // keep the focus in the box
+    list.addEventListener("click", (e) => {
+      const li = e.target.closest("li[role=option]");
+      if (!li) return;
+      choose(hits[+li.dataset.k]);
+      if (key === "from" && pick.to == null) $("rt-to").focus(); else input.blur();
+    });
+    clear.addEventListener("click", () => { choose(null, true); input.focus(); run(); });
+    return { choose };
+  }
+  const boxes = { from: box("from"), to: box("to") };
+  $("rt-swap").addEventListener("click", () => {
+    const a = pick.from, b = pick.to, ta = $("rt-from").value, tb = $("rt-to").value;
+    if (!NET) { $("rt-from").value = tb; $("rt-to").value = ta; return; }
+    boxes.from.choose(b, true); boxes.to.choose(a, true);
+    if (b == null) $("rt-from").value = tb;
+    if (a == null) $("rt-to").value = ta;
+    run();
+  });
+
+  // ── the result ──
+  let routes = [], shown = 0;
+  function run() {
+    const bad = document.querySelector(".rt-field.bad");
+    hint.classList.toggle("bad", !!bad);
+    try {
+      const u = new URL(location.href);
+      if (NET && pick.from != null && pick.to != null) { u.searchParams.set("from", slug(NET.places[pick.from][1])); u.searchParams.set("to", slug(NET.places[pick.to][1])); }
+      else { u.searchParams.delete("from"); u.searchParams.delete("to"); }
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e) { /* ignore */ }
+    if (bad) { hint.hidden = false; hint.textContent = "リストから駅を選んでください。 Choose a station from the list."; out.innerHTML = ""; return; }
+    if (pick.from == null || pick.to == null) {
+      hint.hidden = false; hint.textContent = "2つの駅を選ぶと経路と乗換を表示します。 Pick two stations to see the lines and transfers."; out.innerHTML = ""; return;
+    }
+    if (pick.from === pick.to) { hint.hidden = false; hint.textContent = "同じ駅です。 That's the same station."; out.innerHTML = ""; return; }
+    routes = R.plan(NET, pick.from, pick.to); shown = 0;
+    hint.hidden = !!routes.length;
+    if (!routes.length) { hint.hidden = false; hint.textContent = "この2駅を結ぶ路線はまだありません。 None of our lines join these two stations yet."; out.innerHTML = ""; return; }
+    draw();
+  }
+
+  const st = (li, i) => NET.lines[li].s[i];
+  const href = (li, i) => `${NET.lines[li].d}/?st=${slug(st(li, i)[1])}`;
+  const stop = (li, i, cls, c) => `<li><div class="rt-st ${cls || ""}" style="--c:${c}"><span class="rt-name"><a href="${href(li, i)}" class="fit">${esc(st(li, i)[0])}</a><small>${esc(st(li, i)[1])}</small></span></div></li>`;
+  const plainStop = (pi, cls) => `<li><div class="rt-st ${cls}"><span class="rt-name"><span class="fit" style="font-size:16px;font-weight:700">${esc(NET.places[pi][0])}</span><small>${esc(NET.places[pi][1])}</small></span></div></li>`;
+  const sumOf = (r) => `約${r.min}分 · ${r.transfers ? `乗換${r.transfers}回` : "乗換なし"}`;
+
+  function draw() {
+    const r = routes[shown];
+    const tabs = routes.length > 1 ? `<div class="rt-tabs">${routes.map((x, k) =>
+      `<button type="button" data-k="${k}" aria-pressed="${k === shown}"><b>${x.fast ? "速い · Faster" : x.fewer ? "乗換少 · Fewer transfers" : "おすすめ · Best"}</b><span>${sumOf(x)}</span></button>`).join("")}</div>` : "";
+    const xfers = r.transfers === 0 ? "乗換なし · no transfers" : `乗換${r.transfers}回 · ${r.transfers} transfer${r.transfers > 1 ? "s" : ""}`;
+    let h = `${tabs}<div class="rt-sum"><b>約${r.min}<small>分 · min</small></b><span>${xfers}</span><span>${r.stops}駅 · ${r.stops} stop${r.stops > 1 ? "s" : ""}</span></div><ol class="rt-path">`;
+    if (r.walkFrom) { const to = st(r.legs[0].line, r.legs[0].stops[0]); h += plainStop(pick.from, "end") + `<li class="rt-walk"><div class="rt-xfer"><b>徒歩</b>${esc(to[0])}駅へ · walk to ${esc(to[1])}</div></li>`; }
+    r.legs.forEach((g, k) => {
+      const l = NET.lines[g.line], a = g.stops[0], b = g.stops[g.stops.length - 1], n = g.stops.length - 1;
+      const way = g.towards >= 0 ? `${esc(l.s[g.towards][0])}方面 · towards ${esc(l.s[g.towards][1])}`
+        : `${esc(l.s[g.stops[1]][0])}・${esc(l.s[g.stops[Math.min(2, n)]][0])}方面 · via ${esc(l.s[g.stops[1]][1])}`;
+      const mid = g.stops.slice(1, -1);
+      // after a change at the same station, the station is already drawn above the 乗換 note
+      if (k === 0 || r.legs[k - 1].walk) h += stop(g.line, a, k === 0 && !r.walkFrom ? "end" : "", l.c);
+      h += `<li class="rt-leg" style="--c:${l.c}"><a class="rt-line" href="${l.d}/" style="--c:${l.c};--f:${l.f}"><span class="tag">${esc(l.t || "·")}</span><span class="tx"><b>${esc(l.ja)}</b><small class="fit">${way}</small></span><span class="cnt">${n}駅<br>約${Math.round(g.min)}分</span></a>`;
+      if (mid.length) h += `<details><summary>途中の${mid.length}駅 · ${mid.length} stop${mid.length > 1 ? "s" : ""} in between</summary><ol>${mid.map((i) => `<li>${esc(l.s[i][0])}<small>${esc(l.s[i][1])}</small></li>`).join("")}</ol></details>`;
+      h += "</li>";
+      const last = k === r.legs.length - 1;
+      h += stop(g.line, b, last && !r.walkTo ? "end" : "", l.c);
+      if (!last) {
+        const nx = NET.lines[r.legs[k + 1].line], to = st(r.legs[k + 1].line, r.legs[k + 1].stops[0]);
+        h += g.walk
+          ? `<li class="rt-walk"><div class="rt-xfer"><b>乗換・徒歩</b>${esc(to[0])}駅へ · walk to ${esc(to[1])}</div></li>`
+          : `<li class="rt-walk"><div class="rt-xfer"><b>乗換</b>${esc(nx.ja)}へ · ${esc(nx.en)}</div></li>`;
+      }
+    });
+    if (r.walkTo) h += `<li class="rt-walk"><div class="rt-xfer"><b>徒歩</b>${esc(NET.places[pick.to][0])}駅へ · walk to ${esc(NET.places[pick.to][1])}</div></li>` + plainStop(pick.to, "end");
+    h += `</ol><p class="rt-note">このサイトにある路線だけで探した目安です（各駅停車・直線距離から計算）。 Rough times, using only the lines on this site.</p>`;
+    out.innerHTML = h;
+    out.querySelectorAll(".fit").forEach(fit);
+    out.querySelectorAll(".rt-tabs button").forEach((b) => b.addEventListener("click", () => { shown = +b.dataset.k; draw(); }));
+  }
+  addEventListener("resize", () => out.querySelectorAll(".fit").forEach(fit));
+
+  // ?from=…&to=… opens that route
+  const q = new URLSearchParams(location.search);
+  if (q.get("from") || q.get("to")) load().then(() => {
+    const find = (v) => {
+      if (!v) return null;
+      const all = NET.places.map((p, i) => i).filter((i) => slug(NET.places[i][1]) === slug(v) || NET.places[i][0] === v);
+      all.sort((a, b) => NET.places[b][2].length - NET.places[a][2].length);
+      return all.length ? all[0] : null;
+    };
+    boxes.from.choose(find(q.get("from")), true); boxes.to.choose(find(q.get("to")), true); run();
+  });
+  else (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => load(), { timeout: 4000 });
 })();
 </script>
 </body>
