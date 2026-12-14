@@ -444,7 +444,76 @@
     if (first) { placeMarker(null, true); placeMarker(P[cur]); return; }
     const s = Math.min(b[0] / W, b[1] / H) || 1;
     placeMarker(P[cur], !was || Math.abs(s / was - 1) > 0.08);
+    zoomFollow(true);
   }).observe(mk);
+
+  // ── zoom and follow, long lines on desktop ─
+  // (William, 2026-12-14) A map of 50+ stations opens showing the whole line. The first move (▶ / ◀, a station
+  // tap, the keyboard or auto start) zooms in, animated, to about ZOOM_SPAN stations, and from then on the view
+  // follows the current station: centred on it, but never past the map's own edge, so near an end the station
+  // sits toward the view's edge and the view stays put, and past that it slides one station per move, either way.
+  // The map and the marker layer get the same CSS transform (no redraw of the map, and nothing outside the map's
+  // box moves); a new move mid-slide just turns the slide toward the new spot. ⤢ 全体 shows the whole line again.
+  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_FONT_PX = 26, ZOOM_IN_MS = 900, ZOOM_SLIDE_MS = 550, ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
+  const zm = { on: false, want: false, z: 0, key: null, t: "", btn: null };
+  const zoomOK = () => N >= ZOOM_MIN_N && ORIENT !== "s" && deskMQ.matches;
+  // how far to zoom: the closest zoom at which a view centred on a station (kept inside the map, as zoomFollow
+  // keeps it) typically (median over the stations) still shows ZOOM_SPAN stations
+  const zoomCenter = (p, v, L) => (v >= L ? L / 2 : Math.min(Math.max(p, v / 2), L - v / 2));
+  function zoomFactor(bw, bh, s) {
+    const key = `${ORIENT}|${W}|${H}|${bw}|${bh}`;
+    if (zm.key === key) return zm.z;
+    const seen = (z) => {
+      const vw = bw / (s * z), vh = bh / (s * z), n = [];
+      for (let i = 0; i < N; i++) {
+        const cx = zoomCenter(P[i][0], vw, W), cy = zoomCenter(P[i][1], vh, H);
+        let c = 0;
+        for (const [x, y] of P) if (Math.abs(x - cx) <= vw / 2 && Math.abs(y - cy) <= vh / 2) c++;
+        n.push(c);
+      }
+      return n.sort((a, b) => a - b)[N >> 1];
+    };
+    // and no closer than station names ZOOM_FONT_PX tall: the names and dots grow with the map, and on maps drawn
+    // with names bigger than the gap between stations (常磐線) a closer zoom only shows a few giant names
+    const lb = map.querySelector(".lb"), zMax = lb ? ZOOM_FONT_PX / (s * (parseFloat(getComputedStyle(lb).fontSize) || 12)) : 6;
+    let z = 1;
+    while (z * 1.06 <= Math.min(6, zMax) && seen(z * 1.06) >= ZOOM_SPAN) z *= 1.06;
+    zm.key = key; zm.z = z >= 1.35 ? z : 0; // barely any closer: leave the whole map
+    return zm.z;
+  }
+  function zoomFollow(instant) {
+    if (!mkBox || !marker) return;
+    const [bw, bh] = mkBox, s = Math.min(bw / W, bh / H) || 1, x0 = (bw - W * s) / 2, y0 = (bh - H * s) / 2;
+    if (!zm.on && zm.t === "") return; // never zoomed: leave the map as it is
+    const ok = zoomOK(), z = ok ? zoomFactor(bw, bh, s) : 0;
+    let t = "none";
+    if (zm.want && z) {
+      const vw = bw / (s * z), vh = bh / (s * z); // the view's size in map units
+      const cx = zoomCenter(P[cur][0], vw, W), cy = zoomCenter(P[cur][1], vh, H);
+      t = `translate(${(bw / 2 - z * (x0 + cx * s)).toFixed(2)}px, ${(bh / 2 - z * (y0 + cy * s)).toFixed(2)}px) scale(${z.toFixed(4)})`;
+    }
+    if (zm.btn) { zm.btn.hidden = !(ok && z && zm.on); zm.btn.textContent = zm.want ? "⤢ 全体" : "⤡ 拡大"; zm.btn.setAttribute("aria-pressed", String(!zm.want)); }
+    map.parentElement.classList.toggle("zm", ok && zm.on);
+    if (t === zm.t) return;
+    const ms = instant || calmMQ.matches ? 0 : zm.t === "" || zm.t === "none" || t === "none" ? ZOOM_IN_MS : ZOOM_SLIDE_MS;
+    zm.t = t;
+    for (const e of [map, mk]) {
+      e.style.transformOrigin = "0 0";
+      e.style.transition = ms ? `transform ${ms}ms ${ZOOM_EASE}` : "none";
+      e.style.transform = t;
+    }
+  }
+  // the first move zooms in (called before the move is drawn)
+  function zoomStart() {
+    if (zm.on || !zoomOK()) return;
+    zm.on = zm.want = true;
+    if (!zm.btn) {
+      const b = zm.btn = document.createElement("button");
+      b.type = "button"; b.className = "zm-btn"; b.title = "路線全体を表示 / 拡大  Whole line / zoom in"; b.hidden = true;
+      b.addEventListener("click", () => { zm.want = !zm.want; zoomFollow(); });
+      map.parentElement.appendChild(b);
+    }
+  }
 
   // through-running: a dotted line in the other line's colour, and a tag in its colour with its name
   // (centred on y, anchored at x like an SVG text), linking to its page at this station when it has one
@@ -1422,6 +1491,7 @@
       cells[i].className = (v ? "v " : "") + (c ? "cur" : "");
     }
     placeMarker(P[cur]);
+    zoomFollow();
     const n = visited.size, pct = Math.round(n / N * 100);
     $("count").textContent = n;
     $("meter").style.width = pct + "%";
@@ -1645,7 +1715,7 @@
   }
   function startAuto() {
     started = true; audioLocked = false;
-    closePick();
+    closePick(); zoomStart();
     ride = Core.rideStart(R, cur, dir, came, visited); // before cur is marked visited (a full map rides on to the end)
     dir = ride.dir;
     autoOn = true; renderMode();
@@ -1659,7 +1729,7 @@
   }
   // Moving by hand (station tap, ◀ / ▶) plays that station and switches auto mode off.
   function goManual(i) {
-    stopAuto(); select(i, true);
+    zoomStart(); stopAuto(); select(i, true);
   }
 
   // ── wiring ────────────────────────────────
