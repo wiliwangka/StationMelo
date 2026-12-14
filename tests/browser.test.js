@@ -488,14 +488,12 @@ describe("pages in a browser", { skip: SKIP }, () => {
     for (let n = 0; n < 20; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
     await page.waitForTimeout(1100);
     const c = await look();
-    // (a little right of the middle: the left side is kept for the next-station card)
-    assert.ok(Math.abs(c.mk[0] - 0.63) < 0.08 && Math.abs(c.mk[1] - 0.5) < 0.08, `mid-line: the station in the middle, at ${c.mk}`);
-    const nx = await page.evaluate(() => { const e = document.querySelector(".mapwrap .nx"); return e && !e.hidden ? e.textContent : ""; });
-    assert.match(nx, /次は.*km · 約\d+分.*♪/, "the next-station card shows the next stop, distance, minutes and melody");
-    assert.ok(await page.locator("#map .xs-l").count() > 0, "transfer stubs on the zoomed map");
+    assert.ok(Math.abs(c.mk[0] - 0.5) < 0.08 && Math.abs(c.mk[1] - 0.5) < 0.08, `mid-line: the station in the middle, at ${c.mk}`);
+    // transfer lines: dotted, with a tag that names the line (William, 2026-12-14)
+    assert.ok(await page.locator("#map .xs-g line.thru").count() > 0, "dotted transfer lines on the zoomed map");
+    assert.ok(await page.locator("#map .thru-t").count() > 0, "transfer tags on the zoomed map");
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
-    assert.ok(await page.evaluate(() => document.querySelector(".mapwrap .nx").hidden), "no card on the whole map");
     await page.click(".zm-btn"); await page.waitForTimeout(1100);
     // RIDE view (山手線): nothing of the map (zoom's fading copy, ⤢ 全体, marker) shows through while stepping
     await page.goto(url("yamanote-line/"), { waitUntil: "load" });
