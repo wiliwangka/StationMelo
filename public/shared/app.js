@@ -306,6 +306,7 @@
   const MC = LINE.map;
   const KX = Math.cos(35.68 * Math.PI / 180);
   let K, W, H, ROT = 0, proj, projF, P, KM, ORIENT = "geo";
+  let ZK = 0, ZROT = 0; // zoomed in (zoomSet): the scale K and the turn, both fixed
 
   const flat = (lat, lon) => [lon * KX, -lat]; // x east, y south, in degrees of latitude
   function flatPts() {
@@ -352,7 +353,7 @@
     ORIENT = orient;
     if (MC.type === "fit") {
       const F = flatPts();
-      ROT = orient === "v" ? VROT : 0;
+      ROT = orient === "v" ? (ZK ? ZROT : VROT) : 0;
       const c = Math.cos(-ROT), sn = Math.sin(-ROT);
       const turn = ([x, y]) => [x * c - y * sn, x * sn + y * c];
       const T = F.map(turn);
@@ -365,7 +366,7 @@
       const lab = MC.hLabel || 92; // phones / wide: room for the slanted labels above and below
       if (orient === "v") { H = MC.H || 826; padT = MC.padT || 40; padL = MC.padX || 150; }
       else { W = MC.hW || 600; padL = MC.hPadX || 26; padT = lab; }
-      const fitK = () => orient === "v" ? (H - padT - (MC.padB || 56)) / (maxY - minY) : (W - padL * 2) / (maxX - minX);
+      const fitK = () => ZK || (orient === "v" ? (H - padT - (MC.padB || 56)) / (maxY - minY) : (W - padL * 2) / (maxX - minX));
       bounds(T); K = fitK();
       // through-running lines: keep room for their dotted lines and labels past the ends (the reach is in
       // map units, so it depends on the scale; a few rounds settle it)
@@ -382,7 +383,8 @@
         // names with it, to unreadable sizes. Draw the line smaller instead, so the map is at most 0.75 as wide as
         // tall at the usual height, and let the map get shorter.
         const maxW = Math.round(H * 0.75);
-        if (W > maxW) {
+        if (ZK) H = Math.round((maxY - minY) * K + padT + (MC.padB || 56)); // zoomed in: as big as it comes out
+        else if (W > maxW) {
           K *= (maxW - padL * 2) / (W - padL * 2);
           W = maxW;
           H = Math.round((maxY - minY) * K + padT + (MC.padB || 56));
@@ -449,22 +451,32 @@
 
   // ── zoom and follow, long lines on desktop ─
   // (William, 2026-12-14) A map of 50+ stations opens showing the whole line. The first move (▶ / ◀, a station
-  // tap, the keyboard or auto start) zooms in, animated, to about ZOOM_SPAN stations, and from then on the view
-  // follows the current station: centred on it, but never past the map's own edge, so near an end the station
-  // sits toward the view's edge and the view stays put, and past that it slides one station per move, either way.
-  // The map and the marker layer get the same CSS transform (no redraw of the map, and nothing outside the map's
-  // box moves); a new move mid-slide just turns the slide toward the new spot. ⤢ 全体 shows the whole line again.
-  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_FONT_PX = 26, ZOOM_IN_MS = 900, ZOOM_SLIDE_MS = 550, ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
-  const zm = { on: false, want: false, z: 0, key: null, t: "", btn: null };
-  const zoomOK = () => N >= ZOOM_MIN_N && ORIENT !== "s" && deskMQ.matches;
-  // how far to zoom: the closest zoom at which a view centred on a station (kept inside the map, as zoomFollow
-  // keeps it) typically (median over the stations) still shows ZOOM_SPAN stations
+  // tap, the keyboard or auto start) zooms in to about ZOOM_SPAN stations, and from then on the view follows the
+  // current station: centred on it, but never past the map's own edge, so near an end the station sits toward the
+  // view's edge and the view stays put, and past that it slides one station per move, either way.
+  // Zoomed in, the map is really drawn bigger (layout() with a fixed, larger K: names, dots and lines keep their
+  // size), so it stays sharp and every name fits, and it is drawn turned so the line runs straight down the view at
+  // the current station (its direction over the stations either side); names stay upright. A move along a straight
+  // stretch only slides the drawing (compositor, no redraw); where the line bends, the map is drawn again at the new
+  // turn and the old drawing turns into the new one while it fades. Quick taps slide first and turn once they stop.
+  // Nothing outside the map's box moves. ⤢ 全体 shows the whole line again.
+  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
+  const ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
+  const zm = { on: false, want: false, live: null, plan: null, key: "", btn: null, t: "", busy: false, rt: 0 };
+  const zoomOK = () => N >= ZOOM_MIN_N && MC.type === "fit" && ORIENT === "v" && deskMQ.matches;
+  const zoomBox = () => [map.parentElement.clientWidth, map.parentElement.clientHeight];
   const zoomCenter = (p, v, L) => (v >= L ? L / 2 : Math.min(Math.max(p, v / 2), L - v / 2));
-  function zoomFactor(bw, bh, s) {
-    const key = `${ORIENT}|${W}|${H}|${bw}|${bh}`;
-    if (zm.key === key) return zm.z;
+  // How far to zoom in this box, worked out on the whole-line drawing: `m` is how much closer the track gets, the
+  // closest at which a view centred on a station (kept inside the map, as the view is) typically (median over the
+  // stations) still shows ZOOM_SPAN stations; `s` is the zoomed drawing's px per map unit, so names are about
+  // ZOOM_FONT_PX tall (never smaller than on the whole map); `K` the zoomed layout's scale.
+  function zoomPlan() {
+    const [bw, bh] = zoomBox(), key = `${ORIENT}|${bw}|${bh}`;
+    if (zm.key === key) return zm.plan;
+    if (ZK) { ZK = 0; layout(ORIENT); }
+    const s0 = Math.min(bw / W, bh / H) || 1;
     const seen = (z) => {
-      const vw = bw / (s * z), vh = bh / (s * z), n = [];
+      const vw = bw / (s0 * z), vh = bh / (s0 * z), n = [];
       for (let i = 0; i < N; i++) {
         const cx = zoomCenter(P[i][0], vw, W), cy = zoomCenter(P[i][1], vh, H);
         let c = 0;
@@ -473,47 +485,151 @@
       }
       return n.sort((a, b) => a - b)[N >> 1];
     };
-    // and no closer than station names ZOOM_FONT_PX tall: the names and dots grow with the map, and on maps drawn
-    // with names bigger than the gap between stations (常磐線) a closer zoom only shows a few giant names
-    const lb = map.querySelector(".lb"), zMax = lb ? ZOOM_FONT_PX / (s * (parseFloat(getComputedStyle(lb).fontSize) || 12)) : 6;
-    let z = 1;
-    while (z * 1.06 <= Math.min(6, zMax) && seen(z * 1.06) >= ZOOM_SPAN) z *= 1.06;
-    zm.key = key; zm.z = z >= 1.35 ? z : 0; // barely any closer: leave the whole map
-    return zm.z;
+    let m = 1;
+    while (m < 8 && seen(m * 1.06) >= ZOOM_SPAN) m *= 1.06;
+    const lb = map.querySelector(".lb"), f = lb ? parseFloat(getComputedStyle(lb).fontSize) || 17 : 17;
+    const s = Math.max(s0, ZOOM_FONT_PX / f);
+    zm.key = key;
+    zm.plan = m >= 1.35 && bw > 0 && bh > 0 ? { s, K: K * m * s0 / s, bw, bh } : null; // barely closer: no zoom
+    return zm.plan;
   }
+  // The turn that points the line straight down at station i (as the whole map points first → last down, or up
+  // on a flipped map): the direction from two stations back to two ahead, on the flat (unturned) map.
+  let flatF = null;
+  function zoomRot(i) {
+    flatF = flatF || flatPts();
+    const back = (j) => (j > 0 ? trk(j) : j);
+    const ahead = (j) => { const k = R.nbrs(j).filter((x) => j === 0 || x !== trk(j)); return k.length ? (k.includes(j + 1) ? j + 1 : k[0]) : j; };
+    const a = flatF[back(back(i))], b = flatF[ahead(ahead(i))];
+    let r = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2;
+    if (FLIP) r += Math.PI;
+    return Math.atan2(Math.sin(r), Math.cos(r));
+  }
+  const turnDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180 / Math.PI;
+  // where the drawing sits (translate, px) to show the current station
+  function zoomAt(p) {
+    const vw = p.bw / p.s, vh = p.bh / p.s;
+    return [p.bw / 2 - zoomCenter(P[cur][0], vw, W) * p.s, p.bh / 2 - zoomCenter(P[cur][1], vh, H) * p.s];
+  }
+  const tf = ([x, y]) => `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+  // set a transform, gliding there from wherever it is on screen now (also mid-glide or mid-turn)
+  function glideTo(e, t, ms) {
+    const now = getComputedStyle(e).transform;
+    for (const a of e.getAnimations()) if (a.transitionProperty !== "transform") a.cancel();
+    e.style.transition = "none";
+    e.style.transform = now;
+    if (ms) { e.getBoundingClientRect(); e.style.transition = `transform ${ms}ms ${ZOOM_EASE}`; }
+    e.style.transform = t;
+  }
+  // after each move (renderState) and resize: keep the station in view, and turn the map where the line bends
   function zoomFollow(instant) {
-    if (!mkBox || !marker) return;
-    const [bw, bh] = mkBox, s = Math.min(bw / W, bh / H) || 1, x0 = (bw - W * s) / 2, y0 = (bh - H * s) / 2;
-    if (!zm.on && zm.t === "") return; // never zoomed: leave the map as it is
-    const ok = zoomOK(), z = ok ? zoomFactor(bw, bh, s) : 0;
-    let t = "none";
-    if (zm.want && z) {
-      const vw = bw / (s * z), vh = bh / (s * z); // the view's size in map units
-      const cx = zoomCenter(P[cur][0], vw, W), cy = zoomCenter(P[cur][1], vh, H);
-      t = `translate(${(bw / 2 - z * (x0 + cx * s)).toFixed(2)}px, ${(bh / 2 - z * (y0 + cy * s)).toFixed(2)}px) scale(${z.toFixed(4)})`;
-    }
-    if (zm.btn) { zm.btn.hidden = !(ok && z && zm.on); zm.btn.textContent = zm.want ? "⤢ 全体" : "⤡ 拡大"; zm.btn.setAttribute("aria-pressed", String(!zm.want)); }
-    map.parentElement.classList.toggle("zm", ok && zm.on);
+    if (!zm.live || zm.busy) return;
+    const turn = turnDiff(zoomRot(cur), ZROT) > ZOOM_TURN_DEG;
+    clearTimeout(zm.rt);
+    if (turn && !quick) { zoomSet(zm.live, !instant); return; }
+    if (turn) zm.rt = setTimeout(() => { if (zm.live) zoomSet(zm.live, true); }, SETTLE_MS + 60);
+    const t = tf(zoomAt(zm.live));
     if (t === zm.t) return;
-    const ms = instant || calmMQ.matches ? 0 : zm.t === "" || zm.t === "none" || t === "none" ? ZOOM_IN_MS : ZOOM_SLIDE_MS;
     zm.t = t;
+    const ms = instant || calmMQ.matches ? 0 : ZOOM_SLIDE_MS;
+    for (const e of [map, mk]) glideTo(e, t, ms);
+  }
+  function zoomBtn() {
+    const b = zm.btn;
+    if (!b) return;
+    b.hidden = !(zm.on && zoomOK() && zm.plan);
+    b.textContent = zm.live ? "⤢ 全体" : "⤡ 拡大";
+    b.setAttribute("aria-pressed", String(!zm.live));
+  }
+  // map px (inside the drawing's own box) of station i, in the current layout
+  function localPx(i, p) {
+    if (p) return [P[i][0] * p.s, P[i][1] * p.s];
+    const [bw, bh] = zoomBox(), s = Math.min(bw / W, bh / H) || 1;
+    return [(bw - W * s) / 2 + P[i][0] * s, (bh - H * s) / 2 + P[i][1] * s];
+  }
+  // Draw the map zoomed in (plan, turned for the current station) or whole (null). With `animate`, the drawing on
+  // screen now is copied, and the copy moves, turns and scales onto the new drawing as it fades out, while the new
+  // drawing comes from where the copy was: both follow the same move, fixed by two stations (the current one and
+  // one a few away) so it is exact whatever changed (zoom, turn or slide).
+  function zoomSet(plan, animate) {
+    zm.busy = true;
+    const was = zm.live, j = cur + 3 < N ? cur + 3 : cur - 3;
+    const M0 = new DOMMatrix(getComputedStyle(map).transform === "none" ? undefined : getComputedStyle(map).transform);
+    const A = [cur, j].map((i) => M0.transformPoint(new DOMPoint(...localPx(i, was))));
+    let ghost = null;
+    if (animate && !calmMQ.matches) {
+      for (const g of map.parentElement.querySelectorAll(".zm-ghost")) if (g.dataset.old) g.remove(); // at most two
+      for (const g of map.parentElement.querySelectorAll(".zm-ghost")) g.dataset.old = "1";
+      ghost = map.cloneNode(true);
+      ghost.removeAttribute("id"); ghost.removeAttribute("role"); ghost.setAttribute("aria-hidden", "true");
+      ghost.classList.add("zm-ghost");
+      ghost.style.cssText = `position:absolute;left:0;top:0;margin:0;max-width:none;max-height:none;pointer-events:none;` +
+        `width:${map.clientWidth}px;height:${map.clientHeight}px;transform-origin:0 0;transform:${M0.toString()}`;
+      map.before(ghost);
+    }
+    ZK = plan ? plan.K : 0;
+    ZROT = plan ? zoomRot(cur) : 0;
+    zm.live = plan;
+    buildMap(ORIENT);
     for (const e of [map, mk]) {
+      for (const an of e.getAnimations()) an.cancel();
+      e.style.transition = "none";
       e.style.transformOrigin = "0 0";
-      e.style.transition = ms ? `transform ${ms}ms ${ZOOM_EASE}` : "none";
-      e.style.transform = t;
+      e.style.position = plan ? "absolute" : "";
+      e.style.inset = plan ? "0 auto auto 0" : "";
+      e.style.maxWidth = e.style.maxHeight = plan ? "none" : "";
+      e.style.width = plan ? `${(W * plan.s).toFixed(1)}px` : "";
+      e.style.height = plan ? `${(H * plan.s).toFixed(1)}px` : "";
+    }
+    zm.t = plan ? tf(zoomAt(plan)) : "none";
+    for (const e of [map, mk]) e.style.transform = zm.t;
+    mkBox = plan ? [W * plan.s, H * plan.s] : zoomBox();
+    map.parentElement.classList.toggle("zm", !!(zm.on && zoomOK()));
+    renderState();
+    placeMarker(P[cur], true);
+    zoomBtn();
+    zm.busy = false;
+    if (!ghost) return;
+    const M1 = zm.t === "none" ? new DOMMatrix() : new DOMMatrix(zm.t);
+    const B = [cur, j].map((i) => M1.transformPoint(new DOMPoint(...localPx(i, plan))));
+    // the similarity F with F(A0) = B0 and F(A1) = B1, as complex numbers: F(q) = B0 + z (q - A0)
+    const ax = A[1].x - A[0].x, ay = A[1].y - A[0].y, bx = B[1].x - B[0].x, by = B[1].y - B[0].y, d = ax * ax + ay * ay || 1;
+    const zr = (bx * ax + by * ay) / d, zi = (by * ax - bx * ay) / d;
+    const F = new DOMMatrix([zr, zi, -zi, zr, B[0].x - (zr * A[0].x - zi * A[0].y), B[0].y - (zi * A[0].x + zr * A[0].y)]);
+    const opt = { duration: was && plan ? ZOOM_SLIDE_MS : ZOOM_IN_MS, easing: ZOOM_EASE };
+    ghost.animate([{ transform: M0.toString(), opacity: 1 }, { transform: F.multiply(M0).toString(), opacity: 0 }], opt).finished
+      .then(() => ghost.remove(), () => ghost.remove());
+    const from = F.inverse().multiply(M1).toString(), zoomChange = !was !== !plan;
+    for (const e of [map, mk]) {
+      e.animate([{ transform: from, opacity: zoomChange && e === map ? 0.15 : 1 }, { transform: M1.toString(), opacity: 1 }], opt);
     }
   }
   // the first move zooms in (called before the move is drawn)
   function zoomStart() {
     if (zm.on || !zoomOK()) return;
-    zm.on = zm.want = true;
+    zm.on = true;
     if (!zm.btn) {
       const b = zm.btn = document.createElement("button");
       b.type = "button"; b.className = "zm-btn"; b.title = "路線全体を表示 / 拡大  Whole line / zoom in"; b.hidden = true;
-      b.addEventListener("click", () => { zm.want = !zm.want; zoomFollow(); });
+      b.addEventListener("click", () => { zm.want = !zm.live; zoomSet(zm.want ? zoomPlan() : null, true); });
       map.parentElement.appendChild(b);
     }
+    zm.want = true;
+    const p = zoomPlan();
+    if (p) zoomSet(p, true); else zoomBtn();
   }
+  // the box changed size (window, transfer strip …) or the page left the desktop layout: zoom for the new box
+  let zoomRT = 0;
+  new ResizeObserver(() => {
+    clearTimeout(zoomRT);
+    zoomRT = setTimeout(() => {
+      if (!zm.on) return;
+      if (!zoomOK()) { if (zm.live) zoomSet(null, false); zoomBtn(); return; }
+      if (`${ORIENT}|${zoomBox().join("|")}` === zm.key && (!zm.want || zm.live)) return;
+      const p = zm.want ? zoomPlan() : null;
+      if (p || zm.live) zoomSet(p, false);
+    }, 120);
+  }).observe(map.parentElement);
 
   // through-running: a dotted line in the other line's colour, and a tag in its colour with its name
   // (centred on y, anchored at x like an SVG text), linking to its page at this station when it has one
