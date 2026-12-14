@@ -1151,17 +1151,6 @@
       dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
     });
 
-    // Phone, zoomed in (William, 2026-12-14): a ♪ after the name of a station whose melody no other station on this
-    // line plays
-    if (ZK && !deskMQ.matches) {
-      const own = Object.create(null);
-      for (const s of S) { const m = melOf(s); if (m) own[m] = (own[m] || 0) + 1; }
-      S.forEach((s, i) => {
-        const m = melOf(s);
-        if (m && own[m] === 1) { const t = el("tspan", { class: "lb-mel", dx: 4 }, labels[i]); t.textContent = "♪"; }
-      });
-    }
-
     // Station names keep clear of the track: each tries its usual side first, then the other sides round its dot
     // (nearest first), and takes the first spot that touches no track, no other dot, no through-running line or
     // tag, no map edge and no name placed before it. Ends and busy stations choose first. (Not the slanted phone names.)
@@ -1276,12 +1265,18 @@
   const rows = [], cells = [];
   function buildList() {
     segBar.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+    // (William, 2026-12-14) a station whose melody no other station on this line plays shows the melody's name
+    // after its own; JR's stock SH melodies don't count (the station name never shrinks for it; a long melody name is cut
+    // with …, and on phones the station number steps aside for it)
+    const own = Object.create(null);
+    for (const s of S) { const m = melOf(s); if (m) own[m] = (own[m] || 0) + 1; }
     listEl.style.setProperty("--rows", Math.ceil(N / 2));
     S.forEach((s, i) => {
       const li = document.createElement("li");
       const st = document.createElement("button");
       st.type = "button"; st.className = "st";
       st.innerHTML = `<span class="chk" aria-hidden="true"></span><span class="nm${[...s.ja].length > 5 ? " long" : ""}">${s.ja}</span><span class="no">${numOf(s).join("")}</span>`;
+      if (own[melOf(s)] === 1 && !/^JR-SH/.test(window.MELODIES[melOf(s)] || "")) { const t = document.createElement("span"); t.className = "mel"; t.textContent = window.MELODIES[melOf(s)] || melOf(s); st.append(t); }
       st.addEventListener("click", () => goManual(i));
       li.append(st);
       listEl.appendChild(li);
