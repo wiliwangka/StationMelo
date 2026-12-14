@@ -860,7 +860,7 @@
     if (!coast) sea.shapes.length = 0;
     if (sea.shapes.length) cand.push({ ...sea, r: 0, o: 0, d: 0 });
     const icons = [...own.filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]), ...(SC.icons || [])]
-      .filter((x) => x[4] <= R && ICONS[x[2]]).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
+      .filter((x) => x[4] <= R && ICONS[x[2]] && (!zoomPh() || !ZS.icons || ZS.icons.includes(x[3]))).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
       .map((o) => ({ kind: "icon", x: o.x, p: o.p, r: o.x[4], o: 0, d: near(o.p) })).filter((o) => o.d <= reach(o.r));
     cand.push(...icons);
     // named lakes are items (parks and landmarks are just their pictogram: no area drawn round them)
@@ -921,9 +921,9 @@
     };
     // (zoomed phone map with zoomScene: more room round the track, dots, names and rivers, so the few landmarks sit
     // clear of everything)
-    const zp = zoomPh(), mg = zp ? 13 : 0;
+    const zp = zoomPh(), mg = zp ? 3 : 0;
     for (const s of segs) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 7 + mg);
-    if (zp) for (const r of scPick.rivers || []) for (let k = 1; k < r.pts.length; k++) line(...r.pts[k - 1], ...r.pts[k], r.w / 2 + 7);
+    if (zp) for (const r of scPick.rivers || []) for (let k = 1; k < r.pts.length; k++) line(...r.pts[k - 1], ...r.pts[k], r.w / 2);
     for (const s of map.querySelectorAll("line.thru")) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 5 + mg);
     for (const [x, y] of P) add([x - 9 - mg, y - 9 - mg, x + 9 + mg, y + 9 + mg]);
     const boxes = labels.map((t) => t.classList.contains("minor") ? null : t.getBBox()); // one layout for all
@@ -931,7 +931,7 @@
       const b = boxes[i];
       if (!b || !b.width) return;
       const tr = t.getAttribute("transform");
-      if (!tr) { add([b.x - 3 - mg, b.y - 1 - mg, b.x + b.width + 3 + mg, b.y + b.height + 1 + mg]); return; }
+      if (!tr) { add([b.x - 3 - mg * 1.5, b.y - 1 - mg, b.x + b.width + 3 + mg * 1.5, b.y + b.height + 1 + mg]); return; }
       // slanted (phone-width) names: a row of boxes along the turned text
       const m = /rotate\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)/.exec(tr), a = +m[1] * Math.PI / 180, ox = +m[2], oy = +m[3];
       const turn = (x, y) => [ox + (x - ox) * Math.cos(a) - (y - oy) * Math.sin(a), oy + (x - ox) * Math.sin(a) + (y - oy) * Math.cos(a)];
@@ -958,18 +958,27 @@
       el("text", { class: "sc-t " + cls, x: f1(x), y: f1(y), "text-anchor": anchor }, top).textContent = text;
     };
     // the chosen pictograms; one that can't be placed gives its slot to the next one in line
-    const used = new Set(), placed = new Set(), s = SC_ICON, h = s / 2;
+    const used = new Set(), placed = new Set(), s = zp ? 22 : SC_ICON, h = s / 2;
     const defs = el("defs", {}, top);
     // (zoomed phone map: a famous place right by a station is often just under the track or a name there, so its
-    // pictogram may sit a step off its real spot, at most about half a kilometre)
-    const nudge = zoomPh() ? [0, 8, 14].flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d, Math.sin(k * Math.PI / 4) * d]) : [[0, 0]]) : [[0, 0]];
+    // pictogram may sit a step off its real spot, at most about two and a half kilometres, and never across the track)
+    const nudge = zoomPh() ? [0, .25, .5, .75, 1, 1.25, 1.5, 1.75, 2, 2.5].map((d) => d * KM).flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d, Math.sin(k * Math.PI / 4) * d]) : [[0, 0]]) : [[0, 0]];
     const spots = []; // pictograms placed so far (zoomed phone map: kept ZS.gap apart)
     const tryIcon = ({ x, p }) => {
       if (placed.has(x[3])) return false;
       if (zoomPh() && spots.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < ZS.gap)) return false;
       let px, py, ib, ok;
+      // which side of the track the place really is (the nearest station and the way the line runs there)
+      let si = 0;
+      P.forEach((q, i) => { if (Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(P[si][0] - p[0], P[si][1] - p[1])) si = i; });
+      const A = P[Math.max(0, si - 1)], B = P[Math.min(N - 1, si + 1)];
+      const side = (q) => Math.sign((B[0] - A[0]) * (q[1] - P[si][1]) - (B[1] - A[1]) * (q[0] - P[si][0]));
+      // (a place that the drawn line passes right by may go either side)
+      const s0 = Math.abs((B[0] - A[0]) * (p[1] - P[si][1]) - (B[1] - A[1]) * (p[0] - P[si][0])) / (Math.hypot(B[0] - A[0], B[1] - A[1]) || 1) < KM / 2 ? 0 : side(p);
       for (const [dx, dy] of nudge) {
-        [px, py] = [p[0] + dx, p[1] + dy]; ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
+        [px, py] = [p[0] + dx, p[1] + dy];
+        if (zp && s0 && side([px, py]) !== s0) continue;
+        ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
         if (hit(ib)) continue;
         const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
         ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
@@ -991,6 +1000,22 @@
     const spare = [...scPick.spare];
     for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
     // names of the sea, lakes and rivers
+    // zoomed phone map with zoomScene.areas: faint ward and city names where they fit (quiet context, no icon)
+    const pjA = zp && ZS.areas ? scProj() : null;
+    const wards = []; // (kept well apart from each other and from the landmarks, so they never stack)
+    if (pjA) for (const [la, lo, text] of ZS.areas) {
+      const [x0, y0] = pjA(la, lo), w = textW(text, SC_F) * 1.6; // (.ward: wider letter spacing)
+      // (a ward's middle is often under the track, so its name may sit up to ~4 km off it, on either side)
+      const far = (x, y) => wards.every((q) => Math.hypot(q[0] - x, q[1] - y) >= 110) && spots.every((q) => Math.hypot(q[0] - x, q[1] - y) >= 60);
+      for (const [dx, dy] of [0, 1, 2, 3, 4].flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d * KM, Math.sin(k * Math.PI / 4) * d * KM]) : [[0, 0]])) {
+        if (!far(x0 + dx, y0 + dy)) continue;
+        const x = x0 + dx, y = y0 + dy, b = [x - w / 2 - 6, y - SC_F - 5, x + w / 2 + 6, y + 9];
+        if (hit(b)) continue;
+        el("text", { class: "sc-t ward", x: f1(x), y: f1(y), "text-anchor": "middle" }, top).textContent = text;
+        add(b); wards.push([x, y]);
+        break;
+      }
+    }
     for (const nm of scPick.names) {
       done: for (const alt of nm.alt) for (const [x, y] of alt.spots) {
         const tries = alt.river ? [[x, y - alt.river / 2 - 4], [x, y + alt.river / 2 + SC_F + 1]] : [[x, y + 4], [x, y - 8], [x, y + 16]];

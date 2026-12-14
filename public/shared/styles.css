@@ -880,3 +880,4 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 
 /* zoomed phone map (William, 2026-12-14): ♪ for a station's own melody */
 .lb-mel { fill: var(--g); font-size: .8em; }
+.sc-t.ward { fill: rgba(220, 225, 230, .22); font-size: 13px; letter-spacing: .3em; }

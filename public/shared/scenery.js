@@ -261,9 +261,11 @@ window.SCENERY = {
     [26.2150, 127.6710, "torii", "波上宮", 3],
     [26.2045, 127.6735, "stadium", "奥武山公園", 3]
     // ── zoomed phone map only (rank 4, lines with LINE.map.zoomScene)
-    [35.7030, 139.5600, "city", "三鷹の森ジブリ美術館", 4],
-    [35.7090, 139.5060, "city", "江戸東京たてもの園", 4],
-    [35.6270, 139.2590, "train", "高尾山ケーブルカー", 4],
+    [35.6962, 139.5704, "city", "ジブリ美術館", 4],
+    [35.7076, 139.6656, "city", "中野ブロードウェイ", 4],
+    [35.6812, 139.7649, "train", "東京駅丸の内駅舎", 4],
+    [35.7166, 139.5135, "city", "江戸東京たてもの園", 4],
+    [35.6300, 139.2660, "mountain", "高尾山", 4], // (its foot by 高尾山口, so the zoomed end of the line can show it)
   ],
 
   // sea: the real coast, built by tools/coast.py from Overture Maps / OpenStreetMap land (© OpenStreetMap contributors, ODbL).
