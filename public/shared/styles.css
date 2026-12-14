@@ -881,3 +881,6 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 /* zoomed phone map (William, 2026-12-14): ♪ for a station's own melody; transfer lines run alongside as dotted lines */
 .lb-mel { fill: var(--g); font-size: .8em; }
 .xd { fill: none; }
+.thru.xh { stroke: #8a9098; }
+.xh-t rect { fill: #2a2f36; stroke: #8a9098; stroke-width: 1; }
+.xh-t text { fill: #e6e9ec; }
