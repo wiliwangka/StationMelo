@@ -1602,20 +1602,19 @@
     pick.querySelector(".bp-opt").focus();
   }
   document.addEventListener("pointerdown", (e) => { if (!pick.hidden && !pick.contains(e.target) && !e.target.closest("#prev, #next")) closePick(); });
-  // Each arrow's label names where it heads from here: the end of the line that way (R.farEnd), 分岐 at a junction
-  // (and 分岐 · 選択 under it: it opens the picker), dimmed with nothing past the end of the line. Loops, and ways
-  // that go on round a loop, keep the page's own names (外回り / 内回り, 右回り / 左回り).
+  // The arrows are plain 前の駅 / 次の駅 (William, 2026-12-14): ▶ goes one station on the way the train is
+  // heading (dir: the ride view's way, turned round with ⇄), ◀ one station back, and neither turns the train round.
+  // 分岐 at a junction (and 分岐 · 選択 under it: it opens the picker), dimmed with nothing past the end of the line.
+  // The page's own names for a loop's two ways (外回り / 内回り) are kept for the ride view's heading.
   const arrowTxt = {};
   for (const id of ["prev", "next"]) { const sp = $(id).querySelector("span"); arrowTxt[id] = sp ? sp.textContent : ""; }
-  const mainEnd = BR ? S.findIndex((s, i) => isBr(i)) - 1 : N - 1; // the main line's far end (branches come after it)
+  const loopName = (d) => arrowTxt[d > 0 ? "next" : "prev"].replace(/[◀▶]/g, "").trim();
   function renderArrows() {
     for (const [id, d, word] of [["prev", -1, "PREV"], ["next", 1, "NEXT"]]) {
       const btn = $(id), sp = btn.querySelector("span"), sm = btn.querySelector("small");
-      const w = R.ways(cur, d, came), end = R.farEnd(cur, d, came);
-      // the page's own label wherever it still holds (it may be shortened: 八木山 for 八木山動物公園)
-      const own = arrowTxt[id].replace(/[◀▶]/g, "").trim();
-      const txt = w.length > 1 ? "分岐" : end < 0 || (TO == null && end === (d < 0 ? 0 : mainEnd)) ? own : S[end].ja;
-      if (sp) { sp.textContent = d < 0 ? `◀ ${txt}` : `${txt} ▶`; sp.classList.toggle("long", txt.length > 7); }
+      const w = R.ways(cur, d * dir, came);
+      const txt = w.length > 1 ? "分岐" : d < 0 ? "前の駅" : "次の駅";
+      if (sp) { sp.textContent = d < 0 ? `◀ ${txt}` : `${txt} ▶`; sp.classList.remove("long"); }
       if (sm) sm.textContent = w.length > 1 ? "分岐 · 選択" : word;
       btn.classList.toggle("end", !w.length);
       btn.setAttribute("aria-disabled", String(!w.length));
@@ -1767,15 +1766,17 @@
     if (part === "ann") { stopAuto(); stopAudio(); return; }
     stopAuto(); if (!soundOn) setSound(true); playAnnOnly();
   });
-  // ◀ / ▶: R.ways says where (a "6": ▶ at 新宿 carries on round to 都庁前, ◀ at 都庁前 asks which way)
-  const go = (d) => {
-    const w = R.ways(cur, d, came);
+  // ◀ / ▶ and ← / →: R.ways says where (a "6": ▶ at 新宿 carries on round to 都庁前, ◀ at 都庁前 asks which way).
+  // The buttons are 前の駅 / 次の駅, taken the way the train is heading (rel); the arrow keys keep to the list order.
+  const go = (d, rel) => {
+    const pd = rel ? d * dir : d, w = R.ways(cur, pd, came);
     if (w.length > 1) { stopAuto(); if (pick.hidden) openPick(w); else closePick(); return; } // a junction: choose the way on
     if (!w.length) return;
-    dir = BR ? (w[0] === trk(cur) ? -1 : 1) : d; goManual(w[0]);
+    if (!rel) dir = BR ? (w[0] === trk(cur) ? -1 : 1) : d;
+    goManual(w[0]);
   };
-  $("prev").addEventListener("click", () => go(-1));
-  $("next").addEventListener("click", () => go(1));
+  $("prev").addEventListener("click", () => go(-1, true));
+  $("next").addEventListener("click", () => go(1, true));
   $("mode").addEventListener("click", () => {
     if (autoOn) { stopAuto(); stopAudio(); } else startAuto();
   });
@@ -1910,7 +1911,9 @@
     list.forEach((i, j) => {
       const s = S[i], y = yOf(j), x = xAt(y), v = visited.has(i);
       if (j) km += hasGeo ? kmBetween(list[j - 1], i) : 0;
-      if (j) stops += `<g class="rd-stop${v ? " v" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${j}</text></g>`;
+      // a plain dot on the band beside each station ahead (no number: William, 2026-12-14); placed with a CSS
+      // transform so a station change can slide it along the band with its row
+      if (j) stops += `<g class="rd-stop${v ? " v" : ""}" data-i="${i}" style="transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)"><circle r="8"/></g>`;
       const left = x + (j ? 22 : 30), avail = W - left - 10;
       const tag = j === 0 ? "<i>停車中 NOW</i>" : j === 1 ? "<i>次は NEXT</i>" : "";
       const end = lineEnds && j === list.length - 1 && j > 0 ? "<i class=\"end\">終点</i>" : "";
@@ -1938,11 +1941,11 @@
       // a label never covers a counter on the band.
       const wayHTML = (w, x, y, cls, ly) => {
         const e = R.endOf(jn, w), n = S[w], label = e < 0 ? n.ja : `${S[e].ja}方面`;
-        if (!half) stops += `<g class="rd-stop" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="13"/><text dy="4.5">${list.length}</text></g>`;
+        if (!half) stops += `<g class="rd-stop" data-w="${w}" style="transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)"><circle r="8"/></g>`;
         const maxW = half ? W / 2 - 12 : ly == null ? W - x - 28 : W * 0.62;
         const lf = fitPx(label, 900, 14, maxW - (half ? 82 : 58), 9);
         return `<button type="button" class="rd-way ${cls}" data-w="${w}" style="${half ? `top:${(ly ?? y).toFixed(1)}px;` : ly == null ? `left:${(x + 20).toFixed(1)}px;top:${y.toFixed(1)}px;` : `right:8px;top:${ly.toFixed(1)}px;`}max-width:${maxW.toFixed(0)}px;--wf:${lf.toFixed(1)}px">` +
-          `${half ? `<i class="rd-cnt">${list.length}</i>` : ""}${rideBadge(n)}<span><b>${label}</b><small>次は ${n.ja}</small></span></button>`;
+          `${half ? `<i class="rd-cnt"></i>` : ""}${rideBadge(n)}<span><b>${label}</b><small>次は ${n.ja}</small></span></button>`;
       };
       const pb = bz(0.62);
       let ly = pb[1] + 40, ym = Math.max(ly + 44, top + span * 0.64), half = false;
@@ -1960,25 +1963,25 @@
     // which way: a loop names its direction (◀ / ▶ label), a line the end it heads for
     const ahead = list[1] ?? (fork ? fork[0] : null);
     let way = "";
-    if (LOOP && !BR) way = ($(dir > 0 ? "next" : "prev").querySelector("span").textContent || "").replace(/[◀▶]/g, "").trim();
+    if (LOOP && !BR) way = loopName(dir);
     else if (ahead != null) { const e = R.endOf(cur, ahead); way = e < 0 ? S[ahead].ja + "方面" : `${S[e].ja}方面`; }
     if (fork && list.length === 1) way = "分岐 · 進路を選択";
     const headHTML = `<div class="rd-head"><span class="rd-dir">${ahead == null ? "終点 · TERMINUS" : `${dir > 0 ? "▶" : "◀"} ${way}`}</span>` +
       `<button type="button" class="rd-flip" aria-label="向きを変える Reverse direction">⇄<small>反対方向</small></button></div>`;
     clearTimeout(rideRedo);
-    const oldRows = rideBox.querySelector(".rd-rows"), was = rideLast;
+    const oldRows = rideBox.querySelector(".rd-rows"), oldDots = [...rideBox.querySelectorAll(".rd-stop[data-i]")], was = rideLast;
     rideBox.innerHTML = headHTML + svg + mkHTML + `<div class="rd-rows">${rowsHTML}</div>`;
     // where each row sits (from what was just written, not read back from the page), for the next change to start from
     const pos = new Map();
     list.forEach((i, j) => { const y = yOf(j), left = xAt(y) + (j ? 22 : 30); pos.set(i, { y, off: left - xAt(y), f: +rideBox.querySelector(`.rd-row[data-i="${i}"]`).style.getPropertyValue("--f").replace("px", "") }); });
-    if (was && was.W === W && Math.abs(was.H - H) < 30 && was.cur !== cur && !calmMQ.matches) slideRows(oldRows, was.pos, pos, xAt, rowH);
+    if (was && was.W === W && Math.abs(was.H - H) < 30 && was.cur !== cur && !calmMQ.matches) slideRows(oldRows, oldDots, was.pos, pos, xAt);
     rideLast = { cur, W, H, pos };
   }
   // A station change: every row still on screen glides along the band from where it was to its new place (and grows
   // or shrinks to its new size), the station left behind slides on off the band and fades, and a new one fades in.
   // Only transform and opacity move, so the phone's compositor runs it without redrawing the page on each frame.
   const RIDE_MS = 680, RIDE_EASE = "cubic-bezier(.45, .05, .2, 1)";
-  function slideRows(oldRows, from, to, xAt, rowH) {
+  function slideRows(oldRows, oldDots, from, to, xAt) {
     const rows = rideBox.querySelector(".rd-rows");
     // keyframes that follow the curve (a straight line between two rows would cut across the bend), as offsets from
     // `at`, the place the element itself is set at
@@ -1994,7 +1997,8 @@
     const opt = { duration: RIDE_MS, easing: RIDE_EASE };
     rideSlideEnd = performance.now() + RIDE_MS;
     const shared = [...to.keys()].filter((i) => from.has(i));
-    if (!shared.length) { rows.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); return; }
+    const svg = rideBox.querySelector(".rd-svg");
+    if (!shared.length) { rows.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); return; }
     // how far the rows move (down when the train goes on), for the rows that come and go
     const k = shared[0], drop = to.get(k).y - from.get(k).y;
     // A row coming in at the top enters along the band from above, as if from one more row up: the band runs off the
@@ -2026,13 +2030,40 @@
       const an = r.animate(path(p, { y: p.y + drop, off: p.off }, at(p), 1, 1, 1, 0), opt);
       an.onfinish = an.oncancel = () => r.remove();
     }
-    // the stop counts change under the rows: let them come up softly
-    for (const g of rideBox.querySelectorAll(".rd-stop")) g.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: RIDE_MS * 0.8, easing: "ease-out" });
+    // The dots on the band ride with their rows: the same path at the same pace, set back from the row by its
+    // offset (row places are the dot's place + off). A dot reaching the bottom slides into the current-station
+    // square and fades there; a new one comes in at the top with the row it belongs to.
+    const dotKs = (pts, fade) => pts.map((p, t) => ({ transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`, opacity: fade ? fade(t / (pts.length - 1)) : 1 }));
+    const walk = (a, b) => Array.from({ length: 9 }, (_, t) => { const y = a.y + (b.y - a.y) * t / 8; return { x: xAt(y), y }; });
+    const stopsAt = svg.querySelector(".rd-stop") || null;
+    for (const g of svg.querySelectorAll(".rd-stop[data-i]")) {
+      const i = +g.dataset.i, q = to.get(i), p = from.get(i);
+      if (p) { g.animate(dotKs(walk(p, q)), opt); continue; }
+      const ks = drop > 0 && entry ? entry(q) : null;
+      if (ks) {
+        // the row's entry keyframes are offsets from its own place: the dot follows them from its place
+        const q0 = { x: xAt(q.y), y: q.y };
+        g.animate(ks.map((k) => {
+          const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(k.transform);
+          return { transform: `translate(${(q0.x + +m[1]).toFixed(1)}px, ${(q0.y + +m[2]).toFixed(1)}px)`, opacity: k.opacity };
+        }), opt);
+      } else g.animate(dotKs(walk({ y: q.y - drop }, q), (u) => u), opt);
+    }
+    // old dots whose station is now the current one (or has gone): carried on from their old place, fading out
+    for (const g of oldDots) {
+      const i = +g.dataset.i, p = from.get(i);
+      if (!p) continue;
+      const q = to.get(i) || { y: p.y + drop };
+      if (to.has(i) && svg.querySelector(`.rd-stop[data-i="${i}"]`)) continue;
+      svg.insertBefore(g, stopsAt);
+      const an = g.animate(dotKs(walk(p, q), (u) => u < 0.6 ? 1 : Math.max(0, 1 - (u - 0.6) / 0.4)), opt);
+      an.onfinish = an.oncancel = () => g.remove();
+    }
   }
   rideBox.addEventListener("click", (e) => {
     if (e.target.closest(".rd-flip")) {
       // turn round (the next ◀ / ▶ and auto ride go this way too)
-      dir = -dir; came = null; renderRide(); return;
+      dir = -dir; came = null; renderArrows(); renderRide(); return;
     }
     const w = e.target.closest(".rd-way");
     if (w) { const k = +w.dataset.w; dir = k === trk(+w.closest(".rd-fork").dataset.jn) ? -1 : 1; goManual(k); return; }

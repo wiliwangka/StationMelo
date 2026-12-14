@@ -121,23 +121,26 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .en { gap: var(--gap, .45em); }
 .ja, .en { white-space: nowrap; flex-wrap: nowrap; }
 .ja {
-  font-weight: 900; line-height: 1.15;
-  font-size: clamp(40px, 21cqw, 104px);
+  font-weight: 900; --lh: 1.15;
+  --fs: clamp(40px, 21cqw, 104px);
 }
-.en { font-size: clamp(11px, 3cqw, 19px); font-weight: 700; color: var(--t-e4ecdc); }
+.en { --fs: clamp(11px, 3cqw, 19px); --lh: 1.3; font-weight: 700; color: var(--t-e4ecdc); }
+/* Fixed boxes: fitLine() shrinks a long name with an inline font-size, but the box keeps the height of the CSS
+   size (--fs × --lh), so a long name never makes the sign, and everything under it, shorter (no layout shift). */
+.ja, .en { font-size: var(--fs); line-height: var(--lh); height: calc(var(--fs) * var(--lh)); align-items: center; flex: none; }
 .en .gap { width: .4em; }
 .glowline { height: 4px; margin-top: 10px; background: var(--g); border-radius: 2px; box-shadow: 0 0 16px 2px rgba(var(--g-rgb), .7); }
 
 /* ── audio row ───────────────────────────── */
 .audio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .audio button {
-  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; text-align: left;
+  display: flex; align-items: center; gap: 10px; height: 52px; padding: 6px 12px; text-align: left;
   border: 1.5px solid var(--t-3c5a2c); border-radius: 10px; background: var(--t-0e160b); min-width: 0;
 }
 .audio button i { font-style: normal; font-size: 20px; color: var(--g); flex: none; width: 24px; text-align: center; }
 .audio button span { display: flex; flex-direction: column; min-width: 0; }
-.audio button b { font-size: 14px; font-weight: 900; }
-.audio button small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.audio button b { font-size: 14px; font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.audio button small { font-size: 11px; line-height: 1.25; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .audio button { position: relative; overflow: hidden; isolation: isolate; }
 /* playback progress: a soft fill behind the text plus a bright bar along the bottom */
 .audio button::before, .audio button::after {
@@ -411,8 +414,8 @@ li.cur .nm { color: var(--g); }
   .num b { font-size: clamp(11px, 2vh, 22px); }
   .num strong { font-size: clamp(20px, 4.2vh, 44px); }
   .bar { width: clamp(12px, 2.2vh, 28px); }
-  .ja { font-size: clamp(36px, 8.4vh, 96px); line-height: 1.05; }
-  .en { font-size: clamp(10px, 1.6vh, 18px); }
+  .ja { --fs: clamp(36px, 8.4vh, 96px); --lh: 1.05; }
+  .en { --fs: clamp(10px, 1.6vh, 18px); }
   .glowline { grid-area: glow; margin: 0; }
 
   /* map fills its column */
@@ -421,7 +424,7 @@ li.cur .nm { color: var(--g); }
 
   /* middle column */
   .audio { grid-area: audio; margin: 0; max-width: none; }
-  .audio button { min-height: clamp(44px, 6.4vh, 60px); }
+  .audio button { height: clamp(44px, 6.4vh, 60px); }
   .transfer { grid-area: transfer; margin: 0; min-height: 0; overflow: auto; scrollbar-width: thin; }
   .lines { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.2vh, 14px) 12px; padding: clamp(10px, 1.6vh, 18px); }
   .ic { width: clamp(30px, 4.4vh, 40px); height: clamp(30px, 4.4vh, 40px); font-size: clamp(12px, 1.7vh, 16px); border-width: 3px; }
@@ -503,11 +506,11 @@ li.cur .nm { color: var(--g); }
   .num strong { font-size: 20px; margin-top: 0; }
   .bar { width: 10px; }
   .name { gap: 2px; padding: 0; }
-  .ja { font-size: 52px; line-height: 1.05; }
-  .en { font-size: 11px; }
+  .ja { --fs: 52px; --lh: 1.05; }
+  .en { --fs: 11px; }
   .glowline { height: 3px; }
   .audio { gap: 6px; }
-  .audio button { min-height: 40px; padding: 4px 10px; gap: 8px; }
+  .audio button { height: 40px; padding: 4px 10px; gap: 8px; }
   .audio button i { font-size: 16px; width: 20px; }
   .audio button b { font-size: 13px; }
   .audio button small { font-size: 10px; }
@@ -530,15 +533,18 @@ li.cur .nm { color: var(--g); }
   .num b { font-size: 9px; }
   .num strong { font-size: 17px; }
   .bar { width: 8px; }
-  .ja { font-size: 40px; }
-  .en { font-size: 10px; }
-  .audio button { min-height: 34px; padding: 3px 9px; }
+  .ja { --fs: 40px; }
+  .en { --fs: 10px; }
+  .audio button { height: 36px; padding: 3px 9px; }
   .audio button i { font-size: 14px; width: 16px; }
   .audio button b { font-size: 12px; }
   .audio button small { font-size: 9.5px; }
   .transfer-sub { display: none; }
   .label { font-size: 12px; padding: 3px 18px 3px 10px; }
-  .lines { padding: 5px 0; }
+  .lines { padding: 5px 0; height: 52px; }
+  .transfer-head { height: 23px; flex: none; }
+  .transfer { flex: none; }
+  .audio, .sign, .glowline, .top { flex: none; }
   .lines .line { padding: 3px 8px 3px 5px; }
   .line .tx b { font-size: 12px; }
   .line .tx small { font-size: 9px; }
@@ -737,10 +743,9 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   .rd-back { fill: none; stroke: var(--g-dim); stroke-width: 26; stroke-linecap: butt; opacity: .7; }
   .rd-glow { fill: none; stroke: rgba(var(--g-rgb), .16); stroke-width: 44; stroke-linecap: round; }
   .rd-band { fill: none; stroke: var(--g); stroke-width: 28; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(var(--g-rgb), .55)); }
-  .rd-stop circle { fill: var(--t-0a1007); stroke: var(--t-0a1405); stroke-width: 2; }
-  .rd-stop text { fill: var(--g); font: 900 13px/1 var(--font); text-anchor: middle; }
+  .rd-stop { will-change: transform; } /* slides along the band (app.js slideRows) on the compositor */
+  .rd-stop circle { fill: var(--t-0a1007); stroke: var(--t-0a1405); stroke-width: 2.5; }
   .rd-stop.v circle { fill: var(--t-eaffd0); }
-  .rd-stop.v text { fill: var(--t-0a1405); }
 
   .rd-here { position: absolute; left: 0; top: 0; pointer-events: none; }
   .rd-here b, .rd-here i { position: absolute; box-sizing: border-box; }
@@ -811,7 +816,7 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
   .rd-fork.half .rd-way small { display: none; }
   .rd-fork.half .rd-way.side { right: 8px; }
   /* the stop counter, inside the label when the two ways sit side by side */
-  .rd-cnt { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 900 12px/1 var(--font); font-style: normal; color: var(--g); background: var(--t-0a1007); border: 2px solid var(--t-0a1405); box-shadow: 0 0 0 1.5px var(--g); }
+  .rd-cnt { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--t-0a1007); border: 2px solid var(--t-0a1405); box-shadow: 0 0 0 1.5px var(--g); }
   .rd-end { position: absolute; right: 8px; font-size: 12px; font-weight: 900; color: var(--t-cfe9b6); line-height: 1.6; }
   .rd-end i { font-style: normal; font-size: 10px; color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 1px 5px; letter-spacing: .1em; margin-right: 6px; }
   .rd-end small { display: block; font-size: 10.5px; color: var(--muted); }
