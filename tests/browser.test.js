@@ -222,7 +222,8 @@ describe("pages in a browser", { skip: SKIP }, () => {
   }
 
   // William, 2026-12-15: the site starts melody only. 発車メロディ fills the row where 車内放送 was, and the
-  // two-button row comes back once the sound mode includes the announcement (メロ+放送, then 放送のみ).
+  // two-button row comes back once the sound mode includes the announcement (メロ+放送, then 放送のみ). Its last
+  // step, 音 OFF, replaced the separate 音 ON/OFF button.
   for (const [label, opts] of [["desktop", DESK], ["phone", PHONE]]) {
     test(`melody only by default: 発車メロディ takes the whole row until the announcement is included, ${label}`, async () => {
       const ctx = await browser.newContext(opts);
@@ -242,15 +243,36 @@ describe("pages in a browser", { skip: SKIP }, () => {
       assert.ok(both.mel < 0.55, `the row is split in two: ${both.mel}`);
       await page.click("#sndMode");
       assert.ok((await look()).ann, "放送のみ shows 車内放送");
-      await page.click("#pAnn"); // playing, then back to melody only: it stops with its button
+      await page.click("#pAnn"); // playing, then 音 OFF: it stops with its button
       await page.click("#sndMode");
-      const back = await look();
-      assert.ok(!back.ann && back.mel > 0.99, "back to melody only");
+      const off = await look();
+      assert.ok(!off.ann && off.mel > 0.99, "音 OFF has the melody button alone");
+      assert.match(off.mode, /音 OFF/);
       assert.equal(await page.evaluate(() => !!document.querySelector(".playing")), false, "the announcement stopped");
+      assert.equal(await page.locator("#sound").count(), 0, "no separate 音 ON/OFF button");
+      await page.click("#sndMode");
+      assert.match((await look()).mode, /メロのみ/, "and round to melody only");
       assert.deepEqual(page.errors, []);
       await ctx.close();
     });
   }
+
+  // William, 2026-12-15: the transfer gate's ピッ plays even at 音 OFF.
+  test("the transfer walk beeps at the gate even with the sound off", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.addInitScript(() => {
+      window.__beeps = 0;
+      const AC = window.AudioContext || window.webkitAudioContext, mk = AC.prototype.createOscillator;
+      AC.prototype.createOscillator = function () { window.__beeps++; return mk.call(this); };
+    });
+    await page.goto(url("yamanote-line/#at=" + encodeURIComponent("新宿")), { waitUntil: "load" });
+    await soundOff(page);
+    assert.equal(await page.getAttribute("#sndMode", "data-mode"), "off");
+    await page.click("a.line.link");
+    await page.waitForFunction(() => window.__beeps > 0, null, { timeout: 1300 });
+    await ctx.close();
+  });
 
   test("no chip or dotted line links a page to itself", async () => {
     const ctx = await browser.newContext(DESK);
@@ -426,7 +448,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
-  test("phone: the title bar is one row with 共有 and メロ+放送 in it, and tapping them never resizes a button", async () => {
+  test("phone: the title bar is one row with 共有 and the sound mode in it, and tapping them never resizes a button", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
     const bad = [];
@@ -435,14 +457,14 @@ describe("pages in a browser", { skip: SKIP }, () => {
       await soundOff(page);
       const r = await page.evaluate(async () => {
         const top = document.querySelector("header.top"), out = [];
-        const ids = ["share", "sndMode", "sound"], el = (id) => document.getElementById(id);
+        const ids = ["share", "sndMode"], el = (id) => document.getElementById(id);
         for (const id of ids) if (!el(id) || !el(id).getClientRects().length || !top.contains(el(id))) out.push(`#${id} not in the bar`);
         if (top.querySelector(".pmenu, .pill.more")) out.push("still has the ⋯ menu");
         const rows = new Set(ids.filter((id) => el(id)).map((id) => Math.round(el(id).getBoundingClientRect().top)));
         if (rows.size > 1) out.push("buttons on more than one row");
         const w = () => ids.map((id) => el(id).getBoundingClientRect().width.toFixed(1)).join(",");
         const w0 = w();
-        for (let i = 0; i < 3; i++) { el("sndMode").click(); await new Promise((r) => requestAnimationFrame(r)); if (w() !== w0) out.push(`メロ+放送 tap resized: ${w0} → ${w()}`); }
+        for (let i = 0; i < 4; i++) { el("sndMode").click(); await new Promise((r) => requestAnimationFrame(r)); if (w() !== w0) out.push(`メロ+放送 tap resized: ${w0} → ${w()}`); }
         return out;
       });
       if (r.length) bad.push(`${dir}: ${r.join("; ")}`);
