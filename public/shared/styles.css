@@ -932,8 +932,12 @@ body.xf-cover .app, body.xf-cover .app *, body.xf-cover .app *::before, body.xf-
 @keyframes td-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .trip-done { animation: none; } }
 
-/* Buy Me a Coffee pill beside ✉ 連絡 in the title bar (app.js) */
-a.pill.coffee-pill { display: inline-flex; align-items: center; text-decoration: none; border-color: var(--t-3c4a36); color: var(--muted); box-shadow: none; }
+/* the site's own line icons (app.js ICON), sized like the text glyphs beside them */
+.ico { width: 1.2em; height: 1.2em; display: inline-block; vertical-align: -.22em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.audio button i .ico { width: 1.3em; height: 1.3em; vertical-align: -.2em; stroke-width: 2.1; }
+.coffee .ico { width: 1.25em; height: 1.25em; }
+/* Buy Me a Coffee pill right of 連絡 in the title bar (app.js) */
+a.pill.coffee-pill { display: inline-flex; align-items: center; text-decoration: none; }
 a.pill.coffee-pill.io { justify-content: center; }
 a.pill.coffee-pill:hover, a.pill.coffee-pill:focus-visible { color: #ffdd00; border-color: #ffdd00; }
 button.pill { cursor: pointer; }

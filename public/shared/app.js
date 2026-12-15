@@ -1926,14 +1926,25 @@
   // ── wiring ────────────────────────────────
   // Title-bar buttons are icon + words: <span class="pi">icon</span><span class="pl">words</span><span class="ps">tail</span>.
   // When the bar is too narrow for the words, fitPills() hides them and the buttons show their icons only.
+  // An icon is a text glyph (♪) or one of the site's own line icons (ICON below, drawn as SVG in the line colour).
   function pillLabel(b, icon, words, tail = "") {
     if (!b.querySelector(".pi")) b.innerHTML = '<span class="pi"></span><span class="pl"></span><span class="ps"></span>';
-    b.querySelector(".pi").textContent = icon;
+    if (typeof icon === "string" && icon.startsWith("<svg")) b.querySelector(".pi").innerHTML = icon; else b.querySelector(".pi").textContent = icon;
     b.querySelector(".pl").textContent = words;
     b.querySelector(".ps").textContent = tail;
   }
+  // The site's own icons (William, 2026-12-15: no emoji, which phones draw in their own colours): 24-unit line
+  // drawings, stroked in currentColor, so they take the line's colour like the ♪ glyphs beside them.
+  const svgIcon = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    ann: svgIcon('<path d="M3.5 9.5h3.2L12 5.2v13.6l-5.3-4.3H3.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.8 7.8 0 0 1 0 10.8"/>'),
+    mute: svgIcon('<path d="M3.5 9.5h3.2L12 5.2v13.6l-5.3-4.3H3.5z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>'),
+    mail: svgIcon('<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.8 7.2 12 13.3l8.2-6.1"/>'),
+    coffee: svgIcon('<path d="M4.5 9.5h11v4.2a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M15.5 11h1.3a2.4 2.4 0 0 1 0 4.8h-1.6M8.2 3.6c-.9 1 .9 1.9 0 2.9M11.8 3.6c-.9 1 .9 1.9 0 2.9M4 21h12"/>')
+  };
+  { const i = $("pAnn") && $("pAnn").querySelector("i"); if (i) i.innerHTML = ICON.ann; } // was 🔊 in each page
   // Sound mode button, built here so every line page gets it in the title bar's .pills box.
-  const SND_LABEL = { mel: ["♪", "メロのみ"], both: ["♫", "メロ+放送"], ann: ["◉", "放送のみ"], off: ["🔇", "音 OFF"] };
+  const SND_LABEL = { mel: ["♪", "メロのみ"], both: ["♫", "メロ+放送"], ann: ["◉", "放送のみ"], off: [ICON.mute, "音 OFF"] };
   const SND_TITLE = {
     both: "発車メロディと車内放送を両方再生  Plays melody + announcement (tap to change)",
     mel: "発車メロディのみ再生  Plays melody only (tap to include the announcement)",
@@ -1955,16 +1966,16 @@
     sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
   }
   renderSndMode();
-  // ✉ 連絡 (contact) took the 共有 button's place (William, 2026-12-15): it opens a panel to report an issue or ask for a
-  // new line (shared/contact.js, loaded on the first tap), with Buy Me a Coffee beside it.
+  // 連絡 (contact) took the 共有 button's place (William, 2026-12-15): it opens a panel to report an issue or ask for a
+  // new line (shared/contact.js, loaded on the first tap). The bar reads sound mode, 連絡, then Buy Me a Coffee.
   const contactBtn = document.createElement("button");
   contactBtn.id = "contact"; contactBtn.className = "pill"; contactBtn.type = "button";
-  const CONTACT_LABEL = ["✉", "連絡"];
+  const CONTACT_LABEL = [ICON.mail, "連絡"];
   pillLabel(contactBtn, ...CONTACT_LABEL);
   contactBtn.title = "不具合の報告・路線のリクエスト  Report an issue or request a line";
   contactBtn.setAttribute("aria-label", contactBtn.title);
   contactBtn.setAttribute("aria-haspopup", "dialog");
-  sndBtn.parentElement.insertBefore(contactBtn, sndBtn);
+  sndBtn.after(contactBtn);
   let contactJs = null;
   contactBtn.addEventListener("click", () => {
     if (!contactJs) contactJs = new Promise((ok, no) => {
@@ -1980,10 +1991,10 @@
       url: stationUrl(cur)
     })).catch(() => {});
   });
-  // Buy Me a Coffee, beside 連絡 (and again in the phone footer). The address is set here and in the home page
+  // Buy Me a Coffee, right of 連絡 (and again in the phone footer). The address is set here and in the home page
   // (public/index.html); leave it empty to hide the links.
   const COFFEE_URL = "https://buymeacoffee.com/YOUR-USERNAME"; // TODO(William): your Buy Me a Coffee page
-  const COFFEE_LABEL = ["☕", "Buy me a coffee"];
+  const COFFEE_LABEL = [ICON.coffee, "Buy me a coffee"];
   let coffeeBtn = null;
   if (COFFEE_URL) {
     coffeeBtn = document.createElement("a");
@@ -1992,12 +2003,12 @@
     pillLabel(coffeeBtn, ...COFFEE_LABEL);
     coffeeBtn.title = "Buy me a coffee · このサイトを応援";
     coffeeBtn.setAttribute("aria-label", coffeeBtn.title);
-    sndBtn.parentElement.insertBefore(coffeeBtn, sndBtn);
+    contactBtn.after(coffeeBtn);
     const foot = document.querySelector(".foot");
     if (foot) {
       const a = document.createElement("a");
       a.className = "coffee coffee-foot"; a.href = COFFEE_URL; a.target = "_blank"; a.rel = "noopener";
-      a.title = coffeeBtn.title; a.innerHTML = '<span aria-hidden="true">☕</span> Buy me a coffee';
+      a.title = coffeeBtn.title; a.innerHTML = `${ICON.coffee} Buy me a coffee`;
       foot.append(document.createElement("br"), a);
     }
   }
@@ -2023,7 +2034,7 @@
       if (part === "mel") { stopAudio(); }
     });
   }
-  // The title bar stays one row: 連絡 / coffee / メロのみ sit in it with their words when there is room, and drop to
+  // The title bar stays one row: メロのみ / 連絡 / coffee sit in it with their words when there is room, and drop to
   // icons only, one at a time, when the line's name would otherwise be cut: 別メロ, coffee, 連絡, then the sound mode.
   // The choice and each button's width are worked out from its longest wording, so tapping a button or
   // copying a link never resizes the bar.
@@ -2037,7 +2048,7 @@
   function fitPills() {
     const top = pillBox.closest(".top"), h1 = top && top.querySelector("h1");
     if (!top || !h1) return;
-    const now = [...PILL_WORDS.keys()].map((b) => [b, [...b.querySelectorAll("span")].map((x) => x.textContent)]);
+    const now = [...PILL_WORDS.keys()].map((b) => [b, [...b.querySelectorAll("span")].map((x, k) => (k ? x.textContent : x.innerHTML))]);
     const set = (b, l) => pillLabel(b, ...l);
     const widest = () => { // each button at its longest wording; returns those widths
       const w = new Map();
@@ -2054,7 +2065,7 @@
     let w = widest();
     for (const b of order) { if (!cut()) break; b.classList.add("io"); w = widest(); }
     for (const [b, px] of w) b.style.minWidth = px + "px";
-    for (const [b, t] of now) set(b, t);
+    for (const [b, t] of now) if (t.length) set(b, t); // (a hidden 別メロ may not have been labelled yet)
   }
   fitPills();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPills);
