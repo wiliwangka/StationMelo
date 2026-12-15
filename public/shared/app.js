@@ -480,7 +480,8 @@
   }).observe(mk);
 
   // ── zoom and follow, long lines on desktop ─
-  // (William, 2026-12-14) A map of 50+ stations opens showing the whole line. The first move (▶ / ◀, a station
+  // (William, 2026-12-14; every line of ZOOM_MIN_N+ stations, loops included, since 2026-12-15) A desktop map opens
+  // showing the whole line. The first move (▶ / ◀, a station
   // tap, the keyboard or auto start) zooms in to about ZOOM_SPAN stations, and from then on the view follows the
   // current station: centred on it, but never past the map's own edge, so near an end the station sits toward the
   // view's edge and the view stays put, and past that it slides one station per move, either way.
@@ -494,12 +495,11 @@
   // stations, loops included (山手線, 大阪環状線, 名城線, 大江戸線), already zoomed in when the page opens (about
   // ZOOM_SPAN_PHONE stations in view), and following the station the same way. On phones the zoomed map keeps the
   // whole map's angle (north up on the loops, the tall layout's turn on the others): it slides, never turns.
-  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 6, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
+  const ZOOM_MIN_N = 12, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 6, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
   const ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
   const zm = { on: false, want: false, live: null, plan: null, key: "", btn: null, t: "", busy: false, rt: 0 };
   const PHONE_ZOOM = N >= ZOOM_MIN_N_PHONE;
-  const zoomOK = () => deskMQ.matches ? MC.type === "fit" && ORIENT === "v" && N >= ZOOM_MIN_N
-    : PHONE_ZOOM && (MC.type === "fit" ? ORIENT === "v" : true);
+  const zoomOK = () => (deskMQ.matches ? N >= ZOOM_MIN_N : PHONE_ZOOM) && (MC.type === "fit" ? ORIENT === "v" : true);
   const zoomBox = () => [map.parentElement.clientWidth, map.parentElement.clientHeight];
   const zoomCenter = (p, v, L) => (v >= L ? L / 2 : Math.min(Math.max(p, v / 2), L - v / 2));
   // How far to zoom in this box, worked out on the whole-line drawing: `m` is how much closer the track gets, the
@@ -762,7 +762,7 @@
   // `max` landmarks along the whole line, rank 4 (zoomed phone only) included, at least `gap` map units apart, so the
   // view stays calm: a few famous places, never a crowd
   const ZS = MC.zoomScene;
-  const zoomPh = () => !!(ZS && ZK && !deskMQ.matches);
+  const zoomPh = () => !!(ZS && ZK);
   const scRank = () => (zoomPh() ? 4 : KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
   // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
   function scProj() {
@@ -2404,8 +2404,8 @@
 
   // "fit" maps pick their orientation from the shape of the box they sit in.
   const wrap = map.parentElement;
-  // Phones keep the tall layout for lines that zoom in, so the line runs down the box like it does zoomed.
-  const wantOrient = () => MC.type !== "fit" ? "geo" : PHONE_ZOOM && phoneMQ.matches ? "v"
+  // Lines that zoom in keep the tall layout, so the line runs down the box like it does zoomed.
+  const wantOrient = () => MC.type !== "fit" ? "geo" : N >= ZOOM_MIN_N || (PHONE_ZOOM && phoneMQ.matches) ? "v"
     : (wrap.clientWidth > wrap.clientHeight * 1.05 ? "h" : "v");
   buildMap(wantOrient());
   if (MC.type === "fit") {

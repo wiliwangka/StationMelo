@@ -911,10 +911,8 @@ body.xf-cover .app, body.xf-cover .app *, body.xf-cover .app *::before, body.xf-
 }
 .zm-btn:hover, .zm-btn:focus-visible { border-color: var(--g); }
 .zm-btn[hidden] { display: none; }
-/* phones: the zoomed map slides under the button, so it hides what is beneath instead of showing it half */
-@media not ((min-width: 900px) and (orientation: landscape) and (min-height: 540px)) {
-  .zm-btn { background: rgb(6, 8, 12); box-shadow: 0 0 0 4px rgb(6, 8, 12); }
-}
+/* the zoomed map slides under the button, so it hides what is beneath instead of showing it half */
+.zm-btn { background: rgb(6, 8, 12); box-shadow: 0 0 0 4px rgb(6, 8, 12); }
 
 .sc-t.ward { fill: rgba(220, 225, 230, .22); font-size: 13px; letter-spacing: .3em; }
 

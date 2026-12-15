@@ -36,12 +36,13 @@ describe("speed guards", { skip: SKIP }, () => {
   after(async () => { await browser?.close(); await server?.close(); });
 
   // Opens a page, lets it settle, and traces `run`.
-  async function measure(opts, dir, run) {
+  async function measure(opts, dir, run, prep) {
     const ctx = await browser.newContext(opts);
     const page = await openPage(ctx);
     await page.goto(`${server.base}${dir}/`, { waitUntil: "load" });
     await soundOff(page);
     await page.waitForTimeout(1000);
+    if (prep) await prep(page);
     await browser.startTracing(page, { categories: CATEGORIES });
     await run(page);
     const w = work(await browser.stopTracing());
@@ -82,11 +83,17 @@ describe("speed guards", { skip: SKIP }, () => {
     });
   }
 
+  // (the desktop map zooms in on the first move since 2026-12-15, and the zoomed view's slides and turns read the
+  // layout on purpose: this guards the whole-line map, shown again with ⤢ 全体)
+  const wholeMap = async (page) => {
+    await page.evaluate(() => document.getElementById("next").click()); await page.waitForTimeout(1200);
+    await page.click(".zm-btn"); await page.waitForTimeout(1200);
+  };
   for (const dir of ["chuo-line", "keisei-line"]) {
-    test(`desktop, five station changes on ${dir}: no layout forced by the script`, async () => {
+    test(`desktop, five station changes on ${dir} (whole map): no layout forced by the script`, async () => {
       const w = await measure(DESK, dir, async (page) => {
         for (let k = 0; k < 5; k++) { await page.evaluate(() => document.getElementById("next").click()); await page.waitForTimeout(400); }
-      });
+      }, wholeMap);
       assert.equal(w.forced, 0, `${w.forced} forced layouts`);
       assert.ok(w.restyleMax < w.elements / 3, `a frame restyled ${w.restyleMax} of ${w.elements} elements`);
     });
