@@ -474,7 +474,8 @@ describe("pages in a browser", { skip: SKIP }, () => {
   });
 
   // William (2026-12-14): a desktop map of 50+ stations opens whole; the first ▶ zooms in to about 15 stations, and
-  // the view then follows the station (kept inside the map, so near an end it stays put) without moving any panel.
+  // the view then follows the station without moving any panel, the station always in the middle (2026-12-15), at
+  // the line's end too.
   test("desktop: long maps open whole, zoom in on the first move, and the view follows the station", async () => {
     const ctx = await browser.newContext(DESK);
     const page = await openPage(ctx);
@@ -504,6 +505,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.notEqual(b.t, "none", "zoomed in after ▶");
     assert.ok(b.labels >= 10 && b.labels <= 30, `about 15 stations in view, saw ${b.labels}`);
     assert.deepEqual(b.boxes, a.boxes, "no panel moved");
+    assert.ok(Math.abs(b.mk[0] - 0.5) < 0.05 && Math.abs(b.mk[1] - 0.5) < 0.05, `near the end: the station in the middle, at ${b.mk}`);
     for (let n = 0; n < 15; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
     await settle();
     const c = await look();
@@ -539,6 +541,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     const a = await look();
     assert.ok(a.track, "the geographic map is drawn");
     assert.notEqual(a.t, "none", "zoomed in from the start, no move needed");
+    assert.ok(Math.abs(a.mk[0] - 0.5) < 0.08 && Math.abs(a.mk[1] - 0.5) < 0.08, `first station: in the middle, at ${a.mk}`);
     assert.ok(a.inView >= 3 && a.inView <= 11, `about 6 stations in view, saw ${a.inView}`);
     for (let n = 0; n < 20; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
     await page.waitForTimeout(1100);
@@ -564,8 +567,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await page.click('.viewtog [data-v="map"]'); await page.waitForTimeout(600);
     const d = await look();
     assert.notEqual(d.t, "none", "back on MAP: still zoomed in");
-    // (the view stays inside the map, so on the loop's edge the station sits off the middle)
-    assert.ok(d.mk.every((v) => v > 0.1 && v < 0.9), `back on MAP: the station in view, at ${d.mk}`);
+    assert.ok(Math.abs(d.mk[0] - 0.5) < 0.08 && Math.abs(d.mk[1] - 0.5) < 0.08, `back on MAP: the station in the middle, at ${d.mk}`);
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
