@@ -389,7 +389,7 @@
   const card = $("route"), opener = $("rt-open");
   const reveal = (on, focus) => {
     card.hidden = !on; opener.setAttribute("aria-expanded", String(on));
-    if (on) { load(); card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); if (focus) setTimeout(() => $("rt-from").focus({ preventScroll: true }), 350); }
+    if (on) { load(); card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); if (focus) setTimeout(() => { if (!card.contains(document.activeElement)) $("rt-from").focus({ preventScroll: true }); }, 350); } // not if a box already has the focus
   };
   opener.addEventListener("click", () => reveal(card.hidden, true));
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -399,7 +399,7 @@
   function load() {
     if (loading) return loading;
     const add = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-    loading = Promise.all([add("shared/network.js?v=137"), add("shared/route.js?v=137")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
+    loading = Promise.all([add("shared/network.js?v=140"), add("shared/route.js?v=140")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
     return loading;
   }
 

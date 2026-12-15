@@ -130,7 +130,9 @@
     urlAt = cur;
     try { history.replaceState(history.state, "", stationUrl(cur)); } catch (e) { /* ignore */ }
   }
-  let soundOn = store.get(K_("sound"), true);
+  // Sound is on unless the sound-mode pill is at 音 OFF (sndMode "off", set further down). The transfer gate's ピッ
+  // plays whatever the mode: William, 2026-12-15.
+  let soundOn = true;
 
   // ── transfer walk ─────────────────────────
   // Tapping a transfer chip (or a 直通 tag on the map) plays a short walk to the other line before the page
@@ -157,11 +159,30 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     return xfAC.ac || (xfAC.ac = new AC());
   };
+  // The same ピッ as a tiny WAV, for when the audio context can't start: a walk nobody tapped for (a route-finder trip
+  // walks through the gate by itself, William, 2026-12-14) has no tap to wake the context with, so the beep plays on
+  // the page's audio player instead, which the browser already lets play (it has been playing the melodies).
+  const xfWav = () => xfWav.url || (xfWav.url = (() => {
+    const rate = 22050, n = Math.round(rate * 0.13), buf = new DataView(new ArrayBuffer(44 + n * 2));
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) buf.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, "RIFF"); buf.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt "); buf.setUint32(16, 16, true);
+    buf.setUint16(20, 1, true); buf.setUint16(22, 1, true); buf.setUint32(24, rate, true); buf.setUint32(28, rate * 2, true);
+    buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); str(36, "data"); buf.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      const t = i / rate, env = t < 0.008 ? t / 0.008 : t < 0.085 ? 1 : t < 0.11 ? 1 - (t - 0.085) / 0.025 : 0;
+      buf.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * 2350 * t) * env * 0.12 * 32767), true);
+    }
+    let bin = "";
+    const u8 = new Uint8Array(buf.buffer);
+    for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    return "data:audio/wav;base64," + btoa(bin);
+  })());
   // a soft IC-card ピッ, made on the spot (no file to load)
   function xfBeep(when) {
     try {
       const ac = xfAC();
       if (ac.state === "suspended") ac.resume();
+      if (ac.state !== "running") throw new Error("audio context asleep");
       const t = ac.currentTime + when / 1000, o = ac.createOscillator(), g = ac.createGain();
       o.type = "sine"; o.frequency.value = 2350;
       g.gain.setValueAtTime(0, t);
@@ -170,7 +191,12 @@
       g.gain.linearRampToValueAtTime(0, t + 0.11);
       o.connect(g).connect(ac.destination);
       o.start(t); o.stop(t + 0.13);
-    } catch (e) { /* no Web Audio: walk on in silence */ }
+    } catch (e) {
+      // no running audio context: the audio player plays it (stopAudio has already stopped the station's sound)
+      setTimeout(() => {
+        try { tok++; player.src = xfWav(); player.playbackRate = 1; const pr = player.play(); if (pr) pr.catch(() => { /* silent */ }); } catch (err) { /* silent */ }
+      }, when);
+    }
   }
   // The gate (see .xf-gate in styles.css): a flat, top-down close-up of the tap panel on top of the ticket gate's
   // cabinet, as you see it when you tap: the IC専用 plate, the little display, the ✕ / ↑ lamp and the IC reader. A generic
@@ -264,7 +290,7 @@
     // and, once the walk has faded in, the page is hidden (its map would otherwise keep redrawing unseen).
     mq.on = false; cancelAnimationFrame(mq.raf); mq.raf = 0;
     ov.addEventListener("animationend", (e) => { if (e.target === ov) document.body.classList.add("xf-cover"); });
-    if (soundOn) xfBeep(500);
+    xfBeep(500); // always, even at 音 OFF
     let gone = false;
     const go = () => {
       if (gone) return; gone = true;
@@ -281,7 +307,7 @@
     if (a) xfGo(a, e);
   });
   document.addEventListener("pointerdown", (e) => {
-    if (soundOn && !xfCalm() && e.target.closest && e.target.closest("a.line.link, a.thru-t.link")) try { xfAC(); } catch (err) { /* no Web Audio */ }
+    if (!xfCalm() && e.target.closest && e.target.closest("a.line.link, a.thru-t.link")) try { xfAC(); } catch (err) { /* no Web Audio */ }
   }, { passive: true });
   // Back / forward can bring this page back from the browser's cache with the walk still on it.
   addEventListener("pageshow", (e) => {
@@ -308,11 +334,15 @@
     ov.addEventListener("pointerdown", done);
     setTimeout(done, 1500); // in case the animation never runs (background tab)
   })();
-  // What each station plays: "both" (melody, then announcement), "mel" (melody only) or "ann"
-  // (announcement only). A listening preference, so it is shared by every line page.
-  const SND_MODES = ["both", "mel", "ann"];
-  let sndMode = store.get("sndMode", "both");
-  if (!SND_MODES.includes(sndMode)) sndMode = "both";
+  // What each station plays: "mel" (melody only), "both" (melody, then announcement) or "ann"
+  // (announcement only), or "off" (no melody and no announcement: the sound is off). A listening preference, so it
+  // is shared by every line page. William, 2026-12-15: the site starts melody only, with the 車内放送 button hidden
+  // and 発車メロディ taking the whole row; the two-button row comes back once the mode includes the announcement.
+  // There is no separate 音 ON/OFF button: 音 OFF is the pill's last step.
+  const SND_MODES = ["mel", "both", "ann", "off"];
+  let sndMode = store.get("sndMode", "mel");
+  if (!SND_MODES.includes(sndMode)) sndMode = "mel";
+  soundOn = sndMode !== "off";
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
   // A station with both `mel` (current) and `old` (former) defaults to whichever is more unique on this
   // line, i.e. used by fewer stations; the #era button swaps every such station to the other one.
@@ -1902,36 +1932,24 @@
     b.querySelector(".pl").textContent = words;
     b.querySelector(".ps").textContent = tail;
   }
-  function renderSound() {
-    const b = $("sound");
-    b.setAttribute("aria-pressed", soundOn);
-    pillLabel(b, "♪", "音 ", soundOn ? "ON" : "OFF");
-  }
-  function setSound(on) {
-    soundOn = on; store.set(K_("sound"), soundOn); renderSound();
-    if (!on) stopAudio();
-    if (autoOn) autoWait();
-  }
-  $("sound").addEventListener("click", () => setSound(!soundOn));
-  // Sound mode button, built here so every line page gets it next to ♪ 音.
-  const SND_LABEL = { both: ["♫", "メロ+放送"], mel: ["♪", "メロのみ"], ann: ["◉", "放送のみ"] };
+  // Sound mode button, built here so every line page gets it in the title bar's .pills box.
+  const SND_LABEL = { mel: ["♪", "メロのみ"], both: ["♫", "メロ+放送"], ann: ["◉", "放送のみ"], off: ["🔇", "音 OFF"] };
   const SND_TITLE = {
     both: "発車メロディと車内放送を両方再生  Plays melody + announcement (tap to change)",
-    mel: "発車メロディのみ再生  Plays melody only (tap to change)",
-    ann: "車内放送のみ再生  Plays announcement only (tap to change)"
+    mel: "発車メロディのみ再生  Plays melody only (tap to include the announcement)",
+    ann: "車内放送のみ再生  Plays announcement only (tap to turn the sound off)",
+    off: "音 OFF: メロディも放送も鳴らさない  Sound off (tap for melody only)"
   };
   const sndBtn = document.createElement("button");
   sndBtn.id = "sndMode"; sndBtn.className = "pill"; sndBtn.type = "button";
-  {
-    const sb = $("sound");
-    let box = sb.parentElement;
-    if (!box.classList.contains("pills")) {
-      box = document.createElement("div"); box.className = "pills";
-      sb.replaceWith(box); box.appendChild(sb);
-    }
-    box.insertBefore(sndBtn, sb);
-  }
+  document.querySelector(".top .pills").appendChild(sndBtn);
   function renderSndMode() {
+    // Melody only: no 車内放送 button, and 発車メロディ fills the row (.audio.solo in styles.css).
+    const solo = sndMode === "mel" || sndMode === "off";
+    $("pAnn").closest(".audio").classList.toggle("solo", solo);
+    $("pAnn").hidden = solo;
+    sndBtn.dataset.mode = sndMode;
+    sndBtn.setAttribute("aria-pressed", soundOn);
     pillLabel(sndBtn, ...SND_LABEL[sndMode]);
     sndBtn.title = SND_TITLE[sndMode];
     sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
@@ -1970,12 +1988,17 @@
     }
     shareSaid(await copyText(url));
   });
-  sndBtn.addEventListener("click", () => {
-    sndMode = SND_MODES[(SND_MODES.indexOf(sndMode) + 1) % SND_MODES.length];
+  function setSndMode(m) {
+    const was = soundOn;
+    sndMode = m; soundOn = m !== "off";
     store.set("sndMode", sndMode); renderSndMode();
+    if (!soundOn) stopAudio();
     // A melody still playing goes on to the announcement only in "both" mode.
-    if (part === "mel") chain = sndMode === "both";
-  });
+    else if (part === "mel") chain = sndMode === "both";
+    else if (part === "ann" && sndMode === "mel") stopAudio(); // its button has just gone
+    if (autoOn && was !== soundOn) autoWait();
+  }
+  sndBtn.addEventListener("click", () => setSndMode(SND_MODES[(SND_MODES.indexOf(sndMode) + 1) % SND_MODES.length]));
   const era = $("era");
   if (era && S.some((s) => s.old)) {
     era.hidden = false;
@@ -1987,17 +2010,15 @@
       if (part === "mel") { stopAudio(); }
     });
   }
-  // The title bar stays one row: 共有 / メロ+放送 / 音 ON sit in it with their words when there is room, and drop
-  // to icons only, one at a time, when the line's name would otherwise be cut: 別メロ, then 共有, then メロ+放送, and
-  // last 音, which keeps its ON / OFF.
+  // The title bar stays one row: 共有 / メロのみ sit in it with their words when there is room, and drop to icons
+  // only, one at a time, when the line's name would otherwise be cut: 別メロ, then 共有, then the sound mode.
   // The choice and each button's width are worked out from its longest wording, so tapping a button or
   // copying a link never resizes the bar.
   const pillBox = sndBtn.parentElement;
   const PILL_WORDS = new Map([
     ...($("era") && pillBox.contains($("era")) ? [[$("era"), [["⇄", "別メロ", ""], ["⇄", "別メロ", " ON"]]]] : []),
     [sndBtn, Object.values(SND_LABEL).map((l) => [l[0], l[1], ""])],
-    [shareBtn, [SHARE_LABEL, ["✓", "コピー済"], ["✕", "コピー失敗"]].map((l) => [l[0], l[1], ""])],
-    [$("sound"), [["♪", "音 ", "ON"], ["♪", "音 ", "OFF"]]]
+    [shareBtn, [SHARE_LABEL, ["✓", "コピー済"], ["✕", "コピー失敗"]].map((l) => [l[0], l[1], ""])]
   ]);
   function fitPills() {
     const top = pillBox.closest(".top"), h1 = top && top.querySelector("h1");
@@ -2014,7 +2035,7 @@
       return w;
     };
     const cut = () => h1.scrollWidth > h1.clientWidth + 1 || top.scrollWidth > top.clientWidth + 1;
-    const order = [$("era"), shareBtn, sndBtn, $("sound")].filter((b) => PILL_WORDS.has(b) && !b.hidden);
+    const order = [$("era"), shareBtn, sndBtn].filter((b) => PILL_WORDS.has(b) && !b.hidden);
     for (const b of PILL_WORDS.keys()) { b.classList.remove("io"); b.style.minWidth = ""; }
     let w = widest();
     for (const b of order) { if (!cut()) break; b.classList.add("io"); w = widest(); }
@@ -2026,11 +2047,11 @@
   { let raf = 0; addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitPills); }); }
   $("pMel").addEventListener("click", () => {
     if (part === "mel") { stopAuto(); stopAudio(); return; }
-    stopAuto(); if (!soundOn) setSound(true); playSeq(null, true);
+    stopAuto(); if (!soundOn) setSndMode("mel"); playSeq(null, true);
   });
   $("pAnn").addEventListener("click", () => {
     if (part === "ann") { stopAuto(); stopAudio(); return; }
-    stopAuto(); if (!soundOn) setSound(true); playAnnOnly();
+    stopAuto(); if (!soundOn) setSndMode("both"); playAnnOnly();
   });
   // ◀ / ▶ and ← / →: R.ways says where (a "6": ▶ at 新宿 carries on round to 都庁前, ◀ at 都庁前 asks which way).
   // The buttons are 前の駅 / 次の駅, taken the way the train is heading (rel); the arrow keys keep to the list order.
@@ -2418,7 +2439,6 @@
     deskMQ.addEventListener("change", refit);
   }
   buildList();
-  renderSound();
   renderSign(false);
   new ResizeObserver(() => {
     const w = $("lines").clientWidth;
@@ -2489,8 +2509,8 @@
       a.title = "Buy me a coffee · このサイトを応援"; a.innerHTML = '<span aria-hidden="true">☕</span> Buy me a coffee';
       return a;
     };
-    // the sound buttons sit in a .pills box in the title bar (built above); the link goes just before it
-    const sound = document.getElementById("sound"), pills = sound && (sound.closest(".pills") || sound), foot = document.querySelector(".foot");
+    // the title-bar buttons sit in a .pills box; the link goes just before it
+    const pills = document.querySelector(".top .pills"), foot = document.querySelector(".foot");
     if (pills && pills.parentNode) pills.parentNode.insertBefore(coffee("coffee-top"), pills);
     if (foot) foot.append(document.createElement("br"), coffee("coffee-foot"));
   }
