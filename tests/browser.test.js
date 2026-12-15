@@ -307,6 +307,63 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  test("◀ / ▶ during auto mode move one station and keep riding", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.clock.install();
+    await page.goto(url("chuo-line/"), { waitUntil: "load" });
+    await page.clock.pauseAt(Date.now() + 60000);
+    await soundOff(page);
+    await page.click("#mode");
+    assert.equal((await state(page)).cur, 0);
+    await page.click("#next");
+    let s = await state(page);
+    assert.ok(s.auto, "▶ keeps auto mode on");
+    assert.equal(s.cur, 1);
+    await page.clock.runFor(1500);
+    assert.equal((await state(page)).cur, 2, "the ride carries on from there");
+    await page.click("#prev");
+    s = await state(page);
+    assert.ok(s.auto, "◀ keeps auto mode on");
+    assert.equal(s.cur, 1);
+    await page.clock.runFor(1500);
+    assert.equal((await state(page)).cur, 2, "and rides on the same way as before");
+    await page.keyboard.press("ArrowRight");
+    s = await state(page);
+    assert.ok(s.auto && s.cur === 3, "→ too");
+    await page.locator(".list .st").nth(10).click();
+    assert.ok(!(await state(page)).auto, "a tap on a station still switches auto mode off");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  test("at a junction during auto mode the picker waits, and the ride goes on along the choice", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    const S = site.loadLine("marunouchi-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    await page.clock.install();
+    await page.goto(url(`marunouchi-line/#at=${encodeURIComponent("中野坂上")}`), { waitUntil: "load" });
+    await page.clock.pauseAt(Date.now() + 60000);
+    await soundOff(page);
+    await page.click("#mode");
+    for (const id of ["#next", "#prev"]) {
+      if (await page.locator(".branchpick").isVisible()) break;
+      if ((await page.locator(id).locator("small").textContent()).includes("分岐")) await page.click(id);
+    }
+    assert.ok(await page.locator(".branchpick").isVisible(), "the picker opens");
+    assert.ok((await state(page)).auto, "auto mode stays on");
+    await page.clock.runFor(5000);
+    assert.equal((await state(page)).cur, at("中野坂上"), "the ride waits for the choice");
+    await page.locator(".branchpick .bp-opt", { hasText: "方南町" }).click();
+    assert.equal((await state(page)).cur, at("中野新橋"));
+    await page.clock.runFor(1500);
+    const s = await state(page);
+    assert.ok(s.auto);
+    assert.equal(S[s.cur].ja, "中野富士見町", "on along the 方南町 branch");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   test("at a junction the arrow opens the branch picker", async () => {
     const ctx = await browser.newContext(DESK);
     const page = await openPage(ctx);

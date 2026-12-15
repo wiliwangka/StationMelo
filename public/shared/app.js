@@ -1731,8 +1731,8 @@
   }
 
   // ── auto ride: rides station to station, waiting for each station's audio ──
-  // Only the auto play (mode) button starts it; tapping a station, ◀ / ▶, a play button or any other
-  // control never does. It stops by itself at the end of the line (a terminus in the riding direction;
+  // Only the auto play (mode) button starts it; tapping a station, a play button or any other control
+  // never does. ◀ / ▶ while it runs move one station and keep riding from there (goAuto). It stops by itself at the end of the line (a terminus in the riding direction;
   // once every station is visited on branched lines; back at the starting station after one lap on a loop).
   let autoOn = false, started = false;
   // 2x: audio plays at double speed and the pauses between stations are halved (auto mode only).
@@ -1785,7 +1785,13 @@
   pick.setAttribute("aria-label", "進路を選択 Choose a branch");
   $("next").parentElement.appendChild(pick);
   const numTxt = (s) => numOf(s).join("");
-  function closePick() { pick.hidden = true; pick.innerHTML = ""; }
+  // pickHeld: auto mode is paused while the picker is open (◀ / ▶ at a junction during a ride). Closing it without
+  // a choice rides on from the junction.
+  let pickHeld = false;
+  function closePick() {
+    pick.hidden = true; pick.innerHTML = "";
+    if (pickHeld) { pickHeld = false; if (autoOn) autoWait(); }
+  }
   function openPick(ways) {
     pick.innerHTML = `<div class="bp-head"><b>分岐</b><span>進路を選択 · CHOOSE A BRANCH</span><button type="button" class="bp-x" aria-label="閉じる Close">✕</button></div>`;
     for (const k of ways) {
@@ -1797,7 +1803,7 @@
       const b = document.createElement("button");
       b.type = "button"; b.className = "bp-opt";
       b.innerHTML = `<b>${name}</b><small>次は ${numTxt(n)} ${n.ja}</small>`;
-      b.addEventListener("click", () => { closePick(); dir = k === trk(cur) || (!BR && k === N - 1) ? -1 : 1; goManual(k); });
+      b.addEventListener("click", () => { pickHeld = false; closePick(); dir = k === trk(cur) || (!BR && k === N - 1) ? -1 : 1; goMove(k, true); });
       pick.appendChild(b);
     }
     pick.querySelector(".bp-x").addEventListener("click", closePick);
@@ -1863,7 +1869,7 @@
   }
   function stopAuto() {
     if (!autoOn) return;
-    autoOn = false; clearTimeout(autoTimer); autoTimer = null; onDone = null;
+    autoOn = false; pickHeld = false; clearTimeout(autoTimer); autoTimer = null; onDone = null;
     renderMode();
   }
   // ── trip: riding a route from the home page's route finder (see TRIP_KEY above) ──
@@ -1918,10 +1924,37 @@
     if (trip && autoOn && audioLocked) { audioLocked = false; renderMode(); autoWait(); }
   }, true);
 
-  // Moving by hand (station tap, ◀ / ▶) plays that station and switches auto mode off.
+  // Moving by hand (station tap) plays that station and switches auto mode off.
   function goManual(i) {
     zoomStart(); stopAuto(); select(i, true);
   }
+  // ◀ / ▶ (and ← / →, the branch picker, 〇〇線へ) during auto mode keep it on (William, 2026-12-15): the ride moves
+  // to that station, plays it and carries on from there the way it was going. `fwd`: the move went the way the
+  // train is heading (▶), so on a branched line the ride follows the branch it just took.
+  // Fast taps: the sound waits until the taps stop, like select's quick taps.
+  let lastAutoTap = -Infinity;
+  function goAuto(i, fwd) {
+    clearTimeout(autoTimer); onDone = null;
+    select(i, false);
+    if (BR && fwd) ride.sg = Core.rideStart(R, cur, dir, came, visited).sg;
+    if (R.LOOP && cur === ride.from) ride.moves = 0; // back at the start: the lap isn't over, it starts again here
+    const now = performance.now(), q = now - lastAutoTap < QUICK_MS;
+    lastAutoTap = now;
+    renderMode();
+    autoTimer = setTimeout(autoWait, q ? SETTLE_MS : 0);
+  }
+  // a trip (route finder): ▶ skips on along the route, ◀ goes back one station on it
+  function tripMove(d) {
+    clearTimeout(autoTimer); onDone = null;
+    if (d > 0) { tripStep(); return; }
+    if (trip.pos < 1) return;
+    const leg = trip.legs[trip.k], nx = leg.s[--trip.pos];
+    select(nx, false);
+    dir = dirTo(nx, leg.s[trip.pos + 1]);
+    renderMode(); renderArrows();
+    autoWait();
+  }
+  const goMove = (i, fwd) => { if (autoOn && !trip) goAuto(i, fwd); else goManual(i); };
 
   // ── wiring ────────────────────────────────
   // Title-bar buttons are icon + words: <span class="pi">icon</span><span class="pl">words</span><span class="ps">tail</span>.
@@ -2055,17 +2088,24 @@
   });
   // ◀ / ▶ and ← / →: R.ways says where (a "6": ▶ at 新宿 carries on round to 都庁前, ◀ at 都庁前 asks which way).
   // The buttons are 前の駅 / 次の駅, taken the way the train is heading (rel); the arrow keys keep to the list order.
+  // During auto mode they move and keep riding (goAuto); the keys then go like the buttons, so the ride keeps its way.
   const go = (d, rel) => {
+    if (autoOn && trip && !trip.changing) { closePick(); tripMove(d); return; }
+    if (autoOn) rel = true;
     const pd = rel ? d * dir : d, w = R.ways(cur, pd, came);
-    if (w.length > 1) { stopAuto(); if (pick.hidden) openPick(w); else closePick(); return; } // a junction: choose the way on
+    if (w.length > 1) { // a junction: choose the way on (auto mode waits for the choice)
+      if (!pick.hidden) { closePick(); return; }
+      if (autoOn) { clearTimeout(autoTimer); onDone = null; pickHeld = true; } else stopAuto();
+      openPick(w); return;
+    }
     if (!w.length) return;
     if (!rel) dir = BR ? (w[0] === trk(cur) ? -1 : 1) : d;
-    goManual(w[0]);
+    goMove(w[0], d > 0);
   };
   $("prev").addEventListener("click", () => go(-1, true));
   $("next").addEventListener("click", () => {
     // at the end of the line with a branch still to ride: go to the branch's first station, riding out along it
-    if (brGo >= 0) { const t = brGo; closePick(); dir = 1; goManual(t); return; }
+    if (brGo >= 0 && !(autoOn && trip)) { const t = brGo; closePick(); dir = 1; goMove(t, true); return; }
     go(1, true);
   });
   $("mode").addEventListener("click", () => {
