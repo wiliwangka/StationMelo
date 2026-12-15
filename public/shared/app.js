@@ -486,16 +486,14 @@
   // current station: centred on it, but never past the map's own edge, so near an end the station sits toward the
   // view's edge and the view stays put, and past that it slides one station per move, either way.
   // Zoomed in, the map is really drawn bigger (layout() with a fixed, larger K: names, dots and lines keep their
-  // size), so it stays sharp and every name fits, and it is drawn turned so the line runs straight down the view at
-  // the current station (its direction over the stations either side); names stay upright. A move along a straight
-  // stretch only slides the drawing (compositor, no redraw); where the line bends, the map is drawn again at the new
-  // turn and the old drawing turns into the new one while it fades. Quick taps slide first and turn once they stop.
+  // size), so it stays sharp and every name fits. It keeps the whole map's angle (William, 2026-12-15: no angle
+  // change), so it only slides. (Turning the line to run down at the station is still here behind ZOOM_TURN, off.)
   // Nothing outside the map's box moves. ⤢ 全体 shows the whole line again.
   // Phones (William, 2026-12-14): the 路線図 / MAP tab shows this same map for every line of ZOOM_MIN_N_PHONE+
   // stations, loops included (山手線, 大阪環状線, 名城線, 大江戸線), already zoomed in when the page opens (about
   // ZOOM_SPAN_PHONE stations in view), and following the station the same way. On phones the zoomed map keeps the
   // whole map's angle (north up on the loops, the tall layout's turn on the others): it slides, never turns.
-  const ZOOM_MIN_N = 12, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 6, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
+  const ZOOM_TURN = false, ZOOM_MIN_N = 12, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 6, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
   const ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
   const zm = { on: false, want: false, live: null, plan: null, key: "", btn: null, t: "", busy: false, rt: 0 };
   const PHONE_ZOOM = N >= ZOOM_MIN_N_PHONE;
@@ -535,7 +533,9 @@
   let flatF = null;
   const PLAIN_LOOP = LOOP && !BR;
   function zoomRot(i) {
-    if (!deskMQ.matches) return MC.type === "fit" ? VROT : 0;
+    // (William, 2026-12-15: no angle change, desktop too) the zoomed map keeps the whole map's angle; turning the
+    // line to run down at the station is behind ZOOM_TURN, off
+    if (!ZOOM_TURN) return MC.type === "fit" ? VROT : 0;
     flatF = flatF || flatPts();
     const back = (j) => (PLAIN_LOOP ? (j + N - 1) % N : j > 0 || LB ? trk(j) : j);
     const ahead = (j) => {
