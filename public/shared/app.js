@@ -1955,39 +1955,52 @@
     sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
   }
   renderSndMode();
-  // Share button: the phone's share sheet where there is one, otherwise the link is copied.
-  const shareBtn = document.createElement("button");
-  shareBtn.id = "share"; shareBtn.className = "pill"; shareBtn.type = "button";
-  const SHARE_LABEL = ["↗", "共有"];
-  pillLabel(shareBtn, ...SHARE_LABEL);
-  shareBtn.title = "この駅のリンクを共有  Share a link to this station";
-  shareBtn.setAttribute("aria-label", shareBtn.title);
-  sndBtn.parentElement.insertBefore(shareBtn, sndBtn);
-  let shareTimer = 0;
-  const shareSaid = (ok) => {
-    pillLabel(shareBtn, ok ? "✓" : "✕", ok ? "コピー済" : "コピー失敗");
-    clearTimeout(shareTimer);
-    shareTimer = setTimeout(() => { pillLabel(shareBtn, ...SHARE_LABEL); }, 1800);
-  };
-  const copyText = async (t) => {
-    try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall back below */ }
-    const ta = document.createElement("textarea");
-    ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-    document.body.appendChild(ta); ta.select();
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch (e) { /* ignore */ }
-    ta.remove();
-    return ok;
-  };
-  shareBtn.addEventListener("click", async () => {
-    const s = S[cur], url = stationUrl(cur);
-    const title = `${s.ja}駅 ${s.en} · ${LINE.ja}`;
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title, text: `${title} 発車メロディ`, url }); return; }
-      catch (e) { if (e && e.name === "AbortError") return; /* otherwise copy instead */ }
-    }
-    shareSaid(await copyText(url));
+  // ✉ 連絡 (contact) took the 共有 button's place (William, 2026-12-15): it opens a panel to report an issue or ask for a
+  // new line (shared/contact.js, loaded on the first tap), with Buy Me a Coffee beside it.
+  const contactBtn = document.createElement("button");
+  contactBtn.id = "contact"; contactBtn.className = "pill"; contactBtn.type = "button";
+  const CONTACT_LABEL = ["✉", "連絡"];
+  pillLabel(contactBtn, ...CONTACT_LABEL);
+  contactBtn.title = "不具合の報告・路線のリクエスト  Report an issue or request a line";
+  contactBtn.setAttribute("aria-label", contactBtn.title);
+  contactBtn.setAttribute("aria-haspopup", "dialog");
+  sndBtn.parentElement.insertBefore(contactBtn, sndBtn);
+  let contactJs = null;
+  contactBtn.addEventListener("click", () => {
+    if (!contactJs) contactJs = new Promise((ok, no) => {
+      const sc = document.createElement("script");
+      sc.src = new URL("../shared/contact.js?v=141", location.href).href;
+      sc.onload = ok; sc.onerror = () => { contactJs = null; no(); };
+      document.head.appendChild(sc);
+    });
+    const s = S[cur], [pre, no] = numOf(s);
+    contactJs.then(() => window.TrainContact.open({
+      line: `${LINE.ja} · ${document.querySelector(".sub")?.textContent.split("·")[0].trim() || ""}`,
+      station: `${s.ja} ${s.en}${no ? ` (${pre}${no})` : ""}`,
+      url: stationUrl(cur)
+    })).catch(() => {});
   });
+  // Buy Me a Coffee, beside 連絡 (and again in the phone footer). The address is set here and in the home page
+  // (public/index.html); leave it empty to hide the links.
+  const COFFEE_URL = "https://buymeacoffee.com/YOUR-USERNAME"; // TODO(William): your Buy Me a Coffee page
+  const COFFEE_LABEL = ["☕", "Buy me a coffee"];
+  let coffeeBtn = null;
+  if (COFFEE_URL) {
+    coffeeBtn = document.createElement("a");
+    coffeeBtn.id = "coffee"; coffeeBtn.className = "pill coffee-pill";
+    coffeeBtn.href = COFFEE_URL; coffeeBtn.target = "_blank"; coffeeBtn.rel = "noopener";
+    pillLabel(coffeeBtn, ...COFFEE_LABEL);
+    coffeeBtn.title = "Buy me a coffee · このサイトを応援";
+    coffeeBtn.setAttribute("aria-label", coffeeBtn.title);
+    sndBtn.parentElement.insertBefore(coffeeBtn, sndBtn);
+    const foot = document.querySelector(".foot");
+    if (foot) {
+      const a = document.createElement("a");
+      a.className = "coffee coffee-foot"; a.href = COFFEE_URL; a.target = "_blank"; a.rel = "noopener";
+      a.title = coffeeBtn.title; a.innerHTML = '<span aria-hidden="true">☕</span> Buy me a coffee';
+      foot.append(document.createElement("br"), a);
+    }
+  }
   function setSndMode(m) {
     const was = soundOn;
     sndMode = m; soundOn = m !== "off";
@@ -2010,15 +2023,16 @@
       if (part === "mel") { stopAudio(); }
     });
   }
-  // The title bar stays one row: 共有 / メロのみ sit in it with their words when there is room, and drop to icons
-  // only, one at a time, when the line's name would otherwise be cut: 別メロ, then 共有, then the sound mode.
+  // The title bar stays one row: 連絡 / coffee / メロのみ sit in it with their words when there is room, and drop to
+  // icons only, one at a time, when the line's name would otherwise be cut: 別メロ, coffee, 連絡, then the sound mode.
   // The choice and each button's width are worked out from its longest wording, so tapping a button or
   // copying a link never resizes the bar.
   const pillBox = sndBtn.parentElement;
   const PILL_WORDS = new Map([
     ...($("era") && pillBox.contains($("era")) ? [[$("era"), [["⇄", "別メロ", ""], ["⇄", "別メロ", " ON"]]]] : []),
     [sndBtn, Object.values(SND_LABEL).map((l) => [l[0], l[1], ""])],
-    [shareBtn, [SHARE_LABEL, ["✓", "コピー済"], ["✕", "コピー失敗"]].map((l) => [l[0], l[1], ""])]
+    [contactBtn, [[...CONTACT_LABEL, ""]]],
+    ...(coffeeBtn ? [[coffeeBtn, [[...COFFEE_LABEL, ""]]]] : [])
   ]);
   function fitPills() {
     const top = pillBox.closest(".top"), h1 = top && top.querySelector("h1");
@@ -2035,7 +2049,7 @@
       return w;
     };
     const cut = () => h1.scrollWidth > h1.clientWidth + 1 || top.scrollWidth > top.clientWidth + 1;
-    const order = [$("era"), shareBtn, sndBtn].filter((b) => PILL_WORDS.has(b) && !b.hidden);
+    const order = [$("era"), coffeeBtn, contactBtn, sndBtn].filter((b) => PILL_WORDS.has(b) && !b.hidden);
     for (const b of PILL_WORDS.keys()) { b.classList.remove("io"); b.style.minWidth = ""; }
     let w = widest();
     for (const b of order) { if (!cut()) break; b.classList.add("io"); w = widest(); }
@@ -2082,6 +2096,7 @@
   document.addEventListener("keydown", (e) => {
     // with Alt, Ctrl or ⌘ the keys are the browser's (Alt+← is back, ⌘+← too on a Mac): leave them alone
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, dialog")) return; // typing in a form
     if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
     if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);
@@ -2498,22 +2513,6 @@
   scroller.addEventListener("scroll", onScroll, { passive: true }); // phones: the pages scroll inside .app
   addEventListener("resize", setT);
   setT();
-
-  // Buy Me a Coffee: a small link in the title bar (desktop, where the footer is hidden) and in the footer (phones).
-  // The address is set here and in the home page (public/index.html, COFFEE_URL); leave it empty to hide both links.
-  const COFFEE_URL = "https://buymeacoffee.com/YOUR-USERNAME"; // TODO(William): your Buy Me a Coffee page
-  if (COFFEE_URL) {
-    const coffee = (cls) => {
-      const a = document.createElement("a");
-      a.className = `coffee ${cls}`; a.href = COFFEE_URL; a.target = "_blank"; a.rel = "noopener";
-      a.title = "Buy me a coffee · このサイトを応援"; a.innerHTML = '<span aria-hidden="true">☕</span> Buy me a coffee';
-      return a;
-    };
-    // the title-bar buttons sit in a .pills box; the link goes just before it
-    const pills = document.querySelector(".top .pills"), foot = document.querySelector(".foot");
-    if (pills && pills.parentNode) pills.parentNode.insertBefore(coffee("coffee-top"), pills);
-    if (foot) foot.append(document.createElement("br"), coffee("coffee-foot"));
-  }
 
   renderFast();
   renderMode();

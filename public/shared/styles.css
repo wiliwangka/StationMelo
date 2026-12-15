@@ -332,7 +332,7 @@ li.v .nm { color: var(--text); }
 li.cur .nm { color: var(--g); }
 
 .foot { margin-top: 22px; color: var(--t-5f7056); font-size: 11px; line-height: 1.7; }
-/* Buy Me a Coffee link (added by app.js): in the footer on phones, beside the sound button on desktop */
+/* Buy Me a Coffee link in the phone footer (app.js); the title bar has its own pill, a.pill.coffee-pill */
 .coffee {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
   border: 1px solid var(--t-3c4a36); color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .03em;
@@ -340,7 +340,6 @@ li.cur .nm { color: var(--g); }
 }
 .coffee:hover, .coffee:focus-visible { color: #ffdd00; border-color: #ffdd00; }
 .coffee-foot { margin-top: 10px; }
-.coffee-top { display: none; }
 
 /* ── desktop ─────────────────────────────── */
 @media (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
@@ -399,7 +398,6 @@ li.cur .nm { color: var(--g); }
   }
   .page { display: contents; }
   .foot { display: none; }
-  .coffee-top { display: inline-flex; flex: none; margin-left: auto; align-self: center; }
 
   /* title bar */
   .top { grid-area: top; align-items: center; }
@@ -933,3 +931,9 @@ body.xf-cover .app, body.xf-cover .app *, body.xf-cover .app *::before, body.xf-
 .td-row a { background: var(--g); border-color: var(--g); color: #0b1408; }
 @keyframes td-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .trip-done { animation: none; } }
+
+/* Buy Me a Coffee pill beside ✉ 連絡 in the title bar (app.js) */
+a.pill.coffee-pill { display: inline-flex; align-items: center; text-decoration: none; border-color: var(--t-3c4a36); color: var(--muted); box-shadow: none; }
+a.pill.coffee-pill.io { justify-content: center; }
+a.pill.coffee-pill:hover, a.pill.coffee-pill:focus-visible { color: #ffdd00; border-color: #ffdd00; }
+button.pill { cursor: pointer; }

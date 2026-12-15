@@ -65,6 +65,8 @@
   .coffee { display:inline-flex; align-items:center; gap:7px; margin-top:12px; padding:8px 16px; border-radius:999px;
     border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:13px; font-weight:700; letter-spacing:.02em; }
   .coffee:hover, .coffee:focus-visible { color:#ffdd00; border-color:#ffdd00; }
+  button.coffee { font-family:inherit; cursor:pointer; margin-right:8px; }
+  .coffee.contact:hover, .coffee.contact:focus-visible { color:var(--g); border-color:var(--g); }
 
   /* Route finder (乗換案内): pick two stations, see the lines and transfers between them. route.js finds the way. */
   /* For now a hidden feature (William, 2026-12-14): a small button under the footer opens it. */
@@ -322,7 +324,9 @@
   </details>
 
   <footer class="foot">79 lines · 駅の位置はおおよそです。<br>
-    <!-- Buy Me a Coffee: the same address is set in shared/app.js (COFFEE_URL) for the line pages. -->
+    <!-- ✉ 連絡: the contact panel (shared/contact.js, loaded on the first tap). Buy Me a Coffee: the same address
+         is set in shared/app.js (COFFEE_URL) for the line pages. -->
+    <button class="coffee contact" id="contact" type="button" aria-haspopup="dialog" title="不具合の報告・路線のリクエスト · Report an issue or request a line"><span aria-hidden="true">✉</span> 連絡 · Contact</button>
     <a class="coffee" href="https://buymeacoffee.com/YOUR-USERNAME" target="_blank" rel="noopener" title="Buy me a coffee · このサイトを応援"><span aria-hidden="true">☕</span> Buy me a coffee</a>
     <br><button class="rt-open" id="rt-open" type="button" aria-expanded="false" aria-controls="route">乗換案内 · Route finder <span aria-hidden="true">β</span></button>
   </footer>
@@ -349,6 +353,21 @@
     <div class="rt-out" id="rt-out" aria-live="polite"></div>
   </section>
 </main>
+<script>
+// ✉ 連絡: load the contact panel (shared/contact.js) on the first tap.
+(() => {
+  let js = null;
+  const open = (kind) => {
+    js = js || new Promise((ok, no) => {
+      const sc = document.createElement("script");
+      sc.src = "shared/contact.js?v=141"; sc.onload = ok; sc.onerror = () => { js = null; no(); };
+      document.head.appendChild(sc);
+    });
+    js.then(() => window.TrainContact.open({ url: location.href, kind })).catch(() => {});
+  };
+  document.getElementById("contact").addEventListener("click", () => open());
+})();
+</script>
 <script>
 // Search: filter every row by its text (Japanese name, English name, line code, route); open groups that match.
 // The Start here card (山手線, in no group) is searched too.
