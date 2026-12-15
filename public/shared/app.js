@@ -147,61 +147,60 @@
       o.start(t); o.stop(t + 0.13);
     } catch (e) { /* no Web Audio: walk on in silence */ }
   }
-  // The gate close-up (see .xf-gate in styles.css): looking down at the top of the right-hand cabinet of the
-  // lane, with the IC reader, its little display, the ✕ / ↑ lamp, the ticket slot and the flap doors. A
-  // generic transit IC card (not any real card's design) comes in, taps, ピッ, the display shows the fare and
-  // balance, the lamp turns to ↑ and the flaps fold back into the cabinets.
-  // The card is drawn on its own over the gate (XF_CARD, .xf-card in styles.css) so its flight runs on the
-  // compositor: inside the gate's SVG, every frame of it redrew the gate and laid the card's text out again.
-  const XF_TAP = `<svg viewBox="0 0 400 320">
-    <defs>
-      <linearGradient id="xfTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd4d8"/><stop offset="1" stop-color="#eef1f3"/></linearGradient>
-      <linearGradient id="xfGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262d33"/><stop offset=".55" stop-color="#14191d"/><stop offset="1" stop-color="#1c2227"/></linearGradient>
-      <linearGradient id="xfFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f15b77"/><stop offset="1" stop-color="#c31d40"/></linearGradient>
-      <radialGradient id="xfRing" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1f4f8c"/><stop offset="1" stop-color="#3d8bf0"/></radialGradient>
-    </defs>
-    <clipPath id="xfLane"><path d="M-80 0 H118 L64 320 H-80Z"/></clipPath>
-    <g clip-path="url(#xfLane)"><g class="flap">
-      <path d="M116 166 L-60 170 V226 L106 234Z" fill="url(#xfFlap)"/>
-      <path d="M116 166 L-60 170 V176 L115 173Z" fill="#fff" opacity=".35"/>
-      <path d="M106 234 L-60 226 V222 L107 229Z" fill="#000" opacity=".25"/>
-    </g></g>
-    <path class="wall" d="M118 40 H132 L86 320 H64Z"/>
-    <path d="M132 40 H400 V320 H86Z" fill="url(#xfTop)"/>
-    <path d="M132 40 L86 320" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
-    <path d="M136 40 L90 320" stroke="#f0c419" stroke-width="4"/>
-    <path d="M152 54 H388 V302 H116Z" fill="url(#xfGlass)"/>
-    <path d="M152 54 H388 V70 H149Z" fill="#fff" opacity=".06"/>
-    <g class="lcd">
-      <path d="M180 66 H332 L336 120 H172Z" fill="#07090b"/>
-      <path class="scr" d="M184 70 H328 L331 116 H177Z"/>
-      <g class="before"><text x="254" y="89" text-anchor="middle">ICカードを</text><text x="254" y="106" text-anchor="middle">タッチしてください</text></g>
-      <g class="after"><text x="190" y="90">IC運賃</text><text x="322" y="90" text-anchor="end">178円</text>
-        <text x="188" y="108">残額</text><text x="324" y="108" text-anchor="end">1,842円</text></g>
-    </g>
-    <g class="lamp"><rect x="146" y="128" width="30" height="30" rx="7" fill="#07090b" stroke="#2f363c" stroke-width="1.5" transform="skewX(-8)"/>
-      <path class="no" d="M144 136 L156 150 M156 136 L144 150" stroke-width="3.5" stroke-linecap="round"/>
-      <path class="ok" d="M150 133 L158 142 H153.5 V152 H146.5 V142 H142Z"/></g>
-    <ellipse cx="256" cy="198" rx="88" ry="52" fill="#0b0f12" stroke="#2f363c" stroke-width="2"/>
-    <ellipse class="ring" cx="256" cy="198" rx="64" ry="37" fill="url(#xfRing)"/>
-    <ellipse class="ring-ok" cx="256" cy="198" rx="64" ry="37"/>
-    <ellipse class="ring-line" cx="256" cy="198" rx="64" ry="37"/>
-    <g class="mark"><rect x="236" y="186" width="30" height="22" rx="5"/><text x="251" y="203" text-anchor="middle">IC</text>
-      <path d="M272 190 q6 7 0 14 M278 186 q10 11 0 22" fill="none"/></g>
-    <ellipse class="ripple" cx="256" cy="198" rx="64" ry="37"/>
-    <ellipse class="ripple two" cx="256" cy="198" rx="64" ry="37"/>
-    <ellipse class="shadow" cx="250" cy="206" rx="70" ry="30"/>
+  // The gate (see .xf-gate in styles.css): a flat, top-down close-up of the tap panel on top of the ticket gate's
+  // cabinet, as you see it when you tap: the IC専用 plate, the little display, the ✕ / ↑ lamp and the IC reader. A generic
+  // transit IC card (not any real card's design) comes in from your hand and taps, ピッ: the reader goes green and
+  // rings, the display shows the fare and balance and the lamp turns to ↑; the card goes back to your hand and
+  // you're through. The card is a layer of its own (.xf-card), so moving it never redraws the gate.
+  const XF_SCENE = (() => {
+    const W = 232; // the cabinet
+    const RD = { x: 72, y: 140, w: 132, h: 108 }, rcx = RD.x + RD.w / 2, rcy = RD.y + RD.h / 2; // the reader (the card's boxes in styles.css use these numbers)
+    const VB = 'viewBox="-12 0 256 292"';
+        // the cabinet's top (steel rim, yellow edge lines, dark panel) fades out above and below the tap panel
+    const mark = `<g class="mark" transform="translate(${rcx} ${rcy}) scale(1.7)"><rect x="-13" y="-6.5" width="15" height="13" rx="3"/><text x="-5.5" y="3.6" text-anchor="middle">IC</text>
+      <path d="M5 -4 q3 4 0 8 M9 -6.5 q5 6.5 0 13"/></g>`;
+    const face = (c) => `<rect class="${c}" x="${RD.x + 10}" y="${RD.y + 10}" width="${RD.w - 20}" height="${RD.h - 20}" rx="15"/>`;
+    // Three layers: the cabinet, which never changes, then the panel before the tap and after it. At the ピッ the
+    // after layer replaces the before one in a single step of opacity, which the compositor does on its own:
+    // nothing in the SVGs is restyled or painted again while the tap plays.
+    const scene = `<svg class="scene" ${VB}>
+    <defs><linearGradient id="xfFadeG" gradientUnits="userSpaceOnUse" x1="0" y1="-30" x2="0" y2="300">
+      <stop offset="0" stop-color="#000"/><stop offset=".1" stop-color="#fff"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+      <mask id="xfFade" maskUnits="userSpaceOnUse" x="-100" y="-200" width="500" height="700"><rect x="-100" y="-200" width="500" height="700" fill="url(#xfFadeG)"/></mask></defs>
+    <g mask="url(#xfFade)"><rect class="crim" x="0" y="-200" width="${W}" height="700"/>
+      <rect class="cstripe" x="4" y="-200" width="5" height="700"/><rect class="cstripe" x="${W - 9}" y="-200" width="5" height="700"/>
+      <rect class="cpanel" x="20" y="-200" width="${W - 40}" height="700"/></g>
+    <text class="lbl" x="${rcx}" y="26">IC専用</text>
+    <rect class="bez" x="64" y="44" width="148" height="66" rx="9"/>
+    <rect class="lw" x="28" y="179" width="32" height="32" rx="7"/>
+  </svg><svg class="xf-pn b" ${VB}>
+    <rect class="scr" x="70" y="50" width="136" height="54" rx="5"/>
+    <g class="before"><text x="138" y="73">ICカードを</text><text x="138" y="92">タッチしてください</text></g>
+    <path class="no" d="M37 188 l14 14 m0 -14 l-14 14"/>
+    <rect class="bez" x="${RD.x}" y="${RD.y}" width="${RD.w}" height="${RD.h}" rx="22"/>
+    ${face("rd")}${mark}
+  </svg><svg class="xf-pn a" ${VB}>
+    <rect class="scr" x="70" y="50" width="136" height="54" rx="5"/>
+    <g class="after"><text class="k" x="80" y="74">IC運賃</text><text class="v" x="196" y="74">178円</text>
+      <text class="k" x="80" y="95">残額</text><text class="v" x="196" y="95">1,842円</text></g>
+    <path class="ok" d="M44 184 l11 12 h-6.5 v10 h-9 v-10 h-6.5Z"/>
+    ${face("rd")}${mark}
   </svg>`;
-  // the card, in the gate's units: lying on the reader (translate(252 188) skewX(-14) scale(1.22 .8) rotate(-6)),
-  // centred on its own origin, 128 × 80
-  const XF_CARD = `<div class="xf-card"><div class="fr"><div class="card"><svg viewBox="-64 -40 128 80">
-    <defs><linearGradient id="xfCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36c48a"/><stop offset="1" stop-color="#0d8a8f"/></linearGradient></defs>
-    <rect x="-64" y="-40" width="128" height="80" rx="9" fill="url(#xfCard)"/>
-    <path d="M-64 14 L64 -18 V2 L-64 34Z" fill="#fff" opacity=".85"/>
-    <rect x="-52" y="-30" width="26" height="18" rx="4" fill="#fff"/><text class="ct" x="-39" y="-16" text-anchor="middle">IC</text>
-    <path d="M-20 -26 q5 5 0 10 M-14 -29 q9 8 0 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-    <text class="cn" x="52" y="32" text-anchor="end">TRANSIT IC</text>
-  </svg></div></div></div>`;
+    // The card, its shadow, the flash and the ring are HTML boxes over the panel, placed in its units (--u, see
+    // .xf-stage), so they only ever move by transform and fade by opacity: the compositor runs them on its own and
+    // nothing is laid out or painted again while they move, which keeps the tap smooth on slow phones. (Moving
+    // them inside the SVG laid the SVG, its text included, out again every frame.)
+    const card = `<div class="xf-card"><i class="flash"></i><i class="csh"></i><i class="rings"><i class="ring"></i></i>
+    <i class="fly"><svg viewBox="-56 -35 112 70">
+      <rect class="cbody" x="-56" y="-35" width="112" height="70" rx="8"/>
+      <path class="cband" d="M-56 12 L56 -16 V0 L-56 28Z"/>
+      <rect class="cchip" x="-45" y="-26" width="24" height="17" rx="4"/><text class="ct" x="-33" y="-13" text-anchor="middle">IC</text>
+      <path class="cw" d="M-15 -23 q5 5 0 11 M-9 -27 q9 9 0 19"/>
+      <text class="cn" x="47" y="27" text-anchor="end">TRANSIT IC</text>
+      <rect class="cline" x="-56" y="-35" width="112" height="70" rx="8"/>
+    </svg></i></div>`;
+    return `<div class="xf-stage">${scene}${card}</div>`;
+  })();
   function xfGo(a, e) {
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
     if (!href || !l || xfCalm() || document.querySelector(".xfer")) return;
@@ -226,9 +225,9 @@
             <div class="xf-row">${icHTML(l, l.color)}<span class="tx"><b>${xfEsc(name)}</b><small>${xfEsc(en)}</small></span><span class="xf-arrow" aria-hidden="true">→</span></div>
           </div>
         </div>
-        <div class="xf-gate" aria-hidden="true">${XF_TAP}${XF_CARD}</div>
+        <div class="xf-gate" aria-hidden="true">${XF_SCENE}</div>
       </div>
-      <div class="xf-wipe"><div class="xf-name"><b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
+      <div class="xf-wipe"><i class="xf-col"></i><div class="xf-name">${icHTML(l, l.color)}<b>${xfEsc(name)}</b><small>${xfEsc(en)} · ${xfEsc(s.ja)}駅</small></div></div>
       <div class="xf-skip" aria-hidden="true">タップでスキップ · tap to skip</div>`;
     document.body.appendChild(ov);
     // The walk covers the whole page, so the page stops drawing underneath it: the transfer strip stops sliding
@@ -242,7 +241,7 @@
       clearTimeout(timer); removeEventListener("keydown", go, true);
       location.href = href;
     };
-    const timer = setTimeout(go, 1350);
+    const timer = setTimeout(go, 1450);
     ov.addEventListener("pointerdown", go);
     addEventListener("keydown", go, true);
   }
