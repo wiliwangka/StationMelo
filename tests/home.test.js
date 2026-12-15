@@ -76,7 +76,7 @@ describe("home page route finder", { skip: SKIP }, () => {
       }).catch(() => null);
       if (!s) continue;
       if (!seen.includes(s.path)) seen.push(s.path);
-      if (s.path === "/hibiya-line/" && k < 6) assert.match(s.mode, /乗車中 1\/2|出発進行/);
+      if (s.path === "/hibiya-line/" && k < 6) assert.match(s.mode, /乗車中 1\/2|乗換中|出発進行/);
       done = s.done;
     }
     assert.ok(done, "the 到着 card shows");

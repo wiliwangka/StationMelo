@@ -1525,12 +1525,15 @@
   // ── audio: departure melody, then the train announcement ──
   const player = new Audio();
   let tok = 0, part = null, chain = false, onDone = null, audioLocked = false;
+  // How long a station lasts when nothing plays (sound off, or the browser blocked it): about the time the train
+  // takes to stop and go, not a whole melody (William, 2026-12-14: the old 3.2 s felt like a 5 s stall).
+  const SILENT_MS = 1000;
   // Browsers block sound until the first tap: end this station quietly after a pause instead.
   function blocked(my) {
     if (my !== tok) return;
     const d = onDone;
     onDone = null; chain = false; tok++; setPart(null);
-    if (d) autoTimer = setTimeout(d, 3200);
+    if (d) autoTimer = setTimeout(d, SILENT_MS);
   }
   const unlock = () => { audioLocked = false; };
   document.addEventListener("pointerdown", unlock, true);
@@ -1653,8 +1656,8 @@
     }
     if (trip && !trip.done) {
       const leg = trip.legs[trip.k], left = leg.s.length - 1 - trip.pos, last = trip.k === trip.legs.length - 1;
-      $("modeText").textContent = autoOn ? `● 乗車中 ${trip.k + 1}/${trip.legs.length}` : "▶ 乗車を再開";
-      $("modeSub").textContent = !autoOn ? "TRIP · タップで再開"
+      $("modeText").textContent = trip.changing ? "● 乗換中" : autoOn ? `● 乗車中 ${trip.k + 1}/${trip.legs.length}` : "▶ 乗車を再開";
+      $("modeSub").textContent = trip.changing ? "のりかえ · TRANSFER" : !autoOn ? "TRIP · タップで再開"
         : audioLocked ? "音なし · 画面をタップ TAP FOR SOUND"
         : left ? `${S[leg.s[leg.s.length - 1]].ja}${last ? "まで" : "で乗換"} あと${left}駅` : last ? "まもなく到着" : "まもなく乗換";
       return;
@@ -1665,7 +1668,7 @@
   function autoWait() {
     clearTimeout(autoTimer);
     if (soundOn && !audioLocked) playSeq(() => { autoTimer = setTimeout(autoStep, 700 / speed()); });
-    else { stopAudio(); autoTimer = setTimeout(autoStep, 3200 / speed()); }
+    else { stopAudio(); autoTimer = setTimeout(autoStep, SILENT_MS / speed()); }
   }
   // ── junctions: branched lines and the "6" ──
   // Where ◀ / ▶ lead from each station is R.ways in core.js. Branched lines: the track is a tree from station 0, ◀
@@ -1791,6 +1794,7 @@
     try { sessionStorage.setItem(TRIP_KEY, JSON.stringify(Object.assign({}, trip, { k }))); } catch (e) { /* private mode */ }
     const href = `../${nx.d}/?trip=${k}#${Core.hereHash(nx.at)}`;
     const key = Object.keys(window.LINES).find((x) => window.LINES[x].page === `../${nx.d}/`);
+    trip.changing = true;
     stopAuto();
     if (key && !xfCalm() && !document.querySelector(".xfer")) xfWalk(href, key); else location.href = href;
   }

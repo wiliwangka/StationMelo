@@ -386,7 +386,7 @@
   function load() {
     if (loading) return loading;
     const add = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-    loading = Promise.all([add("shared/network.js?v=134"), add("shared/route.js?v=134")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
+    loading = Promise.all([add("shared/network.js?v=135"), add("shared/route.js?v=135")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
     return loading;
   }
 
