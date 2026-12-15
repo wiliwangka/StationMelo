@@ -72,10 +72,11 @@ const state = (page) => page.evaluate(() => {
   };
 });
 
-// Sound off (it is on by default), so auto mode moves on a timer rather than waiting for audio.
+// Sound off (it is on by default), so auto mode moves on a timer rather than waiting for audio: the sound-mode
+// pill is stepped round to 音 OFF.
 const soundOff = (page) => page.evaluate(() => {
-  const b = document.getElementById("sound");
-  if (b.getAttribute("aria-pressed") === "true") b.click();
+  const b = document.getElementById("sndMode");
+  for (let i = 0; i < 4 && b.dataset.mode !== "off"; i++) b.click();
 });
 
 module.exports = { SKIP, serve, launch, DESK, PHONE, openPage, state, soundOff };
