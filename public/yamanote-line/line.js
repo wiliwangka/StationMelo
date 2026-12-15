@@ -1,6 +1,6 @@
 // Line settings read by ../shared/app.js
 window.LINE = {
-  code: "JY", ja: "山手線", key: "ym", loop: true, done: "一周！",
+  code: "JY", ja: "山手線", key: "ym", loop: true, ride: true, done: "一周！",
   annNo: (s) => (s.n === 1 ? 31 : s.n), // the recording starts at Kanda, so Tokyo is track 31
   map: {
     type: "geo", K: 6000, lon0: 139.7002, lat1: 35.7381, padL: 122, padT: 52, W: 600, H: 826,

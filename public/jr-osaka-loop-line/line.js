@@ -3,7 +3,7 @@
 // (大阪 ↔ 梅田, 天満 ↔ 扇町, 鶴橋, 天王寺 ↔ 大阪阿部野橋, 新今宮 ↔ 動物園前, 野田 ↔ 玉川, 福島 ↔ 新福島).
 // Transfer keys are in ../shared/lines.js (the Kansai block at the end).
 window.LINE = {
-  code: "O", ja: "大阪環状線", key: "jwo", loop: true, done: "一周！",
+  code: "O", ja: "大阪環状線", key: "jwo", loop: true, ride: true, done: "一周！",
   map: { type: "geo", K: 5900, lon0: 135.4618, lat1: 34.7058, padL: 128, padT: 64, W: 600, H: 500 }
 };
 

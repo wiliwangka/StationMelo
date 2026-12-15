@@ -319,6 +319,13 @@ li.v .chk::before { border-color: var(--g); background: var(--g); box-shadow: in
 .st { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; min-height: 40px; padding-right: 6px; }
 .st .nm { font-weight: 700; font-size: 15px; color: var(--t-aab8a2); white-space: nowrap; overflow: hidden; min-width: 0; }
 .st .no { font-size: 10px; color: var(--t-5f7056); letter-spacing: .08em; flex: none; }
+/* the station's own melody (William, 2026-12-14): the name never gives way to it */
+.st:has(.mel) .nm { flex: none; }
+.st .mel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--g); opacity: .85; }
+@media not ((min-width: 900px) and (orientation: landscape) and (min-height: 540px)) {
+  .st:has(.mel) .no { display: none; }
+  .st .mel { font-size: 10px; letter-spacing: -.02em; }
+}
 li.v .nm { color: var(--text); }
 li.cur .nm { color: var(--g); }
 
@@ -904,3 +911,9 @@ body.xf-cover .app, body.xf-cover .app *, body.xf-cover .app *::before, body.xf-
 }
 .zm-btn:hover, .zm-btn:focus-visible { border-color: var(--g); }
 .zm-btn[hidden] { display: none; }
+/* phones: the zoomed map slides under the button, so it hides what is beneath instead of showing it half */
+@media not ((min-width: 900px) and (orientation: landscape) and (min-height: 540px)) {
+  .zm-btn { background: rgb(6, 8, 12); box-shadow: 0 0 0 4px rgb(6, 8, 12); }
+}
+
+.sc-t.ward { fill: rgba(220, 225, 230, .22); font-size: 13px; letter-spacing: .3em; }

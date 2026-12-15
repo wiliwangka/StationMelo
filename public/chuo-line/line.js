@@ -2,7 +2,17 @@
 // Coordinates are approximate. Station codes and transfers are a first draft: please check.
 window.LINE = {
   code: "JC", ja: "中央線快速", key: "jc", loop: false, done: "全駅！",
-  map: { type: "fit", H: 826, padT: 40, padB: 60, padX: 150, side: "r", hW: 500, hPadX: 58, hLabel: 80 }
+  map: { type: "fit", H: 826, padT: 40, padB: 60, padX: 150, side: "r", hW: 500, hPadX: 58, hLabel: 80,
+    // zoomed phone map (app.js ZS): about one landmark in view at a time, from this list, and faint ward / city names
+    zoomScene: { max: 40, gap: 55,
+      icons: ["皇居", "東京駅丸の内駅舎", "新宿御苑", "都庁", "明治神宮", "中野ブロードウェイ", "井の頭公園", "ジブリ美術館",
+        "小金井公園", "江戸東京たてもの園", "昭和記念公園", "多摩動物公園", "高尾山"],
+      areas: [[35.6940, 139.7540, "千代田区"], [35.6990, 139.7180, "新宿区"], [35.7074, 139.6638, "中野区"],
+        [35.6995, 139.6364, "杉並区"], [35.7150, 139.5661, "武蔵野市"], [35.6836, 139.5595, "三鷹市"],
+        [35.6995, 139.5030, "小金井市"], [35.7108, 139.4622, "国分寺市"], [35.6839, 139.4414, "国立市"],
+        [35.7139, 139.4079, "立川市"], [35.6713, 139.3950, "日野市"], [35.6664, 139.3160, "八王子市"],
+        [35.7080, 139.7520, "文京区"], [35.6640, 139.6980, "渋谷区"], [35.7290, 139.4770, "小平市"],
+        [35.6690, 139.4770, "府中市"], [35.7360, 139.6520, "練馬区"], [35.7060, 139.3530, "昭島市"]] } }
 };
 
 // Display names for the departure-melody files in ../audio/melodies/.
