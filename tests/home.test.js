@@ -72,8 +72,8 @@ describe("home page route finder", { skip: SKIP }, () => {
       await page.waitForTimeout(700);
       // sound off on each page (headless audio would hold the ride on every station)
       const s = await page.evaluate(() => {
-        const b = document.getElementById("sound");
-        if (b && b.getAttribute("aria-pressed") === "true") b.click();
+        const b = document.getElementById("sndMode");
+        for (let i = 0; b && i < 4 && b.dataset.mode !== "off"; i++) b.click();
         return { path: location.pathname, mode: (document.getElementById("modeText") || {}).textContent, done: !!document.querySelector(".trip-done") };
       }).catch(() => null);
       if (!s) continue;
