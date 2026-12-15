@@ -308,11 +308,13 @@
     ov.addEventListener("pointerdown", done);
     setTimeout(done, 1500); // in case the animation never runs (background tab)
   })();
-  // What each station plays: "both" (melody, then announcement), "mel" (melody only) or "ann"
+  // What each station plays: "mel" (melody only), "both" (melody, then announcement) or "ann"
   // (announcement only). A listening preference, so it is shared by every line page.
-  const SND_MODES = ["both", "mel", "ann"];
-  let sndMode = store.get("sndMode", "both");
-  if (!SND_MODES.includes(sndMode)) sndMode = "both";
+  // William, 2026-12-15: the site starts melody only, with the 車内放送 button hidden and 発車メロディ
+  // taking the whole row; the two-button row comes back once the 音 mode includes the announcement.
+  const SND_MODES = ["mel", "both", "ann"];
+  let sndMode = store.get("sndMode", "mel");
+  if (!SND_MODES.includes(sndMode)) sndMode = "mel";
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
   // A station with both `mel` (current) and `old` (former) defaults to whichever is more unique on this
   // line, i.e. used by fewer stations; the #era button swaps every such station to the other one.
@@ -1917,7 +1919,7 @@
   const SND_LABEL = { both: ["♫", "メロ+放送"], mel: ["♪", "メロのみ"], ann: ["◉", "放送のみ"] };
   const SND_TITLE = {
     both: "発車メロディと車内放送を両方再生  Plays melody + announcement (tap to change)",
-    mel: "発車メロディのみ再生  Plays melody only (tap to change)",
+    mel: "発車メロディのみ再生  Plays melody only (tap to include the announcement)",
     ann: "車内放送のみ再生  Plays announcement only (tap to change)"
   };
   const sndBtn = document.createElement("button");
@@ -1932,6 +1934,10 @@
     box.insertBefore(sndBtn, sb);
   }
   function renderSndMode() {
+    // Melody only: no 車内放送 button, and 発車メロディ fills the row (.audio.solo in styles.css).
+    const solo = sndMode === "mel";
+    $("pAnn").closest(".audio").classList.toggle("solo", solo);
+    $("pAnn").hidden = solo;
     pillLabel(sndBtn, ...SND_LABEL[sndMode]);
     sndBtn.title = SND_TITLE[sndMode];
     sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
@@ -1975,6 +1981,7 @@
     store.set("sndMode", sndMode); renderSndMode();
     // A melody still playing goes on to the announcement only in "both" mode.
     if (part === "mel") chain = sndMode === "both";
+    else if (part === "ann" && sndMode === "mel") stopAudio(); // its button has just gone
   });
   const era = $("era");
   if (era && S.some((s) => s.old)) {

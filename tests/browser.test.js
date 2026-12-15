@@ -151,6 +151,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
       const u = new URL(r.url());
       if (u.pathname.endsWith(".mp3")) asked.push(decodeURIComponent(u.pathname).replace(/^\//, ""));
     });
+    await page.addInitScript(() => { try { sessionStorage.setItem("sndMode", '"both"'); } catch { /* about:blank */ } }); // shows the 車内放送 button
     const idle = () => page.waitForFunction(() => !document.querySelector("#pMel.playing, #pAnn.playing"));
     // numbered by station (中央線), track 31 (山手線 東京), counted from the far end (浅草線 日本橋), by list order on a
     // line with a branch (丸ノ内線 茗荷谷), and stations without an announcement (浅草線 押上, 湘南新宿ライン): only the melody
@@ -193,6 +194,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
         Object.defineProperty(P, "currentTime", { get() { return t0.has(this) ? (performance.now() - t0.get(this)) / 1000 : 0; }, set() {} });
         Object.defineProperty(P, "src", { get() { return ""; }, set() {} }); // nothing loads, so no load error ends it
       });
+      await page.addInitScript(() => { try { sessionStorage.setItem("sndMode", '"both"'); } catch { /* about:blank */ } }); // shows the 車内放送 button
       await page.goto(url("yokohama-blue-line/"), { waitUntil: "load" });
       const drawn = (id) => page.evaluate((id) => {
         const b = document.getElementById(id), w = b.getBoundingClientRect().width;
@@ -214,6 +216,37 @@ describe("pages in a browser", { skip: SKIP }, () => {
       await page.click("#pAnn"); // a second tap stops it
       const c = await drawn("pAnn");
       assert.ok(!c.playing && c.fill === 0 && c.bar === 0, "stopping empties the button");
+      assert.deepEqual(page.errors, []);
+      await ctx.close();
+    });
+  }
+
+  // William, 2026-12-15: the site starts melody only. 発車メロディ fills the row where 車内放送 was, and the
+  // two-button row comes back once the sound mode includes the announcement (メロ+放送, then 放送のみ).
+  for (const [label, opts] of [["desktop", DESK], ["phone", PHONE]]) {
+    test(`melody only by default: 発車メロディ takes the whole row until the announcement is included, ${label}`, async () => {
+      const ctx = await browser.newContext(opts);
+      const page = await openPage(ctx);
+      await page.goto(url("yamanote-line/"), { waitUntil: "load" });
+      const look = () => page.evaluate(() => {
+        const row = document.querySelector(".audio").getBoundingClientRect(), m = document.getElementById("pMel"), a = document.getElementById("pAnn");
+        return { mel: m.getBoundingClientRect().width / row.width, ann: a.getClientRects().length > 0,
+          mode: document.getElementById("sndMode").textContent };
+      });
+      const solo = await look();
+      assert.ok(!solo.ann, "車内放送 is hidden");
+      assert.ok(solo.mel > 0.99, `発車メロディ fills the row: ${solo.mel}`);
+      await page.click("#sndMode");
+      const both = await look();
+      assert.ok(both.ann, "メロ+放送 shows 車内放送");
+      assert.ok(both.mel < 0.55, `the row is split in two: ${both.mel}`);
+      await page.click("#sndMode");
+      assert.ok((await look()).ann, "放送のみ shows 車内放送");
+      await page.click("#pAnn"); // playing, then back to melody only: it stops with its button
+      await page.click("#sndMode");
+      const back = await look();
+      assert.ok(!back.ann && back.mel > 0.99, "back to melody only");
+      assert.equal(await page.evaluate(() => !!document.querySelector(".playing")), false, "the announcement stopped");
       assert.deepEqual(page.errors, []);
       await ctx.close();
     });
