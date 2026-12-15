@@ -25,7 +25,7 @@ describe("home page route finder", { skip: SKIP }, () => {
       assert.match(await page.locator("#rt-from-l li[role=option]").first().innerText(), /渋谷/);
       await page.keyboard.press("Enter");
       assert.equal(await page.inputValue("#rt-from"), "渋谷");
-      assert.ok(await page.evaluate(() => document.activeElement.id === "rt-to"), "the To box is next");
+      await page.waitForFunction(() => document.activeElement.id === "rt-to", null, { timeout: 3000 }); // the To box is next
       await page.keyboard.type("秋葉");
       await page.locator("#rt-to-l li[role=option]").first().click();
       await page.locator(".rt-path").waitFor();
