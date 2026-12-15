@@ -490,7 +490,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
         const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
         return y >= w.top && y <= w.bottom && x >= w.left && x <= w.right;
       }).length;
-      // zoomed in, the map is drawn at its size (sharp: moved, never scaled) and turned so the line runs down
+      // zoomed in, the map is drawn at its size (sharp: moved, never scaled), at the whole map's angle
       const ds = [...document.querySelectorAll("#map .dot")].map((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
       return { t: getComputedStyle(document.getElementById("map")).transform, boxes, labels, ds,
         fs: parseFloat(getComputedStyle(document.querySelector("#map .lb")).fontSize) * document.getElementById("map").getScreenCTM().a,
@@ -511,8 +511,8 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.deepEqual(c.boxes, a.boxes, "no panel moved");
     assert.match(c.t, /^matrix\(1, 0, 0, 1, /, "zoomed: moved, not scaled");
     assert.ok(c.fs > 12 && c.fs < 19, `names at a normal size, ${c.fs}px`);
-    const k = (await state(page)).cur, [p, q] = [c.ds[k - 1], c.ds[k + 1]];
-    assert.ok(Math.abs(q[0] - p[0]) < 0.3 * Math.abs(q[1] - p[1]), `the line runs down the view at the station: ${p} → ${q}`);
+    const k = (await state(page)).cur, ang = (d) => Math.atan2(d[k + 1][1] - d[k - 1][1], d[k + 1][0] - d[k - 1][0]) * 180 / Math.PI;
+    assert.ok(Math.abs(ang(c.ds) - ang(a.ds)) < 3, `zoomed, the map keeps the whole map's angle: ${ang(a.ds)}° → ${ang(c.ds)}°`);
     await page.click(".zm-btn"); await settle();
     assert.equal((await look()).t, "none", "⤢ 全体 shows the whole line");
     assert.deepEqual(page.errors, []);
