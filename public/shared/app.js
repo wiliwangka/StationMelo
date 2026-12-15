@@ -157,11 +157,30 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     return xfAC.ac || (xfAC.ac = new AC());
   };
+  // The same ピッ as a tiny WAV, for when the audio context can't start: a walk nobody tapped for (a route-finder trip
+  // walks through the gate by itself, William, 2026-12-14) has no tap to wake the context with, so the beep plays on
+  // the page's audio player instead, which the browser already lets play (it has been playing the melodies).
+  const xfWav = () => xfWav.url || (xfWav.url = (() => {
+    const rate = 22050, n = Math.round(rate * 0.13), buf = new DataView(new ArrayBuffer(44 + n * 2));
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) buf.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, "RIFF"); buf.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt "); buf.setUint32(16, 16, true);
+    buf.setUint16(20, 1, true); buf.setUint16(22, 1, true); buf.setUint32(24, rate, true); buf.setUint32(28, rate * 2, true);
+    buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); str(36, "data"); buf.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      const t = i / rate, env = t < 0.008 ? t / 0.008 : t < 0.085 ? 1 : t < 0.11 ? 1 - (t - 0.085) / 0.025 : 0;
+      buf.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * 2350 * t) * env * 0.12 * 32767), true);
+    }
+    let bin = "";
+    const u8 = new Uint8Array(buf.buffer);
+    for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    return "data:audio/wav;base64," + btoa(bin);
+  })());
   // a soft IC-card ピッ, made on the spot (no file to load)
   function xfBeep(when) {
     try {
       const ac = xfAC();
       if (ac.state === "suspended") ac.resume();
+      if (ac.state !== "running") throw new Error("audio context asleep");
       const t = ac.currentTime + when / 1000, o = ac.createOscillator(), g = ac.createGain();
       o.type = "sine"; o.frequency.value = 2350;
       g.gain.setValueAtTime(0, t);
@@ -170,7 +189,12 @@
       g.gain.linearRampToValueAtTime(0, t + 0.11);
       o.connect(g).connect(ac.destination);
       o.start(t); o.stop(t + 0.13);
-    } catch (e) { /* no Web Audio: walk on in silence */ }
+    } catch (e) {
+      // no running audio context: the audio player plays it (stopAudio has already stopped the station's sound)
+      setTimeout(() => {
+        try { tok++; player.src = xfWav(); player.playbackRate = 1; const pr = player.play(); if (pr) pr.catch(() => { /* silent */ }); } catch (err) { /* silent */ }
+      }, when);
+    }
   }
   // The gate (see .xf-gate in styles.css): a flat, top-down close-up of the tap panel on top of the ticket gate's
   // cabinet, as you see it when you tap: the IC専用 plate, the little display, the ✕ / ↑ lamp and the IC reader. A generic
