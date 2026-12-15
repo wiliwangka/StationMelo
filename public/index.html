@@ -110,6 +110,10 @@
   .rt-sum { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin:0 2px 12px; }
   .rt-sum b { font-size:22px; } .rt-sum b small { font-size:13px; font-weight:400; color:var(--muted); margin-left:2px; }
   .rt-sum span { font-size:13px; color:var(--muted); }
+  .rt-ride { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%; margin:0 0 14px; padding:12px 14px;
+    border:0; border-radius:12px; background:var(--g); color:#0b1408; font:inherit; cursor:pointer; }
+  .rt-ride b { font-size:16px; font-weight:900; letter-spacing:.02em; white-space:nowrap; } .rt-ride small { font-size:11.5px; font-weight:700; opacity:.75; white-space:nowrap; }
+  .rt-ride:hover, .rt-ride:focus-visible { filter:brightness(1.08); }
   .rt-path { list-style:none; margin:0; padding:0; }
   .rt-path > li { position:relative; padding-left:30px; min-width:0; }
   .rt-st { display:flex; align-items:center; min-height:34px; min-width:0; }
@@ -382,7 +386,7 @@
   function load() {
     if (loading) return loading;
     const add = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-    loading = Promise.all([add("shared/network.js?v=133"), add("shared/route.js?v=133")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
+    loading = Promise.all([add("shared/network.js?v=134"), add("shared/route.js?v=134")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
     return loading;
   }
 
@@ -506,7 +510,8 @@
     const tabs = routes.length > 1 ? `<div class="rt-tabs">${routes.map((x, k) =>
       `<button type="button" data-k="${k}" aria-pressed="${k === shown}"><b>${x.fast ? "速い · Faster" : x.fewer ? "乗換少 · Fewer transfers" : "おすすめ · Best"}</b><span>${sumOf(x)}</span></button>`).join("")}</div>` : "";
     const xfers = r.transfers === 0 ? "乗換なし · no transfers" : `乗換${r.transfers}回 · ${r.transfers} transfer${r.transfers > 1 ? "s" : ""}`;
-    let h = `${tabs}<div class="rt-sum"><b>約${r.min}<small>分 · min</small></b><span>${xfers}</span><span>${r.stops}駅 · ${r.stops} stop${r.stops > 1 ? "s" : ""}</span></div><ol class="rt-path">`;
+    let h = `${tabs}<div class="rt-sum"><b>約${r.min}<small>分 · min</small></b><span>${xfers}</span><span>${r.stops}駅 · ${r.stops} stop${r.stops > 1 ? "s" : ""}</span></div>`;
+    h += `<button type="button" class="rt-ride" id="rt-ride"><b>▶ この経路で乗車</b><small>RIDE · 発車メロディと車内放送で</small></button><ol class="rt-path">`;
     if (r.walkFrom) { const to = st(r.legs[0].line, r.legs[0].stops[0]); h += plainStop(pick.from, "end") + `<li class="rt-walk"><div class="rt-xfer"><b>徒歩</b>${esc(to[0])}駅へ · walk to ${esc(to[1])}</div></li>`; }
     r.legs.forEach((g, k) => {
       const l = NET.lines[g.line], a = g.stops[0], b = g.stops[g.stops.length - 1], n = g.stops.length - 1;
@@ -531,9 +536,20 @@
     h += `</ol><p class="rt-note">このサイトにある路線だけで探した目安です（各駅停車・直線距離から計算）。 Rough times, using only the lines on this site.</p>`;
     out.innerHTML = h;
     out.querySelectorAll(".fit").forEach(fit);
+    $("rt-ride").addEventListener("click", () => ride(r));
     out.querySelectorAll(".rt-tabs button").forEach((b) => b.addEventListener("click", () => { shown = +b.dataset.k; draw(); }));
   }
   addEventListener("resize", () => out.querySelectorAll(".fit").forEach(fit));
+
+  // ▶ この経路で乗車: hand the route to the line pages (sessionStorage "trip", read by shared/app.js) and open the first
+  // leg's page, which rides it in auto mode with each station's melody and announcement, walks through the transfer
+  // gate to the next line's page, rides that one, and says 到着 at the end.
+  function ride(r) {
+    const legs = r.legs.map((g) => { const s = st(g.line, g.stops[0]); return { d: NET.lines[g.line].d, s: g.stops, at: { ja: s[0], lat: s[2], lon: s[3] } }; });
+    const back = `?from=${slug(NET.places[pick.from][1])}&to=${slug(NET.places[pick.to][1])}`;
+    try { sessionStorage.setItem("trip", JSON.stringify({ legs, k: 0, back })); } catch (e) { /* private mode: the ride can't carry over */ }
+    location.href = `${legs[0].d}/?trip=0`;
+  }
 
   // ?from=…&to=… opens that route
   const q = new URLSearchParams(location.search);

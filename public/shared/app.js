@@ -93,6 +93,31 @@
     cur = i; visited.add(i);
     return true;
   })();
+  // A ride planned with the home page's route finder (乗換案内). sessionStorage "trip" holds its legs, one per line
+  // page: { d: page folder, s: station indexes on that page in riding order, at: { ja, lat, lon } of its first
+  // station }, and `back`, the route's address on the home page. A page opened with ?trip=<k> rides leg k by itself,
+  // from its first station to its last, then walks through the transfer gate to the next leg's page, and says 到着 at
+  // the end. The ?trip in the address is used once (a reload or a shared link doesn't start the ride again).
+  const TRIP_KEY = "trip";
+  let trip = (() => {
+    const q = new URLSearchParams(location.search).get("trip");
+    if (q == null) return null;
+    try { const u = new URL(location.href); u.searchParams.delete("trip"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) { /* ignore */ }
+    let t = null;
+    try { t = JSON.parse(sessionStorage.getItem(TRIP_KEY)); } catch (e) { /* none */ }
+    const leg = t && Array.isArray(t.legs) && t.legs[+q];
+    if (!leg || `../${leg.d}/` !== HERE || !Array.isArray(leg.s) || leg.s.length < 2 ||
+      !leg.s.every((i) => Number.isInteger(i) && i >= 0 && i < N)) return null;
+    t.k = +q; t.pos = 0;
+    return t;
+  })();
+  if (trip) { cur = trip.legs[trip.k].s[0]; visited.add(cur); }
+  // the way (◀ -1 / ▶ 1) from station a to the next station b, the way the arrows and the ride view count it
+  const dirTo = (a, b) => BR ? (b === trk(a) ? -1 : 1)
+    : LOOP ? (b === (a + 1) % N ? 1 : -1)
+    : TO != null && a === N - 1 && b === TO ? 1
+    : TO != null && a === TO && b === N - 1 ? -1
+    : b > a ? 1 : -1;
   const stationUrl = (i) => {
     const u = new URL(location.href);
     u.hash = "";
@@ -206,10 +231,15 @@
     const href = a.getAttribute("href"), l = window.LINES[a.getAttribute("data-k")];
     if (!href || !l || xfCalm() || document.querySelector(".xfer")) return;
     e.preventDefault();
+    xfWalk(href, a.getAttribute("data-k"));
+  }
+  // the walk itself, to `href` on line `key` of window.LINES (a transfer chip, or the next leg of a trip)
+  function xfWalk(href, key) {
+    const l = window.LINES[key];
     const s = S[cur], light = xfLight(l.color);
     const sk = l.kind === "sk";
     const name = sk ? "新幹線" : l.ja, en = sk ? l.en.replace(/ Shinkansen$/, "") : l.en;
-    try { sessionStorage.setItem(XF_KEY, JSON.stringify({ k: a.getAttribute("data-k"), ja: name, en, at: s.ja, t: Date.now() })); } catch (err) { /* private mode */ }
+    try { sessionStorage.setItem(XF_KEY, JSON.stringify({ k: key, ja: name, en, at: s.ja, t: Date.now() })); } catch (err) { /* private mode */ }
     // fetch the next page while the walk plays
     const pf = document.createElement("link"); pf.rel = "prefetch"; pf.href = href.split("#")[0]; document.head.appendChild(pf);
     stopAuto(); stopAudio();
@@ -1562,7 +1592,7 @@
     const pr = player.play();
     if (pr) pr.catch((e) => {
       if (e && e.name === "AbortError") return;
-      if (e && e.name === "NotAllowedError") { audioLocked = true; blocked(my); return; }
+      if (e && e.name === "NotAllowedError") { audioLocked = true; blocked(my); if (trip) renderMode(); return; }
       finishPart(my);
     });
   }
@@ -1619,6 +1649,14 @@
       b.classList.add("on");
       $("modeText").textContent = "▶ 出発進行";
       $("modeSub").textContent = "START · タップで自動運転";
+      return;
+    }
+    if (trip && !trip.done) {
+      const leg = trip.legs[trip.k], left = leg.s.length - 1 - trip.pos, last = trip.k === trip.legs.length - 1;
+      $("modeText").textContent = autoOn ? `● 乗車中 ${trip.k + 1}/${trip.legs.length}` : "▶ 乗車を再開";
+      $("modeSub").textContent = !autoOn ? "TRIP · タップで再開"
+        : audioLocked ? "音なし · 画面をタップ TAP FOR SOUND"
+        : left ? `${S[leg.s[leg.s.length - 1]].ja}${last ? "まで" : "で乗換"} あと${left}駅` : last ? "まもなく到着" : "まもなく乗換";
       return;
     }
     $("modeText").textContent = autoOn ? "● 自動運転中" : "▶ 自動運転";
@@ -1700,6 +1738,7 @@
   function endRide() { stopAuto(); stopAudio(); }
   function autoStep() {
     if (!autoOn) return;
+    if (trip) { tripStep(); return; }
     const step = Core.rideNext(R, ride, cur, visited);
     if (!step) { endRide(); return; }
     dir = step.dir;
@@ -1707,6 +1746,10 @@
     autoWait();
   }
   function startAuto() {
+    if (trip) {
+      if (cur === trip.legs[trip.k].s[trip.pos]) { tripStart(); return; }
+      trip = null; // moved off the route by hand: an ordinary ride from here
+    }
     started = true; audioLocked = false;
     closePick(); zoomStart();
     ride = Core.rideStart(R, cur, dir, came, visited); // before cur is marked visited (a full map rides on to the end)
@@ -1720,6 +1763,57 @@
     autoOn = false; clearTimeout(autoTimer); autoTimer = null; onDone = null;
     renderMode();
   }
+  // ── trip: riding a route from the home page's route finder (see TRIP_KEY above) ──
+  function tripStart() {
+    const leg = trip.legs[trip.k];
+    started = true;
+    closePick(); zoomStart();
+    dir = dirTo(leg.s[trip.pos], leg.s[Math.min(trip.pos + 1, leg.s.length - 1)]);
+    autoOn = true; renderMode();
+    visited.add(cur); renderState(); renderArrows();
+    autoWait();
+  }
+  function tripStep() {
+    const leg = trip.legs[trip.k];
+    if (trip.pos < leg.s.length - 1) {
+      const nx = leg.s[++trip.pos];
+      dir = dirTo(cur, nx);
+      select(nx, false);
+      renderMode();
+      autoWait();
+      return;
+    }
+    if (trip.k < trip.legs.length - 1) tripChange(); else tripArrive();
+  }
+  // end of a leg: through the transfer gate to the next leg's page, which rides on from its first station
+  function tripChange() {
+    const k = trip.k + 1, nx = trip.legs[k];
+    try { sessionStorage.setItem(TRIP_KEY, JSON.stringify(Object.assign({}, trip, { k }))); } catch (e) { /* private mode */ }
+    const href = `../${nx.d}/?trip=${k}#${Core.hereHash(nx.at)}`;
+    const key = Object.keys(window.LINES).find((x) => window.LINES[x].page === `../${nx.d}/`);
+    stopAuto();
+    if (key && !xfCalm() && !document.querySelector(".xfer")) xfWalk(href, key); else location.href = href;
+  }
+  function tripArrive() {
+    const back = trip.back;
+    trip.done = true;
+    try { sessionStorage.removeItem(TRIP_KEY); } catch (e) { /* private mode */ }
+    stopAuto();
+    const s = S[cur], box = document.createElement("div");
+    box.className = "trip-done"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", `到着 ${s.ja} Arrived`);
+    box.innerHTML = `<div class="td-box"><small>到着 · ARRIVED</small><b>${xfEsc(s.ja)}</b><span>${xfEsc(s.en)}</span>
+      <div class="td-row">${back ? `<a class="td-back" href="../${xfEsc(back)}">経路に戻る · Route</a>` : ""}<button type="button" class="td-x">ここで降りる · Stay</button></div></div>`;
+    document.body.appendChild(box);
+    const close = () => { box.remove(); trip = null; renderMode(); };
+    box.querySelector(".td-x").addEventListener("click", close);
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    box.querySelector(".td-x").focus();
+  }
+  // a page opened for a trip may not play sound until the first tap: that tap plays the station again, with sound
+  addEventListener("pointerdown", () => {
+    if (trip && autoOn && audioLocked) { audioLocked = false; renderMode(); autoWait(); }
+  }, true);
+
   // Moving by hand (station tap, ◀ / ▶) plays that station and switches auto mode off.
   function goManual(i) {
     zoomStart(); stopAuto(); select(i, true);
@@ -2326,4 +2420,6 @@
 
   renderFast();
   renderMode();
+  // a trip leg starts riding by itself, once the arrival doors have opened
+  if (trip) setTimeout(() => { if (trip && !autoOn && cur === trip.legs[trip.k].s[trip.pos]) tripStart(); }, arrival ? 1300 : 500);
 })();

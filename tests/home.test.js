@@ -57,4 +57,33 @@ describe("home page route finder", { skip: SKIP }, () => {
     assert.equal(await page.locator(".rt-st a").first().getAttribute("href"), "tokaido-shinkansen/?st=tokyo");
     await ctx.close();
   });
+  test("▶ この経路で乗車 rides the route: auto mode on each line, the transfer walk, 到着 at the end", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(server.base + "?from=hibiya&to=tokyo", { waitUntil: "load" });
+    await page.click("#rt-ride");
+    const seen = [];
+    let done = false;
+    for (let k = 0; k < 40 && !done; k++) {
+      await page.waitForTimeout(700);
+      // sound off on each page (headless audio would hold the ride on every station)
+      const s = await page.evaluate(() => {
+        const b = document.getElementById("sound");
+        if (b && b.getAttribute("aria-pressed") === "true") b.click();
+        return { path: location.pathname, mode: (document.getElementById("modeText") || {}).textContent, done: !!document.querySelector(".trip-done") };
+      }).catch(() => null);
+      if (!s) continue;
+      if (!seen.includes(s.path)) seen.push(s.path);
+      if (s.path === "/hibiya-line/" && k < 6) assert.match(s.mode, /乗車中 1\/2|出発進行/);
+      done = s.done;
+    }
+    assert.ok(done, "the 到着 card shows");
+    assert.deepEqual(seen.slice(-2), ["/hibiya-line/", "/marunouchi-line/"]);
+    assert.match(await page.locator(".trip-done b").innerText(), /東京/);
+    assert.equal(await page.locator(".td-back").getAttribute("href"), "../?from=hibiya&to=tokyo");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
 });

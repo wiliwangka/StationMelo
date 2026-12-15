@@ -877,3 +877,19 @@ body.xf-cover .app { visibility: hidden; } /* once the walk has faded in, the pa
 }
 .zm-btn:hover, .zm-btn:focus-visible { border-color: var(--g); }
 .zm-btn[hidden] { display: none; }
+
+/* Trip (a route from the home page's 乗換案内, ridden by itself): the 到着 card at the end. The ride's progress is on
+   the 出発進行 button itself (乗車中 1/2 · 秋葉原まで あと3駅), so nothing else on the page moves or changes size. */
+.trip-done { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 20px;
+  background: rgba(2, 4, 2, .72); font-family: var(--font); animation: td-in .35s ease-out; }
+.td-box { width: min(340px, 100%); padding: 22px 20px 18px; border-radius: 16px; text-align: center; color: var(--text);
+  background: var(--panel); border: 1px solid var(--g); box-shadow: 0 0 0 4px rgba(var(--g-rgb), .14), 0 20px 50px rgba(0, 0, 0, .6); }
+.td-box small { display: block; color: var(--g); font-weight: 700; letter-spacing: .12em; font-size: 12px; }
+.td-box b { display: block; font-size: 40px; font-weight: 900; margin: 6px 0 0; white-space: nowrap; }
+.td-box > span { display: block; color: var(--muted); font-size: 14px; letter-spacing: .08em; }
+.td-row { display: flex; gap: 8px; margin-top: 18px; }
+.td-row a, .td-row button { flex: 1; min-width: 0; padding: 11px 8px; border-radius: 10px; font: 700 13px/1.2 var(--font); cursor: pointer;
+  border: 1px solid var(--g-dim); background: none; color: var(--text); text-decoration: none; white-space: nowrap; }
+.td-row a { background: var(--g); border-color: var(--g); color: #0b1408; }
+@keyframes td-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .trip-done { animation: none; } }
