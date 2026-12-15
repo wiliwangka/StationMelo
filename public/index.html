@@ -67,7 +67,12 @@
   .coffee:hover, .coffee:focus-visible { color:#ffdd00; border-color:#ffdd00; }
 
   /* Route finder (乗換案内): pick two stations, see the lines and transfers between them. route.js finds the way. */
-  .route { margin:0 0 16px; padding:14px; border-radius:14px; background:var(--panel); border:1px solid var(--line); }
+  /* For now a hidden feature (William, 2026-12-14): a small button under the footer opens it. */
+  .rt-open { margin-top:10px; padding:4px 10px; border:0; background:none; color:#3f4d39; font:inherit; font-size:11.5px; cursor:pointer; }
+  .rt-open:hover, .rt-open:focus-visible, .rt-open[aria-expanded="true"] { color:var(--muted); }
+  .rt-open span { font-size:10px; border:1px solid currentColor; border-radius:4px; padding:0 3px; margin-left:3px; }
+  .route[hidden] { display:none; }
+  .route { scroll-margin-top:130px; margin:16px 0 0; padding:14px; border-radius:14px; background:var(--panel); border:1px solid var(--line); }
   .rt-h { display:flex; align-items:baseline; gap:8px; margin:0 0 10px; font-size:15px; }
   .rt-h small { color:var(--muted); font-size:12px; font-weight:400; }
   .rt-form { display:grid; grid-template-columns:1fr auto; gap:6px 8px; align-items:center; }
@@ -166,28 +171,6 @@
     <span class="go" aria-hidden="true">›</span>
   </a>
 
-  <section class="route" id="route" aria-labelledby="rt-h">
-    <h2 class="rt-h" id="rt-h">乗換案内 <small>Route finder · この中の路線で</small></h2>
-    <div class="rt-form">
-      <div class="rt-field" id="rt-from-f">
-        <span>出発<br>FROM</span>
-        <input id="rt-from" type="text" placeholder="駅名を入力 · Type a station" autocomplete="off" spellcheck="false"
-          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rt-from-l" aria-label="出発駅 From station">
-        <button class="rt-clear" type="button" aria-label="Clear" hidden>×</button>
-        <ul class="rt-list" id="rt-from-l" role="listbox" hidden></ul>
-      </div>
-      <button class="rt-swap" id="rt-swap" type="button" title="入れ替え · Swap" aria-label="Swap From and To">⇅</button>
-      <div class="rt-field" id="rt-to-f">
-        <span>到着<br>TO</span>
-        <input id="rt-to" type="text" placeholder="駅名を入力 · Type a station" autocomplete="off" spellcheck="false"
-          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rt-to-l" aria-label="到着駅 To station">
-        <button class="rt-clear" type="button" aria-label="Clear" hidden>×</button>
-        <ul class="rt-list" id="rt-to-l" role="listbox" hidden></ul>
-      </div>
-    </div>
-    <p class="rt-hint" id="rt-hint">2つの駅を選ぶと経路と乗換を表示します。 Pick two stations to see the lines and transfers.</p>
-    <div class="rt-out" id="rt-out" aria-live="polite"></div>
-  </section>
 
   <div class="tools">
     <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="路線名・地名・コードで検索 · Search lines" autocomplete="off" aria-label="Search lines"></label>
@@ -341,7 +324,30 @@
   <footer class="foot">79 lines · 駅の位置はおおよそです。<br>
     <!-- Buy Me a Coffee: the same address is set in shared/app.js (COFFEE_URL) for the line pages. -->
     <a class="coffee" href="https://buymeacoffee.com/YOUR-USERNAME" target="_blank" rel="noopener" title="Buy me a coffee · このサイトを応援"><span aria-hidden="true">☕</span> Buy me a coffee</a>
+    <br><button class="rt-open" id="rt-open" type="button" aria-expanded="false" aria-controls="route">乗換案内 · Route finder <span aria-hidden="true">β</span></button>
   </footer>
+  <section class="route" id="route" aria-labelledby="rt-h" hidden>
+    <h2 class="rt-h" id="rt-h">乗換案内 <small>Route finder · この中の路線で</small></h2>
+    <div class="rt-form">
+      <div class="rt-field" id="rt-from-f">
+        <span>出発<br>FROM</span>
+        <input id="rt-from" type="text" placeholder="駅名を入力 · Type a station" autocomplete="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rt-from-l" aria-label="出発駅 From station">
+        <button class="rt-clear" type="button" aria-label="Clear" hidden>×</button>
+        <ul class="rt-list" id="rt-from-l" role="listbox" hidden></ul>
+      </div>
+      <button class="rt-swap" id="rt-swap" type="button" title="入れ替え · Swap" aria-label="Swap From and To">⇅</button>
+      <div class="rt-field" id="rt-to-f">
+        <span>到着<br>TO</span>
+        <input id="rt-to" type="text" placeholder="駅名を入力 · Type a station" autocomplete="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rt-to-l" aria-label="到着駅 To station">
+        <button class="rt-clear" type="button" aria-label="Clear" hidden>×</button>
+        <ul class="rt-list" id="rt-to-l" role="listbox" hidden></ul>
+      </div>
+    </div>
+    <p class="rt-hint" id="rt-hint">2つの駅を選ぶと経路と乗換を表示します。 Pick two stations to see the lines and transfers.</p>
+    <div class="rt-out" id="rt-out" aria-live="polite"></div>
+  </section>
 </main>
 <script>
 // Search: filter every row by its text (Japanese name, English name, line code, route); open groups that match.
@@ -379,6 +385,13 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const out = $("rt-out"), hint = $("rt-hint");
+  // the card is hidden under the footer until its small button opens it (or a ?from=&to= link does)
+  const card = $("route"), opener = $("rt-open");
+  const reveal = (on, focus) => {
+    card.hidden = !on; opener.setAttribute("aria-expanded", String(on));
+    if (on) { load(); card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); if (focus) setTimeout(() => $("rt-from").focus({ preventScroll: true }), 350); }
+  };
+  opener.addEventListener("click", () => reveal(card.hidden, true));
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const slug = (t) => String(t || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -554,6 +567,7 @@
   // ?from=…&to=… opens that route
   const q = new URLSearchParams(location.search);
   if (q.get("from") || q.get("to")) load().then(() => {
+    reveal(true);
     const find = (v) => {
       if (!v) return null;
       const all = NET.places.map((p, i) => i).filter((i) => slug(NET.places[i][1]) === slug(v) || NET.places[i][0] === v);
@@ -562,7 +576,7 @@
     };
     boxes.from.choose(find(q.get("from")), true); boxes.to.choose(find(q.get("to")), true); run();
   });
-  else (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => load(), { timeout: 4000 });
+  // (the network loads only when the card opens: it's a hidden feature for now)
 })();
 </script>
 </body>

@@ -17,6 +17,8 @@ describe("home page route finder", { skip: SKIP }, () => {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(server.base, { waitUntil: "load" });
+      assert.ok(await page.locator("#route").isHidden(), "the route finder starts hidden");
+      await page.click("#rt-open");
       await page.click("#rt-from");
       await page.keyboard.type("shibu");
       await page.locator("#rt-from-l li[role=option]").first().waitFor();
