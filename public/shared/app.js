@@ -465,7 +465,7 @@
   // stations, loops included (山手線, 大阪環状線, 名城線, 大江戸線), already zoomed in when the page opens (about
   // ZOOM_SPAN_PHONE stations in view), and following the station the same way. On phones the zoomed map keeps the
   // whole map's angle (north up on the loops, the tall layout's turn on the others): it slides, never turns.
-  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 9, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
+  const ZOOM_MIN_N = 50, ZOOM_SPAN = 15, ZOOM_SPAN_PHONE = 6, ZOOM_MIN_N_PHONE = 12, ZOOM_FONT_PX = 15, ZOOM_IN_MS = 800, ZOOM_SLIDE_MS = 550, ZOOM_TURN_DEG = 2;
   const ZOOM_EASE = "cubic-bezier(.3, .8, .3, 1)";
   const zm = { on: false, want: false, live: null, plan: null, key: "", btn: null, t: "", busy: false, rt: 0 };
   const PHONE_ZOOM = N >= ZOOM_MIN_N_PHONE;
@@ -729,7 +729,12 @@
   };
   const SC_ICON = 28, SC_F = 11; // pictogram size and name size, map units
   const SC = window.SCENERY || {};
-  const scRank = () => (KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
+  // LINE.map.zoomScene { max, gap } (opt-in, 中央線快速 for now; William, 2026-12-14): the zoomed phone map shows up to
+  // `max` landmarks along the whole line, rank 4 (zoomed phone only) included, at least `gap` map units apart, so the
+  // view stays calm: a few famous places, never a crowd
+  const ZS = MC.zoomScene;
+  const zoomPh = () => !!(ZS && ZK && !deskMQ.matches);
+  const scRank = () => (zoomPh() ? 4 : KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
   // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
   function scProj() {
     // (LINE.map.sceneWarp: 0 keeps the scenery where it really is, for maps with few, far-apart stations)
@@ -823,7 +828,8 @@
     const centre = [W / 2, H / 2], byCentre = (a, b) => Math.hypot(a[0] - centre[0], a[1] - centre[1]) - Math.hypot(b[0] - centre[0], b[1] - centre[1]);
     const near = (p) => { let m = Infinity; for (const q of P) m = Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])); return m; };
     // only near the line: famous places up to ~25 km away (or 45 units), others closer
-    const reach = (r) => Math.max([0, 45, 40, 30][r], [0, 25, 5, 2.5][r] * KM);
+    // (zoomed phone map with zoomScene: only places by the line, within ~3.5 km, even the famous ones)
+    const reach = (r) => zoomPh() ? 3.5 * KM : Math.max([0, 45, 40, 30, 30][r], [0, 25, 5, 2.5, 2][r] * KM);
     const visible = (bb) => !(bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20);
     const nameSpots = (x, pts, bb) => { // where a lake's name can go
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
@@ -854,7 +860,7 @@
     if (!coast) sea.shapes.length = 0;
     if (sea.shapes.length) cand.push({ ...sea, r: 0, o: 0, d: 0 });
     const icons = [...own.filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]), ...(SC.icons || [])]
-      .filter((x) => x[4] <= R && ICONS[x[2]]).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
+      .filter((x) => x[4] <= R && ICONS[x[2]] && (!zoomPh() || !ZS.icons || ZS.icons.includes(x[3]))).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
       .map((o) => ({ kind: "icon", x: o.x, p: o.p, r: o.x[4], o: 0, d: near(o.p) })).filter((o) => o.d <= reach(o.r));
     cand.push(...icons);
     // named lakes are items (parks and landmarks are just their pictogram: no area drawn round them)
@@ -879,8 +885,12 @@
       cand.push({ kind: "river", pts, w: x.w || 4, r: x.r || 1, o: 2, d, names: x.n && R > 1 && mids.length ? [{ text: x.n, cls: "water", spots: mids, river: x.w || 4 }] : [] });
     }
     cand.sort((a, b) => a.r - b.r || a.o - b.o || a.d - b.d);
-    const pick = cand.slice(0, SC_MAX);
-    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(SC_MAX).filter((c) => c.kind === "icon"), names: [] };
+    // zoomed in on a phone the view shows ~6 stations of a drawing of the whole line: every landmark near the line is
+    // tried (the ones that would cover the track, a name or another landmark still drop out)
+    const max = zoomPh() ? ZS.max : SC_MAX;
+    const pick = cand.slice(0, max);
+    scPick = { icons: pick.filter((c) => c.kind === "icon"), spare: cand.slice(max).filter((c) => c.kind === "icon"), names: [],
+      rivers: pick.filter((c) => c.kind === "river") };
     for (const c of pick) {
       if (c.kind === "sea") {
         // one path, filled even-odd: islands and lakes of land are just more rings
@@ -909,15 +919,19 @@
       const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 6));
       for (let k = 0; k <= n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n; add([x - r, y - r, x + r, y + r]); }
     };
-    for (const s of segs) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 7);
-    for (const s of map.querySelectorAll("line.thru")) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 5);
-    for (const [x, y] of P) add([x - 9, y - 9, x + 9, y + 9]);
+    // (zoomed phone map with zoomScene: more room round the track, dots, names and rivers, so the few landmarks sit
+    // clear of everything)
+    const zp = zoomPh(), mg = zp ? 3 : 0;
+    for (const s of segs) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 7 + mg);
+    if (zp) for (const r of scPick.rivers || []) for (let k = 1; k < r.pts.length; k++) line(...r.pts[k - 1], ...r.pts[k], r.w / 2);
+    for (const s of map.querySelectorAll("line.thru")) line(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 5 + mg);
+    for (const [x, y] of P) add([x - 9 - mg, y - 9 - mg, x + 9 + mg, y + 9 + mg]);
     const boxes = labels.map((t) => t.classList.contains("minor") ? null : t.getBBox()); // one layout for all
     labels.forEach((t, i) => {
       const b = boxes[i];
       if (!b || !b.width) return;
       const tr = t.getAttribute("transform");
-      if (!tr) { add([b.x - 3, b.y - 1, b.x + b.width + 3, b.y + b.height + 1]); return; }
+      if (!tr) { add([b.x - 3 - mg * 1.5, b.y - 1 - mg, b.x + b.width + 3 + mg * 1.5, b.y + b.height + 1 + mg]); return; }
       // slanted (phone-width) names: a row of boxes along the turned text
       const m = /rotate\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)/.exec(tr), a = +m[1] * Math.PI / 180, ox = +m[2], oy = +m[3];
       const turn = (x, y) => [ox + (x - ox) * Math.cos(a) - (y - oy) * Math.sin(a), oy + (x - ox) * Math.sin(a) + (y - oy) * Math.cos(a)];
@@ -926,7 +940,7 @@
     });
     for (const [k, , x, y, anchor] of thruTags) {
       const w = textW(window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
-      add([x0 - 3, y - THRU_H / 2 - 3, x0 + w + 3, y + THRU_H / 2 + 3]);
+      add([x0 - 3 - mg * 2, y - THRU_H / 2 - 3 - mg * 2, x0 + w + 3 + mg * 2, y + THRU_H / 2 + 3 + mg * 2]);
     }
     for (const sel of [".scale", ".north"]) {
       const g = map.querySelector(sel);
@@ -944,13 +958,32 @@
       el("text", { class: "sc-t " + cls, x: f1(x), y: f1(y), "text-anchor": anchor }, top).textContent = text;
     };
     // the chosen pictograms; one that can't be placed gives its slot to the next one in line
-    const used = new Set(), placed = new Set(), s = SC_ICON, h = s / 2;
+    const used = new Set(), placed = new Set(), s = zp ? 22 : SC_ICON, h = s / 2;
     const defs = el("defs", {}, top);
+    // (zoomed phone map: a famous place right by a station is often just under the track or a name there, so its
+    // pictogram may sit a step off its real spot, at most about two and a half kilometres, and never across the track)
+    const nudge = zoomPh() ? Array.from({ length: 21 }, (_, i) => i / 8 * KM).flatMap((d) => d ? Array.from({ length: 16 }, (_, k) => [Math.cos(k * Math.PI / 8) * d, Math.sin(k * Math.PI / 8) * d]) : [[0, 0]]) : [[0, 0]];
+    const spots = []; // pictograms placed so far (zoomed phone map: kept ZS.gap apart)
     const tryIcon = ({ x, p }) => {
-      const [px, py] = p, ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
-      if (placed.has(x[3]) || hit(ib)) return false;
-      const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
-      const ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
+      if (placed.has(x[3])) return false;
+      if (zoomPh() && spots.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < ZS.gap)) return false;
+      let px, py, ib, ok;
+      // which side of the track the place really is (the nearest station and the way the line runs there)
+      let si = 0;
+      P.forEach((q, i) => { if (Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(P[si][0] - p[0], P[si][1] - p[1])) si = i; });
+      const A = P[Math.max(0, si - 1)], B = P[Math.min(N - 1, si + 1)];
+      const side = (q) => Math.sign((B[0] - A[0]) * (q[1] - P[si][1]) - (B[1] - A[1]) * (q[0] - P[si][0]));
+      // (a place that the drawn line passes right by may go either side)
+      const s0 = Math.abs((B[0] - A[0]) * (p[1] - P[si][1]) - (B[1] - A[1]) * (p[0] - P[si][0])) / (Math.hypot(B[0] - A[0], B[1] - A[1]) || 1) < KM / 8 ? 0 : side(p);
+      for (const [dx, dy] of nudge) {
+        [px, py] = [p[0] + dx, p[1] + dy];
+        if (zp && s0 && side([px, py]) !== s0) continue;
+        ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
+        if (hit(ib)) continue;
+        const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
+        ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
+        if (ok) break;
+      }
       if (!ok) return false;
       if (!used.has(x[2])) {
         used.add(x[2]);
@@ -961,12 +994,28 @@
       el("use", { class: "sc-ic", href: "#sym-" + x[2], x: f1(px - h), y: f1(py - h), width: s, height: s }, top);
       name("ic", ok[0], ok[1], x[3], ok[2]);
       add(ib); add(nameBox(...ok.slice(0, 2), x[3], ok[2]));
-      placed.add(x[3]);
+      placed.add(x[3]); spots.push(p);
       return true;
     };
     const spare = [...scPick.spare];
     for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
     // names of the sea, lakes and rivers
+    // zoomed phone map with zoomScene.areas: faint ward and city names where they fit (quiet context, no icon)
+    const pjA = zp && ZS.areas ? scProj() : null;
+    const wards = []; // (kept well apart from each other and from the landmarks, so they never stack)
+    if (pjA) for (const [la, lo, text] of ZS.areas) {
+      const [x0, y0] = pjA(la, lo), w = textW(text, SC_F) * 1.6; // (.ward: wider letter spacing)
+      // (a ward's middle is often under the track, so its name may sit up to ~2 km off it, on either side)
+      const far = (x, y) => wards.every((q) => Math.hypot(q[0] - x, q[1] - y) >= 110) && spots.every((q) => Math.hypot(q[0] - x, q[1] - y) >= 60);
+      for (const [dx, dy] of [0, .5, 1, 1.5, 2].flatMap((d) => d ? Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * d * KM, Math.sin(k * Math.PI / 4) * d * KM]) : [[0, 0]])) {
+        if (!far(x0 + dx, y0 + dy)) continue;
+        const x = x0 + dx, y = y0 + dy, b = [x - w / 2 - 6, y - SC_F - 5, x + w / 2 + 6, y + 9];
+        if (hit(b)) continue;
+        el("text", { class: "sc-t ward", x: f1(x), y: f1(y), "text-anchor": "middle" }, top).textContent = text;
+        add(b); wards.push([x, y]);
+        break;
+      }
+    }
     for (const nm of scPick.names) {
       done: for (const alt of nm.alt) for (const [x, y] of alt.spots) {
         const tries = alt.river ? [[x, y - alt.river / 2 - 4], [x, y + alt.river / 2 + SC_F + 1]] : [[x, y + 4], [x, y - 8], [x, y + 16]];
@@ -1216,12 +1265,18 @@
   const rows = [], cells = [];
   function buildList() {
     segBar.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+    // (William, 2026-12-14) a station whose melody no other station on this line plays shows the melody's name
+    // after its own; JR's stock SH melodies don't count (the station name never shrinks for it; a long melody name is cut
+    // with …, and on phones the station number steps aside for it)
+    const own = Object.create(null);
+    for (const s of S) { const m = melOf(s); if (m) own[m] = (own[m] || 0) + 1; }
     listEl.style.setProperty("--rows", Math.ceil(N / 2));
     S.forEach((s, i) => {
       const li = document.createElement("li");
       const st = document.createElement("button");
       st.type = "button"; st.className = "st";
       st.innerHTML = `<span class="chk" aria-hidden="true"></span><span class="nm${[...s.ja].length > 5 ? " long" : ""}">${s.ja}</span><span class="no">${numOf(s).join("")}</span>`;
+      if (own[melOf(s)] === 1 && !/^JR-SH/.test(window.MELODIES[melOf(s)] || "")) { const t = document.createElement("span"); t.className = "mel"; t.textContent = window.MELODIES[melOf(s)] || melOf(s); st.append(t); }
       st.addEventListener("click", () => goManual(i));
       li.append(st);
       listEl.appendChild(li);
