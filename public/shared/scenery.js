@@ -5,7 +5,7 @@
 //
 //  sea:    the coast: rings of steps in 1e-4°, filled even-odd (generated, don't edit by hand)
 //  icons:  [lat, lon, pictogram (app.js ICONS), name, rank]   rank 1 = famous, always tried; 2 = on maps zoomed in
-//          to at least ~4 units/km; 3 = only on city-scale maps (≥ ~12 units/km)
+//          to at least ~4 units/km; 3 = only on city-scale maps (≥ ~12 units/km); 4 = only on zoomed phone maps of lines with LINE.map.zoomScene
 //  water:  { c: outline [[lat, lon] …], n?: name, at?: name spots (first free one wins) }; c: [] = a sea's name only
 //  rivers: { c: course from upstream, w: width in map units, n?: name, r: rank }
 window.SCENERY = {
@@ -260,6 +260,12 @@ window.SCENERY = {
     [26.2150, 127.6890, "city", "国際通り", 2],
     [26.2150, 127.6710, "torii", "波上宮", 3],
     [26.2045, 127.6735, "stadium", "奥武山公園", 3]
+    // ── zoomed phone map only (rank 4, lines with LINE.map.zoomScene)
+    [35.6962, 139.5704, "city", "ジブリ美術館", 4],
+    [35.7076, 139.6656, "city", "中野ブロードウェイ", 4],
+    [35.6812, 139.7649, "train", "東京駅丸の内駅舎", 4],
+    [35.7166, 139.5135, "city", "江戸東京たてもの園", 4],
+    [35.6300, 139.2660, "mountain", "高尾山", 4], // (its foot by 高尾山口, so the zoomed end of the line can show it)
   ],
 
   // sea: the real coast, built by tools/coast.py from Overture Maps / OpenStreetMap land (© OpenStreetMap contributors, ODbL).
