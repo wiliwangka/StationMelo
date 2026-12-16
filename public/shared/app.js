@@ -34,18 +34,24 @@
   // sizes they were tuned at (track 7, dot r 5.5, name 17, pictogram 28 / name 11 map units). styles.css reads them
   // as --ms / --ls / --is; mapSizes() sets them so the layout's spacing follows. Add ?debug to a line page's address
   // for sliders that change them live (debugSizes below); the values picked there are kept in this browser only.
-  const MAP_SIZE_DEFAULT = { ms: 1.5, ls: 1.3, is: 1.3 };
+  // Each view has its own sizes, picked by William with those sliders (2026-12-16): desktop or phone, whole line or
+  // zoomed in. buildMap() applies the set for the view it draws.
+  const MAP_SIZE_DEFAULT = {
+    "desk-whole": { ms: 1, ls: 1, is: 1 },
+    "desk-zoom": { ms: 1.4, ls: 1.1, is: 1.35 },
+    "phone-whole": { ms: 1.5, ls: 1.3, is: 1.3 },
+    "phone-zoom": { ms: 1.15, ls: 1.3, is: 1.3 }
+  };
   const DEBUG_SIZES = new URLSearchParams(location.search).has("debug");
-  let MAP_MS, MAP_LS, MAP_IS, DOT_R, LB_GAP, LB_DROP;
+  let dbgSizes = {};
+  if (DEBUG_SIZES) try { dbgSizes = JSON.parse(localStorage.getItem("debugMapSizes2") || "{}") || {}; } catch (e) { /* ignore */ }
+  const sizeView = (zoomed) => `${deskMQ.matches ? "desk" : "phone"}-${zoomed ? "zoom" : "whole"}`;
+  const sizesFor = (view) => ({ ...MAP_SIZE_DEFAULT[view], ...dbgSizes[view] });
+  let MAP_MS = 1, MAP_LS = 1, MAP_IS = 1, DOT_R, LB_GAP, LB_DROP, MAP_VIEW = "";
   function mapSizes(v) {
     ({ ms: MAP_MS, ls: MAP_LS, is: MAP_IS } = v);
     DOT_R = 5.5 * MAP_MS; LB_GAP = 15 * MAP_MS; LB_DROP = 6 * MAP_LS;
     for (const k of ["ms", "ls", "is"]) document.documentElement.style.setProperty("--" + k, v[k]);
-  }
-  {
-    let v = MAP_SIZE_DEFAULT;
-    if (DEBUG_SIZES) try { v = { ...v, ...JSON.parse(localStorage.getItem("debugMapSizes") || "{}") }; } catch (e) { /* ignore */ }
-    mapSizes(v);
   }
   const THRU_F = 13, THRU_H = THRU_F + 6, THRU_LEN = { v: 46, h: 40 }, THRU_FAN = 0.32; // tag font / height, dotted length (map units), fan (rad)
   const fanOf = (n, k) => (k - (n - 1) / 2) * THRU_FAN;
@@ -569,8 +575,8 @@
     };
     let m = 1;
     while (m < 8 && seen(m * 1.06) >= span) m *= 1.06;
-    const lb = map.querySelector(".lb"), f = lb ? parseFloat(getComputedStyle(lb).fontSize) || 17 * MAP_LS : 17 * MAP_LS;
-    const s = Math.max(s0, ZOOM_FONT_PX * MAP_LS / f);
+    // (names in the zoomed view are 17 × its own ls map units, and about ZOOM_FONT_PX × ls px on screen)
+    const s = Math.max(s0, ZOOM_FONT_PX / 17);
     zm.key = key;
     zm.plan = m >= 1.35 && bw > 0 && bh > 0 ? { s, K: K * m * s0 / s, bw, bh } : null; // barely closer: no zoom
     return zm.plan;
@@ -708,12 +714,14 @@
     const KEYS = [["all", "全体 All"], ["ms", "線・駅 Line + dots"], ["ls", "駅名 Names"], ["is", "ランドマーク Landmarks"]];
     const box = document.createElement("div");
     box.className = "dbg-sz";
-    box.innerHTML = `<b role="button" tabindex="0" title="たたむ / ひらく  Fold / unfold">サイズ調整 DEBUG ▾</b>` + KEYS.map(([k, t]) => `<label><span>${t}</span><input type="range" min="0.5" max="3" step="0.05" data-k="${k}"><output></output></label>`).join("") +
+    box.innerHTML = `<b role="button" tabindex="0" title="たたむ / ひらく  Fold / unfold">サイズ調整 DEBUG ▾</b><i></i>` + KEYS.map(([k, t]) => `<label><span>${t}</span><input type="range" min="0.5" max="3" step="0.05" data-k="${k}"><output></output></label>`).join("") +
       `<div class="dbg-row"><button type="button" data-a="reset">元に戻す Reset</button><code></code></div>`;
     document.body.appendChild(box);
     const inp = (k) => box.querySelector(`input[data-k=${k}]`);
-    const show = () => {
+    const VIEW_NAME = { "desk-whole": "PC 全体 whole", "desk-zoom": "PC 拡大 zoomed", "phone-whole": "スマホ 全体 whole", "phone-zoom": "スマホ 拡大 zoomed" };
+    const show = debugSizes.show = () => {
       const v = { ms: MAP_MS, ls: MAP_LS, is: MAP_IS };
+      box.querySelector("i").textContent = "この表示 This view: " + VIEW_NAME[MAP_VIEW];
       for (const k of ["ms", "ls", "is"]) { inp(k).value = v[k]; inp(k).nextElementSibling.textContent = (+v[k]).toFixed(2) + "×"; }
       const same = MAP_MS === MAP_LS && MAP_LS === MAP_IS;
       inp("all").value = same ? MAP_MS : (MAP_MS + MAP_LS + MAP_IS) / 3;
@@ -729,9 +737,10 @@
         placeMarker(P[cur], true);
       }, 180);
     };
-    const set = (v) => {
+    const set = (v) => { // the view on screen now keeps these sizes
+      dbgSizes[MAP_VIEW] = v;
       mapSizes(v);
-      try { localStorage.setItem("debugMapSizes", JSON.stringify(v)); } catch (e) { /* ignore */ }
+      try { localStorage.setItem("debugMapSizes2", JSON.stringify(dbgSizes)); } catch (e) { /* ignore */ }
       show(); redraw();
     };
     box.addEventListener("input", (e) => {
@@ -740,7 +749,7 @@
       set(k === "all" ? { ms: x, ls: x, is: x } : { ms: MAP_MS, ls: MAP_LS, is: MAP_IS, [k]: x });
     });
     box.querySelector("b").addEventListener("click", () => box.classList.toggle("fold"));
-    box.querySelector("[data-a=reset]").addEventListener("click", () => set({ ...MAP_SIZE_DEFAULT }));
+    box.querySelector("[data-a=reset]").addEventListener("click", () => set({ ...MAP_SIZE_DEFAULT[MAP_VIEW] }));
     // the page's ← → and space keys stay off the sliders
     box.addEventListener("keydown", (e) => e.stopPropagation());
     show();
@@ -1157,6 +1166,8 @@
   }
 
   function buildMap(orient) {
+    MAP_VIEW = sizeView(!!ZK);
+    mapSizes(sizesFor(MAP_VIEW));
     map.replaceChildren();
     dots = []; labels = []; segs = [];
     layout(orient);
@@ -1374,6 +1385,7 @@
     el("text", { x: W - 30, y: 22, "text-anchor": "middle" }, no).textContent = "N";
 
     placeScene(scTop, thruTags);
+    if (debugSizes.show) debugSizes.show(); // ?debug: the panel names the view just drawn
     // the coast and lakes are OpenStreetMap's (ODbL asks for the credit where the map is shown)
     if (scPick.areaG.querySelector(".sc-water")) el("text", { class: "osm", x: W - 4, y: H - 4, "text-anchor": "end" }, map).textContent = "© OpenStreetMap";
 

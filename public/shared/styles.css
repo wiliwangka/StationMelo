@@ -963,3 +963,4 @@ button.pill { cursor: pointer; }
 .dbg-sz b { cursor: pointer; }
 .dbg-sz.fold > :not(b) { display: none; }
 @media (max-width: 899px) { .dbg-sz { top: 8px; bottom: auto; } }
+.dbg-sz i { font-style: normal; font-size: 11px; color: #f3f7ee; opacity: .85; }
