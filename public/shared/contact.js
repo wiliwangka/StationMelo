@@ -1,4 +1,4 @@
-// Contact panel (お問い合わせ): report an issue, ask for a new line, or anything else. Opened by the ✉ 連絡 button in a
+// Contact panel (お問い合わせ): report an issue, or anything else (the 路線リクエスト kind was removed, William 2026-12-16). Opened by the ✉ 連絡 button in a
 // line page's title bar (app.js) and by the home page's footer button; loaded the first time one is pressed.
 // Messages go to William by email through Web3Forms (https://web3forms.com, free): the site is static on Cloudflare
 // Pages, so the browser posts the form to their API and they email it on. The access key below says which inbox; it
@@ -10,7 +10,6 @@
 
   const KINDS = {
     issue: { ja: "不具合の報告", en: "Report an issue", subject: "不具合 Issue" },
-    line: { ja: "路線リクエスト", en: "Request a line", subject: "路線リクエスト Line request" },
     other: { ja: "その他", en: "Other", subject: "お問い合わせ Message" }
   };
   const ISSUES = [
@@ -36,7 +35,7 @@
   .ct-x { flex: none; width: 36px; height: 36px; border-radius: 10px; border: 1px solid #2a3a24; background: none; color: #aab8a2; font-size: 20px; line-height: 1; cursor: pointer; }
   .ct-x:hover, .ct-x:focus-visible { color: #fff; border-color: var(--g, #9be04a); }
   .ct-body { padding: 14px 18px 18px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; }
-  .ct-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border: 0; margin: 0; padding: 0; }
+  .ct-kinds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; border: 0; margin: 0; padding: 0; }
   .ct-kinds label { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 54px;
     padding: 6px 4px; border-radius: 10px; border: 1.5px solid #2a3a24; color: #aab8a2; cursor: pointer; font-size: 13px; font-weight: 700; line-height: 1.25; white-space: nowrap; letter-spacing: -.01em; }
   @media (max-width: 420px) { .ct-kinds label { font-size: 12px; } .ct-kinds label small { font-size: 9.5px; } }
@@ -91,8 +90,6 @@
         <label class="ct-where" data-for="issue"><input type="checkbox" name="here" checked><span>この駅について · About <b class="ct-here"></b></span></label>
         <label class="ct-f" data-for="issue"><span>どんな問題？ <small>What's wrong</small></span>
           <select name="issue">${ISSUES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label>
-        <label class="ct-f" data-for="line"><span>路線名 <small>Which line</small></span>
-          <input type="text" name="lineName" maxlength="120" placeholder="例: 東急目黒線 · Tokyu Meguro Line" autocomplete="off"></label>
         <label class="ct-f"><span class="ct-ml">詳しく <small>Details</small></span>
           <textarea name="message" maxlength="4000"></textarea></label>
         <label class="ct-f"><span>メール <small>任意 · Optional, for a reply</small></span>
@@ -125,8 +122,7 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = form.elements, kind = f.kind.value, say = (t, err) => { msg.textContent = t; msg.classList.toggle("err", !!err); };
-      const text = f.message.value.trim(), lineName = f.lineName.value.trim(), email = f.email.value.trim();
-      if (kind === "line" && !lineName) { say("路線名を入れてください · Please name the line.", true); f.lineName.focus(); return; }
+      const text = f.message.value.trim(), email = f.email.value.trim();
       if (kind === "issue" && !f.issue.value && !text) { say("問題を選ぶか、詳しく書いてください · Choose a problem or describe it.", true); f.issue.focus(); return; }
       if (kind === "other" && !text) { say("メッセージを書いてください · Please write a message.", true); f.message.focus(); return; }
       if (email && !f.email.checkValidity()) { say("メールアドレスを確かめてください · Please check the email address.", true); f.email.focus(); return; }
@@ -137,11 +133,10 @@
       const issue = kind === "issue" ? (ISSUES.find((x) => x[0] === f.issue.value) || ["", ""])[1] : "";
       const body = {
         access_key: ACCESS_KEY,
-        subject: `[Train Explorer] ${KINDS[kind].subject}${kind === "line" ? `: ${lineName}` : here ? `: ${where}` : ""}`,
+        subject: `[Train Explorer] ${KINDS[kind].subject}${here ? `: ${where}` : ""}`,
         from_name: "Train Explorer",
         種類_Kind: `${KINDS[kind].ja} · ${KINDS[kind].en}`,
         ...(kind === "issue" ? { 問題_Problem: issue || "-", 場所_Where: where } : {}),
-        ...(kind === "line" ? { 路線_Line: lineName } : {}),
         message: text || "-",
         ...(email ? { email } : {}),
         ページ_Page: ctx.url || location.href,
@@ -164,9 +159,8 @@
     const kind = dlg.querySelector("input[name=kind]:checked").value;
     for (const el of dlg.querySelectorAll("[data-for]")) el.hidden = el.dataset.for !== kind || (el.classList.contains("ct-where") && !ctx.station);
     const ml = dlg.querySelector(".ct-ml");
-    ml.innerHTML = kind === "line" ? "メモ <small>任意 · Optional: why, which stations</small>" : kind === "issue" ? "詳しく <small>Details</small>" : "メッセージ <small>Message</small>";
-    dlg.querySelector("textarea").placeholder = kind === "line" ? "例: よく乗る路線です · e.g. I ride it every day"
-      : kind === "issue" ? "例: 3番線のメロディが違います · e.g. the melody here is the old one" : "";
+    ml.innerHTML = kind === "issue" ? "詳しく <small>Details</small>" : "メッセージ <small>Message</small>";
+    dlg.querySelector("textarea").placeholder = kind === "issue" ? "例: 3番線のメロディが違います · e.g. the melody here is the old one" : "";
   }
 
   // open({ line, station, url, kind }): line and station are the page's names, shown and sent with an issue.
@@ -176,7 +170,7 @@
     const form = dlg.querySelector("form");
     form.hidden = false; dlg.querySelector(".ct-done").hidden = true;
     dlg.querySelector(".ct-here").innerHTML = esc(ctx.station || "");
-    if (ctx.kind) form.elements.kind.value = ctx.kind;
+    if (ctx.kind && KINDS[ctx.kind]) form.elements.kind.value = ctx.kind;
     show();
     dlg.querySelector(".ct-msg").textContent = "";
     if (!dlg.open) dlg.showModal();

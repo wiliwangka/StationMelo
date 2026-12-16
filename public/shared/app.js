@@ -29,6 +29,30 @@
   // linked to its page (opening at this station). nb is the station the line reaches the end from.
   const THRU = Core.thru(S, R, window.LINES);
   const textW = (t, f) => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e7f ? 1 : 0.6), 0) * f;
+  // Map drawing size (William, 2026-12-16: "it's hard to see, make it thicker"): MAP_MS scales the track, dots,
+  // marker and tap targets, MAP_LS the station names, MAP_IS the landmark pictograms and their names, from the
+  // sizes they were tuned at (track 7, dot r 5.5, name 17, pictogram 28 / name 11 map units). styles.css reads them
+  // as --ms / --ls / --is; mapSizes() sets them so the layout's spacing follows. Add ?debug to a line page's address
+  // for sliders that change them live (debugSizes below); the values picked there are kept in this browser only.
+  // Each view has its own sizes, picked by William with those sliders (2026-12-16): desktop or phone, whole line or
+  // zoomed in. buildMap() applies the set for the view it draws.
+  const MAP_SIZE_DEFAULT = {
+    "desk-whole": { ms: 1, ls: 1, is: 1 },
+    "desk-zoom": { ms: 1.4, ls: 1.1, is: 1.35 },
+    "phone-whole": { ms: 1.5, ls: 1.3, is: 1.3 },
+    "phone-zoom": { ms: 1.15, ls: 1.3, is: 1.3 }
+  };
+  const DEBUG_SIZES = new URLSearchParams(location.search).has("debug");
+  let dbgSizes = {};
+  if (DEBUG_SIZES) try { dbgSizes = JSON.parse(localStorage.getItem("debugMapSizes2") || "{}") || {}; } catch (e) { /* ignore */ }
+  const sizeView = (zoomed) => `${deskMQ.matches ? "desk" : "phone"}-${zoomed ? "zoom" : "whole"}`;
+  const sizesFor = (view) => ({ ...MAP_SIZE_DEFAULT[view], ...dbgSizes[view] });
+  let MAP_MS = 1, MAP_LS = 1, MAP_IS = 1, DOT_R, LB_GAP, LB_DROP, MAP_VIEW = "";
+  function mapSizes(v) {
+    ({ ms: MAP_MS, ls: MAP_LS, is: MAP_IS } = v);
+    DOT_R = 5.5 * MAP_MS; LB_GAP = 15 * MAP_MS; LB_DROP = 6 * MAP_LS;
+    for (const k of ["ms", "ls", "is"]) document.documentElement.style.setProperty("--" + k, v[k]);
+  }
   const THRU_F = 13, THRU_H = THRU_F + 6, THRU_LEN = { v: 46, h: 40 }, THRU_FAN = 0.32; // tag font / height, dotted length (map units), fan (rad)
   const fanOf = (n, k) => (k - (n - 1) / 2) * THRU_FAN;
   const turnBy = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
@@ -485,7 +509,7 @@
     const [x, y] = p || [0, 0];
     mkS = s;
     if (jump) marker.style.transition = "none";
-    marker.style.transform = `translate(${(x0 + x * s).toFixed(2)}px, ${(y0 + y * s).toFixed(2)}px) scale(${s.toFixed(4)})`;
+    marker.style.transform = `translate(${(x0 + x * s).toFixed(2)}px, ${(y0 + y * s).toFixed(2)}px) scale(${(s * MAP_MS).toFixed(4)})`;
     if (jump) { getComputedStyle(marker).transform; marker.style.transition = ""; }
   }
   const newMarker = () => {
@@ -551,8 +575,8 @@
     };
     let m = 1;
     while (m < 8 && seen(m * 1.06) >= span) m *= 1.06;
-    const lb = map.querySelector(".lb"), f = lb ? parseFloat(getComputedStyle(lb).fontSize) || 17 : 17;
-    const s = Math.max(s0, ZOOM_FONT_PX / f);
+    // (names in the zoomed view are 17 × its own ls map units, and about ZOOM_FONT_PX × ls px on screen)
+    const s = Math.max(s0, ZOOM_FONT_PX / 17);
     zm.key = key;
     zm.plan = m >= 1.35 && bw > 0 && bh > 0 ? { s, K: K * m * s0 / s, bw, bh } : null; // barely closer: no zoom
     return zm.plan;
@@ -682,6 +706,53 @@
     for (const e of [map, mk]) {
       e.animate([{ transform: from, opacity: zoomChange && e === map ? 0.15 : 1 }, { transform: M1.toString(), opacity: 1 }], opt);
     }
+  }
+  // ?debug: sliders over the map for MAP_MS / MAP_LS / MAP_IS (William, 2026-12-16). 全体 sets all three to one
+  // value, so they keep the original sizes' proportions; the other three tune one kind each. The map is drawn again
+  // (zoomed or whole, as it is) a moment after a slider stops moving.
+  function debugSizes() {
+    const KEYS = [["all", "全体 All"], ["ms", "線・駅 Line + dots"], ["ls", "駅名 Names"], ["is", "ランドマーク Landmarks"]];
+    const box = document.createElement("div");
+    box.className = "dbg-sz";
+    box.innerHTML = `<b role="button" tabindex="0" title="たたむ / ひらく  Fold / unfold">サイズ調整 DEBUG ▾</b><i></i>` + KEYS.map(([k, t]) => `<label><span>${t}</span><input type="range" min="0.5" max="3" step="0.05" data-k="${k}"><output></output></label>`).join("") +
+      `<div class="dbg-row"><button type="button" data-a="reset">元に戻す Reset</button><code></code></div>`;
+    document.body.appendChild(box);
+    const inp = (k) => box.querySelector(`input[data-k=${k}]`);
+    const VIEW_NAME = { "desk-whole": "PC 全体 whole", "desk-zoom": "PC 拡大 zoomed", "phone-whole": "スマホ 全体 whole", "phone-zoom": "スマホ 拡大 zoomed" };
+    const show = debugSizes.show = () => {
+      const v = { ms: MAP_MS, ls: MAP_LS, is: MAP_IS };
+      box.querySelector("i").textContent = "この表示 This view: " + VIEW_NAME[MAP_VIEW];
+      for (const k of ["ms", "ls", "is"]) { inp(k).value = v[k]; inp(k).nextElementSibling.textContent = (+v[k]).toFixed(2) + "×"; }
+      const same = MAP_MS === MAP_LS && MAP_LS === MAP_IS;
+      inp("all").value = same ? MAP_MS : (MAP_MS + MAP_LS + MAP_IS) / 3;
+      inp("all").nextElementSibling.textContent = same ? (+MAP_MS).toFixed(2) + "×" : "—";
+      box.querySelector("code").textContent = `ms ${(+MAP_MS).toFixed(2)} · ls ${(+MAP_LS).toFixed(2)} · is ${(+MAP_IS).toFixed(2)}`;
+    };
+    let t = 0;
+    const redraw = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        zm.key = ""; // the zoom plan depends on the name size
+        if (zm.live) zoomSet(zoomPlan(), false); else { buildMap(ORIENT); renderState(); }
+        placeMarker(P[cur], true);
+      }, 180);
+    };
+    const set = (v) => { // the view on screen now keeps these sizes
+      dbgSizes[MAP_VIEW] = v;
+      mapSizes(v);
+      try { localStorage.setItem("debugMapSizes2", JSON.stringify(dbgSizes)); } catch (e) { /* ignore */ }
+      show(); redraw();
+    };
+    box.addEventListener("input", (e) => {
+      const k = e.target.dataset.k, x = +e.target.value;
+      if (!k) return;
+      set(k === "all" ? { ms: x, ls: x, is: x } : { ms: MAP_MS, ls: MAP_LS, is: MAP_IS, [k]: x });
+    });
+    box.querySelector("b").addEventListener("click", () => box.classList.toggle("fold"));
+    box.querySelector("[data-a=reset]").addEventListener("click", () => set({ ...MAP_SIZE_DEFAULT[MAP_VIEW] }));
+    // the page's ← → and space keys stay off the sliders
+    box.addEventListener("keydown", (e) => e.stopPropagation());
+    show();
   }
   // the first move zooms in (called before the move is drawn)
   function zoomStart() {
@@ -1020,7 +1091,11 @@
       el("text", { class: "sc-t " + cls, x: f1(x), y: f1(y), "text-anchor": anchor }, top).textContent = text;
     };
     // the chosen pictograms; one that can't be placed gives its slot to the next one in line
-    const used = new Set(), placed = new Set(), s = zp ? 22 : SC_ICON, h = s / 2;
+    const used = new Set(), placed = new Set(), s = (zp ? 22 : SC_ICON) * MAP_IS, h = s / 2, IF = SC_F * MAP_IS;
+    const icBox = (x, y, text, anchor) => { // a pictogram's name (MAP_IS), as nameBox; y is the baseline
+      const w = textW(text, IF), x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      return [x0 - 2, y - IF + 1, x0 + w + 2, y + 3];
+    };
     const defs = el("defs", {}, top);
     // (zoomed phone map: a famous place right by a station is often just under the track or a name there, so its
     // pictogram may sit a step off its real spot, at most about two and a half kilometres, and never across the track)
@@ -1042,8 +1117,8 @@
         if (zp && s0 && side([px, py]) !== s0) continue;
         ib = [px - h + 2, py - h + 2, px + h - 2, py + h - 2];
         if (hit(ib)) continue;
-        const tries = [[px, py + h + SC_F + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4, "start"], [px - h - 3, py + 4, "end"]];
-        ok = tries.find(([lx, ly, an]) => !hit(nameBox(lx, ly, x[3], an)));
+        const tries = [[px, py + h + IF + 1, "middle"], [px, py - h - 4, "middle"], [px + h + 3, py + 4 * MAP_IS, "start"], [px - h - 3, py + 4 * MAP_IS, "end"]];
+        ok = tries.find(([lx, ly, an]) => !hit(icBox(lx, ly, x[3], an)));
         if (ok) break;
       }
       if (!ok) return false;
@@ -1055,7 +1130,7 @@
       }
       el("use", { class: "sc-ic", href: "#sym-" + x[2], x: f1(px - h), y: f1(py - h), width: s, height: s }, top);
       name("ic", ok[0], ok[1], x[3], ok[2]);
-      add(ib); add(nameBox(...ok.slice(0, 2), x[3], ok[2]));
+      add(ib); add(icBox(...ok.slice(0, 2), x[3], ok[2]));
       placed.add(x[3]); spots.push(p);
       return true;
     };
@@ -1091,6 +1166,8 @@
   }
 
   function buildMap(orient) {
+    MAP_VIEW = sizeView(!!ZK);
+    mapSizes(sizesFor(MAP_VIEW));
     map.replaceChildren();
     dots = []; labels = []; segs = [];
     layout(orient);
@@ -1186,13 +1263,13 @@
         // LINE.map.hAngle: 45 slants labels down-right instead of up-right (for lines that run NE to SW,
         // so the labels cross the line instead of lying along it).
         const up = upOf(i), dn = MC.hAngle === 45;
-        const lx = x + (dn ? (up ? -7 : 7) : (up ? 6 : -6)), ly = y + (dn ? (up ? -7 : 13) : (up ? -12 : 22));
+        const m = MAP_MS, l = MAP_LS, lx = x + (dn ? (up ? -7 * m : 7 * m) : (up ? 6 * m : -6 * m)), ly = y + (dn ? (up ? -7 * m : 7 * m + 6 * l) : (up ? -6 * m - 6 * l : 9 * m + 13 * l));
         const t = el("text", {
           class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: lx, y: ly, "text-anchor": up === !dn ? "start" : "end",
           transform: `rotate(${dn ? 45 : -45} ${lx} ${ly})`
         }, gl);
         t.textContent = S[i].ja; labels.push(t);
-        dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
+        dots.push(el("circle", { class: "dot", cx: x, cy: y, r: DOT_R }, gd));
         return;
       }
       const dx = x - cx, dy = y - cy, len = Math.hypot(dx, dy);
@@ -1205,12 +1282,12 @@
       const [ux, uy] = side ? SIDES[side] : [dx / len, dy / len];
       lbDir[i] = [ux, uy];
       const t = el("text", {
-        class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + ux * 15, y: y + uy * 15 + 6 + uy * 6,
+        class: "lb" + (shown && !shown.has(i) ? " minor" : ""), x: x + ux * LB_GAP, y: y + uy * LB_GAP + LB_DROP + uy * LB_DROP,
         "text-anchor": ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle"
       }, gl);
       t.textContent = S[i].ja;
       labels.push(t);
-      dots.push(el("circle", { class: "dot", cx: x, cy: y, r: 5.5 }, gd));
+      dots.push(el("circle", { class: "dot", cx: x, cy: y, r: DOT_R }, gd));
     });
 
     // Station names keep clear of the track: each tries its usual side first, then the other sides round its dot
@@ -1236,10 +1313,10 @@
       // a station's own dot and the track right at it don't count against its name
       for (const s of segs) {
         const x1 = +s.getAttribute("x1"), y1 = +s.getAttribute("y1"), x2 = +s.getAttribute("x2"), y2 = +s.getAttribute("y2");
-        stroke(x1, y1, x2, y2, 4, -1);
+        stroke(x1, y1, x2, y2, 4 * MAP_MS, -1);
       }
-      for (const s of map.querySelectorAll("line.thru")) stroke(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 4, -1);
-      P.forEach(([x, y], i) => add([x - 7, y - 7, x + 7, y + 7], i));
+      for (const s of map.querySelectorAll("line.thru")) stroke(+s.getAttribute("x1"), +s.getAttribute("y1"), +s.getAttribute("x2"), +s.getAttribute("y2"), 4 * MAP_MS, -1);
+      P.forEach(([x, y], i) => add([x - DOT_R - 1.5, y - DOT_R - 1.5, x + DOT_R + 1.5, y + DOT_R + 1.5], i));
       for (const [k, , x, y, anchor] of thruTags) {
         const w = textW(window.LINES[k].ja, THRU_F) + 10, x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
         add([x0 - 2, y - THRU_H / 2 - 2, x0 + w + 2, y + THRU_H / 2 + 2], -1);
@@ -1253,7 +1330,7 @@
         if (!b || !b.width || !d0) continue;
         const [px, py] = P[i], t = labels[i], asc = +t.getAttribute("y") - b.y, a0 = Math.atan2(d0[1], d0[0]);
         const at = (a) => {
-          const ux = Math.cos(a), uy = Math.sin(a), x = px + ux * 15, y = py + uy * 15 + 6 + uy * 6;
+          const ux = Math.cos(a), uy = Math.sin(a), x = px + ux * LB_GAP, y = py + uy * LB_GAP + LB_DROP + uy * LB_DROP;
           const an = ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle", x0 = an === "start" ? x : an === "end" ? x - b.width : x - b.width / 2;
           return { x, y, an, box: [x0 - 1, y - asc + 3, x0 + b.width + 1, y - asc + b.height - 3] };
         };
@@ -1281,14 +1358,14 @@
         const b = bb[i];
         if (!b) continue;
         const free = i === 0 || i === N - 1 || S[i].tr.length > 1; // ends and junctions may cross the track
-        const clash = kept.some((k) => hit(b, k)) || (!free && P.some(([x, y], j) => j !== i && hit(b, [x - 6, y - 6, x + 6, y + 6])));
+        const clash = kept.some((k) => hit(b, k)) || (!free && P.some(([x, y], j) => j !== i && hit(b, [x - DOT_R, y - DOT_R, x + DOT_R, y + DOT_R])));
         if (clash) labels[i].classList.add("minor"); else kept.push(b);
       }
     }
 
     // crowded lines (dots closer than they are wide): a station whose name is hidden hides its dot too; the marker
     // still shows where you are
-    if (P.some((p, i) => i && Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) < 15))
+    if (P.some((p, i) => i && Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) < 15 * MAP_MS))
       labels.forEach((t, i) => { if (t.classList.contains("minor") && i && i !== N - 1) dots[i].classList.add("mi"); });
 
     for (const [k, i, x, y, anchor] of thruTags) thruTag(map, k, i, x, y, anchor, THRU_F);
@@ -1308,12 +1385,13 @@
     el("text", { x: W - 30, y: 22, "text-anchor": "middle" }, no).textContent = "N";
 
     placeScene(scTop, thruTags);
+    if (debugSizes.show) debugSizes.show(); // ?debug: the panel names the view just drawn
     // the coast and lakes are OpenStreetMap's (ODbL asks for the credit where the map is shown)
     if (scPick.areaG.querySelector(".sc-water")) el("text", { class: "osm", x: W - 4, y: H - 4, "text-anchor": "end" }, map).textContent = "© OpenStreetMap";
 
     // tap targets on top
     P.forEach(([x, y], i) => {
-      const h = el("circle", { class: "hit", cx: x, cy: y, r: 14 }, map);
+      const h = el("circle", { class: "hit", cx: x, cy: y, r: 14 * MAP_MS }, map);
       el("title", {}, h).textContent = `${S[i].ja} ${S[i].en}`;
       h.addEventListener("click", () => goManual(i));
     });
@@ -2002,13 +2080,13 @@
     sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
   }
   renderSndMode();
-  // 連絡 (contact) took the 共有 button's place (William, 2026-12-15): it opens a panel to report an issue or ask for a
-  // new line (shared/contact.js, loaded on the first tap). The bar reads sound mode, 連絡, then Buy Me a Coffee.
+  // 連絡 (contact) took the 共有 button's place (William, 2026-12-15): it opens a panel to report an issue or send a
+  // message (shared/contact.js, loaded on the first tap). The bar reads sound mode, 連絡, then Buy Me a Coffee.
   const contactBtn = document.createElement("button");
   contactBtn.id = "contact"; contactBtn.className = "pill"; contactBtn.type = "button";
   const CONTACT_LABEL = [ICON.mail, "連絡"];
   pillLabel(contactBtn, ...CONTACT_LABEL);
-  contactBtn.title = "不具合の報告・路線のリクエスト  Report an issue or request a line";
+  contactBtn.title = "不具合の報告・お問い合わせ  Report an issue or send a message";
   contactBtn.setAttribute("aria-label", contactBtn.title);
   contactBtn.setAttribute("aria-haspopup", "dialog");
   sndBtn.after(contactBtn);
@@ -2507,6 +2585,7 @@
     new ResizeObserver(refit).observe(wrap);
     deskMQ.addEventListener("change", refit);
   }
+  if (DEBUG_SIZES) debugSizes();
   buildList();
   renderSign(false);
   new ResizeObserver(() => {

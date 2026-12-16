@@ -214,18 +214,18 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .scene symbol .f { fill: currentColor; fill-opacity: .32; stroke: none; }
 .sc-t { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; pointer-events: none; }
 .sc-t.water { fill: rgba(115, 175, 225, .6); }
-.sc-t.ic { fill: rgba(var(--g-rgb), .6); font-size: 11px; }
+.sc-t.ic { fill: rgba(var(--g-rgb), .6); font-size: calc(11px * var(--is, 1)); }
 .palace { fill: var(--t-1c3314); }
 .palace-t, .chuo-t { fill: var(--t-6f8a62); font-size: 13px; font-weight: 700; }
 .chuo { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 5; opacity: .8; }
 .chuo-t { fill: #a8826d; }
-.track { fill: none; stroke: var(--g-dim); stroke-width: 7; stroke-linejoin: round; }
-.seg { fill: none; stroke: var(--g); stroke-width: 7; stroke-linecap: round; opacity: 0; transition: opacity .35s; filter: drop-shadow(0 0 5px rgba(var(--g-rgb), .8)); }
+.track { fill: none; stroke: var(--g-dim); stroke-width: calc(7px * var(--ms, 1)); stroke-linejoin: round; }
+.seg { fill: none; stroke: var(--g); stroke-width: calc(7px * var(--ms, 1)); stroke-linecap: round; opacity: 0; transition: opacity .35s; filter: drop-shadow(0 0 5px rgba(var(--g-rgb), .8)); }
 .seg.v { opacity: 1; }
-.dot { fill: var(--t-0a1007); stroke: var(--t-5d8c38); stroke-width: 2.5; transition: fill .25s, stroke .25s; }
+.dot { fill: var(--t-0a1007); stroke: var(--t-5d8c38); stroke-width: calc(2.5px * var(--ms, 1)); transition: fill .25s, stroke .25s; }
 .dot.v { fill: var(--g); stroke: var(--t-d8f7ae); }
 .dot.mi { display: none; }
-.lb { fill: var(--muted); font-size: 17px; font-weight: 700; pointer-events: none; transition: fill .25s; }
+.lb { fill: var(--muted); font-size: calc(17px * var(--ls, 1)); font-weight: 700; pointer-events: none; transition: fill .25s; }
 .lb.v { fill: var(--t-cfe9b6); }
 .lb.cur { fill: #fff; }
 .lb.minor { display: none; }
@@ -941,3 +941,26 @@ a.pill.coffee-pill { display: inline-flex; align-items: center; text-decoration:
 a.pill.coffee-pill.io { justify-content: center; }
 a.pill.coffee-pill:hover, a.pill.coffee-pill:focus-visible { color: #ffdd00; border-color: #ffdd00; }
 button.pill { cursor: pointer; }
+/* icon-only pills (email, coffee): centre the drawing in the box (William, 2026-12-16: it sat low and to one side).
+   The empty tail span and the text-baseline nudge on .ico pushed it off; a flex box centres it exactly. */
+.pill:has(.pi .ico) { display: inline-flex; align-items: center; justify-content: center; }
+.pill:has(.pi .ico) .ps:empty { display: none; }
+.pill .pi:has(.ico) { display: inline-flex; }
+.pill .pi .ico { display: block; }
+
+/* ?debug size sliders (app.js debugSizes) */
+.dbg-sz { position: fixed; right: 10px; bottom: 10px; z-index: 1000; width: min(300px, calc(100vw - 20px)); padding: 10px 12px; border-radius: 12px;
+  background: rgba(8, 10, 6, .94); border: 1.5px solid var(--g); color: #f3f7ee; font: 700 12px/1.3 var(--font, system-ui, sans-serif);
+  display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.dbg-sz b { color: var(--g); letter-spacing: .1em; font-size: 11px; }
+.dbg-sz label { display: grid; grid-template-columns: 1fr 3.4em; grid-template-rows: auto auto; column-gap: 8px; }
+.dbg-sz label span { grid-column: 1 / -1; color: #aab8a2; font-weight: 700; }
+.dbg-sz input { width: 100%; accent-color: var(--g); margin: 0; }
+.dbg-sz output { text-align: right; font-variant-numeric: tabular-nums; }
+.dbg-row { display: flex; align-items: center; gap: 8px; }
+.dbg-row button { flex: none; border: 1px solid var(--g); background: none; color: var(--g); border-radius: 8px; padding: 5px 8px; font: inherit; cursor: pointer; }
+.dbg-row code { font-size: 10.5px; color: #aab8a2; }
+.dbg-sz b { cursor: pointer; }
+.dbg-sz.fold > :not(b) { display: none; }
+@media (max-width: 899px) { .dbg-sz { top: 8px; bottom: auto; } }
+.dbg-sz i { font-style: normal; font-size: 11px; color: #f3f7ee; opacity: .85; }
