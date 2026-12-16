@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>車内案内表示 試作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lcd.css">
+</head>
+<body>
+<div id="stage"><div id="scr"></div></div>
+<nav id="ctl"><button id="prev">◀ 前の駅</button><span id="pos"></span><button id="next">次の駅 ▶</button></nav>
+<script src="views.js"></script>
+<script src="../shared/lines.js"></script>
+<script>
+  // load the chosen line's data, then the renderer
+  window.VIEW = VIEWS.find((v) => v.id === new URLSearchParams(location.search).get("v")) || VIEWS[0];
+  document.title = VIEW.title + " · 車内案内表示 試作";
+  const s = document.createElement("script");
+  s.src = "../" + VIEW.line + "/line.js";
+  s.onload = () => { const r = document.createElement("script"); r.src = "lcd.js"; document.body.appendChild(r); };
+  document.body.appendChild(s);
+</script>
+</body>
+</html>
