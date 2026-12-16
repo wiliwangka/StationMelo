@@ -513,8 +513,8 @@
   // (William, 2026-12-14; every line of ZOOM_MIN_N+ stations, loops included, since 2026-12-15) A desktop map opens
   // showing the whole line. The first move (▶ / ◀, a station
   // tap, the keyboard or auto start) zooms in to about ZOOM_SPAN stations, and from then on the view follows the
-  // current station: centred on it, but never past the map's own edge, so near an end the station sits toward the
-  // view's edge and the view stays put, and past that it slides one station per move, either way.
+  // current station, always centred on it (William, 2026-12-15), at the ends of the line too, where the view then
+  // shows past the map's own edge; it slides one station per move.
   // Zoomed in, the map is really drawn bigger (layout() with a fixed, larger K: names, dots and lines keep their
   // size), so it stays sharp and every name fits. It keeps the whole map's angle (William, 2026-12-15: no angle
   // change), so it only slides. (Turning the line to run down at the station is still here behind ZOOM_TURN, off.)
@@ -579,10 +579,10 @@
     return Math.atan2(Math.sin(r), Math.cos(r));
   }
   const turnDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180 / Math.PI;
-  // where the drawing sits (translate, px) to show the current station
+  // where the drawing sits (translate, px) to show the current station: in the middle of the box, always (William,
+  // 2026-12-15), also near the ends, where it used to stop at the map's edge with the station off-centre
   function zoomAt(p) {
-    const vw = p.bw / p.s, vh = p.bh / p.s;
-    return [p.bw / 2 - zoomCenter(P[cur][0], vw, W) * p.s, p.bh / 2 - zoomCenter(P[cur][1], vh, H) * p.s];
+    return [p.bw / 2 - P[cur][0] * p.s, p.bh / 2 - P[cur][1] * p.s];
   }
   const tf = ([x, y]) => `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
   // set a transform, gliding there from wherever it is on screen now (also mid-glide or mid-turn)
@@ -639,7 +639,7 @@
       ghost = map.cloneNode(true);
       ghost.removeAttribute("id"); ghost.removeAttribute("role"); ghost.setAttribute("aria-hidden", "true");
       ghost.classList.add("zm-ghost");
-      ghost.style.cssText = `position:absolute;left:0;top:0;margin:0;max-width:none;max-height:none;pointer-events:none;` +
+      ghost.style.cssText = `position:absolute;left:0;top:0;margin:0;max-width:none;max-height:none;pointer-events:none;overflow:${map.style.overflow || "hidden"};` +
         `width:${map.clientWidth}px;height:${map.clientHeight}px;transform-origin:0 0;transform:${M0.toString()}`;
       map.before(ghost);
     }
@@ -654,6 +654,9 @@
       e.style.position = plan ? "absolute" : "";
       e.style.inset = plan ? "0 auto auto 0" : "";
       e.style.maxWidth = e.style.maxHeight = plan ? "none" : "";
+      // centred on an end station, the view reaches past the drawing's box: the grid and the sea are drawn well past
+      // it already, so let them show there (the map box itself still clips) instead of stopping in a straight edge
+      e.style.overflow = plan ? "visible" : "";
       e.style.width = plan ? `${(W * plan.s).toFixed(1)}px` : "";
       e.style.height = plan ? `${(H * plan.s).toFixed(1)}px` : "";
     }

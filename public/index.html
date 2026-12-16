@@ -420,7 +420,7 @@
   function load() {
     if (loading) return loading;
     const add = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-    loading = Promise.all([add("shared/network.js?v=141"), add("shared/route.js?v=141")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
+    loading = Promise.all([add("shared/network.js?v=142"), add("shared/route.js?v=142")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
     return loading;
   }
 
