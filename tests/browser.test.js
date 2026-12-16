@@ -530,8 +530,8 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
-  // William (2026-12-15): ✉ 連絡 replaced 共有. It opens a form for an issue (sent with the line and station) or a line
-  // request; keys typed in it don't move the train, and it posts to Web3Forms.
+  // William (2026-12-15): ✉ 連絡 replaced 共有. It opens a form for an issue (sent with the line and station) or another
+  // message (the line request kind was removed 2026-12-16); keys typed in it don't move the train, and it posts to Web3Forms.
   test("contact panel: opens from the title bar, keeps typing to itself, and sends the station with an issue", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
@@ -606,7 +606,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.ok(Math.abs(c.mk[0] - 0.5) < 0.05 && Math.abs(c.mk[1] - 0.5) < 0.05, `mid-line: the station in the middle, at ${c.mk}`);
     assert.deepEqual(c.boxes, a.boxes, "no panel moved");
     assert.match(c.t, /^matrix\(1, 0, 0, 1, /, "zoomed: moved, not scaled");
-    assert.ok(c.fs > 12 && c.fs < 19, `names at a normal size, ${c.fs}px`);
+    assert.ok(c.fs > 12 && c.fs < 24, `names at a normal size (bigger since 2026-12-16, ZOOM_FONT_PX × MAP_LS), ${c.fs}px`);
     const k = (await state(page)).cur, ang = (d) => Math.atan2(d[k + 1][1] - d[k - 1][1], d[k + 1][0] - d[k - 1][0]) * 180 / Math.PI;
     assert.ok(Math.abs(ang(c.ds) - ang(a.ds)) < 3, `zoomed, the map keeps the whole map's angle: ${ang(a.ds)}° → ${ang(c.ds)}°`);
     await page.click(".zm-btn"); await settle();
