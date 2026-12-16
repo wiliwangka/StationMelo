@@ -513,8 +513,8 @@
   // (William, 2026-12-14; every line of ZOOM_MIN_N+ stations, loops included, since 2026-12-15) A desktop map opens
   // showing the whole line. The first move (▶ / ◀, a station
   // tap, the keyboard or auto start) zooms in to about ZOOM_SPAN stations, and from then on the view follows the
-  // current station: centred on it, but never past the map's own edge, so near an end the station sits toward the
-  // view's edge and the view stays put, and past that it slides one station per move, either way.
+  // current station, always centred on it (William, 2026-12-15), at the ends of the line too, where the view then
+  // shows past the map's own edge; it slides one station per move.
   // Zoomed in, the map is really drawn bigger (layout() with a fixed, larger K: names, dots and lines keep their
   // size), so it stays sharp and every name fits. It keeps the whole map's angle (William, 2026-12-15: no angle
   // change), so it only slides. (Turning the line to run down at the station is still here behind ZOOM_TURN, off.)
@@ -579,10 +579,10 @@
     return Math.atan2(Math.sin(r), Math.cos(r));
   }
   const turnDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180 / Math.PI;
-  // where the drawing sits (translate, px) to show the current station
+  // where the drawing sits (translate, px) to show the current station: in the middle of the box, always (William,
+  // 2026-12-15), also near the ends, where it used to stop at the map's edge with the station off-centre
   function zoomAt(p) {
-    const vw = p.bw / p.s, vh = p.bh / p.s;
-    return [p.bw / 2 - zoomCenter(P[cur][0], vw, W) * p.s, p.bh / 2 - zoomCenter(P[cur][1], vh, H) * p.s];
+    return [p.bw / 2 - P[cur][0] * p.s, p.bh / 2 - P[cur][1] * p.s];
   }
   const tf = ([x, y]) => `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
   // set a transform, gliding there from wherever it is on screen now (also mid-glide or mid-turn)
@@ -639,7 +639,7 @@
       ghost = map.cloneNode(true);
       ghost.removeAttribute("id"); ghost.removeAttribute("role"); ghost.setAttribute("aria-hidden", "true");
       ghost.classList.add("zm-ghost");
-      ghost.style.cssText = `position:absolute;left:0;top:0;margin:0;max-width:none;max-height:none;pointer-events:none;` +
+      ghost.style.cssText = `position:absolute;left:0;top:0;margin:0;max-width:none;max-height:none;pointer-events:none;overflow:${map.style.overflow || "hidden"};` +
         `width:${map.clientWidth}px;height:${map.clientHeight}px;transform-origin:0 0;transform:${M0.toString()}`;
       map.before(ghost);
     }
@@ -654,6 +654,9 @@
       e.style.position = plan ? "absolute" : "";
       e.style.inset = plan ? "0 auto auto 0" : "";
       e.style.maxWidth = e.style.maxHeight = plan ? "none" : "";
+      // centred on an end station, the view reaches past the drawing's box: the grid and the sea are drawn well past
+      // it already, so let them show there (the map box itself still clips) instead of stopping in a straight edge
+      e.style.overflow = plan ? "visible" : "";
       e.style.width = plan ? `${(W * plan.s).toFixed(1)}px` : "";
       e.style.height = plan ? `${(H * plan.s).toFixed(1)}px` : "";
     }
@@ -1731,8 +1734,8 @@
   }
 
   // ── auto ride: rides station to station, waiting for each station's audio ──
-  // Only the auto play (mode) button starts it; tapping a station, ◀ / ▶, a play button or any other
-  // control never does. It stops by itself at the end of the line (a terminus in the riding direction;
+  // Only the auto play (mode) button starts it; tapping a station, a play button or any other control
+  // never does. ◀ / ▶ while it runs move one station and keep riding from there (goAuto). It stops by itself at the end of the line (a terminus in the riding direction;
   // once every station is visited on branched lines; back at the starting station after one lap on a loop).
   let autoOn = false, started = false;
   // 2x: audio plays at double speed and the pauses between stations are halved (auto mode only).
@@ -1785,7 +1788,13 @@
   pick.setAttribute("aria-label", "進路を選択 Choose a branch");
   $("next").parentElement.appendChild(pick);
   const numTxt = (s) => numOf(s).join("");
-  function closePick() { pick.hidden = true; pick.innerHTML = ""; }
+  // pickHeld: auto mode is paused while the picker is open (◀ / ▶ at a junction during a ride). Closing it without
+  // a choice rides on from the junction.
+  let pickHeld = false;
+  function closePick() {
+    pick.hidden = true; pick.innerHTML = "";
+    if (pickHeld) { pickHeld = false; if (autoOn) autoWait(); }
+  }
   function openPick(ways) {
     pick.innerHTML = `<div class="bp-head"><b>分岐</b><span>進路を選択 · CHOOSE A BRANCH</span><button type="button" class="bp-x" aria-label="閉じる Close">✕</button></div>`;
     for (const k of ways) {
@@ -1797,7 +1806,7 @@
       const b = document.createElement("button");
       b.type = "button"; b.className = "bp-opt";
       b.innerHTML = `<b>${name}</b><small>次は ${numTxt(n)} ${n.ja}</small>`;
-      b.addEventListener("click", () => { closePick(); dir = k === trk(cur) || (!BR && k === N - 1) ? -1 : 1; goManual(k); });
+      b.addEventListener("click", () => { pickHeld = false; closePick(); dir = k === trk(cur) || (!BR && k === N - 1) ? -1 : 1; goMove(k, true); });
       pick.appendChild(b);
     }
     pick.querySelector(".bp-x").addEventListener("click", closePick);
@@ -1863,7 +1872,7 @@
   }
   function stopAuto() {
     if (!autoOn) return;
-    autoOn = false; clearTimeout(autoTimer); autoTimer = null; onDone = null;
+    autoOn = false; pickHeld = false; clearTimeout(autoTimer); autoTimer = null; onDone = null;
     renderMode();
   }
   // ── trip: riding a route from the home page's route finder (see TRIP_KEY above) ──
@@ -1918,22 +1927,60 @@
     if (trip && autoOn && audioLocked) { audioLocked = false; renderMode(); autoWait(); }
   }, true);
 
-  // Moving by hand (station tap, ◀ / ▶) plays that station and switches auto mode off.
+  // Moving by hand (station tap) plays that station and switches auto mode off.
   function goManual(i) {
     zoomStart(); stopAuto(); select(i, true);
   }
+  // ◀ / ▶ (and ← / →, the branch picker, 〇〇線へ) during auto mode keep it on (William, 2026-12-15): the ride moves
+  // to that station, plays it and carries on from there the way it was going. `fwd`: the move went the way the
+  // train is heading (▶), so on a branched line the ride follows the branch it just took.
+  // Fast taps: the sound waits until the taps stop, like select's quick taps.
+  let lastAutoTap = -Infinity;
+  function goAuto(i, fwd) {
+    clearTimeout(autoTimer); onDone = null;
+    select(i, false);
+    if (BR && fwd) ride.sg = Core.rideStart(R, cur, dir, came, visited).sg;
+    if (R.LOOP && cur === ride.from) ride.moves = 0; // back at the start: the lap isn't over, it starts again here
+    const now = performance.now(), q = now - lastAutoTap < QUICK_MS;
+    lastAutoTap = now;
+    renderMode();
+    autoTimer = setTimeout(autoWait, q ? SETTLE_MS : 0);
+  }
+  // a trip (route finder): ▶ skips on along the route, ◀ goes back one station on it
+  function tripMove(d) {
+    clearTimeout(autoTimer); onDone = null;
+    if (d > 0) { tripStep(); return; }
+    if (trip.pos < 1) return;
+    const leg = trip.legs[trip.k], nx = leg.s[--trip.pos];
+    select(nx, false);
+    dir = dirTo(nx, leg.s[trip.pos + 1]);
+    renderMode(); renderArrows();
+    autoWait();
+  }
+  const goMove = (i, fwd) => { if (autoOn && !trip) goAuto(i, fwd); else goManual(i); };
 
   // ── wiring ────────────────────────────────
   // Title-bar buttons are icon + words: <span class="pi">icon</span><span class="pl">words</span><span class="ps">tail</span>.
   // When the bar is too narrow for the words, fitPills() hides them and the buttons show their icons only.
+  // An icon is a text glyph (♪) or one of the site's own line icons (ICON below, drawn as SVG in the line colour).
   function pillLabel(b, icon, words, tail = "") {
     if (!b.querySelector(".pi")) b.innerHTML = '<span class="pi"></span><span class="pl"></span><span class="ps"></span>';
-    b.querySelector(".pi").textContent = icon;
+    if (typeof icon === "string" && icon.startsWith("<svg")) b.querySelector(".pi").innerHTML = icon; else b.querySelector(".pi").textContent = icon;
     b.querySelector(".pl").textContent = words;
     b.querySelector(".ps").textContent = tail;
   }
+  // The site's own icons (William, 2026-12-15: no emoji, which phones draw in their own colours): 24-unit line
+  // drawings, stroked in currentColor, so they take the line's colour like the ♪ glyphs beside them.
+  const svgIcon = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    ann: svgIcon('<path d="M3.5 9.5h3.2L12 5.2v13.6l-5.3-4.3H3.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.8 7.8 0 0 1 0 10.8"/>'),
+    mute: svgIcon('<path d="M3.5 9.5h3.2L12 5.2v13.6l-5.3-4.3H3.5z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>'),
+    mail: svgIcon('<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.8 7.2 12 13.3l8.2-6.1"/>'),
+    coffee: svgIcon('<path d="M4.5 9.5h11v4.2a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M15.5 11h1.3a2.4 2.4 0 0 1 0 4.8h-1.6M8.2 3.6c-.9 1 .9 1.9 0 2.9M11.8 3.6c-.9 1 .9 1.9 0 2.9M4 21h12"/>')
+  };
+  { const i = $("pAnn") && $("pAnn").querySelector("i"); if (i) i.innerHTML = ICON.ann; } // was 🔊 in each page
   // Sound mode button, built here so every line page gets it in the title bar's .pills box.
-  const SND_LABEL = { mel: ["♪", "メロのみ"], both: ["♫", "メロ+放送"], ann: ["◉", "放送のみ"], off: ["🔇", "音 OFF"] };
+  const SND_LABEL = { mel: ["♪", "メロのみ"], both: ["♫", "メロ+放送"], ann: ["◉", "放送のみ"], off: [ICON.mute, "音 OFF"] };
   const SND_TITLE = {
     both: "発車メロディと車内放送を両方再生  Plays melody + announcement (tap to change)",
     mel: "発車メロディのみ再生  Plays melody only (tap to include the announcement)",
@@ -1955,39 +2002,52 @@
     sndBtn.setAttribute("aria-label", SND_TITLE[sndMode]);
   }
   renderSndMode();
-  // Share button: the phone's share sheet where there is one, otherwise the link is copied.
-  const shareBtn = document.createElement("button");
-  shareBtn.id = "share"; shareBtn.className = "pill"; shareBtn.type = "button";
-  const SHARE_LABEL = ["↗", "共有"];
-  pillLabel(shareBtn, ...SHARE_LABEL);
-  shareBtn.title = "この駅のリンクを共有  Share a link to this station";
-  shareBtn.setAttribute("aria-label", shareBtn.title);
-  sndBtn.parentElement.insertBefore(shareBtn, sndBtn);
-  let shareTimer = 0;
-  const shareSaid = (ok) => {
-    pillLabel(shareBtn, ok ? "✓" : "✕", ok ? "コピー済" : "コピー失敗");
-    clearTimeout(shareTimer);
-    shareTimer = setTimeout(() => { pillLabel(shareBtn, ...SHARE_LABEL); }, 1800);
-  };
-  const copyText = async (t) => {
-    try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall back below */ }
-    const ta = document.createElement("textarea");
-    ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-    document.body.appendChild(ta); ta.select();
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch (e) { /* ignore */ }
-    ta.remove();
-    return ok;
-  };
-  shareBtn.addEventListener("click", async () => {
-    const s = S[cur], url = stationUrl(cur);
-    const title = `${s.ja}駅 ${s.en} · ${LINE.ja}`;
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title, text: `${title} 発車メロディ`, url }); return; }
-      catch (e) { if (e && e.name === "AbortError") return; /* otherwise copy instead */ }
-    }
-    shareSaid(await copyText(url));
+  // 連絡 (contact) took the 共有 button's place (William, 2026-12-15): it opens a panel to report an issue or ask for a
+  // new line (shared/contact.js, loaded on the first tap). The bar reads sound mode, 連絡, then Buy Me a Coffee.
+  const contactBtn = document.createElement("button");
+  contactBtn.id = "contact"; contactBtn.className = "pill"; contactBtn.type = "button";
+  const CONTACT_LABEL = [ICON.mail, "連絡"];
+  pillLabel(contactBtn, ...CONTACT_LABEL);
+  contactBtn.title = "不具合の報告・路線のリクエスト  Report an issue or request a line";
+  contactBtn.setAttribute("aria-label", contactBtn.title);
+  contactBtn.setAttribute("aria-haspopup", "dialog");
+  sndBtn.after(contactBtn);
+  let contactJs = null;
+  contactBtn.addEventListener("click", () => {
+    if (!contactJs) contactJs = new Promise((ok, no) => {
+      const sc = document.createElement("script");
+      sc.src = new URL("../shared/contact.js?v=143", location.href).href;
+      sc.onload = ok; sc.onerror = () => { contactJs = null; no(); };
+      document.head.appendChild(sc);
+    });
+    const s = S[cur], [pre, no] = numOf(s);
+    contactJs.then(() => window.TrainContact.open({
+      line: `${LINE.ja} · ${document.querySelector(".sub")?.textContent.split("·")[0].trim() || ""}`,
+      station: `${s.ja} ${s.en}${no ? ` (${pre}${no})` : ""}`,
+      url: stationUrl(cur)
+    })).catch(() => {});
   });
+  // Buy Me a Coffee, right of 連絡 (and again in the phone footer). The address is set here and in the home page
+  // (public/index.html); leave it empty to hide the links.
+  const COFFEE_URL = "https://buymeacoffee.com/YOUR-USERNAME"; // TODO(William): your Buy Me a Coffee page
+  const COFFEE_LABEL = [ICON.coffee, "Buy me a coffee"];
+  let coffeeBtn = null;
+  if (COFFEE_URL) {
+    coffeeBtn = document.createElement("a");
+    coffeeBtn.id = "coffee"; coffeeBtn.className = "pill coffee-pill";
+    coffeeBtn.href = COFFEE_URL; coffeeBtn.target = "_blank"; coffeeBtn.rel = "noopener";
+    pillLabel(coffeeBtn, ...COFFEE_LABEL);
+    coffeeBtn.title = "Buy me a coffee · このサイトを応援";
+    coffeeBtn.setAttribute("aria-label", coffeeBtn.title);
+    contactBtn.after(coffeeBtn);
+    const foot = document.querySelector(".foot");
+    if (foot) {
+      const a = document.createElement("a");
+      a.className = "coffee coffee-foot"; a.href = COFFEE_URL; a.target = "_blank"; a.rel = "noopener";
+      a.title = coffeeBtn.title; a.innerHTML = `${ICON.coffee} Buy me a coffee`;
+      foot.append(document.createElement("br"), a);
+    }
+  }
   function setSndMode(m) {
     const was = soundOn;
     sndMode = m; soundOn = m !== "off";
@@ -2010,20 +2070,21 @@
       if (part === "mel") { stopAudio(); }
     });
   }
-  // The title bar stays one row: 共有 / メロのみ sit in it with their words when there is room, and drop to icons
-  // only, one at a time, when the line's name would otherwise be cut: 別メロ, then 共有, then the sound mode.
+  // The title bar stays one row: メロのみ / 連絡 / coffee sit in it with their words when there is room, and drop to
+  // icons only, one at a time, when the line's name would otherwise be cut: 別メロ, coffee, 連絡, then the sound mode.
   // The choice and each button's width are worked out from its longest wording, so tapping a button or
   // copying a link never resizes the bar.
   const pillBox = sndBtn.parentElement;
   const PILL_WORDS = new Map([
     ...($("era") && pillBox.contains($("era")) ? [[$("era"), [["⇄", "別メロ", ""], ["⇄", "別メロ", " ON"]]]] : []),
     [sndBtn, Object.values(SND_LABEL).map((l) => [l[0], l[1], ""])],
-    [shareBtn, [SHARE_LABEL, ["✓", "コピー済"], ["✕", "コピー失敗"]].map((l) => [l[0], l[1], ""])]
+    [contactBtn, [[...CONTACT_LABEL, ""]]],
+    ...(coffeeBtn ? [[coffeeBtn, [[...COFFEE_LABEL, ""]]]] : [])
   ]);
   function fitPills() {
     const top = pillBox.closest(".top"), h1 = top && top.querySelector("h1");
     if (!top || !h1) return;
-    const now = [...PILL_WORDS.keys()].map((b) => [b, [...b.querySelectorAll("span")].map((x) => x.textContent)]);
+    const now = [...PILL_WORDS.keys()].map((b) => [b, [...b.querySelectorAll("span")].map((x, k) => (k ? x.textContent : x.innerHTML))]);
     const set = (b, l) => pillLabel(b, ...l);
     const widest = () => { // each button at its longest wording; returns those widths
       const w = new Map();
@@ -2035,12 +2096,12 @@
       return w;
     };
     const cut = () => h1.scrollWidth > h1.clientWidth + 1 || top.scrollWidth > top.clientWidth + 1;
-    const order = [$("era"), shareBtn, sndBtn].filter((b) => PILL_WORDS.has(b) && !b.hidden);
+    const order = [$("era"), coffeeBtn, contactBtn, sndBtn].filter((b) => PILL_WORDS.has(b) && !b.hidden);
     for (const b of PILL_WORDS.keys()) { b.classList.remove("io"); b.style.minWidth = ""; }
     let w = widest();
     for (const b of order) { if (!cut()) break; b.classList.add("io"); w = widest(); }
     for (const [b, px] of w) b.style.minWidth = px + "px";
-    for (const [b, t] of now) set(b, t);
+    for (const [b, t] of now) if (t.length) set(b, t); // (a hidden 別メロ may not have been labelled yet)
   }
   fitPills();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPills);
@@ -2055,17 +2116,24 @@
   });
   // ◀ / ▶ and ← / →: R.ways says where (a "6": ▶ at 新宿 carries on round to 都庁前, ◀ at 都庁前 asks which way).
   // The buttons are 前の駅 / 次の駅, taken the way the train is heading (rel); the arrow keys keep to the list order.
+  // During auto mode they move and keep riding (goAuto); the keys then go like the buttons, so the ride keeps its way.
   const go = (d, rel) => {
+    if (autoOn && trip && !trip.changing) { closePick(); tripMove(d); return; }
+    if (autoOn) rel = true;
     const pd = rel ? d * dir : d, w = R.ways(cur, pd, came);
-    if (w.length > 1) { stopAuto(); if (pick.hidden) openPick(w); else closePick(); return; } // a junction: choose the way on
+    if (w.length > 1) { // a junction: choose the way on (auto mode waits for the choice)
+      if (!pick.hidden) { closePick(); return; }
+      if (autoOn) { clearTimeout(autoTimer); onDone = null; pickHeld = true; } else stopAuto();
+      openPick(w); return;
+    }
     if (!w.length) return;
     if (!rel) dir = BR ? (w[0] === trk(cur) ? -1 : 1) : d;
-    goManual(w[0]);
+    goMove(w[0], d > 0);
   };
   $("prev").addEventListener("click", () => go(-1, true));
   $("next").addEventListener("click", () => {
     // at the end of the line with a branch still to ride: go to the branch's first station, riding out along it
-    if (brGo >= 0) { const t = brGo; closePick(); dir = 1; goManual(t); return; }
+    if (brGo >= 0 && !(autoOn && trip)) { const t = brGo; closePick(); dir = 1; goMove(t, true); return; }
     go(1, true);
   });
   $("mode").addEventListener("click", () => {
@@ -2082,6 +2150,7 @@
   document.addEventListener("keydown", (e) => {
     // with Alt, Ctrl or ⌘ the keys are the browser's (Alt+← is back, ⌘+← too on a Mac): leave them alone
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, dialog")) return; // typing in a form
     if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
     if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);
@@ -2498,22 +2567,6 @@
   scroller.addEventListener("scroll", onScroll, { passive: true }); // phones: the pages scroll inside .app
   addEventListener("resize", setT);
   setT();
-
-  // Buy Me a Coffee: a small link in the title bar (desktop, where the footer is hidden) and in the footer (phones).
-  // The address is set here and in the home page (public/index.html, COFFEE_URL); leave it empty to hide both links.
-  const COFFEE_URL = "https://buymeacoffee.com/YOUR-USERNAME"; // TODO(William): your Buy Me a Coffee page
-  if (COFFEE_URL) {
-    const coffee = (cls) => {
-      const a = document.createElement("a");
-      a.className = `coffee ${cls}`; a.href = COFFEE_URL; a.target = "_blank"; a.rel = "noopener";
-      a.title = "Buy me a coffee · このサイトを応援"; a.innerHTML = '<span aria-hidden="true">☕</span> Buy me a coffee';
-      return a;
-    };
-    // the title-bar buttons sit in a .pills box; the link goes just before it
-    const pills = document.querySelector(".top .pills"), foot = document.querySelector(".foot");
-    if (pills && pills.parentNode) pills.parentNode.insertBefore(coffee("coffee-top"), pills);
-    if (foot) foot.append(document.createElement("br"), coffee("coffee-foot"));
-  }
 
   renderFast();
   renderMode();

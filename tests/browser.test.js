@@ -307,6 +307,63 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  test("◀ / ▶ during auto mode move one station and keep riding", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.clock.install();
+    await page.goto(url("chuo-line/"), { waitUntil: "load" });
+    await page.clock.pauseAt(Date.now() + 60000);
+    await soundOff(page);
+    await page.click("#mode");
+    assert.equal((await state(page)).cur, 0);
+    await page.click("#next");
+    let s = await state(page);
+    assert.ok(s.auto, "▶ keeps auto mode on");
+    assert.equal(s.cur, 1);
+    await page.clock.runFor(1500);
+    assert.equal((await state(page)).cur, 2, "the ride carries on from there");
+    await page.click("#prev");
+    s = await state(page);
+    assert.ok(s.auto, "◀ keeps auto mode on");
+    assert.equal(s.cur, 1);
+    await page.clock.runFor(1500);
+    assert.equal((await state(page)).cur, 2, "and rides on the same way as before");
+    await page.keyboard.press("ArrowRight");
+    s = await state(page);
+    assert.ok(s.auto && s.cur === 3, "→ too");
+    await page.locator(".list .st").nth(10).click();
+    assert.ok(!(await state(page)).auto, "a tap on a station still switches auto mode off");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  test("at a junction during auto mode the picker waits, and the ride goes on along the choice", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    const S = site.loadLine("marunouchi-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    await page.clock.install();
+    await page.goto(url(`marunouchi-line/#at=${encodeURIComponent("中野坂上")}`), { waitUntil: "load" });
+    await page.clock.pauseAt(Date.now() + 60000);
+    await soundOff(page);
+    await page.click("#mode");
+    for (const id of ["#next", "#prev"]) {
+      if (await page.locator(".branchpick").isVisible()) break;
+      if ((await page.locator(id).locator("small").textContent()).includes("分岐")) await page.click(id);
+    }
+    assert.ok(await page.locator(".branchpick").isVisible(), "the picker opens");
+    assert.ok((await state(page)).auto, "auto mode stays on");
+    await page.clock.runFor(5000);
+    assert.equal((await state(page)).cur, at("中野坂上"), "the ride waits for the choice");
+    await page.locator(".branchpick .bp-opt", { hasText: "方南町" }).click();
+    assert.equal((await state(page)).cur, at("中野新橋"));
+    await page.clock.runFor(1500);
+    const s = await state(page);
+    assert.ok(s.auto);
+    assert.equal(S[s.cur].ja, "中野富士見町", "on along the 方南町 branch");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   test("at a junction the arrow opens the branch picker", async () => {
     const ctx = await browser.newContext(DESK);
     const page = await openPage(ctx);
@@ -448,7 +505,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
-  test("phone: the title bar is one row with 共有 and the sound mode in it, and tapping them never resizes a button", async () => {
+  test("phone: the title bar is one row with 連絡, coffee and the sound mode in it, and tapping them never resizes a button", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
     const bad = [];
@@ -457,7 +514,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
       await soundOff(page);
       const r = await page.evaluate(async () => {
         const top = document.querySelector("header.top"), out = [];
-        const ids = ["share", "sndMode"], el = (id) => document.getElementById(id);
+        const ids = ["contact", "coffee", "sndMode"], el = (id) => document.getElementById(id);
         for (const id of ids) if (!el(id) || !el(id).getClientRects().length || !top.contains(el(id))) out.push(`#${id} not in the bar`);
         if (top.querySelector(".pmenu, .pill.more")) out.push("still has the ⋯ menu");
         const rows = new Set(ids.filter((id) => el(id)).map((id) => Math.round(el(id).getBoundingClientRect().top)));
@@ -473,8 +530,46 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
+  // William (2026-12-15): ✉ 連絡 replaced 共有. It opens a form for an issue (sent with the line and station) or a line
+  // request; keys typed in it don't move the train, and it posts to Web3Forms.
+  test("contact panel: opens from the title bar, keeps typing to itself, and sends the station with an issue", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await openPage(ctx);
+    let sent = null;
+    await page.route("**/shared/contact.js*", async (r) => {
+      const res = await r.fetch(); const body = (await res.text()).replace('const ACCESS_KEY = ""', 'const ACCESS_KEY = "test-key"');
+      await r.fulfill({ response: res, body });
+    });
+    await page.route("https://api.web3forms.com/submit", (r) => {
+      sent = JSON.parse(r.request().postData());
+      r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"success":true}' });
+    });
+    await page.goto(url("yamanote-line/"), { waitUntil: "load" });
+    await soundOff(page);
+    assert.equal(await page.locator("#share").count(), 0, "共有 is gone");
+    const before = await page.textContent("#ja");
+    await page.click("#contact");
+    await page.waitForSelector(".ct-dlg[open]");
+    await page.selectOption(".ct-dlg select[name=issue]", "wrong-melody");
+    await page.click(".ct-dlg textarea");
+    await page.keyboard.type("a b → x");
+    await page.keyboard.press("ArrowRight"); await page.keyboard.press("Space");
+    assert.equal(await page.textContent("#ja"), before, "typing in the form doesn't move or start the train");
+    await page.click(".ct-dlg .ct-send");
+    await page.waitForSelector(".ct-done:not([hidden])");
+    assert.equal(sent.access_key, "test-key");
+    assert.match(sent.subject, /東京/);
+    assert.match(sent["場所_Where"], /山手線.*東京 Tokyo \(JY01\)/);
+    assert.match(sent.message, /^a b/);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(() => document.querySelector(".ct-dlg").open), false);
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   // William (2026-12-14): a desktop map of 50+ stations opens whole; the first ▶ zooms in to about 15 stations, and
-  // the view then follows the station (kept inside the map, so near an end it stays put) without moving any panel.
+  // the view then follows the station without moving any panel, the station always in the middle (2026-12-15), at
+  // the line's end too.
   test("desktop: long maps open whole, zoom in on the first move, and the view follows the station", async () => {
     const ctx = await browser.newContext(DESK);
     const page = await openPage(ctx);
@@ -504,6 +599,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.notEqual(b.t, "none", "zoomed in after ▶");
     assert.ok(b.labels >= 10 && b.labels <= 30, `about 15 stations in view, saw ${b.labels}`);
     assert.deepEqual(b.boxes, a.boxes, "no panel moved");
+    assert.ok(Math.abs(b.mk[0] - 0.5) < 0.05 && Math.abs(b.mk[1] - 0.5) < 0.05, `near the end: the station in the middle, at ${b.mk}`);
     for (let n = 0; n < 15; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
     await settle();
     const c = await look();
@@ -539,6 +635,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     const a = await look();
     assert.ok(a.track, "the geographic map is drawn");
     assert.notEqual(a.t, "none", "zoomed in from the start, no move needed");
+    assert.ok(Math.abs(a.mk[0] - 0.5) < 0.08 && Math.abs(a.mk[1] - 0.5) < 0.08, `first station: in the middle, at ${a.mk}`);
     assert.ok(a.inView >= 3 && a.inView <= 11, `about 6 stations in view, saw ${a.inView}`);
     for (let n = 0; n < 20; n++) { await page.click("#next"); await page.waitForTimeout(60); } // fast taps
     await page.waitForTimeout(1100);
@@ -564,8 +661,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await page.click('.viewtog [data-v="map"]'); await page.waitForTimeout(600);
     const d = await look();
     assert.notEqual(d.t, "none", "back on MAP: still zoomed in");
-    // (the view stays inside the map, so on the loop's edge the station sits off the middle)
-    assert.ok(d.mk.every((v) => v > 0.1 && v < 0.9), `back on MAP: the station in view, at ${d.mk}`);
+    assert.ok(Math.abs(d.mk[0] - 0.5) < 0.08 && Math.abs(d.mk[1] - 0.5) < 0.08, `back on MAP: the station in the middle, at ${d.mk}`);
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });

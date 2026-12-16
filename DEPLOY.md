@@ -9,6 +9,8 @@ public/
     app.js, styles.css
     core.js           <- the rules app.js follows that don't touch the page (the track, auto mode, chips, numbers,
                          file names), loaded before app.js and unit tested on their own
+    contact.js        <- the ✉ 連絡 panel (report an issue / request a line), sent by email through Web3Forms;
+                         loaded on the first tap. Set ACCESS_KEY in it to switch sending on
     lines.js          <- transfer-line dictionary (colour, name, optional page link)
     scenery.js        <- map scenery for every line: landmarks (pictograms), coasts, lakes, rivers
     route.js          <- the home page's route finder (乗換案内): quickest / fewest-transfer route between two stations
