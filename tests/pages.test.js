@@ -83,11 +83,13 @@ describe("home page", () => {
 
   const hero = html.match(/<a class="hero" href="([^"]+)"[\s\S]*?<span class="meta">(\d+) stations/);
 
-  test("lists every line page once (山手線 as the Start here card, the rest in regions)", () => {
+  test("lists every line page once in the regions (山手線 also as the Start here card)", () => {
     assert.ok(hero, "the Start here card");
-    const hrefs = [hero[1], ...rows.map((r) => r.href)];
+    const hrefs = rows.map((r) => r.href);
     assert.deepEqual(hrefs.filter((h, i) => hrefs.indexOf(h) !== i), [], "listed twice");
     assert.deepEqual([...hrefs].sort(), dirs.map((d) => `${d}/`), "rows vs line pages");
+    const jr = html.match(/<details class="group" id="tokyo-jr"[\s\S]*?<\/details>/)[0];
+    assert.ok(jr.includes(`href="${hero[1]}"`), "the Start here line is listed under 東京 · JR too");
   });
 
   test("station counts match the line data", () => {
