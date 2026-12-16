@@ -505,7 +505,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
-  test("phone: the title bar is one row with 共有 and the sound mode in it, and tapping them never resizes a button", async () => {
+  test("phone: the title bar is one row with 連絡, coffee and the sound mode in it, and tapping them never resizes a button", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
     const bad = [];
@@ -514,7 +514,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
       await soundOff(page);
       const r = await page.evaluate(async () => {
         const top = document.querySelector("header.top"), out = [];
-        const ids = ["share", "sndMode"], el = (id) => document.getElementById(id);
+        const ids = ["contact", "coffee", "sndMode"], el = (id) => document.getElementById(id);
         for (const id of ids) if (!el(id) || !el(id).getClientRects().length || !top.contains(el(id))) out.push(`#${id} not in the bar`);
         if (top.querySelector(".pmenu, .pill.more")) out.push("still has the ⋯ menu");
         const rows = new Set(ids.filter((id) => el(id)).map((id) => Math.round(el(id).getBoundingClientRect().top)));
@@ -527,6 +527,43 @@ describe("pages in a browser", { skip: SKIP }, () => {
       if (r.length) bad.push(`${dir}: ${r.join("; ")}`);
     }
     assert.deepEqual(bad, []);
+    await ctx.close();
+  });
+
+  // William (2026-12-15): ✉ 連絡 replaced 共有. It opens a form for an issue (sent with the line and station) or a line
+  // request; keys typed in it don't move the train, and it posts to Web3Forms.
+  test("contact panel: opens from the title bar, keeps typing to itself, and sends the station with an issue", async () => {
+    const ctx = await browser.newContext(PHONE);
+    const page = await openPage(ctx);
+    let sent = null;
+    await page.route("**/shared/contact.js*", async (r) => {
+      const res = await r.fetch(); const body = (await res.text()).replace('const ACCESS_KEY = ""', 'const ACCESS_KEY = "test-key"');
+      await r.fulfill({ response: res, body });
+    });
+    await page.route("https://api.web3forms.com/submit", (r) => {
+      sent = JSON.parse(r.request().postData());
+      r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"success":true}' });
+    });
+    await page.goto(url("yamanote-line/"), { waitUntil: "load" });
+    await soundOff(page);
+    assert.equal(await page.locator("#share").count(), 0, "共有 is gone");
+    const before = await page.textContent("#ja");
+    await page.click("#contact");
+    await page.waitForSelector(".ct-dlg[open]");
+    await page.selectOption(".ct-dlg select[name=issue]", "wrong-melody");
+    await page.click(".ct-dlg textarea");
+    await page.keyboard.type("a b → x");
+    await page.keyboard.press("ArrowRight"); await page.keyboard.press("Space");
+    assert.equal(await page.textContent("#ja"), before, "typing in the form doesn't move or start the train");
+    await page.click(".ct-dlg .ct-send");
+    await page.waitForSelector(".ct-done:not([hidden])");
+    assert.equal(sent.access_key, "test-key");
+    assert.match(sent.subject, /東京/);
+    assert.match(sent["場所_Where"], /山手線.*東京 Tokyo \(JY01\)/);
+    assert.match(sent.message, /^a b/);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(() => document.querySelector(".ct-dlg").open), false);
+    assert.deepEqual(page.errors, []);
     await ctx.close();
   });
 
