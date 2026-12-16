@@ -214,7 +214,7 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .scene symbol .f { fill: currentColor; fill-opacity: .32; stroke: none; }
 .sc-t { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; pointer-events: none; }
 .sc-t.water { fill: rgba(115, 175, 225, .6); }
-.sc-t.ic { fill: rgba(var(--g-rgb), .6); font-size: 11px; }
+.sc-t.ic { fill: rgba(var(--g-rgb), .6); font-size: calc(11px * var(--is, 1)); }
 .palace { fill: var(--t-1c3314); }
 .palace-t, .chuo-t { fill: var(--t-6f8a62); font-size: 13px; font-weight: 700; }
 .chuo { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 5; opacity: .8; }
@@ -947,3 +947,19 @@ button.pill { cursor: pointer; }
 .pill:has(.pi .ico) .ps:empty { display: none; }
 .pill .pi:has(.ico) { display: inline-flex; }
 .pill .pi .ico { display: block; }
+
+/* ?debug size sliders (app.js debugSizes) */
+.dbg-sz { position: fixed; right: 10px; bottom: 10px; z-index: 1000; width: min(300px, calc(100vw - 20px)); padding: 10px 12px; border-radius: 12px;
+  background: rgba(8, 10, 6, .94); border: 1.5px solid var(--g); color: #f3f7ee; font: 700 12px/1.3 var(--font, system-ui, sans-serif);
+  display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.dbg-sz b { color: var(--g); letter-spacing: .1em; font-size: 11px; }
+.dbg-sz label { display: grid; grid-template-columns: 1fr 3.4em; grid-template-rows: auto auto; column-gap: 8px; }
+.dbg-sz label span { grid-column: 1 / -1; color: #aab8a2; font-weight: 700; }
+.dbg-sz input { width: 100%; accent-color: var(--g); margin: 0; }
+.dbg-sz output { text-align: right; font-variant-numeric: tabular-nums; }
+.dbg-row { display: flex; align-items: center; gap: 8px; }
+.dbg-row button { flex: none; border: 1px solid var(--g); background: none; color: var(--g); border-radius: 8px; padding: 5px 8px; font: inherit; cursor: pointer; }
+.dbg-row code { font-size: 10.5px; color: #aab8a2; }
+.dbg-sz b { cursor: pointer; }
+.dbg-sz.fold > :not(b) { display: none; }
+@media (max-width: 899px) { .dbg-sz { top: 8px; bottom: auto; } }
