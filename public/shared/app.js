@@ -2016,7 +2016,7 @@
   contactBtn.addEventListener("click", () => {
     if (!contactJs) contactJs = new Promise((ok, no) => {
       const sc = document.createElement("script");
-      sc.src = new URL("../shared/contact.js?v=141", location.href).href;
+      sc.src = new URL("../shared/contact.js?v=143", location.href).href;
       sc.onload = ok; sc.onerror = () => { contactJs = null; no(); };
       document.head.appendChild(sc);
     });
