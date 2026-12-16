@@ -1,10 +1,10 @@
 # Deploying Train Explorer
 
-Hosted on Cloudflare Pages at **https://train-melody-explorer.pages.dev/**. No build step: `public/` is served as-is.
+Hosted on Cloudflare Pages at **https://stationmelo.pages.dev/**. No build step: `public/` is served as-is.
 
 ```
 public/
-  index.html          <- https://train-melody-explorer.pages.dev/  (list of lines)
+  index.html          <- https://stationmelo.pages.dev/  (list of lines)
   shared/             <- code and data every line uses
     app.js, styles.css
     core.js           <- the rules app.js follows that don't touch the page (the track, auto mode, chips, numbers,
@@ -92,17 +92,23 @@ tests/                <- checks for the data, the pages and the rules, and the p
 
 ## Pages project settings
 Workers & Pages → Create → Pages → Connect to Git → `wiliwangka/train-melody-explorer`
-- Project name: `train-melody-explorer`
+- Project name: `stationmelo` (the project name is the `.pages.dev` address)
 - Production branch: `main`
 - Framework preset: None, build command empty
 - Build output directory: `public`
 
+The site first lived at `train-melody-explorer.pages.dev`. That older Pages project is kept, building the same `main`,
+only so old links keep working: a one-line script at the top of every page sends visitors on that host to the same
+path on `stationmelo.pages.dev` (branch previews, `*.train-melody-explorer.pages.dev`, are not redirected). A Bulk
+Redirect in the Cloudflare dashboard (Rules → Bulk Redirects, 301, keep path and query) does the same before the page
+loads, which search engines prefer.
+
 ## Getting found on Google
-1. Go to https://search.google.com/search-console → Add property → **URL prefix** → `https://train-melody-explorer.pages.dev/`.
+1. Go to https://search.google.com/search-console → Add property → **URL prefix** → `https://stationmelo.pages.dev/`.
 2. Verify with the **HTML tag** method: copy the `<meta name="google-site-verification" ...>` tag
    into the `<head>` of `public/index.html`, merge, then press Verify.
 3. Sitemaps → submit `sitemap.xml`.
-4. URL inspection → paste `https://train-melody-explorer.pages.dev/yamanote-line/` → Request indexing.
+4. URL inspection → paste `https://stationmelo.pages.dev/yamanote-line/` → Request indexing.
 
 ## Adding another line
 1. Copy `public/chuo-line/` to `public/<line-name>/`.

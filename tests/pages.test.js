@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const vm = require("vm");
 const site = require("./lib/site");
 
-const SITE = "https://train-melody-explorer.pages.dev/";
+const SITE = "https://stationmelo.pages.dev/";
 const dirs = site.lineDirs();
 const app = site.read("shared/app.js");
 const ids = (html) => [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
