@@ -26,9 +26,9 @@ public/
   oedo-line/          <- same shape (E, Hikarigaoka–Tochōmae + loop, uses LINE.loopTo)
   fukutoshin-line/    <- same shape (F, Wakōshi–Shibuya)
   marunouchi-line/    <- same shape (M, Ogikubo–Ikebukuro + Hōnanchō branch, uses station `from`)
-  tokaido-shinkansen/ sanyo-shinkansen/ tohoku-shinkansen/ hokkaido-shinkansen/
-                      <- same shape (東海道新幹線 東京–新大阪, 山陽新幹線 新大阪–博多, 東北新幹線 東京–新青森, 北海道新幹線
-                         新青森–新函館北斗; one line per page, `thru` dotted lines at 新大阪 / 新青森). 山形, 秋田, 上越, 北陸,
+  tokaido-shinkansen/ sanyo-shinkansen/ tohoku-shinkansen/
+                      <- same shape (東海道新幹線 東京–新大阪, 山陽新幹線 新大阪–博多, 東北新幹線 東京–新青森;
+                         one line per page, `thru` dotted lines at 新大阪 / 新青森). 北海道, 山形, 秋田, 上越, 北陸,
                          九州 and 西九州 were taken off by request (_redirects send their old URLs, and the old joined
                          tokaido-sanyo- / tohoku-hokkaido-shinkansen URLs, to one of these; shinkansen/index.html does the
                          same for old /shinkansen/?line= links).
@@ -63,8 +63,8 @@ public/
   saikyo-line/        <- same shape (JR 埼京線 JA08 大崎 – JA26 大宮)
   shonan-shinjuku-line/ <- same shape (湘南新宿ライン JS24 大宮 – JS09 大船 + 横須賀線 branch JS08 北鎌倉 – JS06 逗子, uses station `from`)
   hankyu-kyoto-line/ hankyu-takarazuka-line/ <- same shape (阪急京都線 HK01 大阪梅田 – HK86 京都河原町, 阪急宝塚線 HK01 – HK56 宝塚)
-  ikegami-line/ tokyu-tamagawa-line/ kodomonokuni-line/ shin-yokohama-line/
-                      <- same shape (東急池上線 IK, 多摩川線 TM, こどもの国線 KD, 新横浜線 日吉–SH01 新横浜)
+  ikegami-line/ tokyu-tamagawa-line/
+                      <- same shape (東急池上線 IK, 多摩川線 TM; こどもの国線 and 新横浜線 were taken off by request in Dec 2026)
   yui-rail/           <- same shape (ゆいレール 1 那覇空港 – 19 てだこ浦西)
   sapporo-namboku-line/ sapporo-tozai-line/ sapporo-toho-line/
                       <- same shape (札幌市営地下鉄 南北線 N01 麻生 – N16 真駒内, 東西線 T01 宮の沢 – T19 新さっぽろ,

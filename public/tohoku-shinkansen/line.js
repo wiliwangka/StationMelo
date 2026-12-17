@@ -1,5 +1,5 @@
 // 東北新幹線 (東京 → 新青森), 下り order. Read by ../shared/app.js. Trains run on from 新青森 over the 北海道新幹線
-// (../hokkaido-shinkansen/): 新青森 draws it as a dotted line (`thru`).
+// (not on the site): 新青森 draws it as a dotted line (`thru`).
 // Coordinates are approximate. Shinkansen stations have no official numbers, so the page counts 01–23 (code "SH")
 // and the three-letter station codes are our own. Transfers are a first draft: please check.
 window.LINE = {
