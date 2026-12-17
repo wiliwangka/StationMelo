@@ -1409,7 +1409,7 @@
 
   const hereHash = Core.hereHash;
   // Shinkansen: the panel names them just 新幹線 (the line goes underneath). Only the Shinkansen with a page here,
-  // 東海道 (SKT), 山陽 (SKS), 東北 (SKH) and 北海道 (SKHK), get a chip, one each, linking to their page; the Shinkansen lines taken off
+  // 東海道 (SKT), 山陽 (SKS) and 東北 (SKH) get a chip, one each, linking to their page; the Shinkansen lines taken off
   // the site (SKY SKA SKJ SKR SKK SKN) are left off the panel. Lines with their own page come first, and lines whose
   // page is this one are left off (see core.js).
   const chips = (s) => Core.chips(s, window.LINES, HERE);
