@@ -2029,7 +2029,7 @@
   });
   // Buy Me a Coffee, right of 連絡 (and again in the phone footer). The address is set here and in the home page
   // (public/index.html); leave it empty to hide the links.
-  const COFFEE_URL = "https://buymeacoffee.com/YOUR-USERNAME"; // TODO(William): your Buy Me a Coffee page
+  const COFFEE_URL = "https://buymeacoffee.com/stationmelo"; // William's Buy Me a Coffee page
   const COFFEE_LABEL = [ICON.coffee, "Buy me a coffee"];
   let coffeeBtn = null;
   if (COFFEE_URL) {
