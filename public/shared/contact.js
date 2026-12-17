@@ -5,7 +5,7 @@
 // is made to be public. Leave it empty and the panel still opens, but says sending isn't set up yet.
 (function () {
   "use strict";
-  const ACCESS_KEY = ""; // TODO(William): your Web3Forms access key (web3forms.com → enter your email → it's emailed to you)
+  const ACCESS_KEY = "26836329-0f48-46cf-bf52-c88d336795f0"; // William's Web3Forms key (public by design; set 2026-12-17)
   const ENDPOINT = "https://api.web3forms.com/submit";
 
   const KINDS = {

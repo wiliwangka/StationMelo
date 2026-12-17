@@ -537,7 +537,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     const page = await openPage(ctx);
     let sent = null;
     await page.route("**/shared/contact.js*", async (r) => {
-      const res = await r.fetch(); const body = (await res.text()).replace('const ACCESS_KEY = ""', 'const ACCESS_KEY = "test-key"');
+      const res = await r.fetch(); const body = (await res.text()).replace(/const ACCESS_KEY = "[^"]*"/, 'const ACCESS_KEY = "test-key"');
       await r.fulfill({ response: res, body });
     });
     await page.route("https://api.web3forms.com/submit", (r) => {
