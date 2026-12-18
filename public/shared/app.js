@@ -112,6 +112,9 @@
     return t;
   })();
   if (trip) { cur = trip.legs[trip.k].s[0]; visited.add(cur); }
+  // The station the page opens at counts as visited, like every station the dot has been to, whether or not its
+  // sound was played (William, 2026-12-18).
+  visited.add(cur);
   // the way (◀ -1 / ▶ 1) from station a to the next station b, the way the arrows and the ride view count it
   const dirTo = (a, b) => BR ? (b === trk(a) ? -1 : 1)
     : LOOP ? (b === (a + 1) % N ? 1 : -1)
