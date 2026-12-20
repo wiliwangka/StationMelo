@@ -364,68 +364,20 @@
     if (!m) return MEL.stateOf(s, dir, swap, platNo(s)) === "none" ? "メロディなし" : "—";
     return (MEL.hasOld(s) ? t[isOld(s) ? 1 : 0] : "") + (window.MELODIES[m] || m);
   };
-  // The melody button names the kind of sound (発車メロディ, 接近メロディ, 発車ベル …) and, at a station with
-  // several platforms for this direction, a row of 番線 chips under it picks one (in number order; the first one
-  // listed in s.plats is the one that plays until another is picked).
-  let platRow = null, wayRow = null;
+  // The melody button names the kind of sound (発車メロディ, 接近メロディ, 発車ベル …). Which way the train is going
+  // comes from ◀ / ▶ and auto mode (William, 2026-12-20): ◀ 前の駅 heads the train that way, so its station plays
+  // the ◀ melody. At a station with several platforms for that way, the title bar's ⇄ button (the 現行 / 旧 one, which
+  // such stations don't need) picks the platform: "⇄ 2番線", each tap the next one (renderEra below).
+  const platList = (s) => [...MEL.platsOf(s, dir)].sort((a, b) => parseInt(a.no, 10) - parseInt(b.no, 10));
   const anyPlats = S.some((s) => s.plats && s.plats.length);
-  // Which way the train is going decides the melody on most lines (one tune per direction, or each station's own pair),
-  // but ◀ 前の駅 only steps back and never turns the train round (William, 2026-12-14). So wherever a station plays
-  // something else the other way, a row under the melody button picks the way: ◀ <first station>方面 / <last>方面 ▶
-  // (the names the arrows carry on the page). William, 2026-12-20: Toei played one tune both ways without it.
-  const twoWays = S.some((s) => MEL.curOf(s, 1) !== MEL.curOf(s, -1) || MEL.oldOf(s, 1) !== MEL.oldOf(s, -1) ||
-    (s.plats || []).some((p) => p.dir));
-  const wayName = (d) => { const n = loopName(d) || (d > 0 ? "下り" : "上り"); return /(回り|行|上り|下り|方面)$/.test(n) ? n : n + "方面"; };
-  function renderWay() {
-    if (!twoWays) return;
-    if (!wayRow) {
-      wayRow = document.createElement("div");
-      wayRow.className = "way"; wayRow.setAttribute("role", "group"); wayRow.setAttribute("aria-label", "進行方向 Direction");
-      wayRow.innerHTML = `<span class="pk">方面</span><button type="button" data-d="-1"></button><button type="button" data-d="1"></button>`;
-      $("pMel").parentElement.append(wayRow); // inside .audio, a row of its own across both buttons
-      wayRow.addEventListener("click", (e) => {
-        const b = e.target.closest("button[data-d]");
-        if (!b || +b.dataset.d === dir) return;
-        dir = +b.dataset.d; came = null;
-        if (part === "mel") stopAudio();
-        renderArrows(); renderRide(); renderMel(); renderMelTags();
-      });
-    }
-    for (const b of wayRow.querySelectorAll("button")) {
-      const d = +b.dataset.d;
-      b.textContent = d < 0 ? `◀ ${wayName(-1)}` : `${wayName(1)} ▶`;
-      b.setAttribute("aria-pressed", String(d === dir));
-    }
-  }
+  let renderEra = () => {};
   function renderMel() {
     const s = S[cur];
-    renderWay();
-    $("melName").textContent = melLabel(s);
+    const ps = platList(s), on = ps.length > 1 ? MEL.platOf(s, dir, platNo(s)) : null;
+    $("melName").textContent = (on ? `${on.ja || on.no + "番線"} · ` : "") + melLabel(s);
     const kind = $("pMel").querySelector("b");
     if (kind) kind.textContent = Core.SOUNDS[MEL.soundOf(s, dir, swap, platNo(s))] || Core.SOUNDS.dep;
-    const ps = MEL.platsOf(s, dir);
-    // On a line with platform melodies anywhere, the row keeps its place at every station (left blank where there is
-    // nothing to pick), so the panels under it never jump from one station to the next.
-    if (ps.length < 2 && !anyPlats) { if (platRow) platRow.hidden = true; return; }
-    if (!platRow) {
-      platRow = document.createElement("div");
-      platRow.className = "plats"; platRow.setAttribute("role", "group"); platRow.setAttribute("aria-label", "番線 Platform");
-      $("pMel").parentElement.append(platRow);
-      platRow.addEventListener("click", (e) => {
-        const b = e.target.closest("button[data-no]");
-        if (!b) return;
-        platPick.set(S[cur], b.dataset.no);
-        if (part === "mel") stopAudio();
-        renderMel(); renderMelTags();
-      });
-    }
-    platRow.hidden = false;
-    platRow.classList.toggle("blank", ps.length < 2);
-    if (ps.length < 2) { platRow.innerHTML = `<span class="pk">番線</span><button type="button" tabindex="-1">1番線</button>`; platRow.setAttribute("aria-hidden", "true"); return; }
-    platRow.removeAttribute("aria-hidden");
-    const on = MEL.platOf(s, dir, platNo(s));
-    platRow.innerHTML = `<span class="pk">番線</span>` + [...ps].sort((a, b) => parseInt(a.no, 10) - parseInt(b.no, 10)).map((p) =>
-      `<button type="button" data-no="${String(p.no).replace(/[&<>"]/g, "")}" aria-pressed="${p === on}">${String(p.ja || p.no + "番線").replace(/[&<>"]/g, "")}</button>`).join("");
+    renderEra();
   }
   let autoTimer = null;
 
@@ -1902,7 +1854,8 @@
     pick.querySelector(".bp-opt").focus();
   }
   document.addEventListener("pointerdown", (e) => { if (!pick.hidden && !pick.contains(e.target) && !e.target.closest("#prev, #next")) closePick(); });
-  // The arrows are plain 前の駅 / 次の駅 (William, 2026-12-14): ▶ goes one station on the way the train is
+  // The arrows are plain 前の駅 / 次の駅. By hand (William, 2026-12-20) ◀ goes one station back along the list and turns
+  // the train that way, ▶ one on; in auto mode (William, 2026-12-14) ▶ goes one station on the way the train is
   // heading (dir: the ride view's way, turned round with ⇄), ◀ one station back, and neither turns the train round.
   // 分岐 at a junction (and 分岐 · 選択 under it: it opens the picker), dimmed with nothing past the end of the line.
   // The page's own names for a loop's two ways (外回り / 内回り) are kept for the ride view's heading.
@@ -1917,7 +1870,7 @@
     brGo = -1;
     for (const [id, d, word] of [["prev", -1, "PREV"], ["next", 1, "NEXT"]]) {
       const btn = $(id), sp = btn.querySelector("span"), sm = btn.querySelector("small");
-      const w = R.ways(cur, d * dir, came);
+      const w = R.ways(cur, autoOn ? d * dir : d, came); // by hand ◀ / ▶ go by the list (and turn the train)
       const bg = d > 0 && !w.length ? R.branchLeft(cur, visited) : -1;
       if (d > 0) brGo = bg;
       const txt = bg >= 0 ? `${S[bg].leg || "支線"}へ` : w.length > 1 ? "分岐" : d < 0 ? "前の駅" : "次の駅";
@@ -2148,13 +2101,35 @@
   }
   sndBtn.addEventListener("click", () => setSndMode(SND_MODES[(SND_MODES.indexOf(sndMode) + 1) % SND_MODES.length]));
   const era = $("era");
-  if (era && S.some(MEL.hasOld)) {
+  const anyOld = S.some(MEL.hasOld);
+  if (era && (anyOld || anyPlats)) {
     era.hidden = false;
-    // (William, 2026-12-20) the button says which generation is playing: 現行メロ (current) or 旧メロ (the one before)
-    const renderEra = () => { era.setAttribute("aria-pressed", swap); pillLabel(era, "⇄", swap ? "旧メロ" : "現行メロ"); };
+    // (William, 2026-12-20) the button says which generation is playing: 現行メロ (current) or 旧メロ (the one before);
+    // at a station with several platforms the way the train is going, it shows the platform instead ("⇄ 2番線") and
+    // each tap moves to the next one. On a line without former melodies it keeps its place but is blank elsewhere.
+    renderEra = () => {
+      const s = S[cur], ps = platList(s);
+      era.classList.remove("idle"); era.removeAttribute("aria-hidden"); era.tabIndex = 0;
+      if (ps.length > 1) {
+        const on = MEL.platOf(s, dir, platNo(s));
+        era.dataset.mode = "plat"; era.removeAttribute("aria-pressed");
+        era.title = "番線を切替  Switch platform";
+        pillLabel(era, "⇄", on.ja || `${on.no}番線`);
+        return;
+      }
+      era.dataset.mode = "era"; era.setAttribute("aria-pressed", swap);
+      era.title = "現行メロディ / 旧メロディ（ひとつ前の世代）を切替  Switch between the current and the former melodies";
+      pillLabel(era, "⇄", swap ? "旧メロ" : "現行メロ");
+      if (!anyOld) { era.classList.add("idle"); era.setAttribute("aria-hidden", "true"); era.tabIndex = -1; }
+    };
     renderEra();
     era.addEventListener("click", () => {
-      swap = !swap; store.set(K_("swap"), swap); renderEra();
+      const s = S[cur];
+      if (era.dataset.mode === "plat") {
+        const ps = platList(s), on = MEL.platOf(s, dir, platNo(s));
+        platPick.set(s, ps[(ps.indexOf(on) + 1) % ps.length].no);
+      } else if (anyOld) { swap = !swap; store.set(K_("swap"), swap); }
+      else return;
       renderMel(); renderMelTags();
       if (part === "mel") { stopAudio(); }
     });
@@ -2165,7 +2140,8 @@
   // copying a link never resizes the bar.
   const pillBox = sndBtn.parentElement;
   const PILL_WORDS = new Map([
-    ...($("era") && pillBox.contains($("era")) ? [[$("era"), [["⇄", "現行メロ", ""], ["⇄", "旧メロ", ""]]]] : []),
+    ...($("era") && pillBox.contains($("era")) ? [[$("era"), [["⇄", "現行メロ", ""], ["⇄", "旧メロ", ""],
+      ...[...new Set(S.flatMap((s) => (s.plats || []).map((p) => p.ja || `${p.no}番線`)))].map((w) => ["⇄", w, ""])]]] : []),
     [sndBtn, Object.values(SND_LABEL).map((l) => [l[0], l[1], ""])],
     [contactBtn, [[...CONTACT_LABEL, ""]]],
     ...(coffeeBtn ? [[coffeeBtn, [[...COFFEE_LABEL, ""]]]] : [])
@@ -2204,7 +2180,8 @@
     stopAuto(); if (!soundOn) setSndMode("both"); playAnnOnly();
   });
   // ◀ / ▶ and ← / →: R.ways says where (a "6": ▶ at 新宿 carries on round to 都庁前, ◀ at 都庁前 asks which way).
-  // The buttons are 前の駅 / 次の駅, taken the way the train is heading (rel); the arrow keys keep to the list order.
+  // In auto mode the buttons are taken the way the train is heading (rel); by hand they and the arrow keys keep to the
+  // list order and turn the train that way.
   // During auto mode they move and keep riding (goAuto); the keys then go like the buttons, so the ride keeps its way.
   const go = (d, rel) => {
     if (autoOn && trip && !trip.changing) { closePick(); tripMove(d); return; }
@@ -2219,11 +2196,13 @@
     if (!rel) dir = BR ? (w[0] === trk(cur) ? -1 : 1) : d;
     goMove(w[0], d > 0);
   };
-  $("prev").addEventListener("click", () => go(-1, true));
+  // (William, 2026-12-20) out of auto mode ◀ / ▶ also turn the train that way (go with rel false sets dir), so ◀ plays
+  // each station's ◀ melody; in auto mode they keep the ride's way (go makes them relative).
+  $("prev").addEventListener("click", () => go(-1, false));
   $("next").addEventListener("click", () => {
     // at the end of the line with a branch still to ride: go to the branch's first station, riding out along it
     if (brGo >= 0 && !(autoOn && trip)) { const t = brGo; closePick(); dir = 1; goMove(t, true); return; }
-    go(1, true);
+    go(1, false);
   });
   $("mode").addEventListener("click", () => {
     if (autoOn) { stopAuto(); stopAudio(); } else startAuto();
