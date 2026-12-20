@@ -48,9 +48,9 @@ Object.assign(window.MELODIES, {
 // Announcement for a station = William's westbound (西船橋→中野) recording arriving there ("次は…");
 // 西船橋 has none of its own (its departure announcement is at the start of 22 - Baraki-nakayama). The file is "../audio/announcements/tozai-line/NN - <en>.mp3".
 window.STATIONS = [
-  { n: 23, ja: "西船橋",     en: "Nishi-funabashi", code: "", lat: 35.7074, lon: 139.9590, mel: "tozai23b", back: "tozai23a", tr: ["JB", "JM", "TR"], thru: ["TR", "JB"] },
+  { n: 23, ja: "西船橋",     en: "Nishi-funabashi", code: "", lat: 35.7074, lon: 139.9590, mel: "tozai23b", back: "tozai23a", plats: [{ no: "6", dir: 1, mel: "tozai23b" }, { no: "7", dir: 1, mel: "tozai23b7" }, { no: "8", dir: 1, mel: "tozai23b8" }, { no: "5", dir: -1, mel: "tozai23a" }], tr: ["JB", "JM", "TR"], thru: ["TR", "JB"] },
   { n: 22, ja: "原木中山",   en: "Baraki-nakayama", code: "", lat: 35.7031, lon: 139.9393, mel: "tozai22b", back: "tozai22a", tr: [] },
-  { n: 21, ja: "妙典",       en: "Myoden",          code: "", lat: 35.6907, lon: 139.9248, mel: "tozai21b", back: "tozai21a", tr: [] },
+  { n: 21, ja: "妙典",       en: "Myoden",          code: "", lat: 35.6907, lon: 139.9248, mel: "tozai21b", back: "tozai21a", plats: [{ no: "3", dir: 1, mel: "tozai21b" }, { no: "4", dir: 1, mel: "tozai21b4" }, { no: "1", dir: -1, mel: "tozai21a" }, { no: "2", dir: -1, mel: "tozai21a2" }], tr: [] },
   { n: 20, ja: "行徳",       en: "Gyotoku",         code: "", lat: 35.6826, lon: 139.9139, mel: "tozai20b", back: "tozai20a", tr: [] },
   { n: 19, ja: "南行徳",     en: "Minami-gyotoku",  code: "", lat: 35.6728, lon: 139.9025, mel: "tozai19b", back: "tozai19a", tr: [] },
   { n: 18, ja: "浦安",       en: "Urayasu",         code: "", lat: 35.6656, lon: 139.8932, mel: "tozai18b", back: "tozai18a", tr: [] },

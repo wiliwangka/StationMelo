@@ -365,8 +365,10 @@
     return (MEL.hasOld(s) ? t[isOld(s) ? 1 : 0] : "") + (window.MELODIES[m] || m);
   };
   // The melody button names the kind of sound (発車メロディ, 接近メロディ, 発車ベル …) and, at a station with
-  // several platforms for this direction, a row of 番線 chips under it picks one.
+  // several platforms for this direction, a row of 番線 chips under it picks one (in number order; the first one
+  // listed in s.plats is the one that plays until another is picked).
   let platRow = null, wayRow = null;
+  const anyPlats = S.some((s) => s.plats && s.plats.length);
   // Which way the train is going decides the melody on most lines (one tune per direction, or each station's own pair),
   // but ◀ 前の駅 only steps back and never turns the train round (William, 2026-12-14). So wherever a station plays
   // something else the other way, a row under the melody button picks the way: ◀ <first station>方面 / <last>方面 ▶
@@ -402,7 +404,9 @@
     const kind = $("pMel").querySelector("b");
     if (kind) kind.textContent = Core.SOUNDS[MEL.soundOf(s, dir, swap, platNo(s))] || Core.SOUNDS.dep;
     const ps = MEL.platsOf(s, dir);
-    if (ps.length < 2) { if (platRow) platRow.hidden = true; return; }
+    // On a line with platform melodies anywhere, the row keeps its place at every station (left blank where there is
+    // nothing to pick), so the panels under it never jump from one station to the next.
+    if (ps.length < 2 && !anyPlats) { if (platRow) platRow.hidden = true; return; }
     if (!platRow) {
       platRow = document.createElement("div");
       platRow.className = "plats"; platRow.setAttribute("role", "group"); platRow.setAttribute("aria-label", "番線 Platform");
@@ -415,9 +419,12 @@
         renderMel(); renderMelTags();
       });
     }
-    const on = MEL.platOf(s, dir, platNo(s));
     platRow.hidden = false;
-    platRow.innerHTML = `<span class="pk">番線</span>` + ps.map((p) =>
+    platRow.classList.toggle("blank", ps.length < 2);
+    if (ps.length < 2) { platRow.innerHTML = `<span class="pk">番線</span><button type="button" tabindex="-1">1番線</button>`; platRow.setAttribute("aria-hidden", "true"); return; }
+    platRow.removeAttribute("aria-hidden");
+    const on = MEL.platOf(s, dir, platNo(s));
+    platRow.innerHTML = `<span class="pk">番線</span>` + [...ps].sort((a, b) => parseInt(a.no, 10) - parseInt(b.no, 10)).map((p) =>
       `<button type="button" data-no="${String(p.no).replace(/[&<>"]/g, "")}" aria-pressed="${p === on}">${String(p.ja || p.no + "番線").replace(/[&<>"]/g, "")}</button>`).join("");
   }
   let autoTimer = null;

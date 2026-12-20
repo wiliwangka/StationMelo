@@ -140,8 +140,10 @@ describe("stations (window.STATIONS)", () => {
           assert.ok(Array.isArray(s.plats) && s.plats.length, `${at}: plats is a list of platforms`);
           const nos = new Set();
           for (const p of s.plats) {
-            assert.ok(isStr(String(p.no)) && !nos.has(String(p.no)), `${at}: platform no "${p.no}" (one each)`);
-            nos.add(String(p.no));
+            // one entry per platform and direction (a middle track can serve both ways, like 中野坂上 2番)
+            const key = `${p.no} ${p.dir || 0}`;
+            assert.ok(isStr(String(p.no)) && !nos.has(key), `${at}: platform no "${p.no}" (one each)`);
+            nos.add(key);
             assert.ok(p.dir === undefined || p.dir === 1 || p.dir === -1, `${at} ${p.no}番線: dir is 1, -1 or left out`);
             checkMel(p, `${at} ${p.no}番線`, dir, MELODIES);
           }

@@ -43,7 +43,7 @@ window.STATIONS = [
   { n: 5,  ja: "新宿",       en: "Shinjuku",        code: "SJK", lat: 35.6896, lon: 139.7006, mel: "ogawav1", tr: ["JY", "JB", "JA", "JS", "M", "S", "E", "KO", "OH"] },
   { n: 6,  ja: "中野",       en: "Nakano",          code: "NKN", lat: 35.7056, lon: 139.6657, mel: "sh1", tr: ["JB", "T"] },
   { n: 7,  ja: "高円寺",     en: "Koenji",          code: "",    lat: 35.7054, lon: 139.6496, mel: "harutrem", tr: ["JB"] },
-  { n: 8,  ja: "阿佐ケ谷",   en: "Asagaya",         code: "",    lat: 35.7049, lon: 139.6359, mel: "tanabatac", tr: ["JB"] },
+  { n: 8,  ja: "阿佐ケ谷",   en: "Asagaya",         code: "",    lat: 35.7049, lon: 139.6359, mel: "tanabatac", back: "tanabatad", tr: ["JB"] },
   { n: 9,  ja: "荻窪",       en: "Ogikubo",         code: "OGK", lat: 35.7046, lon: 139.6200, mel: "harutrem", tr: ["JB", "M"] },
   { n: 10, ja: "西荻窪",     en: "Nishi-Ogikubo",   code: "",    lat: 35.7037, lon: 139.5993, mel: "harutrem", tr: ["JB"] },
   { n: 11, ja: "吉祥寺",     en: "Kichijoji",       code: "KCJ", lat: 35.7031, lon: 139.5798, mel: "susukinokogen", tr: ["JB", "IN"] },
