@@ -826,5 +826,11 @@ window.LINES.KSOS.page = "../keisei-line/";
 
 // Melodies an operator uses on all its lines (system E, network-wide): a line with `op: "<key>"` in its LINE plays
 // these at every station that doesn't name its own. Same fields as a station: mel / back (current, ▶ / ◀),
-// old / oldBack (the generation before) and sound (see SOUNDS in core.js). Empty until a network is moved over.
-window.OPERATORS = window.OPERATORS || {};
+// old / oldBack (the generation before) and sound (see SOUNDS in core.js). Each line's own MELODIES names the files.
+window.OPERATORS = Object.assign(window.OPERATORS || {}, {
+  hankyu: { mel: "hkkb-11e332" }, // 阪急 (神戸・京都・宝塚線)
+  keio: { mel: "in-4fa879", back: "in-e5ddc1" }, // 京王 (京王線・井の頭線)
+  osakametro: { mel: "omi-3b436c", back: "omi-24f2f0" }, // Osaka Metro (御堂筋・谷町・四つ橋・千日前・堺筋・今里筋線)
+  sapporo: { mel: "spn-0f5cbd" }, // 札幌市営地下鉄 (南北・東西・東豊線)
+  yokohama: { mel: "yb-a457cd", back: "yb-598a61" }, // 横浜市営地下鉄 (ブルー・グリーンライン)
+});

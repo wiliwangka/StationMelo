@@ -42,17 +42,17 @@ const OFF_PAGE = new Map(Object.entries({
 const isStr = (v) => typeof v === "string" && v.trim() === v && v.length > 0;
 const OPERATORS = site.shared.OPERATORS || {};
 // The melody fields of a station, a platform, a line or an operator (Core.melodies): each a file in audio/melodies/
-// with a display name; `mel: false` (no melody here) is allowed, and `sound` is one of Core.SOUNDS.
+// with a display name; `mel: false` / `old: false` (none here, don't take the line's) are allowed, and `sound` is one of Core.SOUNDS.
 function checkMel(o, at, dir, MELODIES) {
   for (const f of ["mel", "old", "back", "oldBack"]) {
     const m = o[f];
-    if (m === undefined || m === null || (f === "mel" && m === false)) continue;
+    if (m === undefined || m === null || (m === false && (f === "mel" || f === "old"))) continue; // false: none here
     assert.ok(isStr(m), `${at}: ${f}`);
     const file = fromPage(dir, Core.melFile(m));
     assert.ok(site.exists(file), `${at}: ${f} "${m}": ${file} is missing`);
     assert.ok(isStr(MELODIES[m]), `${at}: ${f} "${m}" has no name in window.MELODIES`);
   }
-  if (o.old !== undefined) assert.ok(o.old !== o.mel, `${at}: old is the same melody as mel`);
+  if (o.old) assert.ok(o.old !== o.mel, `${at}: old is the same melody as mel`);
   if (o.sound !== undefined) assert.ok(Core.SOUNDS[o.sound], `${at}: sound "${o.sound}" is not one of ${Object.keys(Core.SOUNDS)}`);
 }
 // A file a page asks for ("../audio/melodies/sh1.mp3"), as a path under public/ ("audio/melodies/sh1.mp3").
@@ -63,6 +63,15 @@ describe("line settings (window.LINE)", () => {
     for (const [k, o] of Object.entries(OPERATORS)) {
       const users = lines.filter((l) => l.LINE.op === k);
       for (const { dir, MELODIES } of users) checkMel(o, `OPERATORS.${k} (on ${dir})`, dir, MELODIES);
+    }
+  });
+  // William, 2026-12-20: Toei plays one tune per direction (素直な心 / メロディー) on all four lines, so a station in
+  // the middle of each line plays one riding ▶ and the other riding ◀.
+  test("Toei lines play a different tune each way", () => {
+    for (const d of ["asakusa-line", "toei-shinjuku-line", "oedo-line", "mita-line"]) {
+      const l = lines.find((x) => x.dir === d), S = l.STATIONS, M = Core.melodies(S, l.LINE, OPERATORS), s = S[S.length >> 1];
+      const way = [1, -1].map((k) => M.curOf(s, k));
+      assert.ok(way[0] && way[1] && way[0] !== way[1], `${d} ${s.ja}: ▶ ${way[0]} / ◀ ${way[1]}`);
     }
   });
   test("there are line pages to check", () => assert.ok(dirs.length >= 10, `only ${dirs.length} line pages found`));

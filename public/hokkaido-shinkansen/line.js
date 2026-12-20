@@ -3,6 +3,7 @@
 // Coordinates are approximate. Shinkansen stations have no official numbers, so the page counts 01–04 (code "SH")
 // and the three-letter station codes are our own.
 window.LINE = {
+  mel: "hokkaidobell", // standard melodies (▶ / ◀ / ⇄); stations list only their own
   code: "SH", ja: "北海道新幹線", key: "skhk", loop: false, done: "全駅！", melTags: ["", ""],
   map: { type: "fit", sceneWarp: 0, even: 0.75, H: 800, padT: 40, padB: 60, padX: 150, side: "r", hW: 560, hPadX: 40, hLabel: 80, hGap: 34 }
 };
@@ -15,7 +16,7 @@ window.MELODIES = { nebutabayashi: "ねぶた囃子", hokkaidobell: "北海道�
 // station (下り), so 新青森 (where the line starts) has none.
 window.STATIONS = [
   { n: 1,  ja: "新青森",       en: "Shin-Aomori",      code: "SAO", lat: 40.8279, lon: 140.6936, mel: "nebutabayashi",     tr: ["SKH", "OUL"], thru: ["SKH"] },
-  { n: 2,  ja: "奥津軽いまべつ", en: "Okutsugaru-Imabetsu", code: "OIM", lat: 41.1446, lon: 140.5150, mel: "hokkaidobell",          tr: ["TGL"] },
-  { n: 3,  ja: "木古内",       en: "Kikonai",          code: "KKN", lat: 41.6782, lon: 140.4339, mel: "hokkaidobell",                tr: ["DIR"] },
-  { n: 4,  ja: "新函館北斗",   en: "Shin-Hakodate-Hokuto", code: "SHH", lat: 41.9047, lon: 140.6487, side: "l", mel: "hokkaidobell",  tr: ["HKL"] }
+  { n: 2,  ja: "奥津軽いまべつ", en: "Okutsugaru-Imabetsu", code: "OIM", lat: 41.1446, lon: 140.5150,          tr: ["TGL"] },
+  { n: 3,  ja: "木古内",       en: "Kikonai",          code: "KKN", lat: 41.6782, lon: 140.4339,                tr: ["DIR"] },
+  { n: 4,  ja: "新函館北斗",   en: "Shin-Hakodate-Hokuto", code: "SHH", lat: 41.9047, lon: 140.6487, side: "l",  tr: ["HKL"] }
 ];

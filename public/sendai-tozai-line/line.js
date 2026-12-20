@@ -2,6 +2,7 @@
 // or the 京都市営地下鉄東西線 (../kyoto-tozai-line/, key ktz). Read by ../shared/app.js. Coordinates are approximate.
 // Transfers follow the 仙台市交通局 station table: 仙台 joins the 南北線 and the JR lines / 東北新幹線.
 window.LINE = {
+  mel: "sdn-21c550", // standard melodies (▶ / ◀ / ⇄); stations list only their own
   code: "T", ja: "東西線", key: "sdt", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
@@ -18,17 +19,17 @@ Object.assign(window.MELODIES, {
   "sdn-21c550": "発車メロディ 富沢方面"
 });
 window.STATIONS = [
-  { n: 1,  ja: "八木山動物公園", en: "Yagiyama Zoological Park", code: "", lat: 38.2402, lon: 140.8457, mel: "sdn-21c550", tr: [] },
-  { n: 2,  ja: "青葉山",         en: "Aobayama",                 code: "", lat: 38.2558, lon: 140.8361, mel: "sdn-21c550", tr: [] },
-  { n: 3,  ja: "川内",           en: "Kawauchi",                 code: "", lat: 38.2565, lon: 140.8514, mel: "sdn-21c550", tr: [] },
-  { n: 4,  ja: "国際センター",   en: "International Center",     code: "", lat: 38.2585, lon: 140.8610, mel: "sdn-21c550", tr: [] },
-  { n: 5,  ja: "大町西公園",     en: "Omachi Nishi-koen",        code: "", lat: 38.2617, lon: 140.8650, mel: "sdn-21c550", tr: [] },
-  { n: 6,  ja: "青葉通一番町",   en: "Aoba-dori Ichibancho",     code: "", lat: 38.2589, lon: 140.8721, mel: "sdn-21c550", tr: [] },
-  { n: 7,  ja: "仙台",           en: "Sendai",                   code: "", lat: 38.2593, lon: 140.8809, mel: "sdn-21c550", tr: ["SDN", "SKH", "SKA", "THL", "SSL", "SZL", "SAA"] },
-  { n: 8,  ja: "宮城野通",       en: "Miyagino-dori",            code: "", lat: 38.2595, lon: 140.8890, mel: "sdn-21c550", tr: [] },
-  { n: 9,  ja: "連坊",           en: "Rembo",                    code: "", lat: 38.2531, lon: 140.8955, mel: "sdn-21c550", tr: [] },
-  { n: 10, ja: "薬師堂",         en: "Yakushido",                code: "", lat: 38.2522, lon: 140.9037, mel: "sdn-21c550", tr: [] },
-  { n: 11, ja: "卸町",           en: "Oroshimachi",              code: "", lat: 38.2504, lon: 140.9170, mel: "sdn-21c550", tr: [] },
-  { n: 12, ja: "六丁の目",       en: "Rokuchonome",              code: "", lat: 38.2452, lon: 140.9300, mel: "sdn-21c550", tr: [] },
-  { n: 13, ja: "荒井",           en: "Arai",                     code: "", lat: 38.2393, lon: 140.9417, mel: "sdn-21c550", tr: [] }
+  { n: 1,  ja: "八木山動物公園", en: "Yagiyama Zoological Park", code: "", lat: 38.2402, lon: 140.8457, tr: [] },
+  { n: 2,  ja: "青葉山",         en: "Aobayama",                 code: "", lat: 38.2558, lon: 140.8361, tr: [] },
+  { n: 3,  ja: "川内",           en: "Kawauchi",                 code: "", lat: 38.2565, lon: 140.8514, tr: [] },
+  { n: 4,  ja: "国際センター",   en: "International Center",     code: "", lat: 38.2585, lon: 140.8610, tr: [] },
+  { n: 5,  ja: "大町西公園",     en: "Omachi Nishi-koen",        code: "", lat: 38.2617, lon: 140.8650, tr: [] },
+  { n: 6,  ja: "青葉通一番町",   en: "Aoba-dori Ichibancho",     code: "", lat: 38.2589, lon: 140.8721, tr: [] },
+  { n: 7,  ja: "仙台",           en: "Sendai",                   code: "", lat: 38.2593, lon: 140.8809, tr: ["SDN", "SKH", "SKA", "THL", "SSL", "SZL", "SAA"] },
+  { n: 8,  ja: "宮城野通",       en: "Miyagino-dori",            code: "", lat: 38.2595, lon: 140.8890, tr: [] },
+  { n: 9,  ja: "連坊",           en: "Rembo",                    code: "", lat: 38.2531, lon: 140.8955, tr: [] },
+  { n: 10, ja: "薬師堂",         en: "Yakushido",                code: "", lat: 38.2522, lon: 140.9037, tr: [] },
+  { n: 11, ja: "卸町",           en: "Oroshimachi",              code: "", lat: 38.2504, lon: 140.9170, tr: [] },
+  { n: 12, ja: "六丁の目",       en: "Rokuchonome",              code: "", lat: 38.2452, lon: 140.9300, tr: [] },
+  { n: 13, ja: "荒井",           en: "Arai",                     code: "", lat: 38.2393, lon: 140.9417, tr: [] }
 ];

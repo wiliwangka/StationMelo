@@ -1,6 +1,7 @@
 // 神戸市営地下鉄 西神・山手線 S02 新神戸 → S17 西神中央 (west-bound order). Trains run on from 新神戸 over the 北神線
 // to S01 谷上 (7.5 km through the 六甲 tunnel), which is not on this page: 新神戸 draws it as a dotted line (`thru`). Read by ../shared/app.js. Coordinates are approximate.
 window.LINE = {
+  mel: "kbs-dcb8fd", back: "kbs-56fd9d", // standard melodies (▶ / ◀ / ⇄); stations list only their own
   code: "S", ja: "西神・山手線", key: "kbs", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
@@ -33,19 +34,19 @@ Object.assign(window.MELODIES, {
 });
 window.STATIONS = [
   { n: 2,  ja: "新神戸", side: "t",       en: "Shin-Kobe",         code: "", lat: 34.7066, lon: 135.1955, mel: "kbs-dcb8fd", tr: ["SKS", "KHS"], thru: ["KHS"] },
-  { n: 3,  ja: "三宮",         en: "Sannomiya",         code: "", lat: 34.6946, lon: 135.1958, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: ["KBK", "JWA", "HKKB", "HSM", "PL"] },
-  { n: 4,  ja: "県庁前",       en: "Kenchomae",         code: "", lat: 34.6905, lon: 135.1840, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: [] },
-  { n: 5,  ja: "大倉山",       en: "Okurayama",         code: "", lat: 34.6838, lon: 135.1735, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: [] },
-  { n: 6,  ja: "湊川公園",     en: "Minatogawa-koen",   code: "", lat: 34.6797, lon: 135.1652, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: ["SHT"] },
-  { n: 7,  ja: "上沢",         en: "Kamisawa",          code: "", lat: 34.6745, lon: 135.1580, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: [] },
-  { n: 8,  ja: "長田",         en: "Nagata",            code: "", lat: 34.6680, lon: 135.1517, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: ["KKO"] },
-  { n: 9,  ja: "新長田",       en: "Shin-Nagata",       code: "", lat: 34.6583, lon: 135.1450, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: ["KBK", "JWA"] },
-  { n: 10, ja: "板宿",         en: "Itayado",           code: "", lat: 34.6595, lon: 135.1293, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: ["SYM"] },
-  { n: 11, ja: "妙法寺",       en: "Myohoji",           code: "", lat: 34.6733, lon: 135.1087, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: [] },
-  { n: 12, ja: "名谷",         en: "Myodani",           code: "", lat: 34.6745, lon: 135.0925, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: [] },
-  { n: 13, ja: "総合運動公園", en: "Sogo Undo Koen",    code: "", lat: 34.6797, lon: 135.0778, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: [] },
-  { n: 14, ja: "学園都市",     en: "Gakuen Toshi",      code: "", lat: 34.6870, lon: 135.0655, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: [] },
-  { n: 15, ja: "伊川谷",       en: "Ikawadani",         code: "", lat: 34.6887, lon: 135.0485, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: [] },
-  { n: 16, ja: "西神南",       en: "Seishin-minami",    code: "", lat: 34.6993, lon: 135.0337, mel: "kbs-dcb8fd", back: "kbs-56fd9d", tr: [] },
+  { n: 3,  ja: "三宮",         en: "Sannomiya",         code: "", lat: 34.6946, lon: 135.1958, tr: ["KBK", "JWA", "HKKB", "HSM", "PL"] },
+  { n: 4,  ja: "県庁前",       en: "Kenchomae",         code: "", lat: 34.6905, lon: 135.1840, tr: [] },
+  { n: 5,  ja: "大倉山",       en: "Okurayama",         code: "", lat: 34.6838, lon: 135.1735, tr: [] },
+  { n: 6,  ja: "湊川公園",     en: "Minatogawa-koen",   code: "", lat: 34.6797, lon: 135.1652, tr: ["SHT"] },
+  { n: 7,  ja: "上沢",         en: "Kamisawa",          code: "", lat: 34.6745, lon: 135.1580, tr: [] },
+  { n: 8,  ja: "長田",         en: "Nagata",            code: "", lat: 34.6680, lon: 135.1517, tr: ["KKO"] },
+  { n: 9,  ja: "新長田",       en: "Shin-Nagata",       code: "", lat: 34.6583, lon: 135.1450, tr: ["KBK", "JWA"] },
+  { n: 10, ja: "板宿",         en: "Itayado",           code: "", lat: 34.6595, lon: 135.1293, tr: ["SYM"] },
+  { n: 11, ja: "妙法寺",       en: "Myohoji",           code: "", lat: 34.6733, lon: 135.1087, tr: [] },
+  { n: 12, ja: "名谷",         en: "Myodani",           code: "", lat: 34.6745, lon: 135.0925, tr: [] },
+  { n: 13, ja: "総合運動公園", en: "Sogo Undo Koen",    code: "", lat: 34.6797, lon: 135.0778, tr: [] },
+  { n: 14, ja: "学園都市",     en: "Gakuen Toshi",      code: "", lat: 34.6870, lon: 135.0655, tr: [] },
+  { n: 15, ja: "伊川谷",       en: "Ikawadani",         code: "", lat: 34.6887, lon: 135.0485, tr: [] },
+  { n: 16, ja: "西神南",       en: "Seishin-minami",    code: "", lat: 34.6993, lon: 135.0337, tr: [] },
   { n: 17, ja: "西神中央", side: "b",     en: "Seishin-chuo",      code: "", lat: 34.7140, lon: 135.0285, mel: "kbs-56fd9d", tr: [] }
 ];

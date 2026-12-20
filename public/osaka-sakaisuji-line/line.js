@@ -4,6 +4,7 @@
 // transfer keys (OMM, OMTN, OMYB, OMCH, OMSN, OMSK, OMNG, OMIM, OMPT) and the Kansai lines are in ../shared/lines.js.
 // 阪急千里線・京都線 trains run through from 天神橋筋六丁目.
 window.LINE = {
+  op: "osakametro", // standard melodies: window.OPERATORS.osakametro (shared/lines.js); stations list only their own
   code: "K", ja: "堺筋線", key: "omk", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.8, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
@@ -21,13 +22,13 @@ Object.assign(window.MELODIES, {
 });
 window.STATIONS = [
   { n: 11, ja: "天神橋筋六丁目",   en: "Tenjimbashisuji Rokuchome", code: "", lat: 34.7100, lon: 135.5110, mel: "omi-3b436c", tr: ["OMTN", "HKS"], thru: ["HKS"] },
-  { n: 12, ja: "扇町",        en: "Ogimachi",                  code: "", lat: 34.7040, lon: 135.5110, mel: "omi-3b436c", back: "omi-24f2f0", tr: ["JWO"] },
-  { n: 13, ja: "南森町",       en: "Minami-morimachi",          code: "", lat: 34.6967, lon: 135.5110, mel: "omi-3b436c", back: "omi-24f2f0", tr: ["OMTN", "JWH"] },
-  { n: 14, ja: "北浜",        en: "Kitahama",                  code: "", lat: 34.6905, lon: 135.5070, mel: "omi-3b436c", back: "omi-24f2f0", tr: ["KHL"] },
-  { n: 15, ja: "堺筋本町",      en: "Sakaisuji-Hommachi",        code: "", lat: 34.6823, lon: 135.5068, mel: "omi-3b436c", back: "omi-24f2f0", tr: ["OMCH"] },
-  { n: 16, ja: "長堀橋",       en: "Nagahoribashi",             code: "", lat: 34.6740, lon: 135.5065, mel: "omi-3b436c", back: "omi-24f2f0", tr: ["OMNG"] },
-  { n: 17, ja: "日本橋",       en: "Nippombashi",               code: "", lat: 34.6660, lon: 135.5065, mel: "omi-3b436c", back: "omi-24f2f0", tr: ["OMSN", "KNB"] },
-  { n: 18, ja: "恵美須町",      en: "Ebisucho",                  code: "", lat: 34.6560, lon: 135.5060, mel: "omi-3b436c", back: "omi-24f2f0", tr: ["HNK"] },
-  { n: 19, ja: "動物園前",      en: "Dobutsuen-mae",             code: "", lat: 34.6498, lon: 135.5058, mel: "omi-3b436c", back: "omi-24f2f0", tr: ["OMM", "JWO", "JWQ", "NAN", "HNK"] },
+  { n: 12, ja: "扇町",        en: "Ogimachi",                  code: "", lat: 34.7040, lon: 135.5110, tr: ["JWO"] },
+  { n: 13, ja: "南森町",       en: "Minami-morimachi",          code: "", lat: 34.6967, lon: 135.5110, tr: ["OMTN", "JWH"] },
+  { n: 14, ja: "北浜",        en: "Kitahama",                  code: "", lat: 34.6905, lon: 135.5070, tr: ["KHL"] },
+  { n: 15, ja: "堺筋本町",      en: "Sakaisuji-Hommachi",        code: "", lat: 34.6823, lon: 135.5068, tr: ["OMCH"] },
+  { n: 16, ja: "長堀橋",       en: "Nagahoribashi",             code: "", lat: 34.6740, lon: 135.5065, tr: ["OMNG"] },
+  { n: 17, ja: "日本橋",       en: "Nippombashi",               code: "", lat: 34.6660, lon: 135.5065, tr: ["OMSN", "KNB"] },
+  { n: 18, ja: "恵美須町",      en: "Ebisucho",                  code: "", lat: 34.6560, lon: 135.5060, tr: ["HNK"] },
+  { n: 19, ja: "動物園前",      en: "Dobutsuen-mae",             code: "", lat: 34.6498, lon: 135.5058, tr: ["OMM", "JWO", "JWQ", "NAN", "HNK"] },
   { n: 20, ja: "天下茶屋",      en: "Tengachaya",                code: "", lat: 34.6370, lon: 135.4995, mel: "omi-24f2f0", tr: ["NAN"] }
 ];

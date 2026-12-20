@@ -1,6 +1,7 @@
 // 神戸市営地下鉄海岸線 (夢かもめ) K01 三宮・花時計前 → K10 新長田 (west-bound order, along the port).
 // Read by ../shared/app.js. Coordinates are approximate. Not the 京都市営地下鉄烏丸線 (also "K").
 window.LINE = {
+  mel: "kbk-ab334f", back: "kbk-38946f", // standard melodies (▶ / ◀ / ⇄); stations list only their own
   code: "K", ja: "海岸線", key: "kbk", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.85, H: 760, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
@@ -33,13 +34,13 @@ Object.assign(window.MELODIES, {
 });
 window.STATIONS = [
   { n: 1,  ja: "三宮・花時計前",   en: "Sannomiya-Hanadokeimae",   code: "", lat: 34.6907, lon: 135.1957, mel: "kbk-ab334f", tr: ["KBS", "JWA", "HKKB", "HSM", "PL"] },
-  { n: 2,  ja: "旧居留地・大丸前", en: "Kyukyoryuchi-Daimarumae",  code: "", lat: 34.6884, lon: 135.1882, mel: "kbk-ab334f", back: "kbk-38946f", tr: ["JWA", "HSM"] },
-  { n: 3,  ja: "みなと元町",       en: "Minato Motomachi",         code: "", lat: 34.6857, lon: 135.1805, mel: "kbk-ab334f", back: "kbk-38946f", tr: [] },
-  { n: 4,  ja: "ハーバーランド",   en: "Harborland",               code: "", lat: 34.6793, lon: 135.1800, mel: "kbk-ab334f", back: "kbk-38946f", tr: ["JWA", "KKO"] },
-  { n: 5,  ja: "中央市場前",       en: "Chuo Ichiba-mae",          code: "", lat: 34.6718, lon: 135.1722, mel: "kbk-ab334f", back: "kbk-38946f", tr: [] },
-  { n: 6,  ja: "和田岬",           en: "Wadamisaki",               code: "", lat: 34.6603, lon: 135.1712, mel: "kbk-ab334f", back: "kbk-38946f", tr: ["WDM"] },
-  { n: 7,  ja: "御崎公園",         en: "Misaki-koen",              code: "", lat: 34.6573, lon: 135.1640, mel: "kbk-ab334f", back: "kbk-38946f", tr: [] },
-  { n: 8,  ja: "苅藻",             en: "Karumo",                   code: "", lat: 34.6553, lon: 135.1558, mel: "kbk-ab334f", back: "kbk-38946f", tr: [] },
-  { n: 9,  ja: "駒ヶ林",           en: "Komagabayashi",            code: "", lat: 34.6533, lon: 135.1480, mel: "kbk-ab334f", back: "kbk-38946f", tr: [] },
+  { n: 2,  ja: "旧居留地・大丸前", en: "Kyukyoryuchi-Daimarumae",  code: "", lat: 34.6884, lon: 135.1882, tr: ["JWA", "HSM"] },
+  { n: 3,  ja: "みなと元町",       en: "Minato Motomachi",         code: "", lat: 34.6857, lon: 135.1805, tr: [] },
+  { n: 4,  ja: "ハーバーランド",   en: "Harborland",               code: "", lat: 34.6793, lon: 135.1800, tr: ["JWA", "KKO"] },
+  { n: 5,  ja: "中央市場前",       en: "Chuo Ichiba-mae",          code: "", lat: 34.6718, lon: 135.1722, tr: [] },
+  { n: 6,  ja: "和田岬",           en: "Wadamisaki",               code: "", lat: 34.6603, lon: 135.1712, tr: ["WDM"] },
+  { n: 7,  ja: "御崎公園",         en: "Misaki-koen",              code: "", lat: 34.6573, lon: 135.1640, tr: [] },
+  { n: 8,  ja: "苅藻",             en: "Karumo",                   code: "", lat: 34.6553, lon: 135.1558, tr: [] },
+  { n: 9,  ja: "駒ヶ林",           en: "Komagabayashi",            code: "", lat: 34.6533, lon: 135.1480, tr: [] },
   { n: 10, ja: "新長田", side: "l",           en: "Shin-Nagata",              code: "", lat: 34.6575, lon: 135.1445, mel: "kbk-38946f", tr: ["KBS", "JWA"] }
 ];
