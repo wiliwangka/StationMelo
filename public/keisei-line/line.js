@@ -26,7 +26,9 @@ for (const [k, v] of Object.entries({
 })) if (!window.LINES[k]) window.LINES[k] = v;
 
 // Display names for melody files in ../audio/melodies/ (no recordings yet, see below).
-window.MELODIES = {};
+window.MELODIES = {
+  "ks-f0605b": "GO！GO！トリトン 2番線 接近",
+  "ks-fd32e2": "GO！GO！トリトン 1番線 接近",};
 
 // Keisei plays its own departure / approach chimes rather than per-station melodies; none are recorded yet,
 // so every `mel` is null. Announcements: William's final audio folder (2026-12-12), one for every station.
@@ -59,7 +61,7 @@ window.STATIONS = [
   { n: 18, ja: "京成中山",     en: "Keisei Nakayama",    code: "", lat: 35.7148, lon: 139.9455, mel: null, tr: [] },
   { n: 19, ja: "東中山",       en: "Higashi-nakayama",   code: "", lat: 35.7135, lon: 139.9528, mel: null, tr: [] },
   { n: 20, ja: "京成西船",     en: "Keisei Nishifuna",   code: "", lat: 35.7101, lon: 139.9600, mel: null, tr: [] },
-  { n: 21, ja: "海神",         en: "Kaijin",             code: "", lat: 35.7058, lon: 139.9729, mel: null, tr: [] },
+  { n: 21, ja: "海神",         en: "Kaijin",             code: "", lat: 35.7058, lon: 139.9729, mel: "ks-f0605b", back: "ks-fd32e2", tr: [] },
   { n: 22, ja: "京成船橋",     en: "Keisei Funabashi",   code: "", lat: 35.6995, lon: 139.9855, mel: null, tr: ["JB", "JO", "TD"] },
   { n: 23, ja: "大神宮下",     en: "Daijingushita",      code: "", lat: 35.6934, lon: 139.9981, mel: null, tr: [] },
   { n: 24, ja: "船橋競馬場",   en: "Funabashikeibajo",   code: "", lat: 35.6893, lon: 140.0049, mel: null, tr: [] },

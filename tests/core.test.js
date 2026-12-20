@@ -403,6 +403,23 @@ describe("audio", () => {
     assert.ok(M.isOld(S[2], false) && !M.isOld(S[0], false));
   });
 
+  test("a station with `back` plays mel / back by default, and ⇄ plays `old` both ways", () => {
+    const T = [{ mel: "x", back: "y", old: "z" }, { mel: "x", back: "y" }, { mel: "x" }];
+    const N = Core.melodies(T);
+    assert.equal(N.melOf(T[0], 1, false), "x");
+    assert.equal(N.melOf(T[0], -1, false), "y");
+    assert.equal(N.melOf(T[0], 1, true), "z");
+    assert.equal(N.melOf(T[0], -1, true), "z");
+  });
+
+  test("LINE.curFirst: `mel` is the default even where `old` is more unique", () => {
+    const T = [{ mel: "x", old: "z" }, { mel: "x" }];
+    const N = Core.melodies(T, { curFirst: true });
+    assert.equal(N.melOf(T[0], 1, false), "x");
+    assert.equal(N.melOf(T[0], 1, true), "z");
+    assert.equal(Core.melodies(T).melOf(T[0], 1, false), "z");
+  });
+
   test("riding ◀ plays `back` where there is one", () => {
     assert.equal(M.melOf(S[5], -1, false), "f");
     assert.equal(M.melOf(S[5], 1, false), "e");

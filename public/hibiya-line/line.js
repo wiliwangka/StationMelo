@@ -13,6 +13,8 @@ Object.assign(window.LINES, {
 // Display names for the departure-melody files in ../audio/melodies/. Tokyo Metro's own melodies (Switch),
 // in use since 2020-02-07; 虎ノ門ヒルズ since it opened on 2020-06-06. 銀座 and 秋葉原 have local tunes.
 window.MELODIES = {
+  "godzilla-305ec4": "ゴジラのテーマ B",
+  "godzilla-e1c872": "ゴジラのテーマ C",
   sparklingroad: "Sparkling Road", kibounochihe: "希望の地へ", patio: "patio", lovelymorning: "Lovely Morning",
   natsugumo: "夏雲", kyomoichinichi: "今日も一日", koenbiyori: "公園日和",
   ginzanokoid: "銀座の恋の物語 Ver.D", ginzanokoib: "銀座の恋の物語 Ver.B",
@@ -55,7 +57,7 @@ window.STATIONS = [
   { n: 11, ja: "築地",         en: "Tsukiji", side: "l", code: "",    lat: 35.6681, lon: 139.7722, mel: "almighty", tr: [] },
   { n: 10, ja: "東銀座",       en: "Higashi-ginza", side: "t", code: "",    lat: 35.6694, lon: 139.7671, mel: "momoyama", tr: ["A"] },
   { n: 9,  ja: "銀座",         en: "Ginza", side: "b",  code: "",    lat: 35.6717, lon: 139.7640, mel: "ginzanokoic", tr: ["G", "M", "Y"] },
-  { n: 8,  ja: "日比谷",       en: "Hibiya", side: "t", code: "",    lat: 35.6745, lon: 139.7600, mel: "ichonoshitade", tr: ["C", "I", "Y", "JY", "JK"] },
+  { n: 8,  ja: "日比谷",       en: "Hibiya", side: "t", code: "",    lat: 35.6745, lon: 139.7600, mel: "godzilla-305ec4", back: "godzilla-e1c872", old: "ichonoshitade", tr: ["C", "I", "Y", "JY", "JK"] },
   { n: 7,  ja: "霞ケ関",       en: "Kasumigaseki",     code: "",    lat: 35.6735, lon: 139.7503, mel: "ashitahenojosho", tr: ["M", "C"] },
   { n: 6,  ja: "虎ノ門ヒルズ", en: "Toranomon Hills",  code: "",    lat: 35.6669, lon: 139.7487, mel: "kagayakutoshi", tr: ["G"] },
   { n: 5,  ja: "神谷町",       en: "Kamiyacho",        code: "",    lat: 35.6630, lon: 139.7450, mel: "nobotteorite", tr: [] },

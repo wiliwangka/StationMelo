@@ -210,13 +210,15 @@
   // All the audio is in one folder, public/audio/: the melodies, shared by every line, in audio/melodies/<mel>.mp3,
   // and each line's announcements in audio/announcements/<line>/. A station with both `mel` (current) and `old`
   // (former) plays by default whichever is more unique on its line (used by fewer stations); `swap` (the ⇄ button)
-  // plays the other one. `back` is the melody for riding ◀ (lines with one tune per direction).
-  function melodies(S) {
+  // plays the other one. `back` is the melody for riding ◀ (lines with one tune per direction). A station with
+  // `back`, or any station on a line with `curFirst`, plays its current tunes (mel / back) by default, and ⇄ plays
+  // `old` in both directions.
+  function melodies(S, opts = {}) {
     const uses = {};
     for (const s of S) for (const m of [s.mel, s.old]) if (m) uses[m] = (uses[m] || 0) + 1;
-    const defOld = (s) => !!s.old && (!s.mel || uses[s.old] < uses[s.mel]);
+    const defOld = (s) => !!s.old && (!s.mel || (!opts.curFirst && !s.back && uses[s.old] < uses[s.mel]));
     const isOld = (s, swap) => !!s.old && defOld(s) !== !!swap;
-    const melOf = (s, dir, swap) => (dir < 0 && s.back ? s.back : isOld(s, swap) ? s.old : s.mel) || null;
+    const melOf = (s, dir, swap) => (isOld(s, swap) ? s.old : dir < 0 && s.back ? s.back : s.mel) || null;
     return { uses, defOld, isOld, melOf };
   }
   const melFile = (m) => m ? `../audio/melodies/${m}.mp3` : "";

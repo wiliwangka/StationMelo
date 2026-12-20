@@ -345,9 +345,10 @@
   soundOn = sndMode !== "off";
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
   // A station with both `mel` (current) and `old` (former) defaults to whichever is more unique on this
-  // line, i.e. used by fewer stations; the #era button swaps every such station to the other one.
+  // line, i.e. used by fewer stations (or to `mel` where it has `back`, or LINE.curFirst is set); the #era button
+  // swaps every such station to the other one.
   let swap = store.get(K_("swap"), false);
-  const MEL = Core.melodies(S);
+  const MEL = Core.melodies(S, { curFirst: !!LINE.curFirst });
   const isOld = (s) => MEL.isOld(s, swap);
   // `back` (opt-in): the melody played when riding in the ◀ direction (lines with one tune per direction).
   let dir = 1;

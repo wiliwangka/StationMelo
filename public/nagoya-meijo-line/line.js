@@ -13,7 +13,8 @@ window.LINE = {
 
 // Display names for melody files in ../audio/melodies/. None yet: the audio folder has no melody for this line,
 // so every `mel` is null.
-window.MELODIES = {};
+window.MELODIES = {
+  "ngm-bf7868": "ランディング",};
 
 // Announcements: William's final audio folder (2026-12-12), one for every station.
 // Announcements: "../audio/announcements/nagoya-meijo-line/NN - <en>.mp3", NN = M number (金山 01 … 西高蔵 28).
@@ -24,34 +25,34 @@ Object.assign(window.MELODIES, {
   "ngm-56459d": "海 (接近メロディ 金山方面)"
 });
 window.STATIONS = [
-  { n: 1,  ja: "金山",                  en: "Kanayama",              code: "", lat: 35.1430, lon: 136.9007, mel: "ngm-1c8fd7", tr: ["CA", "CFC", "MNH"] },
-  { n: 2,  ja: "東別院",                en: "Higashi Betsuin",       code: "", lat: 35.1520, lon: 136.9010, mel: "ngm-1c8fd7", tr: [] },
-  { n: 3,  ja: "上前津",                en: "Kamimaezu",             code: "", lat: 35.1585, lon: 136.9055, mel: "ngm-1c8fd7", tr: ["NTM"] },
-  { n: 4,  ja: "矢場町",                en: "Yabacho",               code: "", lat: 35.1636, lon: 136.9083, mel: "ngm-1c8fd7", tr: [] },
-  { n: 5,  ja: "栄",                    en: "Sakae",                 code: "", lat: 35.1704, lon: 136.9087, side: "r", mel: "ngm-1c8fd7", tr: ["NHG", "MST"] },
-  { n: 6,  ja: "久屋大通",              en: "Hisaya-odori",          code: "", lat: 35.1739, lon: 136.9086, mel: "ngm-1c8fd7", tr: ["NSD"] },
-  { n: 7,  ja: "名古屋城",              en: "Nagoyajo",              code: "", lat: 35.1814, lon: 136.9068, mel: "ngm-1c8fd7", tr: [] },
-  { n: 8,  ja: "名城公園",              en: "Meijo Koen",            code: "", lat: 35.1910, lon: 136.9066, mel: "ngm-1c8fd7", tr: [] },
-  { n: 9,  ja: "黒川",                  en: "Kurokawa",              code: "", lat: 35.1975, lon: 136.9097, mel: "ngm-1c8fd7", tr: [] },
-  { n: 10, ja: "志賀本通",              en: "Shiga-hondori",         code: "", lat: 35.2024, lon: 136.9178, side: "t", mel: "ngm-1c8fd7", tr: [] },
-  { n: 11, ja: "平安通",                en: "Heian-dori",            code: "", lat: 35.2027, lon: 136.9268, side: "r", mel: "ngm-1c8fd7", tr: [] },
-  { n: 12, ja: "大曽根",                en: "Ozone",                 code: "", lat: 35.1928, lon: 136.9365, mel: "ngm-1c8fd7", tr: ["CFC", "MST", "YTL"] },
-  { n: 13, ja: "ナゴヤドーム前矢田",    en: "Nagoya Dome-mae Yada",  code: "", lat: 35.1879, lon: 136.9460, mel: "ngm-1c8fd7", tr: [] },
-  { n: 14, ja: "砂田橋",                en: "Sunadabashi",           code: "", lat: 35.1858, lon: 136.9537, side: "r", mel: "ngm-1c8fd7", tr: ["YTL"] },
-  { n: 15, ja: "茶屋ヶ坂",              en: "Chayagasaka",           code: "", lat: 35.1774, lon: 136.9586, side: "l", mel: "ngm-1c8fd7", tr: [] },
-  { n: 16, ja: "自由ヶ丘",              en: "Jiyugaoka",             code: "", lat: 35.1752, lon: 136.9670, mel: "ngm-1c8fd7", tr: [] },
-  { n: 17, ja: "本山",                  en: "Motoyama",              code: "", lat: 35.1634, lon: 136.9629, mel: "ngm-1c8fd7", tr: ["NHG"] },
-  { n: 18, ja: "名古屋大学",            en: "Nagoya Daigaku",        code: "", lat: 35.1544, lon: 136.9653, mel: "ngm-1c8fd7", tr: [] },
-  { n: 19, ja: "八事日赤",              en: "Yagoto Nisseki",        code: "", lat: 35.1446, lon: 136.9660, mel: "ngm-1c8fd7", tr: [] },
-  { n: 20, ja: "八事",                  en: "Yagoto",                code: "", lat: 35.1374, lon: 136.9622, mel: "ngm-1c8fd7", tr: ["NTM"] },
-  { n: 21, ja: "総合リハビリセンター",  en: "Sogo Rihabiri Center",  code: "", lat: 35.1308, lon: 136.9547, mel: "ngm-1c8fd7", tr: [] },
-  { n: 22, ja: "瑞穂運動場東",          en: "Mizuho Undojo Higashi", code: "", lat: 35.1236, lon: 136.9492, mel: "ngm-1c8fd7", tr: [] },
-  { n: 23, ja: "新瑞橋",                en: "Aratamabashi",          code: "", lat: 35.1201, lon: 136.9348, mel: "ngm-1c8fd7", tr: ["NSD"] },
-  { n: 24, ja: "妙音通",                en: "Myoon-dori",            code: "", lat: 35.1214, lon: 136.9250, mel: "ngm-1c8fd7", tr: [] },
-  { n: 25, ja: "堀田",                  en: "Horita",                code: "", lat: 35.1224, lon: 136.9147, mel: "ngm-1c8fd7", tr: ["MNH"] },
-  { n: 26, ja: "熱田神宮伝馬町",        en: "Atsuta Jingu Temmacho", code: "", lat: 35.1222, lon: 136.9073, mel: "ngm-1c8fd7", tr: [] },
-  { n: 27, ja: "熱田神宮西",            en: "Atsuta Jingu Nishi",    code: "", lat: 35.1286, lon: 136.9032, mel: "ngm-1c8fd7", tr: [] },
-  { n: 28, ja: "西高蔵",                en: "Nishi-Takakura",        code: "", lat: 35.1349, lon: 136.9030, mel: "ngm-1c8fd7", tr: [] },
+  { n: 1,  ja: "金山",                  en: "Kanayama",              code: "", lat: 35.1430, lon: 136.9007, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["CA", "CFC", "MNH"] },
+  { n: 2,  ja: "東別院",                en: "Higashi Betsuin",       code: "", lat: 35.1520, lon: 136.9010, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 3,  ja: "上前津",                en: "Kamimaezu",             code: "", lat: 35.1585, lon: 136.9055, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["NTM"] },
+  { n: 4,  ja: "矢場町",                en: "Yabacho",               code: "", lat: 35.1636, lon: 136.9083, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 5,  ja: "栄",                    en: "Sakae",                 code: "", lat: 35.1704, lon: 136.9087, side: "r", mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["NHG", "MST"] },
+  { n: 6,  ja: "久屋大通",              en: "Hisaya-odori",          code: "", lat: 35.1739, lon: 136.9086, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["NSD"] },
+  { n: 7,  ja: "名古屋城",              en: "Nagoyajo",              code: "", lat: 35.1814, lon: 136.9068, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 8,  ja: "名城公園",              en: "Meijo Koen",            code: "", lat: 35.1910, lon: 136.9066, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 9,  ja: "黒川",                  en: "Kurokawa",              code: "", lat: 35.1975, lon: 136.9097, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 10, ja: "志賀本通",              en: "Shiga-hondori",         code: "", lat: 35.2024, lon: 136.9178, side: "t", mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 11, ja: "平安通",                en: "Heian-dori",            code: "", lat: 35.2027, lon: 136.9268, side: "r", mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 12, ja: "大曽根",                en: "Ozone",                 code: "", lat: 35.1928, lon: 136.9365, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["CFC", "MST", "YTL"] },
+  { n: 13, ja: "ナゴヤドーム前矢田",    en: "Nagoya Dome-mae Yada",  code: "", lat: 35.1879, lon: 136.9460, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 14, ja: "砂田橋",                en: "Sunadabashi",           code: "", lat: 35.1858, lon: 136.9537, side: "r", mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["YTL"] },
+  { n: 15, ja: "茶屋ヶ坂",              en: "Chayagasaka",           code: "", lat: 35.1774, lon: 136.9586, side: "l", mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 16, ja: "自由ヶ丘",              en: "Jiyugaoka",             code: "", lat: 35.1752, lon: 136.9670, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 17, ja: "本山",                  en: "Motoyama",              code: "", lat: 35.1634, lon: 136.9629, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["NHG"] },
+  { n: 18, ja: "名古屋大学",            en: "Nagoya Daigaku",        code: "", lat: 35.1544, lon: 136.9653, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 19, ja: "八事日赤",              en: "Yagoto Nisseki",        code: "", lat: 35.1446, lon: 136.9660, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 20, ja: "八事",                  en: "Yagoto",                code: "", lat: 35.1374, lon: 136.9622, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["NTM"] },
+  { n: 21, ja: "総合リハビリセンター",  en: "Sogo Rihabiri Center",  code: "", lat: 35.1308, lon: 136.9547, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 22, ja: "瑞穂運動場東",          en: "Mizuho Undojo Higashi", code: "", lat: 35.1236, lon: 136.9492, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 23, ja: "新瑞橋",                en: "Aratamabashi",          code: "", lat: 35.1201, lon: 136.9348, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["NSD"] },
+  { n: 24, ja: "妙音通",                en: "Myoon-dori",            code: "", lat: 35.1214, lon: 136.9250, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 25, ja: "堀田",                  en: "Horita",                code: "", lat: 35.1224, lon: 136.9147, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: ["MNH"] },
+  { n: 26, ja: "熱田神宮伝馬町",        en: "Atsuta Jingu Temmacho", code: "", lat: 35.1222, lon: 136.9073, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 27, ja: "熱田神宮西",            en: "Atsuta Jingu Nishi",    code: "", lat: 35.1286, lon: 136.9032, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
+  { n: 28, ja: "西高蔵",                en: "Nishi-Takakura",        code: "", lat: 35.1349, lon: 136.9030, mel: "ngm-1c8fd7", back: "ngm-bf7868", tr: [] },
   // 名港線, riding out from 金山
   { n: 2,  from: 0, leg: "名港線", pre: "E", ja: "日比野",    en: "Hibino",           code: "", lat: 35.1328, lon: 136.8945, mel: "ngm-b3c8ec", back: "ngm-56459d", tr: [] },
   { n: 3,  pre: "E", ja: "六番町",    en: "Rokubancho",       code: "", lat: 35.1237, lon: 136.8900, mel: "ngm-b3c8ec", back: "ngm-56459d", tr: [] },
