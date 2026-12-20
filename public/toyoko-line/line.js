@@ -2,6 +2,7 @@
 // as a dotted line (`thru`).
 // Read by ../shared/app.js. Coordinates are approximate. Transfers follow Tokyu's / rosen-zu.net's station lists.
 window.LINE = {
+  mel: "tymukaiya", back: "ty-f26866", // standard melodies (▶ / ◀ / ⇄); stations list only their own
   code: "TY", ja: "東急東横線", key: "ty", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.85, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 58, hLabel: 80, hAngle: 45, hGap: 24 }
 };
@@ -32,25 +33,25 @@ Object.assign(window.MELODIES, {
 });
 window.STATIONS = [
   { n: 1,  ja: "渋谷",       en: "Shibuya",          code: "SBY", lat: 35.6580, lon: 139.7016, mel: "tyshibuya", tr: ["JY", "JA", "JS", "G", "Z", "F", "DT", "IN"], thru: ["F"] },
-  { n: 2,  ja: "代官山",     en: "Daikanyama",       code: "",    lat: 35.6481, lon: 139.7033, mel: "tymukaiya", back: "ty-f26866", tr: [] },
-  { n: 3,  ja: "中目黒",     en: "Naka-meguro",      code: "",    lat: 35.6440, lon: 139.6990, mel: "tymukaiya", back: "ty-f26866", tr: ["H"] },
-  { n: 4,  ja: "祐天寺",     en: "Yutenji",          code: "",    lat: 35.6371, lon: 139.6911, mel: "tymukaiya", back: "ty-f26866", tr: [] },
-  { n: 5,  ja: "学芸大学",   en: "Gakugei-daigaku",  code: "",    lat: 35.6286, lon: 139.6851, mel: "tymukaiya", back: "ty-f26866", tr: [] },
-  { n: 6,  ja: "都立大学",   en: "Toritsu-daigaku",  code: "",    lat: 35.6178, lon: 139.6764, mel: "tymukaiya", back: "ty-f26866", tr: [] },
-  { n: 7,  ja: "自由が丘",   en: "Jiyugaoka",        code: "",    lat: 35.6076, lon: 139.6687, mel: "tymukaiya", back: "ty-f26866", tr: ["OMT"] },
-  { n: 8,  ja: "田園調布",   en: "Den-en-chofu",     code: "",    lat: 35.5968, lon: 139.6676, mel: "tymukaiya", back: "ty-f26866", tr: ["MG"] },
-  { n: 9,  ja: "多摩川",     en: "Tamagawa",         code: "",    lat: 35.5898, lon: 139.6688, mel: "tymukaiya", back: "ty-f26866", tr: ["MG", "TM"] },
+  { n: 2,  ja: "代官山",     en: "Daikanyama",       code: "",    lat: 35.6481, lon: 139.7033, tr: [] },
+  { n: 3,  ja: "中目黒",     en: "Naka-meguro",      code: "",    lat: 35.6440, lon: 139.6990, tr: ["H"] },
+  { n: 4,  ja: "祐天寺",     en: "Yutenji",          code: "",    lat: 35.6371, lon: 139.6911, tr: [] },
+  { n: 5,  ja: "学芸大学",   en: "Gakugei-daigaku",  code: "",    lat: 35.6286, lon: 139.6851, tr: [] },
+  { n: 6,  ja: "都立大学",   en: "Toritsu-daigaku",  code: "",    lat: 35.6178, lon: 139.6764, tr: [] },
+  { n: 7,  ja: "自由が丘",   en: "Jiyugaoka",        code: "",    lat: 35.6076, lon: 139.6687, tr: ["OMT"] },
+  { n: 8,  ja: "田園調布",   en: "Den-en-chofu",     code: "",    lat: 35.5968, lon: 139.6676, tr: ["MG"] },
+  { n: 9,  ja: "多摩川",     en: "Tamagawa",         code: "",    lat: 35.5898, lon: 139.6688, tr: ["MG", "TM"] },
   { n: 10, ja: "新丸子",     en: "Shin-maruko",      code: "",    lat: 35.5803, lon: 139.6618, mel: "frontalerabbit", tr: ["MG"] },
   { n: 11, ja: "武蔵小杉",   en: "Musashi-kosugi",   code: "",    lat: 35.5763, lon: 139.6596, mel: "todorokeaoki", tr: ["MG", "JN", "JO", "JS"] },
   { n: 12, ja: "元住吉",     en: "Motosumiyoshi",    code: "",    lat: 35.5643, lon: 139.6537, mel: "frontalerabbit", tr: ["MG"] },
-  { n: 13, ja: "日吉",       en: "Hiyoshi",          code: "",    lat: 35.5535, lon: 139.6466, mel: "tymukaiya", back: "ty-f26866", tr: ["MG", "TSH", "YG"] },
-  { n: 14, ja: "綱島",       en: "Tsunashima",       code: "",    lat: 35.5370, lon: 139.6346, mel: "tymukaiya", back: "ty-f26866", tr: ["TSH"] },
-  { n: 15, ja: "大倉山",     en: "Okurayama",        code: "",    lat: 35.5226, lon: 139.6295, mel: "tymukaiya", back: "ty-f26866", tr: [] },
-  { n: 16, ja: "菊名",       en: "Kikuna",           code: "",    lat: 35.5096, lon: 139.6306, mel: "tymukaiya", back: "ty-f26866", tr: ["JH"] },
-  { n: 17, ja: "妙蓮寺",     en: "Myorenji",         code: "",    lat: 35.4979, lon: 139.6343, mel: "tymukaiya", back: "ty-f26866", tr: [] },
-  { n: 18, ja: "白楽",       en: "Hakuraku",         code: "",    lat: 35.4881, lon: 139.6252, mel: "tymukaiya", back: "ty-f26866", tr: [] },
-  { n: 19, ja: "東白楽",     en: "Higashi-hakuraku", code: "",    lat: 35.4826, lon: 139.6308, mel: "tymukaiya", back: "ty-f26866", tr: [] },
-  { n: 20, ja: "反町",       en: "Tammachi",         code: "",    lat: 35.4742, lon: 139.6247, mel: "tymukaiya", back: "ty-f26866", tr: [] },
+  { n: 13, ja: "日吉",       en: "Hiyoshi",          code: "",    lat: 35.5535, lon: 139.6466, tr: ["MG", "TSH", "YG"] },
+  { n: 14, ja: "綱島",       en: "Tsunashima",       code: "",    lat: 35.5370, lon: 139.6346, tr: ["TSH"] },
+  { n: 15, ja: "大倉山",     en: "Okurayama",        code: "",    lat: 35.5226, lon: 139.6295, tr: [] },
+  { n: 16, ja: "菊名",       en: "Kikuna",           code: "",    lat: 35.5096, lon: 139.6306, tr: ["JH"] },
+  { n: 17, ja: "妙蓮寺",     en: "Myorenji",         code: "",    lat: 35.4979, lon: 139.6343, tr: [] },
+  { n: 18, ja: "白楽",       en: "Hakuraku",         code: "",    lat: 35.4881, lon: 139.6252, tr: [] },
+  { n: 19, ja: "東白楽",     en: "Higashi-hakuraku", code: "",    lat: 35.4826, lon: 139.6308, tr: [] },
+  { n: 20, ja: "反町",       en: "Tammachi",         code: "",    lat: 35.4742, lon: 139.6247, tr: [] },
   { n: 21, ja: "横浜",       en: "Yokohama",         code: "YHM", lat: 35.4658, lon: 139.6223, mel: "ty-f26866", tr: ["JK", "JT", "JO", "JS", "JH", "KK", "SO", "YB", "MM"], thru: ["MM"] }
 ];
 window.LINE.annNo = (s) => window.STATIONS.indexOf(s) + 1;

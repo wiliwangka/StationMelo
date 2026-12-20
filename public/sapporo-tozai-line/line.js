@@ -3,6 +3,7 @@
 // Read by ../shared/app.js. Coordinates are approximate. Transfers follow the 札幌市交通局 station table: 大通 joins
 // the 南北線 / 東豊線 and the 市電 (西4丁目), 西11丁目 the 市電 (中央区役所前), 新さっぽろ the JR千歳線 (新札幌).
 window.LINE = {
+  op: "sapporo", // standard melodies: window.OPERATORS.sapporo (shared/lines.js); stations list only their own
   code: "T", ja: "東西線", key: "spt", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.95, H: 640, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 50, hLabel: 80, hGap: 26 }
 };
@@ -19,23 +20,23 @@ Object.assign(window.MELODIES, {
   "spn-0f5cbd": "虹と雪のバラード (接近メロディ, all lines)"
 });
 window.STATIONS = [
-  { n: 1,  ja: "宮の沢",         en: "Miyanosawa",      code: "", lat: 43.0896, lon: 141.2775, mel: "spn-0f5cbd", tr: [] },
-  { n: 2,  ja: "発寒南",         en: "Hassamu-minami",  code: "", lat: 43.0834, lon: 141.2885, mel: "spn-0f5cbd", tr: [] },
-  { n: 3,  ja: "琴似",           en: "Kotoni",          code: "", lat: 43.0785, lon: 141.3016, mel: "spn-0f5cbd", tr: [] },
-  { n: 4,  ja: "二十四軒",       en: "Nijuyon-ken",     code: "", lat: 43.0717, lon: 141.3104, mel: "spn-0f5cbd", tr: [] },
-  { n: 5,  ja: "西28丁目",     en: "Nishi-28-chome",  code: "", lat: 43.0614, lon: 141.3117, side: "l", mel: "spn-0f5cbd", tr: [] },
-  { n: 6,  ja: "円山公園",       en: "Maruyama-koen",   code: "", lat: 43.0570, lon: 141.3190, mel: "spn-0f5cbd", tr: [] },
-  { n: 7,  ja: "西18丁目",     en: "Nishi-18-chome",  code: "", lat: 43.0576, lon: 141.3305, mel: "spn-0f5cbd", tr: ["SPS"] },
-  { n: 8,  ja: "西11丁目",     en: "Nishi-11-chome",  code: "", lat: 43.0583, lon: 141.3428, mel: "spn-0f5cbd", tr: ["SPS"] },
-  { n: 9,  ja: "大通",           en: "Odori",           code: "", lat: 43.0600, lon: 141.3545, mel: "spn-0f5cbd", tr: ["SPN", "SPH", "SPS"] },
-  { n: 10, ja: "バスセンター前", en: "Bus Center-mae",  code: "", lat: 43.0609, lon: 141.3631, mel: "spn-0f5cbd", tr: [] },
-  { n: 11, ja: "菊水",           en: "Kikusui",         code: "", lat: 43.0578, lon: 141.3747, mel: "spn-0f5cbd", tr: [] },
-  { n: 12, ja: "東札幌",         en: "Higashi-Sapporo", code: "", lat: 43.0500, lon: 141.3837, mel: "spn-0f5cbd", tr: [] },
-  { n: 13, ja: "白石",           en: "Shiroishi",       code: "", lat: 43.0454, lon: 141.3930, mel: "spn-0f5cbd", tr: [] },
-  { n: 14, ja: "南郷7丁目",     en: "Nango-7-chome",   code: "", lat: 43.0412, lon: 141.4029, mel: "spn-0f5cbd", tr: [] },
-  { n: 15, ja: "南郷13丁目",   en: "Nango-13-chome",  code: "", lat: 43.0369, lon: 141.4131, mel: "spn-0f5cbd", tr: [] },
-  { n: 16, ja: "南郷18丁目",   en: "Nango-18-chome",  code: "", lat: 43.0330, lon: 141.4238, mel: "spn-0f5cbd", tr: [] },
-  { n: 17, ja: "大谷地",         en: "Oyachi",          code: "", lat: 43.0302, lon: 141.4360, mel: "spn-0f5cbd", tr: [] },
-  { n: 18, ja: "ひばりが丘",     en: "Hibarigaoka",     code: "", lat: 43.0340, lon: 141.4581, mel: "spn-0f5cbd", tr: [] },
-  { n: 19, ja: "新さっぽろ",     en: "Shin-Sapporo",    code: "", lat: 43.0388, lon: 141.4730, mel: "spn-0f5cbd", tr: ["CTL"] }
+  { n: 1,  ja: "宮の沢",         en: "Miyanosawa",      code: "", lat: 43.0896, lon: 141.2775, tr: [] },
+  { n: 2,  ja: "発寒南",         en: "Hassamu-minami",  code: "", lat: 43.0834, lon: 141.2885, tr: [] },
+  { n: 3,  ja: "琴似",           en: "Kotoni",          code: "", lat: 43.0785, lon: 141.3016, tr: [] },
+  { n: 4,  ja: "二十四軒",       en: "Nijuyon-ken",     code: "", lat: 43.0717, lon: 141.3104, tr: [] },
+  { n: 5,  ja: "西28丁目",     en: "Nishi-28-chome",  code: "", lat: 43.0614, lon: 141.3117, side: "l", tr: [] },
+  { n: 6,  ja: "円山公園",       en: "Maruyama-koen",   code: "", lat: 43.0570, lon: 141.3190, tr: [] },
+  { n: 7,  ja: "西18丁目",     en: "Nishi-18-chome",  code: "", lat: 43.0576, lon: 141.3305, tr: ["SPS"] },
+  { n: 8,  ja: "西11丁目",     en: "Nishi-11-chome",  code: "", lat: 43.0583, lon: 141.3428, tr: ["SPS"] },
+  { n: 9,  ja: "大通",           en: "Odori",           code: "", lat: 43.0600, lon: 141.3545, tr: ["SPN", "SPH", "SPS"] },
+  { n: 10, ja: "バスセンター前", en: "Bus Center-mae",  code: "", lat: 43.0609, lon: 141.3631, tr: [] },
+  { n: 11, ja: "菊水",           en: "Kikusui",         code: "", lat: 43.0578, lon: 141.3747, tr: [] },
+  { n: 12, ja: "東札幌",         en: "Higashi-Sapporo", code: "", lat: 43.0500, lon: 141.3837, tr: [] },
+  { n: 13, ja: "白石",           en: "Shiroishi",       code: "", lat: 43.0454, lon: 141.3930, tr: [] },
+  { n: 14, ja: "南郷7丁目",     en: "Nango-7-chome",   code: "", lat: 43.0412, lon: 141.4029, tr: [] },
+  { n: 15, ja: "南郷13丁目",   en: "Nango-13-chome",  code: "", lat: 43.0369, lon: 141.4131, tr: [] },
+  { n: 16, ja: "南郷18丁目",   en: "Nango-18-chome",  code: "", lat: 43.0330, lon: 141.4238, tr: [] },
+  { n: 17, ja: "大谷地",         en: "Oyachi",          code: "", lat: 43.0302, lon: 141.4360, tr: [] },
+  { n: 18, ja: "ひばりが丘",     en: "Hibarigaoka",     code: "", lat: 43.0340, lon: 141.4581, tr: [] },
+  { n: 19, ja: "新さっぽろ",     en: "Shin-Sapporo",    code: "", lat: 43.0388, lon: 141.4730, tr: ["CTL"] }
 ];

@@ -344,7 +344,7 @@
   if (!SND_MODES.includes(sndMode)) sndMode = "mel";
   soundOn = sndMode !== "off";
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
-  // A station with both `mel` (current) and `old` (former) plays the current one; the #era button (⇄ 別メロ)
+  // A station with both `mel` (current) and `old` (former) plays the current one; the #era button (⇄ 現行メロ / 旧メロ)
   // swaps every such station to the former one.
   let swap = store.get(K_("swap"), false);
   // What a station plays comes from its platform, the station, the line or the operator, whichever says first
@@ -366,9 +366,38 @@
   };
   // The melody button names the kind of sound (発車メロディ, 接近メロディ, 発車ベル …) and, at a station with
   // several platforms for this direction, a row of 番線 chips under it picks one.
-  let platRow = null;
+  let platRow = null, wayRow = null;
+  // Which way the train is going decides the melody on most lines (one tune per direction, or each station's own pair),
+  // but ◀ 前の駅 only steps back and never turns the train round (William, 2026-12-14). So wherever a station plays
+  // something else the other way, a row under the melody button picks the way: ◀ <first station>方面 / <last>方面 ▶
+  // (the names the arrows carry on the page). William, 2026-12-20: Toei played one tune both ways without it.
+  const twoWays = S.some((s) => MEL.curOf(s, 1) !== MEL.curOf(s, -1) || MEL.oldOf(s, 1) !== MEL.oldOf(s, -1) ||
+    (s.plats || []).some((p) => p.dir));
+  const wayName = (d) => { const n = loopName(d) || (d > 0 ? "下り" : "上り"); return /(回り|行|上り|下り|方面)$/.test(n) ? n : n + "方面"; };
+  function renderWay() {
+    if (!twoWays) return;
+    if (!wayRow) {
+      wayRow = document.createElement("div");
+      wayRow.className = "way"; wayRow.setAttribute("role", "group"); wayRow.setAttribute("aria-label", "進行方向 Direction");
+      wayRow.innerHTML = `<span class="pk">方面</span><button type="button" data-d="-1"></button><button type="button" data-d="1"></button>`;
+      $("pMel").parentElement.append(wayRow); // inside .audio, a row of its own across both buttons
+      wayRow.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-d]");
+        if (!b || +b.dataset.d === dir) return;
+        dir = +b.dataset.d; came = null;
+        if (part === "mel") stopAudio();
+        renderArrows(); renderRide(); renderMel(); renderMelTags();
+      });
+    }
+    for (const b of wayRow.querySelectorAll("button")) {
+      const d = +b.dataset.d;
+      b.textContent = d < 0 ? `◀ ${wayName(-1)}` : `${wayName(1)} ▶`;
+      b.setAttribute("aria-pressed", String(d === dir));
+    }
+  }
   function renderMel() {
     const s = S[cur];
+    renderWay();
     $("melName").textContent = melLabel(s);
     const kind = $("pMel").querySelector("b");
     if (kind) kind.textContent = Core.SOUNDS[MEL.soundOf(s, dir, swap, platNo(s))] || Core.SOUNDS.dep;
@@ -377,7 +406,7 @@
     if (!platRow) {
       platRow = document.createElement("div");
       platRow.className = "plats"; platRow.setAttribute("role", "group"); platRow.setAttribute("aria-label", "番線 Platform");
-      $("pMel").parentElement.after(platRow);
+      $("pMel").parentElement.append(platRow);
       platRow.addEventListener("click", (e) => {
         const b = e.target.closest("button[data-no]");
         if (!b) return;
@@ -1381,7 +1410,7 @@
     });
     renderMelTags();
   }
-  // The melody names in the list follow what each station plays now: ⇄ 別メロ (current / former) and the ride direction.
+  // The melody names in the list follow what each station plays now: ⇄ 現行 / 旧メロ and the ride direction.
   let melTagKey = "";
   function renderMelTags() {
     const key = `${swap}|${dir}`;
@@ -2114,7 +2143,8 @@
   const era = $("era");
   if (era && S.some(MEL.hasOld)) {
     era.hidden = false;
-    const renderEra = () => { era.setAttribute("aria-pressed", swap); pillLabel(era, "⇄", "別メロ", swap ? " ON" : ""); };
+    // (William, 2026-12-20) the button says which generation is playing: 現行メロ (current) or 旧メロ (the one before)
+    const renderEra = () => { era.setAttribute("aria-pressed", swap); pillLabel(era, "⇄", swap ? "旧メロ" : "現行メロ"); };
     renderEra();
     era.addEventListener("click", () => {
       swap = !swap; store.set(K_("swap"), swap); renderEra();
@@ -2123,12 +2153,12 @@
     });
   }
   // The title bar stays one row: メロのみ / 連絡 / coffee sit in it with their words when there is room, and drop to
-  // icons only, one at a time, when the line's name would otherwise be cut: 別メロ, coffee, 連絡, then the sound mode.
+  // icons only, one at a time, when the line's name would otherwise be cut: coffee, 連絡, 現行 / 旧メロ (kept in words as long as it fits, William 2026-12-20), then the sound mode.
   // The choice and each button's width are worked out from its longest wording, so tapping a button or
   // copying a link never resizes the bar.
   const pillBox = sndBtn.parentElement;
   const PILL_WORDS = new Map([
-    ...($("era") && pillBox.contains($("era")) ? [[$("era"), [["⇄", "別メロ", ""], ["⇄", "別メロ", " ON"]]]] : []),
+    ...($("era") && pillBox.contains($("era")) ? [[$("era"), [["⇄", "現行メロ", ""], ["⇄", "旧メロ", ""]]]] : []),
     [sndBtn, Object.values(SND_LABEL).map((l) => [l[0], l[1], ""])],
     [contactBtn, [[...CONTACT_LABEL, ""]]],
     ...(coffeeBtn ? [[coffeeBtn, [[...COFFEE_LABEL, ""]]]] : [])
@@ -2148,12 +2178,12 @@
       return w;
     };
     const cut = () => h1.scrollWidth > h1.clientWidth + 1 || top.scrollWidth > top.clientWidth + 1;
-    const order = [$("era"), coffeeBtn, contactBtn, sndBtn].filter((b) => PILL_WORDS.has(b) && !b.hidden);
+    const order = [coffeeBtn, contactBtn, $("era"), sndBtn].filter((b) => PILL_WORDS.has(b) && !b.hidden);
     for (const b of PILL_WORDS.keys()) { b.classList.remove("io"); b.style.minWidth = ""; }
     let w = widest();
     for (const b of order) { if (!cut()) break; b.classList.add("io"); w = widest(); }
     for (const [b, px] of w) b.style.minWidth = px + "px";
-    for (const [b, t] of now) if (t.length) set(b, t); // (a hidden 別メロ may not have been labelled yet)
+    for (const [b, t] of now) if (t.length) set(b, t); // (a hidden 現行 / 旧メロ may not have been labelled yet)
   }
   fitPills();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPills);
