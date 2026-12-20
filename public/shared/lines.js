@@ -831,6 +831,6 @@ window.OPERATORS = Object.assign(window.OPERATORS || {}, {
   hankyu: { mel: "hkkb-11e332" }, // 阪急 (神戸・京都・宝塚線)
   keio: { mel: "in-4fa879", back: "in-e5ddc1" }, // 京王 (京王線・井の頭線)
   osakametro: { mel: "omi-3b436c", back: "omi-24f2f0" }, // Osaka Metro (御堂筋・谷町・四つ橋・千日前・堺筋・今里筋線)
-  sapporo: { mel: "spn-0f5cbd" }, // 札幌市営地下鉄 (南北・東西・東豊線)
+  sapporo: { mel: "spn-0f5cbd", sound: "app" }, // 札幌市営地下鉄 (南北・東西・東豊線): 虹と雪のバラード, an approach melody
   yokohama: { mel: "yb-a457cd", back: "yb-598a61" }, // 横浜市営地下鉄 (ブルー・グリーンライン)
 });

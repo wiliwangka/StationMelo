@@ -42,18 +42,18 @@ Object.assign(window.MELODIES, {
 // The announcement file is "../audio/announcements/hanzomon-line/NN - <en>.mp3": William's 押上→渋谷 recording approaching station NN.
 // 押上 has none of its own (its departure announcement is at the start of 13 - Kinshicho).
 window.STATIONS = [
-  { n: 14, ja: "押上",       en: "Oshiage",            code: "",    lat: 35.7104, lon: 139.8133, mel: "shiden", tr: ["A", "KS", "TSK"], thru: ["TSK"] },
-  { n: 13, ja: "錦糸町",     en: "Kinshicho",          code: "",    lat: 35.6969, lon: 139.8139, mel: "kosaitoshi", tr: ["JB", "JO"] },
-  { n: 12, ja: "住吉",       en: "Sumiyoshi",          code: "",    lat: 35.6894, lon: 139.8157, mel: "shinkokyu", tr: ["S"] },
-  { n: 11, ja: "清澄白河",   en: "Kiyosumi-shirakawa", code: "",    lat: 35.6818, lon: 139.7990, mel: "cutglass", tr: ["E"] },
-  { n: 10, ja: "水天宮前",   en: "Suitengumae",        code: "",    lat: 35.6828, lon: 139.7856, mel: "kawanohe", tr: [] },
-  { n: 9,  ja: "三越前",     en: "Mitsukoshimae",      code: "",    lat: 35.6853, lon: 139.7730, mel: "oedonihonbashie", tr: ["G", "JO"] },
-  { n: 8,  ja: "大手町",     en: "Otemachi",           code: "",    lat: 35.6862, lon: 139.7660, mel: "mercury", tr: ["M", "T", "C", "I"] },
-  { n: 7,  ja: "神保町",     en: "Jimbocho",           code: "",    lat: 35.6959, lon: 139.7577, mel: "bookmark", tr: ["I", "S"] },
-  { n: 6,  ja: "九段下",     en: "Kudanshita",         code: "",    lat: 35.6955, lon: 139.7514, mel: "senseofwonder", tr: ["T", "S"] },
-  { n: 5,  ja: "半蔵門",     en: "Hanzomon",           code: "",    lat: 35.6857, lon: 139.7417, mel: "tentsutsu", tr: [] },
-  { n: 4,  ja: "永田町",     en: "Nagatacho",          code: "",    lat: 35.6786, lon: 139.7404, mel: "kyomodokokade", tr: ["Y", "N", "G", "M"] },
-  { n: 3,  ja: "青山一丁目", en: "Aoyama-itchome",     code: "",    lat: 35.6727, lon: 139.7240, mel: "savarin", tr: ["G", "E"] },
-  { n: 2,  ja: "表参道",     en: "Omote-sando",        code: "",    lat: 35.6652, lon: 139.7123, mel: "kunpu", tr: ["G", "C"] },
+  { n: 14, ja: "押上",       en: "Oshiage",            code: "",    lat: 35.7104, lon: 139.8133, mel: "shiden", back: "startup", plats: [{ no: "1", dir: 1, mel: "shiden" }, { no: "2", dir: 1, mel: "library" }, { no: "3", dir: 1, mel: "miageruzorani" }, { no: "4", dir: -1, mel: "startup" }], tr: ["A", "KS", "TSK"], thru: ["TSK"] },
+  { n: 13, ja: "錦糸町",     en: "Kinshicho",          code: "",    lat: 35.6969, lon: 139.8139, mel: "kosaitoshi", back: "samidare", tr: ["JB", "JO"] },
+  { n: 12, ja: "住吉",       en: "Sumiyoshi",          code: "",    lat: 35.6894, lon: 139.8157, mel: "shinkokyu", back: "hanagasumi", tr: ["S"] },
+  { n: 11, ja: "清澄白河",   en: "Kiyosumi-shirakawa", code: "",    lat: 35.6818, lon: 139.7990, mel: "cutglass", back: "mangekyo", tr: ["E"] },
+  { n: 10, ja: "水天宮前",   en: "Suitengumae",        code: "",    lat: 35.6828, lon: 139.7856, mel: "kawanohe", back: "shichikunomichi", tr: [] },
+  { n: 9,  ja: "三越前",     en: "Mitsukoshimae",      code: "",    lat: 35.6853, lon: 139.7730, mel: "oedonihonbashie", back: "oedonihonbashif", tr: ["G", "JO"] },
+  { n: 8,  ja: "大手町",     en: "Otemachi",           code: "",    lat: 35.6862, lon: 139.7660, mel: "mercury", back: "metrodego", tr: ["M", "T", "C", "I"] },
+  { n: 7,  ja: "神保町",     en: "Jimbocho",           code: "",    lat: 35.6959, lon: 139.7577, mel: "bookmark", back: "yusuzumi", tr: ["I", "S"] },
+  { n: 6,  ja: "九段下",     en: "Kudanshita",         code: "",    lat: 35.6955, lon: 139.7514, mel: "senseofwonder", back: "teototte", tr: ["T", "S"] },
+  { n: 5,  ja: "半蔵門",     en: "Hanzomon",           code: "",    lat: 35.6857, lon: 139.7417, mel: "tentsutsu", back: "kotobukisanbaso", tr: [] },
+  { n: 4,  ja: "永田町",     en: "Nagatacho",          code: "",    lat: 35.6786, lon: 139.7404, mel: "kyomodokokade", back: "reimei", tr: ["Y", "N", "G", "M"] },
+  { n: 3,  ja: "青山一丁目", en: "Aoyama-itchome",     code: "",    lat: 35.6727, lon: 139.7240, mel: "savarin", back: "asahinoshower", tr: ["G", "E"] },
+  { n: 2,  ja: "表参道",     en: "Omote-sando",        code: "",    lat: 35.6652, lon: 139.7123, mel: "kunpu", back: "entrance", tr: ["G", "C"] },
   { n: 1,  ja: "渋谷",       en: "Shibuya",            code: "",    lat: 35.6590, lon: 139.7016, mel: null, tr: ["JY", "JA", "JS", "G", "F", "TY", "DT", "IN"], thru: ["DT"] }
 ];
