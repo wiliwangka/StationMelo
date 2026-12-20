@@ -816,11 +816,20 @@
   };
   const SC_ICON = 28, SC_F = 11; // pictogram size and name size, map units
   const SC = window.SCENERY || {};
-  // LINE.map.zoomScene { max, gap } (opt-in, 中央線快速 for now; William, 2026-12-14): the zoomed phone map shows up to
+  // LINE.map.zoomScene { max, gap, icons?, areas? } (William, 2026-12-14, first on 中央線快速): the zoomed map shows up to
   // `max` landmarks along the whole line, rank 4 (zoomed phone only) included, at least `gap` map units apart, so the
-  // view stays calm: a few famous places, never a crowd
-  const ZS = MC.zoomScene;
-  const zoomPh = () => !!(ZS && ZK);
+  // view stays calm: a few famous places, never a crowd. Since 2026-12-20 (William: "the landmarks don't appear on the
+  // phone map, make them appear for other lines too") every line's zoomed PHONE map does this with ZS_DEFAULT (all of
+  // scenery.js near the line, no ward names); a line's own zoomScene also covers its zoomed desktop map, as before;
+  // zoomScene: false switches it off
+  // (rank: scenery ranks 1–3 and 4; gap: no two pictograms closer; crowd [r, n]: at most n within r map units, so a dense
+  // city centre keeps about two in view; the view is about 400 × 350 units; fill: see placeScene)
+  // near: only places within this many km (really, not as drawn) of one of the line's stations, so a squeezed schematic
+  // map never shows a place by the wrong station; nudge: how far (km) a pictogram may step off its real spot
+  const ZS_DEFAULT = { max: 200, gap: 40, rank: 3, crowd: [260, 10], near: 2.5, nudge: 1.5, fill: 200 };
+  const ZS = MC.zoomScene === false ? null : MC.zoomScene || ZS_DEFAULT;
+  const deskQ = matchMedia("(min-width: 900px) and (orientation: landscape) and (min-height: 540px)"); // (= deskMQ)
+  const zoomPh = () => !!(ZS && ZK && (MC.zoomScene || !deskQ.matches));
   const scRank = () => (zoomPh() ? 4 : KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
   // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
   function scProj() {
@@ -916,7 +925,8 @@
     const near = (p) => { let m = Infinity; for (const q of P) m = Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])); return m; };
     // only near the line: famous places up to ~25 km away (or 45 units), others closer
     // (zoomed phone map with zoomScene: only places by the line, within ~3.5 km, even the famous ones)
-    const reach = (r) => zoomPh() ? 3.5 * KM : Math.max([0, 45, 40, 30, 30][r], [0, 25, 5, 2.5, 2][r] * KM);
+    // (every other line: at least ~90 units too, since evenly spaced schematic maps squeeze the km)
+    const reach = (r) => zoomPh() ? (MC.zoomScene ? 3.5 * KM : Math.max(3.5 * KM, 90)) : Math.max([0, 45, 40, 30, 30][r], [0, 25, 5, 2.5, 2][r] * KM);
     const visible = (bb) => !(bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20);
     const nameSpots = (x, pts, bb) => { // where a lake's name can go
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
@@ -947,9 +957,11 @@
     if (!coast) sea.shapes.length = 0;
     if (sea.shapes.length) cand.push({ ...sea, r: 0, o: 0, d: 0 });
     const icons = [...own.filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]), ...(SC.icons || [])]
-      .filter((x) => x[4] <= R && ICONS[x[2]] && (!zoomPh() || !ZS.icons || ZS.icons.includes(x[3]))).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
+      .filter((x) => x[4] <= R && ICONS[x[2]] && (!zoomPh() || (ZS.icons ? ZS.icons.includes(x[3]) : !ZS.rank || x[4] <= ZS.rank || x[4] === 4))).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
       .map((o) => ({ kind: "icon", x: o.x, p: o.p, r: o.x[4], o: 0, d: near(o.p) })).filter((o) => o.d <= reach(o.r));
-    cand.push(...icons);
+    // (ZS.near: within that many real km of a station on the line)
+    const kmTo = (la, lo) => Math.min(...S.map((st) => Math.hypot((st.lat - la) * 111, (st.lon - lo) * 111 * Math.cos(la * Math.PI / 180))));
+    cand.push(...(zoomPh() && ZS.near ? icons.filter((o) => kmTo(o.x[0], o.x[1]) <= ZS.near) : icons));
     // named lakes are items (parks and landmarks are just their pictogram: no area drawn round them)
     const areas = water.filter((x) => x.c.length && x.n).map((x) => ({ ...x, t: "water", r: 1 }));
     for (const x of areas) {
@@ -1049,11 +1061,12 @@
     const defs = el("defs", {}, top);
     // (zoomed phone map: a famous place right by a station is often just under the track or a name there, so its
     // pictogram may sit a step off its real spot, at most about two and a half kilometres, and never across the track)
-    const nudge = zoomPh() ? Array.from({ length: 21 }, (_, i) => i / 8 * KM).flatMap((d) => d ? Array.from({ length: 16 }, (_, k) => [Math.cos(k * Math.PI / 8) * d, Math.sin(k * Math.PI / 8) * d]) : [[0, 0]]) : [[0, 0]];
+    const nudge = zoomPh() ? Array.from({ length: (ZS.nudge || 2.5) * 8 + 1 }, (_, i) => i / 8 * KM).flatMap((d) => d ? Array.from({ length: 16 }, (_, k) => [Math.cos(k * Math.PI / 8) * d, Math.sin(k * Math.PI / 8) * d]) : [[0, 0]]) : [[0, 0]];
     const spots = []; // pictograms placed so far (zoomed phone map: kept ZS.gap apart)
     const tryIcon = ({ x, p }) => {
       if (placed.has(x[3])) return false;
       if (zoomPh() && spots.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < ZS.gap)) return false;
+      if (zoomPh() && ZS.crowd && spots.filter((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < ZS.crowd[0]).length >= ZS.crowd[1]) return false;
       let px, py, ib, ok;
       // which side of the track the place really is (the nearest station and the way the line runs there)
       let si = 0;
@@ -1085,7 +1098,21 @@
       return true;
     };
     const spare = [...scPick.spare];
+    const all = [...scPick.icons, ...scPick.spare];
     for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
+    // (ZS.fill: a station with no pictogram within that many units still gets the nearest one that fits, crowd rule
+    // aside, so a view is never left empty where a famous place is close)
+    if (zp && ZS.fill) {
+      const crowd = ZS.crowd;
+      ZS.crowd = null;
+      for (const q of P) {
+        if (spots.some((t) => Math.hypot(t[0] - q[0], t[1] - q[1]) < ZS.fill)) continue;
+        const near = all.filter((c) => !placed.has(c.x[3]) && Math.hypot(c.p[0] - q[0], c.p[1] - q[1]) < ZS.fill)
+          .sort((a, b) => a.r - b.r || Math.hypot(a.p[0] - q[0], a.p[1] - q[1]) - Math.hypot(b.p[0] - q[0], b.p[1] - q[1]));
+        for (const c of near) if (tryIcon(c)) break;
+      }
+      ZS.crowd = crowd;
+    }
     // names of the sea, lakes and rivers
     // zoomed phone map with zoomScene.areas: faint ward and city names where they fit (quiet context, no icon)
     const pjA = zp && ZS.areas ? scProj() : null;
