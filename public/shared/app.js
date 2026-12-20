@@ -822,11 +822,10 @@
   // phone map, make them appear for other lines too") every line's zoomed PHONE map does this with ZS_DEFAULT (all of
   // scenery.js near the line, no ward names); a line's own zoomScene also covers its zoomed desktop map, as before;
   // zoomScene: false switches it off
-  // (rank: scenery ranks 1–3 and 4; gap: no two pictograms closer; crowd [r, n]: at most n within r map units, so a dense
-  // city centre keeps about two in view; the view is about 400 × 350 units; fill: see placeScene)
+  // (rank: scenery ranks 1–3 and 4; gap: no two pictograms closer, in map units; total: see placeScene)
   // near: only places within this many km (really, not as drawn) of one of the line's stations, so a squeezed schematic
   // map never shows a place by the wrong station; nudge: how far (km) a pictogram may step off its real spot
-  const ZS_DEFAULT = { max: 200, gap: 40, rank: 3, crowd: [260, 10], near: 2.5, nudge: 1.5, fill: 200 };
+  const ZS_DEFAULT = { max: 200, gap: 60, rank: 3, near: 2.5, nudge: 1.5, total: 10 };
   const ZS = MC.zoomScene === false ? null : MC.zoomScene || ZS_DEFAULT;
   const deskQ = matchMedia("(min-width: 900px) and (orientation: landscape) and (min-height: 540px)"); // (= deskMQ)
   const zoomPh = () => !!(ZS && ZK && (MC.zoomScene || !deskQ.matches));
@@ -1066,7 +1065,6 @@
     const tryIcon = ({ x, p }) => {
       if (placed.has(x[3])) return false;
       if (zoomPh() && spots.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < ZS.gap)) return false;
-      if (zoomPh() && ZS.crowd && spots.filter((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < ZS.crowd[0]).length >= ZS.crowd[1]) return false;
       let px, py, ib, ok;
       // which side of the track the place really is (the nearest station and the way the line runs there)
       let si = 0;
@@ -1098,21 +1096,30 @@
       return true;
     };
     const spare = [...scPick.spare];
-    const all = [...scPick.icons, ...scPick.spare];
-    for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
-    // (ZS.fill: a station with no pictogram within that many units still gets the nearest one that fits, crowd rule
-    // aside, so a view is never left empty where a famous place is close)
-    if (zp && ZS.fill) {
-      const crowd = ZS.crowd;
-      ZS.crowd = null;
-      for (const q of P) {
-        if (spots.some((t) => Math.hypot(t[0] - q[0], t[1] - q[1]) < ZS.fill)) continue;
-        const near = all.filter((c) => !placed.has(c.x[3]) && Math.hypot(c.p[0] - q[0], c.p[1] - q[1]) < ZS.fill)
-          .sort((a, b) => a.r - b.r || Math.hypot(a.p[0] - q[0], a.p[1] - q[1]) - Math.hypot(b.p[0] - q[0], b.p[1] - q[1]));
-        for (const c of near) if (tryIcon(c)) break;
+    if (zp && ZS.total) {
+      // (ZS.total, William 2026-12-20: "10 landmark" for the whole line, spread out, never more than 2 in any 3 stations
+      // in a row) the line is cut into `total` even stretches by station; each stretch gets its most famous place that
+      // fits, then any slots left go to the next best places where the 3-station rule still allows one
+      const all = [...scPick.icons, ...scPick.spare], at = new Map(), took = [];
+      const stn = (p) => { let k = 0; P.forEach((q, i) => { if (Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(P[k][0] - p[0], P[k][1] - p[1])) k = i; }); return k; };
+      for (const c of all) at.set(c, stn(c.p));
+      const win = (i) => { // the busiest run of 3 stations that a place by station i would join
+        let m = 0;
+        for (let a = i - 2; a <= i; a++) {
+          const lo = LINE.loop ? a : Math.max(0, a), n = took.filter((j) => { const d = LINE.loop ? ((j - lo) % N + N) % N : j - lo; return d >= 0 && d <= 2; }).length;
+          m = Math.max(m, n);
+        }
+        return m;
+      };
+      const best = (a, b) => a.r - b.r || a.d - b.d;
+      const tryAt = (c) => { const i = at.get(c); if (win(i) >= 2 || !tryIcon(c)) return false; took.push(i); return true; };
+      const T = Math.min(ZS.total, N);
+      for (let k = 0; k < T && took.length < ZS.total; k++) {
+        const lo = Math.floor(k * N / T), hi = Math.floor((k + 1) * N / T);
+        all.filter((c) => at.get(c) >= lo && at.get(c) < hi && !placed.has(c.x[3])).sort(best).find(tryAt);
       }
-      ZS.crowd = crowd;
-    }
+      for (const c of all.filter((c) => !placed.has(c.x[3])).sort(best)) { if (took.length >= ZS.total) break; tryAt(c); }
+    } else for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
     // names of the sea, lakes and rivers
     // zoomed phone map with zoomScene.areas: faint ward and city names where they fit (quiet context, no icon)
     const pjA = zp && ZS.areas ? scProj() : null;
