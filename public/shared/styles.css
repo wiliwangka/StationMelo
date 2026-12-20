@@ -132,15 +132,8 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 /* ── audio row ───────────────────────────── */
 .audio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .audio.solo { grid-template-columns: 1fr; } /* melody only: 発車メロディ takes the whole row */
-/* 方面 (which way the train goes) and 番線 chips under the melody button: lines whose melody depends on the way,
-   stations whose melody depends on the platform (s.plats) */
-.way, .plats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.audio .way button { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.way[hidden], .plats[hidden] { display: none; }
-.plats.blank { visibility: hidden; }
-.way .pk, .plats .pk { font-size: 11px; font-weight: 900; color: var(--muted); margin-right: 2px; }
-.audio .way button, .audio .plats button { display: block; height: auto; text-align: center; gap: 0; font: inherit; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--t-3c5a2c); background: var(--t-0e160b); color: var(--text); cursor: pointer; }
-.audio .way button[aria-pressed="true"], .audio .plats button[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: var(--bg); }
+/* ⇄ on a line without former melodies, at a station with one platform: keeps its place in the title bar, blank */
+.pill.idle { visibility: hidden; }
 .audio button[hidden] { display: none; }
 .audio button {
   display: flex; align-items: center; gap: 10px; height: 52px; padding: 6px 12px; text-align: left;
