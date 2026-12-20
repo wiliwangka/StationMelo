@@ -8,6 +8,10 @@ window.LINE = {
 
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
+  "mita-9ce874": "音無川の流れ B",
+  "mita-5b76c1": "音無川の流れ A",
+  "mita-435ca7": "メロディー",
+  "mita-d3b418": "素直な心",
   mitaf04: "アイリス（仮想）",
   mitaf05: "ローズゼラニウム（仮想）",
   mitaf06: "立版古（仮想）",
@@ -45,9 +49,10 @@ window.MELODIES = {
 //   (吉村弘, the old Namboku sign). Between 2023-02-04 (新高島平 first) and the 2023-03-18 timetable change they
 //   all switched to Toei's common sign tunes 「素直な心」 and 「メロディー」 (itabashi-times / news-trains), one
 //   tune per direction, shared with the other Toei pages (sunaonakokoro.mp3, toeimelody.mp3).
-//   Neither real tune is recorded yet. Instead these stations play William's 仮想発車メロディ: IMAGINARY,
-//   fan-made station melodies from a fan video (labelled （仮想） on the page). Each station uses its A線
-//   (西高島平方面) tune; 西高島平 is the terminus, so it uses its 2番線 tune. The B線 tunes are not on the site yet.
+//   Since Dec 2026 the stations play William's own 三田線 recordings of the real tunes: ▶ (西高島平方面)
+//   「メロディー」 (mita-435ca7), ◀ (目黒方面) 「素直な心」 (mita-d3b418); 西高島平 (terminus) only 「素直な心」.
+//   ⇄ 別メロ plays the generation before: 「音無川の流れ」, William's A (西高島平方面) / B (目黒方面) recordings.
+//   William's 仮想発車メロディ (IMAGINARY fan-made tunes, mitaf04–27) are no longer played: ⇄ is current vs former only.
 //   I04 mitaf04: アイリス (作曲 朝の霧雨)
 //   I05 mitaf05: ローズゼラニウム (作曲 たくにゃん)
 //   I06 mitaf06: 立版古 (作曲 なお)
@@ -81,28 +86,28 @@ window.STATIONS = [
   { n: 1,  ja: "目黒",         en: "Meguro", side: "r",                code: "",    lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "N", "MG"], thru: ["MG"] },
   { n: 2,  ja: "白金台",       en: "Shirokanedai", side: "t",          code: "",    lat: 35.6378, lon: 139.7262, mel: "nb-ginnoshizuku", back: "nb-terracotta", tr: ["N"] },
   { n: 3,  ja: "白金高輪",     en: "Shirokane-takanawa", side: "b",    code: "",    lat: 35.6428, lon: 139.7343, mel: "nb-tsukanoma", back: "nb-sutekinaomise", tr: ["N"] },
-  { n: 4,  ja: "三田",         en: "Mita", side: "l",                  code: "",    lat: 35.6485, lon: 139.7466, mel: "mitaf04", tr: ["A", "JY", "JK"] },
-  { n: 5,  ja: "芝公園",       en: "Shibakoen", side: "l",             code: "",    lat: 35.6545, lon: 139.7495, mel: "mitaf05", tr: [] },
-  { n: 6,  ja: "御成門",       en: "Onarimon",              code: "",    lat: 35.6610, lon: 139.7514, mel: "mitaf06", tr: [] },
-  { n: 7,  ja: "内幸町",       en: "Uchisaiwaicho",         code: "",    lat: 35.6698, lon: 139.7555, mel: "mitaf07", tr: [] },
-  { n: 8,  ja: "日比谷",       en: "Hibiya",                code: "",    lat: 35.6753, lon: 139.7598, mel: "mitaf08", tr: ["H", "C", "Y", "JY", "JK"] },
-  { n: 9,  ja: "大手町",       en: "Otemachi",              code: "",    lat: 35.6862, lon: 139.7633, mel: "mitaf09", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "M", "T", "C", "Z", "JY", "JK", "JC", "JT", "JO"] },
-  { n: 10, ja: "神保町",       en: "Jimbocho",              code: "",    lat: 35.6959, lon: 139.7578, mel: "mitaf10", tr: ["Z", "S"] },
-  { n: 11, ja: "水道橋",       en: "Suidobashi",            code: "",    lat: 35.7036, lon: 139.7525, mel: "mitaf11", tr: ["JB"] },
-  { n: 12, ja: "春日",         en: "Kasuga",                code: "",    lat: 35.7093, lon: 139.7533, mel: "mitaf12", tr: ["E", "M", "N"] },
-  { n: 13, ja: "白山",         en: "Hakusan",               code: "",    lat: 35.7212, lon: 139.7520, mel: "mitaf13", tr: [] },
-  { n: 14, ja: "千石",         en: "Sengoku",               code: "",    lat: 35.7275, lon: 139.7448, mel: "mitaf14", tr: [] },
-  { n: 15, ja: "巣鴨",         en: "Sugamo",                code: "",    lat: 35.7334, lon: 139.7392, mel: "mitaf15", tr: ["JY"] },
-  { n: 16, ja: "西巣鴨",       en: "Nishi-sugamo",          code: "",    lat: 35.7437, lon: 139.7287, mel: "mitaf16", tr: ["SA"] },
-  { n: 17, ja: "新板橋",       en: "Shin-itabashi",         code: "",    lat: 35.7457, lon: 139.7198, mel: "mitaf17", tr: ["JA"] },
-  { n: 18, ja: "板橋区役所前", en: "Itabashi-kuyakushomae", code: "",    lat: 35.7512, lon: 139.7092, mel: "mitaf18", tr: [] },
-  { n: 19, ja: "板橋本町",     en: "Itabashi-honcho",       code: "",    lat: 35.7650, lon: 139.7050, mel: "mitaf19", tr: [] },
-  { n: 20, ja: "本蓮沼",       en: "Motohasunuma",          code: "",    lat: 35.7685, lon: 139.7022, mel: "mitaf20", tr: [] },
-  { n: 21, ja: "志村坂上",     en: "Shimura-sakaue",        code: "",    lat: 35.7758, lon: 139.6953, mel: "mitaf21", tr: [] },
-  { n: 22, ja: "志村三丁目",   en: "Shimura-sanchome",      code: "",    lat: 35.7774, lon: 139.6860, mel: "mitaf22", tr: [] },
-  { n: 23, ja: "蓮根",         en: "Hasune",                code: "",    lat: 35.7836, lon: 139.6788, mel: "mitaf23", tr: [] },
-  { n: 24, ja: "西台",         en: "Nishidai", side: "l",              code: "",    lat: 35.7868, lon: 139.6740, mel: "mitaf24", tr: [] },
-  { n: 25, ja: "高島平",       en: "Takashimadaira", side: "b",        code: "",    lat: 35.7891, lon: 139.6612, mel: "mitaf25", tr: [] },
-  { n: 26, ja: "新高島平",     en: "Shin-takashimadaira", side: "t",   code: "",    lat: 35.7893, lon: 139.6542, mel: "mitaf26", tr: [] },
-  { n: 27, ja: "西高島平",     en: "Nishi-takashimadaira", side: "b",  code: "",    lat: 35.7896, lon: 139.6457, mel: "mitaf27", tr: [] }
+  { n: 4,  ja: "三田",         en: "Mita", side: "l",                  code: "",    lat: 35.6485, lon: 139.7466, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: ["A", "JY", "JK"] },
+  { n: 5,  ja: "芝公園",       en: "Shibakoen", side: "l",             code: "",    lat: 35.6545, lon: 139.7495, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 6,  ja: "御成門",       en: "Onarimon",              code: "",    lat: 35.6610, lon: 139.7514, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 7,  ja: "内幸町",       en: "Uchisaiwaicho",         code: "",    lat: 35.6698, lon: 139.7555, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 8,  ja: "日比谷",       en: "Hibiya",                code: "",    lat: 35.6753, lon: 139.7598, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: ["H", "C", "Y", "JY", "JK"] },
+  { n: 9,  ja: "大手町",       en: "Otemachi",              code: "",    lat: 35.6862, lon: 139.7633, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "M", "T", "C", "Z", "JY", "JK", "JC", "JT", "JO"] },
+  { n: 10, ja: "神保町",       en: "Jimbocho",              code: "",    lat: 35.6959, lon: 139.7578, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: ["Z", "S"] },
+  { n: 11, ja: "水道橋",       en: "Suidobashi",            code: "",    lat: 35.7036, lon: 139.7525, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: ["JB"] },
+  { n: 12, ja: "春日",         en: "Kasuga",                code: "",    lat: 35.7093, lon: 139.7533, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: ["E", "M", "N"] },
+  { n: 13, ja: "白山",         en: "Hakusan",               code: "",    lat: 35.7212, lon: 139.7520, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 14, ja: "千石",         en: "Sengoku",               code: "",    lat: 35.7275, lon: 139.7448, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 15, ja: "巣鴨",         en: "Sugamo",                code: "",    lat: 35.7334, lon: 139.7392, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: ["JY"] },
+  { n: 16, ja: "西巣鴨",       en: "Nishi-sugamo",          code: "",    lat: 35.7437, lon: 139.7287, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: ["SA"] },
+  { n: 17, ja: "新板橋",       en: "Shin-itabashi",         code: "",    lat: 35.7457, lon: 139.7198, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: ["JA"] },
+  { n: 18, ja: "板橋区役所前", en: "Itabashi-kuyakushomae", code: "",    lat: 35.7512, lon: 139.7092, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 19, ja: "板橋本町",     en: "Itabashi-honcho",       code: "",    lat: 35.7650, lon: 139.7050, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 20, ja: "本蓮沼",       en: "Motohasunuma",          code: "",    lat: 35.7685, lon: 139.7022, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 21, ja: "志村坂上",     en: "Shimura-sakaue",        code: "",    lat: 35.7758, lon: 139.6953, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 22, ja: "志村三丁目",   en: "Shimura-sanchome",      code: "",    lat: 35.7774, lon: 139.6860, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 23, ja: "蓮根",         en: "Hasune",                code: "",    lat: 35.7836, lon: 139.6788, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 24, ja: "西台",         en: "Nishidai", side: "l",              code: "",    lat: 35.7868, lon: 139.6740, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 25, ja: "高島平",       en: "Takashimadaira", side: "b",        code: "",    lat: 35.7891, lon: 139.6612, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 26, ja: "新高島平",     en: "Shin-takashimadaira", side: "t",   code: "",    lat: 35.7893, lon: 139.6542, mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", tr: [] },
+  { n: 27, ja: "西高島平",     en: "Nishi-takashimadaira", side: "b",  code: "",    lat: 35.7896, lon: 139.6457, mel: "mita-d3b418", old: "mita-9ce874", tr: [] }
 ];

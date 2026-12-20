@@ -17,6 +17,8 @@ Object.assign(window.LINES, {
 
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
+  "m-89f4f6": "営団ブザー 2番線",
+  "m-0e2536": "営団ブザー 1番線",
   heartbatake: "ハート畑", yumeikistep: "夢行きステップ", heartstyle: "ハートスタイル", ekinithankyou: "駅にサンキュー",
   sweetmoon: "スイートムーン", kadowomagareba: "角を曲がれば", pianoman: "ピアノマン", kiramekuogawa: "きらめく小川",
   hitoyasumi: "ひとやすみ", ekimemory: "駅メモリー", cieloazur: "cielo azur (碧空)", healingdensha: "ヒーリング電車",
@@ -72,7 +74,7 @@ window.STATIONS = [
   { n: 20, ja: "御茶ノ水",     en: "Ochanomizu",        code: "", lat: 35.7010, lon: 139.7645, mel: "gentletrain", tr: ["JC", "JB", "C"] },
   { n: 21, ja: "本郷三丁目",   en: "Hongo-Sanchome",    code: "", lat: 35.7071, lon: 139.7604, mel: "sunnysidestation", tr: ["E"] },
   { n: 22, ja: "後楽園",       en: "Korakuen",          code: "", lat: 35.7076, lon: 139.7518, mel: "circlegame", tr: ["N", "I", "E"] },
-  { n: 23, ja: "茗荷谷",       en: "Myogadani",         code: "", lat: 35.7174, lon: 139.7377, mel: null, tr: [] },
+  { n: 23, ja: "茗荷谷",       en: "Myogadani",         code: "", lat: 35.7174, lon: 139.7377, mel: "m-89f4f6", back: "m-0e2536", tr: [] },
   { n: 24, ja: "新大塚",       en: "Shin-Otsuka",       code: "", lat: 35.7253, lon: 139.7300, mel: "dreameki", tr: [] },
   { n: 25, ja: "池袋",         en: "Ikebukuro",         code: "", lat: 35.7301, lon: 139.7110, mel: "kiraritrain", tr: ["JY", "JA", "JS", "Y", "F", "TJ", "SI"] },
   // 方南町支線

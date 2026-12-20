@@ -29,7 +29,7 @@ Object.assign(window.MELODIES, {
 
 
 // `mel` = the 渋谷方面 (southbound) platform's melody on the Fukutoshin-line track, per ekimero.com (current) and
-// hassya.net / takumick.com (history). `old` = what it played before; the page defaults to the more unique one.
+// hassya.net / takumick.com (history). `old` = what it played before, on ⇄ 別メロ; the page plays the current one.
 // 和光市 old: きらめくホーム ran on P3 2012/7/7–12/17 before the chime. 東新宿 old: 花咲く街角 until the 2015/5/30
 // renumbering. 和光市方面 platforms play a second tune (e.g. 池袋 Morning Station, 渋谷 愛ステーション), not used here.
 // Announcements: William's final audio folder (2026-12-12), one for every station. 和光市's TOA chime is not recorded, so it plays its former きらめくホーム.

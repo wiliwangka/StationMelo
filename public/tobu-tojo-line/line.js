@@ -9,6 +9,7 @@ window.LINE = {
 
 // Display names for the melody files in ../audio/melodies/ (no recordings yet, see below).
 window.MELODIES = {
+  "tj-38f94e": "ディヴェルティメント K.136 第1楽章",
   tjikebukuro12: "ディヴェルティメント K.136 第1楽章 (モーツァルト)",
   tjikebukuro34: "アイネ・クライネ・ナハトムジーク 第3楽章 (モーツァルト)",
   tjikebukuro5: "交響曲第6番「田園」第1楽章 (ベートーヴェン)",
@@ -34,7 +35,7 @@ Object.assign(window.MELODIES, {
   "tj-74944a": "出掛ける人を応援 A"
 });
 window.STATIONS = [
-  { n: 1,    ja: "池袋",     en: "Ikebukuro",          code: "IKB",  lat: 35.7302, lon: 139.7106, mel: null, tr: ["JY", "JA", "JS", "SI", "M", "Y", "F"] },
+  { n: 1,    ja: "池袋",     en: "Ikebukuro",          code: "IKB",  lat: 35.7302, lon: 139.7106, mel: "tj-38f94e", tr: ["JY", "JA", "JS", "SI", "M", "Y", "F"] },
   { n: 2,    side: "l", ja: "北池袋",    en: "Kita-ikebukuro",     code: "",     lat: 35.7414, lon: 139.7165, mel: "tj-2dd8a0", back: "tj-7cd508", tr: [] },
   { n: 3,    ja: "下板橋",    en: "Shimo-itabashi",     code: "",     lat: 35.7457, lon: 139.7146, mel: "tj-2dd8a0", back: "tj-7cd508", tr: [] },
   { n: 4,    ja: "大山",     en: "Oyama",              code: "",     lat: 35.7486, lon: 139.7027, mel: "tj-7cd508", tr: [] },

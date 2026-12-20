@@ -344,8 +344,8 @@
   if (!SND_MODES.includes(sndMode)) sndMode = "mel";
   soundOn = sndMode !== "off";
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
-  // A station with both `mel` (current) and `old` (former) defaults to whichever is more unique on this
-  // line, i.e. used by fewer stations; the #era button swaps every such station to the other one.
+  // A station with both `mel` (current) and `old` (former) plays the current one; the #era button (⇄ 別メロ)
+  // swaps every such station to the former one.
   let swap = store.get(K_("swap"), false);
   const MEL = Core.melodies(S);
   const isOld = (s) => MEL.isOld(s, swap);
@@ -1330,20 +1330,35 @@
     // (William, 2026-12-14) a station whose melody no other station on this line plays shows the melody's name
     // after its own; JR's stock SH melodies don't count (the station name never shrinks for it; a long melody name is cut
     // with …, and on phones the station number steps aside for it)
-    const own = Object.create(null);
-    for (const s of S) { const m = melOf(s); if (m) own[m] = (own[m] || 0) + 1; }
     listEl.style.setProperty("--rows", Math.ceil(N / 2));
     S.forEach((s, i) => {
       const li = document.createElement("li");
       const st = document.createElement("button");
       st.type = "button"; st.className = "st";
       st.innerHTML = `<span class="chk" aria-hidden="true"></span><span class="nm${[...s.ja].length > 5 ? " long" : ""}">${s.ja}</span><span class="no">${numOf(s).join("")}</span>`;
-      if (own[melOf(s)] === 1 && !/^JR-SH/.test(window.MELODIES[melOf(s)] || "")) { const t = document.createElement("span"); t.className = "mel"; t.textContent = window.MELODIES[melOf(s)] || melOf(s); st.append(t); }
       st.addEventListener("click", () => goManual(i));
       li.append(st);
       listEl.appendChild(li);
       rows.push({ li, st });
       cells.push(segBar.appendChild(document.createElement("i")));
+    });
+    renderMelTags();
+  }
+  // The melody names in the list follow what each station plays now: ⇄ 別メロ (current / former) and the ride direction.
+  let melTagKey = "";
+  function renderMelTags() {
+    const key = `${swap}|${dir}`;
+    if (key === melTagKey) return;
+    melTagKey = key;
+    const own = Object.create(null);
+    for (const s of S) { const m = melOf(s); if (m) own[m] = (own[m] || 0) + 1; }
+    S.forEach((s, i) => {
+      const st = rows[i].st, m = melOf(s);
+      let t = st.querySelector(".mel");
+      if (own[m] === 1 && !/^JR-SH/.test(window.MELODIES[m] || "")) {
+        if (!t) { t = document.createElement("span"); t.className = "mel"; st.append(t); }
+        t.textContent = window.MELODIES[m] || m;
+      } else if (t) t.remove();
     });
   }
 
@@ -1568,6 +1583,7 @@
     const nl = chips(s).length;
     $("lineCount").textContent = nl > 1 ? `${nl}路線` : "";
     $("melName").textContent = melLabel(s);
+    renderMelTags();
     $("annName").textContent = s.ann === false ? "—" : s.en;
     fitSign();
     if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -2067,6 +2083,7 @@
     era.addEventListener("click", () => {
       swap = !swap; store.set(K_("swap"), swap); renderEra();
       $("melName").textContent = melLabel(S[cur]);
+      renderMelTags();
       if (part === "mel") { stopAudio(); }
     });
   }
@@ -2472,7 +2489,7 @@
   rideBox.addEventListener("click", (e) => {
     if (e.target.closest(".rd-flip")) {
       // turn round (the next ◀ / ▶ and auto ride go this way too)
-      dir = -dir; came = null; renderArrows(); renderRide(); return;
+      dir = -dir; came = null; renderArrows(); renderRide(); renderMelTags(); return;
     }
     const w = e.target.closest(".rd-way");
     if (w) { const k = +w.dataset.w; dir = k === trk(+w.closest(".rd-fork").dataset.jn) ? -1 : 1; goManual(k); return; }

@@ -394,13 +394,21 @@ describe("audio", () => {
     assert.deepEqual({ ...M.uses }, { a: 4, b: 1, c: 1, d: 1, e: 1 });
   });
 
-  test("a station with two melodies plays the one fewer stations use; ⇄ plays the other", () => {
-    assert.equal(M.melOf(S[2], 1, false), "b");
-    assert.equal(M.melOf(S[2], 1, true), "a");
+  test("a station with two melodies plays the current one; ⇄ plays the former", () => {
+    assert.equal(M.melOf(S[2], 1, false), "a");
+    assert.equal(M.melOf(S[2], 1, true), "b");
     assert.equal(M.melOf(S[3], 1, false), "c");
     assert.equal(M.melOf(S[3], 1, true), "a");
     assert.equal(M.melOf(S[4], 1, false), "d", "no current recording: the former one");
-    assert.ok(M.isOld(S[2], false) && !M.isOld(S[0], false));
+    assert.ok(M.isOld(S[2], true) && !M.isOld(S[2], false) && !M.isOld(S[0], true));
+  });
+
+  test("⇄ plays the former generation in each direction (`old` / `oldBack`)", () => {
+    const T = [{ mel: "x", back: "y", old: "z", oldBack: "w" }, { mel: "x", back: "y", old: "z" }];
+    const N = Core.melodies(T);
+    assert.deepEqual([1, -1].map((d) => N.melOf(T[0], d, false)), ["x", "y"]);
+    assert.deepEqual([1, -1].map((d) => N.melOf(T[0], d, true)), ["z", "w"]);
+    assert.deepEqual([1, -1].map((d) => N.melOf(T[1], d, true)), ["z", "z"]);
   });
 
   test("riding ◀ plays `back` where there is one", () => {
