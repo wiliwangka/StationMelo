@@ -11,6 +11,8 @@ window.LINES.TSK = window.LINES.TSK || { kind: "fill", code: "TS", color: "#0f6c
 
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
+  "c-d440ca": "スニーカー",
+  "c-040c46": "ショウが始まるよ",
   "godzilla-305ec4": "ゴジラのテーマ B",
   "godzilla-e1c872": "ゴジラのテーマ C",
   eidanbuzzer: "営団ブザー", wakabanosanpomichi: "若葉の散歩道", cattleya: "カトレアの花束", mittsunonegai: "三つの願い",
@@ -51,7 +53,7 @@ window.STATIONS = [
   { n: 12, ja: "新御茶ノ水",   en: "Shin-Ochanomizu",      code: "",    lat: 35.6967, lon: 139.7656, mel: "mosaic", tr: ["M", "S", "JC", "JB"] },
   { n: 11, ja: "大手町",       en: "Otemachi",             code: "",    lat: 35.6862, lon: 139.7638, mel: "hikarinocatenary", tr: ["M", "T", "Z", "I"] },
   { n: 10, ja: "二重橋前",     en: "Nijubashimae",         code: "",    lat: 35.6805, lon: 139.7616, mel: "hashiwowatareba", tr: [] },
-  { n: 9,  ja: "日比谷",       en: "Hibiya",               code: "",    lat: 35.6741, lon: 139.7597, mel: "godzilla-305ec4", back: "godzilla-e1c872", old: "showgahajimaruyo", tr: ["H", "I", "Y", "JY", "JK"] },
+  { n: 9,  ja: "日比谷",       en: "Hibiya",               code: "",    lat: 35.6741, lon: 139.7597, mel: "godzilla-305ec4", back: "godzilla-e1c872", old: "c-040c46", oldBack: "c-d440ca", tr: ["H", "I", "Y", "JY", "JK"] },
   { n: 8,  ja: "霞ケ関",       en: "Kasumigaseki",         code: "",    lat: 35.6733, lon: 139.7509, mel: "memoir", tr: ["M", "H"] },
   { n: 7,  ja: "国会議事堂前", en: "Kokkai-Gijidomae",     code: "",    lat: 35.6740, lon: 139.7450, mel: "kibowonosete", tr: ["M", "G", "N"] },
   { n: 6,  ja: "赤坂",         en: "Akasaka",              code: "",    lat: 35.6720, lon: 139.7365, mel: "peridot", tr: [] },

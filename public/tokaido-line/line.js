@@ -8,6 +8,8 @@ window.LINE = {
 
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
+  "jt-298d26": "チャイム3B1",
+  "jt-05a310": "チャイム3B5",
   dreampark: "ドリーム・パーク", harukaze: "春風", tetsudoshoka: "鉄道唱歌", uewomuite1: "上を向いて歩こう Ver.1",
   sh23: "JR-SH2-3", cieloestrellado: "Cielo Estrellado", gotadelvient: "Gota del Vient", humptydumpty: "Humpty Dumpty",
   hamabenouta1: "浜辺の歌 Ver.1", kibounowadachia: "希望の轍 Ver.A", tanabatav1: "たなばたさま Ver.1",
@@ -34,7 +36,7 @@ window.STATIONS = [
   { n: 5,  ja: "横浜",   en: "Yokohama",   code: "YHM", lat: 35.4658, lon: 139.6223, mel: "sh23",          tr: ["JK", "JO", "JH", "JS", "TY", "MM", "KK", "SO", "YB"] },
   { n: 6,  ja: "戸塚",   en: "Totsuka",    code: "TTK", lat: 35.4011, lon: 139.5343, mel: "cieloestrellado",  tr: ["JO", "JS", "YB"] },
   { n: 7,  ja: "大船",   en: "Ofuna",      code: "OFN", lat: 35.3540, lon: 139.5313, mel: "gotadelvient",  tr: ["JO", "JS", "JK", "SMR"] },
-  { n: 8,  ja: "藤沢",   en: "Fujisawa",   code: "FJS", lat: 35.3388, lon: 139.4876, mel: "jt-aeab86", back: "jt-62806f", old: "humptydumpty",            tr: ["OE", "EN"] },
+  { n: 8,  ja: "藤沢",   en: "Fujisawa",   code: "FJS", lat: 35.3388, lon: 139.4876, mel: "jt-aeab86", back: "jt-62806f", old: "jt-05a310", oldBack: "jt-298d26",            tr: ["OE", "EN"] },
   { n: 9,  ja: "辻堂",   en: "Tsujido",    code: "",    lat: 35.3364, lon: 139.4469, mel: "hamabenouta1",            tr: [] },
   { n: 10, ja: "茅ケ崎", en: "Chigasaki",  code: "",    lat: 35.3305, lon: 139.4068, mel: "kibounowadachia",            tr: ["SG"] },
   { n: 11, ja: "平塚",   en: "Hiratsuka",  code: "HRT", lat: 35.3280, lon: 139.3497, mel: "tanabatav1",            tr: [] },

@@ -101,7 +101,7 @@ describe("stations (window.STATIONS)", () => {
         }
 
         // melodies: files in audio/melodies/, each with a display name
-        for (const f of ["mel", "old", "back"]) {
+        for (const f of ["mel", "old", "back", "oldBack"]) {
           const m = s[f];
           if (m === undefined || m === null) continue;
           assert.ok(isStr(m), `${at}: ${f}`);
@@ -202,7 +202,7 @@ describe("audio folder (public/audio)", () => {
     const played = new Set();
     for (const { dir, LINE, STATIONS } of lines) {
       for (const s of STATIONS) {
-        for (const m of [s.mel, s.old, s.back]) if (m) played.add(fromPage(dir, Core.melFile(m)));
+        for (const m of [s.mel, s.old, s.back, s.oldBack]) if (m) played.add(fromPage(dir, Core.melFile(m)));
         const ann = Core.annFile(s, LINE, site.pageOf(dir));
         if (ann) played.add(fromPage(dir, ann));
       }
