@@ -2,7 +2,7 @@
 // Coordinates are approximate. Transfers follow Wikipedia's station table (out-of-station walks included:
 // 三田 ↔ JR 田町, 日比谷 ↔ 有楽町, 大手町 ↔ 東京, 春日 ↔ 後楽園, 西巣鴨 ↔ 都電 新庚申塚, 新板橋 ↔ JR 板橋).
 window.LINE = {
-  mel: "mita-435ca7", back: "mita-d3b418", old: "mita-5b76c1", oldBack: "mita-9ce874", // standard melodies (▶ / ◀ / ⇄); stations list only their own
+  mel: "toeimelody", back: "sunaonakokoro", old: "mita-5b76c1", oldBack: "mita-9ce874", // standard melodies (▶ / ◀ / ⇄); stations list only their own
   code: "I", ja: "都営三田線", key: "mita", loop: false, done: "全駅！",
   map: { type: "fit", even: 0.85, H: 900, padT: 40, padB: 60, padX: 150, side: "r", hW: 520, hPadX: 40, hLabel: 80, hGap: 30 }
 };
@@ -11,8 +11,6 @@ window.LINE = {
 window.MELODIES = {
   "mita-9ce874": "音無川の流れ B",
   "mita-5b76c1": "音無川の流れ A",
-  "mita-435ca7": "メロディー",
-  "mita-d3b418": "素直な心",
   mitaf04: "アイリス（仮想）",
   mitaf05: "ローズゼラニウム（仮想）",
   mitaf06: "立版古（仮想）",
@@ -50,8 +48,8 @@ window.MELODIES = {
 //   (吉村弘, the old Namboku sign). Between 2023-02-04 (新高島平 first) and the 2023-03-18 timetable change they
 //   all switched to Toei's common sign tunes 「素直な心」 and 「メロディー」 (itabashi-times / news-trains), one
 //   tune per direction, shared with the other Toei pages (sunaonakokoro.mp3, toeimelody.mp3).
-//   Since Dec 2026 the stations play William's own 三田線 recordings of the real tunes: ▶ (西高島平方面)
-//   「メロディー」 (mita-435ca7), ◀ (目黒方面) 「素直な心」 (mita-d3b418); 西高島平 (terminus) only 「素直な心」.
+//   ▶ (西高島平方面) 「メロディー」, ◀ (目黒方面) 「素直な心」; 西高島平 (terminus) only 「素直な心」. William (Dec 2026):
+//   use the same clean files as the other Toei lines, not the 三田線 live recordings (mita-435ca7 / mita-d3b418).
 //   ⇄ 別メロ plays the generation before: 「音無川の流れ」, William's A (西高島平方面) / B (目黒方面) recordings.
 //   William's 仮想発車メロディ (IMAGINARY fan-made tunes, mitaf04–27) are no longer played: ⇄ is current vs former only.
 //   I04 mitaf04: アイリス (作曲 朝の霧雨)
@@ -110,5 +108,5 @@ window.STATIONS = [
   { n: 24, ja: "西台",         en: "Nishidai", side: "l",              code: "",    lat: 35.7868, lon: 139.6740, tr: [] },
   { n: 25, ja: "高島平",       en: "Takashimadaira", side: "b",        code: "",    lat: 35.7891, lon: 139.6612, tr: [] },
   { n: 26, ja: "新高島平",     en: "Shin-takashimadaira", side: "t",   code: "",    lat: 35.7893, lon: 139.6542, tr: [] },
-  { n: 27, ja: "西高島平",     en: "Nishi-takashimadaira", side: "b",  code: "",    lat: 35.7896, lon: 139.6457, mel: "mita-d3b418", old: "mita-9ce874", tr: [] }
+  { n: 27, ja: "西高島平",     en: "Nishi-takashimadaira", side: "b",  code: "",    lat: 35.7896, lon: 139.6457, mel: "sunaonakokoro", old: "mita-9ce874", tr: [] }
 ];
