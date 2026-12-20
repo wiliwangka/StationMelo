@@ -6,6 +6,7 @@ const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const vm = require("vm");
 const site = require("./lib/site");
+const Core = require("../public/shared/core.js");
 
 const SITE = "https://stationmelo.pages.dev/";
 const dirs = site.lineDirs();
@@ -52,7 +53,7 @@ describe("line pages", () => {
       const have = ids(html);
       assert.deepEqual(have.filter((x, i) => have.indexOf(x) !== i), [], "ids used twice");
       for (const id of need) if (!optional.has(id)) assert.ok(have.includes(id), `no element with id="${id}" (app.js needs it)`);
-      if (STATIONS.some((s) => s.old)) assert.ok(have.includes("era"), "stations have former melodies (old) but there is no ⇄ button (#era)");
+      if (STATIONS.some(Core.melodies(STATIONS, LINE, site.shared.OPERATORS || {}).hasOld)) assert.ok(have.includes("era"), "stations have former melodies (old) but there is no ⇄ button (#era)");
 
       // the stylesheet, then lines.js, line.js, core.js and app.js, in that order, on one version
       const css = attrs(html, /<link rel="stylesheet" href="([^"]+)"/g).filter((h) => !h.startsWith("http"));

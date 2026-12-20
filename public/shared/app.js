@@ -347,13 +347,50 @@
   // A station with both `mel` (current) and `old` (former) plays the current one; the #era button (⇄ 別メロ)
   // swaps every such station to the former one.
   let swap = store.get(K_("swap"), false);
-  const MEL = Core.melodies(S);
-  const isOld = (s) => MEL.isOld(s, swap);
+  // What a station plays comes from its platform, the station, the line or the operator, whichever says first
+  // (Core.melodies explains the lookup and the eight systems it covers).
+  const MEL = Core.melodies(S, LINE, window.OPERATORS || {});
   // `back` (opt-in): the melody played when riding in the ◀ direction (lines with one tune per direction).
   let dir = 1;
-  const melOf = (s) => MEL.melOf(s, dir, swap);
+  // The platform picked at each station that has several for this direction (s.plats); else the first.
+  const platPick = new Map();
+  const platNo = (s) => platPick.get(s);
+  const isOld = (s) => MEL.isOld(s, swap, dir, platNo(s));
+  const melOf = (s) => MEL.melOf(s, dir, swap, platNo(s));
   // LINE.melTags (opt-in): labels for `mel` / `old` when they are two directions rather than current / former.
-  const melLabel = (s) => { const m = melOf(s); const t = LINE.melTags || ["現行 ", "旧 "]; return m ? (s.old ? t[isOld(s) ? 1 : 0] : "") + (window.MELODIES[m] || m) : "—"; };
+  // No file: メロディなし where the station has none (`mel: false`), — where it isn't recorded yet.
+  const melLabel = (s) => {
+    const m = melOf(s); const t = LINE.melTags || ["現行 ", "旧 "];
+    if (!m) return MEL.stateOf(s, dir, swap, platNo(s)) === "none" ? "メロディなし" : "—";
+    return (MEL.hasOld(s) ? t[isOld(s) ? 1 : 0] : "") + (window.MELODIES[m] || m);
+  };
+  // The melody button names the kind of sound (発車メロディ, 接近メロディ, 発車ベル …) and, at a station with
+  // several platforms for this direction, a row of 番線 chips under it picks one.
+  let platRow = null;
+  function renderMel() {
+    const s = S[cur];
+    $("melName").textContent = melLabel(s);
+    const kind = $("pMel").querySelector("b");
+    if (kind) kind.textContent = Core.SOUNDS[MEL.soundOf(s, dir, swap, platNo(s))] || Core.SOUNDS.dep;
+    const ps = MEL.platsOf(s, dir);
+    if (ps.length < 2) { if (platRow) platRow.hidden = true; return; }
+    if (!platRow) {
+      platRow = document.createElement("div");
+      platRow.className = "plats"; platRow.setAttribute("role", "group"); platRow.setAttribute("aria-label", "番線 Platform");
+      $("pMel").parentElement.after(platRow);
+      platRow.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-no]");
+        if (!b) return;
+        platPick.set(S[cur], b.dataset.no);
+        if (part === "mel") stopAudio();
+        renderMel(); renderMelTags();
+      });
+    }
+    const on = MEL.platOf(s, dir, platNo(s));
+    platRow.hidden = false;
+    platRow.innerHTML = `<span class="pk">番線</span>` + ps.map((p) =>
+      `<button type="button" data-no="${String(p.no).replace(/[&<>"]/g, "")}" aria-pressed="${p === on}">${String(p.ja || p.no + "番線").replace(/[&<>"]/g, "")}</button>`).join("");
+  }
   let autoTimer = null;
 
   // ── map ───────────────────────────────────
@@ -1582,8 +1619,7 @@
     if (!quick) renderLines(); // quick taps: once they stop (select)
     const nl = chips(s).length;
     $("lineCount").textContent = nl > 1 ? `${nl}路線` : "";
-    $("melName").textContent = melLabel(s);
-    renderMelTags();
+    renderMel(); renderMelTags();
     $("annName").textContent = s.ann === false ? "—" : s.en;
     fitSign();
     if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -2076,14 +2112,13 @@
   }
   sndBtn.addEventListener("click", () => setSndMode(SND_MODES[(SND_MODES.indexOf(sndMode) + 1) % SND_MODES.length]));
   const era = $("era");
-  if (era && S.some((s) => s.old)) {
+  if (era && S.some(MEL.hasOld)) {
     era.hidden = false;
     const renderEra = () => { era.setAttribute("aria-pressed", swap); pillLabel(era, "⇄", "別メロ", swap ? " ON" : ""); };
     renderEra();
     era.addEventListener("click", () => {
       swap = !swap; store.set(K_("swap"), swap); renderEra();
-      $("melName").textContent = melLabel(S[cur]);
-      renderMelTags();
+      renderMel(); renderMelTags();
       if (part === "mel") { stopAudio(); }
     });
   }
@@ -2489,7 +2524,7 @@
   rideBox.addEventListener("click", (e) => {
     if (e.target.closest(".rd-flip")) {
       // turn round (the next ◀ / ▶ and auto ride go this way too)
-      dir = -dir; came = null; renderArrows(); renderRide(); renderMelTags(); return;
+      dir = -dir; came = null; renderArrows(); renderRide(); renderMel(); renderMelTags(); return;
     }
     const w = e.target.closest(".rd-way");
     if (w) { const k = +w.dataset.w; dir = k === trk(+w.closest(".rd-fork").dataset.jn) ? -1 : 1; goManual(k); return; }

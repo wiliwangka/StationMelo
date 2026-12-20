@@ -40,10 +40,31 @@ const OFF_PAGE = new Map(Object.entries({
 }));
 
 const isStr = (v) => typeof v === "string" && v.trim() === v && v.length > 0;
+const OPERATORS = site.shared.OPERATORS || {};
+// The melody fields of a station, a platform, a line or an operator (Core.melodies): each a file in audio/melodies/
+// with a display name; `mel: false` (no melody here) is allowed, and `sound` is one of Core.SOUNDS.
+function checkMel(o, at, dir, MELODIES) {
+  for (const f of ["mel", "old", "back", "oldBack"]) {
+    const m = o[f];
+    if (m === undefined || m === null || (f === "mel" && m === false)) continue;
+    assert.ok(isStr(m), `${at}: ${f}`);
+    const file = fromPage(dir, Core.melFile(m));
+    assert.ok(site.exists(file), `${at}: ${f} "${m}": ${file} is missing`);
+    assert.ok(isStr(MELODIES[m]), `${at}: ${f} "${m}" has no name in window.MELODIES`);
+  }
+  if (o.old !== undefined) assert.ok(o.old !== o.mel, `${at}: old is the same melody as mel`);
+  if (o.sound !== undefined) assert.ok(Core.SOUNDS[o.sound], `${at}: sound "${o.sound}" is not one of ${Object.keys(Core.SOUNDS)}`);
+}
 // A file a page asks for ("../audio/melodies/sh1.mp3"), as a path under public/ ("audio/melodies/sh1.mp3").
 const fromPage = (dir, rel) => path.posix.join(dir, rel);
 
 describe("line settings (window.LINE)", () => {
+  test("operators' network-wide melodies (window.OPERATORS) name files with display names", () => {
+    for (const [k, o] of Object.entries(OPERATORS)) {
+      const users = lines.filter((l) => l.LINE.op === k);
+      for (const { dir, MELODIES } of users) checkMel(o, `OPERATORS.${k} (on ${dir})`, dir, MELODIES);
+    }
+  });
   test("there are line pages to check", () => assert.ok(dirs.length >= 10, `only ${dirs.length} line pages found`));
 
   test("each line has a unique storage key (visited stations are saved under it)", () => {
@@ -55,9 +76,13 @@ describe("line settings (window.LINE)", () => {
     }
   });
 
-  for (const { dir, LINE, STATIONS } of lines) {
+  for (const { dir, LINE, STATIONS, MELODIES } of lines) {
     test(dir, () => {
       assert.equal(typeof LINE.code, "string", "LINE.code");
+      // line-wide melodies (systems C, D, F) and the operator's (E), looked up when a station names none
+      checkMel(LINE, `${dir} LINE`, dir, MELODIES);
+      if (LINE.op !== undefined) assert.ok(OPERATORS[LINE.op], `LINE.op "${LINE.op}" is not in window.OPERATORS (shared/lines.js)`);
+      if (LINE.system !== undefined) assert.match(LINE.system, /^[A-H]$/, "LINE.system is one of A–H");
       assert.ok(isStr(LINE.ja), "LINE.ja");
       assert.equal(typeof LINE.loop, "boolean", "LINE.loop");
       if (LINE.done !== undefined) assert.ok(isStr(LINE.done), "LINE.done");
@@ -100,16 +125,18 @@ describe("stations (window.STATIONS)", () => {
           numbers.set(num, s.ja);
         }
 
-        // melodies: files in audio/melodies/, each with a display name
-        for (const f of ["mel", "old", "back", "oldBack"]) {
-          const m = s[f];
-          if (m === undefined || m === null) continue;
-          assert.ok(isStr(m), `${at}: ${f}`);
-          const file = fromPage(dir, Core.melFile(m));
-          assert.ok(site.exists(file), `${at}: ${f} "${m}": ${file} is missing`);
-          assert.ok(isStr(MELODIES[m]), `${at}: ${f} "${m}" has no name in window.MELODIES`);
+        // melodies: files in audio/melodies/, each with a display name, on the station and on each platform
+        checkMel(s, at, dir, MELODIES);
+        if (s.plats !== undefined) {
+          assert.ok(Array.isArray(s.plats) && s.plats.length, `${at}: plats is a list of platforms`);
+          const nos = new Set();
+          for (const p of s.plats) {
+            assert.ok(isStr(String(p.no)) && !nos.has(String(p.no)), `${at}: platform no "${p.no}" (one each)`);
+            nos.add(String(p.no));
+            assert.ok(p.dir === undefined || p.dir === 1 || p.dir === -1, `${at} ${p.no}番線: dir is 1, -1 or left out`);
+            checkMel(p, `${at} ${p.no}番線`, dir, MELODIES);
+          }
         }
-        if (s.old !== undefined) assert.ok(s.old !== s.mel, `${at}: old is the same melody as mel`);
 
         // announcement: audio/announcements/<this page>/NN - <en>.mp3, unless `ann: false`
         assert.ok(s.ann === undefined || s.ann === false, `${at}: ann is either left out or false`);
@@ -202,7 +229,10 @@ describe("audio folder (public/audio)", () => {
     const played = new Set();
     for (const { dir, LINE, STATIONS } of lines) {
       for (const s of STATIONS) {
-        for (const m of [s.mel, s.old, s.back, s.oldBack]) if (m) played.add(fromPage(dir, Core.melFile(m)));
+        const M = Core.melodies(STATIONS, LINE, OPERATORS);
+        for (const d of [1, -1]) for (const p of [undefined, ...M.platsOf(s, d).map((x) => x.no)]) {
+          for (const m of [M.curOf(s, d, p), M.oldOf(s, d, p)]) if (m) played.add(fromPage(dir, Core.melFile(m)));
+        }
         const ann = Core.annFile(s, LINE, site.pageOf(dir));
         if (ann) played.add(fromPage(dir, ann));
       }

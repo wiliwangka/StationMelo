@@ -169,7 +169,8 @@ describe("pages in a browser", { skip: SKIP }, () => {
       const where = `${dir} ${at}`;
       for (const f of asked) assert.ok(site.exists(f), `${where}: the page asked for ${f}, which is not in public/`);
       const mels = asked.filter((f) => f.startsWith("audio/melodies/")).map((f) => f.replace(/^audio\/melodies\/|\.mp3$/g, ""));
-      const own = [s.mel, s.old, s.back].filter(Boolean);
+      const M = Core.melodies(STATIONS, LINE, site.shared.OPERATORS || {});
+      const own = [M.curOf(s, 1), M.oldOf(s, 1), M.curOf(s, -1)].filter(Boolean);
       assert.ok(own.length ? mels.length && mels.every((m) => own.includes(m)) : !mels.length, `${where}: melodies asked for: ${mels}`);
       const ann = Core.annFile(s, LINE, site.pageOf(dir));
       const anns = asked.filter((f) => f.startsWith("audio/announcements/"));

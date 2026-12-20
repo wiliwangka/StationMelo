@@ -418,6 +418,124 @@ describe("audio", () => {
     assert.equal(M.melOf(S[6], 1, false), null);
   });
 
+  // William's eight melody systems (2026-12-20): one lookup, platform → station → line → operator.
+  describe("the eight melody systems", () => {
+    const both = (M, s, swap, plat) => [1, -1].map((d) => M.melOf(s, d, swap, plat));
+    const sys = (S, L, O, sh) => Core.systemOf(S, L, O, sh);
+
+    test("A station × direction: each station, each way", () => {
+      const S = [{ mel: "a1", back: "a2" }, { mel: "b1", back: "b2" }];
+      const M = Core.melodies(S);
+      assert.deepEqual(both(M, S[0]), ["a1", "a2"]);
+      assert.deepEqual(both(M, S[1]), ["b1", "b2"]);
+      assert.equal(sys(S), "A");
+    });
+
+    test("B station only: one song a station, both ways", () => {
+      const S = [{ mel: "a" }, { mel: "b" }, { mel: "c" }];
+      assert.deepEqual(both(Core.melodies(S), S[1]), ["b", "b"]);
+      assert.equal(sys(S), "B");
+    });
+
+    test("C direction only: the line's pair at every station", () => {
+      const S = [{}, {}, {}], L = { mel: "up", back: "down" };
+      const M = Core.melodies(S, L);
+      for (const s of S) assert.deepEqual(both(M, s), ["up", "down"]);
+      assert.equal(sys(S, L), "C");
+      assert.equal(sys([{ mel: "up", back: "down" }, { mel: "up", back: "down" }]), "C", "the same pair written on each station");
+    });
+
+    test("D line only: one sound everywhere", () => {
+      const S = [{}, {}], L = { mel: "one" };
+      assert.deepEqual(both(Core.melodies(S, L), S[1]), ["one", "one"]);
+      assert.equal(sys(S, L), "D");
+    });
+
+    test("E network-wide: the operator's pair, on every line that names it", () => {
+      const O = { toei: { mel: "sunao", back: "toei" } }, S = [{}, {}];
+      assert.deepEqual(both(Core.melodies(S, { op: "toei" }, O), S[0]), ["sunao", "toei"]);
+      assert.equal(sys(S, { op: "toei" }, O), "E");
+      assert.equal(sys([{ mel: "x" }, { mel: "x" }], {}, {}, new Set(["x"])), "E", "a file other lines play too");
+      const M = Core.melodies(S, { op: "nope" }, O);
+      assert.equal(M.melOf(S[0], 1), null, "an unknown operator gives nothing");
+    });
+
+    test("F standard + local: the line's pair, some stations their own (one way or both)", () => {
+      const L = { mel: "std1", back: "std2" };
+      const S = [{}, { mel: "c1", back: "c2" }, { mel: "e" }, {}];
+      const M = Core.melodies(S, L);
+      assert.deepEqual(both(M, S[0]), ["std1", "std2"]);
+      assert.deepEqual(both(M, S[1]), ["c1", "c2"]);
+      assert.deepEqual(both(M, S[2]), ["e", "e"], "a local song without `back` plays both ways");
+      assert.equal(sys(S, L), "F");
+      // the standard pair written out on most stations, a few locals (not moved to LINE yet): still F
+      assert.equal(sys([{ mel: "s", back: "t" }, { mel: "s", back: "t" }, { mel: "s", back: "t" }, { mel: "x" }]), "F");
+    });
+
+    test("F with history: a station's own current melody keeps the line's former pair", () => {
+      const L = { mel: "ikst1", back: "ikst2", old: "sh3" };
+      const S = [{ old: "seseragi" }, { mel: "atom-a", back: "atom-b", old: "atom-old" }, {}];
+      const M = Core.melodies(S, L);
+      assert.deepEqual(both(M, S[0]), ["ikst1", "ikst2"]);
+      assert.deepEqual(both(M, S[0], true), ["seseragi", "seseragi"]);
+      assert.deepEqual(both(M, S[1], true), ["atom-old", "atom-old"]);
+      assert.deepEqual(both(M, S[2], true), ["sh3", "sh3"], "the line's former melody");
+      assert.ok(S.every(M.hasOld));
+    });
+
+    test("G platform-specific: the platform picked (else the first) for the way the train goes", () => {
+      const S = [{ mel: "station", plats: [
+        { no: "1", dir: 1, mel: "yuenchi" }, { no: "2", dir: 1, mel: "umi", old: "umi-old" },
+        { no: "3", dir: -1, mel: "kyokai" }, { no: "4", dir: -1, mel: "sf10" }] }, {}];
+      const M = Core.melodies(S);
+      assert.deepEqual(M.platsOf(S[0], 1).map((p) => p.no), ["1", "2"]);
+      assert.deepEqual(M.platsOf(S[0], -1).map((p) => p.no), ["3", "4"]);
+      assert.equal(M.melOf(S[0], 1), "yuenchi", "no platform picked: the first");
+      assert.equal(M.melOf(S[0], 1, false, "2"), "umi");
+      assert.equal(M.melOf(S[0], 1, true, "2"), "umi-old");
+      assert.equal(M.melOf(S[0], 1, true, "1"), "yuenchi", "a platform without a former melody stays current");
+      assert.equal(M.melOf(S[0], -1, false, "4"), "sf10");
+      assert.equal(M.melOf(S[0], -1, false, "2"), "kyokai", "a platform of the other way: the first of this way");
+      assert.ok(M.hasOld(S[0]));
+      assert.equal(sys(S), "G");
+    });
+
+    test("H selected stations: a few songs, the rest a bell or nothing", () => {
+      const S = [{ mel: false }, { mel: "local" }, { mel: false }, { mel: false }];
+      const M = Core.melodies(S);
+      assert.equal(M.melOf(S[0], 1), null);
+      assert.equal(M.stateOf(S[0], 1), "none");
+      assert.equal(M.stateOf(S[1], 1), "ok");
+      assert.equal(sys(S), "H");
+      // a line-wide bell, a station with its own song (LINE.sound is the whole line's, so the song says it is a
+      // departure melody), and one with nothing at all
+      const L = { mel: "bell", sound: "bell" }, T = [{}, { mel: "local", sound: "dep" }, { mel: false }];
+      const N = Core.melodies(T, L);
+      assert.deepEqual(T.map((s) => N.melOf(s, 1)), ["bell", "local", null]);
+      assert.deepEqual(T.map((s) => N.soundOf(s, 1)), ["bell", "dep", "bell"]);
+      assert.equal(sys(T, L), "H");
+    });
+
+    test("no melody (`mel: false`) and not recorded (left out) are told apart", () => {
+      const S = [{ mel: false }, {}, { mel: null }], M = Core.melodies(S);
+      assert.deepEqual(S.map((s) => M.stateOf(s, 1)), ["none", "missing", "missing"]);
+      const L = { mel: "std" }, N = Core.melodies(S, L);
+      assert.deepEqual(S.map((s) => N.melOf(s, 1)), [null, "std", "std"], "the line's melody fills a gap, not a `false`");
+      assert.equal(sys([{}, {}]), null, "no melodies at all");
+    });
+
+    test("sound kind: from the level that gave the file, then the station, the line, 発車メロディ", () => {
+      const L = { sound: "arr" }, S = [{ mel: "a" }, { mel: "b", sound: "app" }, { plats: [{ no: 1, mel: "c", sound: "bell" }] }];
+      const M = Core.melodies(S, L);
+      assert.deepEqual(S.map((s) => M.soundOf(s, 1)), ["arr", "app", "bell"]);
+      assert.equal(Core.melodies([{ mel: "a" }]).soundOf({ mel: "a" }, 1), "dep");
+      assert.equal(Core.SOUNDS.dep, "発車メロディ");
+      assert.equal(Core.SOUNDS.app, "接近メロディ");
+    });
+
+    test("LINE.system, when set, is taken as it is", () => assert.equal(sys([{ mel: "a" }], { system: "H" }), "H"));
+  });
+
   test("file names: everything in audio/, announcements in a folder named like the page", () => {
     assert.equal(Core.melFile("sh1"), "../audio/melodies/sh1.mp3");
     assert.equal(Core.melFile(null), "");

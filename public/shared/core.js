@@ -208,17 +208,91 @@
 
   // ── audio ─────────────────────────────────
   // All the audio is in one folder, public/audio/: the melodies, shared by every line, in audio/melodies/<mel>.mp3,
-  // and each line's announcements in audio/announcements/<line>/. `mel` is the current melody (riding ▶) and `back`
-  // the current one riding ◀ (lines with one tune per direction). `old` is the generation before it (riding ▶) and
-  // `oldBack` the one before `back`. A station always plays its current melody; `swap` (the ⇄ 別メロ button) plays the
-  // former one instead. A station with only `old` (no current recording) plays that.
-  function melodies(S) {
+  // and each line's announcements in audio/announcements/<line>/.
+  //
+  // What a station plays is looked up from the most specific place that says, so one data shape covers every way
+  // operators hand out melodies (William's eight systems, 2026-12-20):
+  //   platform (s.plats[k]) → station (s) → line (LINE) → operator (OPERATORS[LINE.op], in shared/lines.js)
+  // Each of those can hold `mel` (current, riding ▶), `back` (current, riding ◀; left out = same as `mel`), `old` and
+  // `oldBack` (the generation before, ▶ / ◀) and `sound` (what kind of sound it is, SOUNDS below). The current pair
+  // and the former pair are looked up separately: a station with its own `mel` keeps the line's `old`, and so on.
+  //   A  station × direction   every station has mel + back
+  //   B  station only          every station has mel
+  //   C  direction only        LINE.mel + LINE.back, nothing on the stations
+  //   D  line only             LINE.mel
+  //   E  network-wide          LINE.op, the pair in OPERATORS
+  //   F  standard + local      LINE.mel/back (or LINE.op) plus some stations with their own mel/back
+  //   G  platform-specific     s.plats: [{ no: "1", dir: 1, mel, old, … }] (dir: 1 = ▶, -1 = ◀, left out = both)
+  //   H  selected stations     a few stations with mel, the rest `mel: false` or a line-wide bell (LINE.mel, sound)
+  // `mel: false` says the station has no melody (a bell, a buzzer or nothing), and stops the lookup there; `mel`
+  // left out or null says there is no recording here (yet), and the line's or operator's applies if there is one.
+  // A station always plays its current melody; `swap` (the ⇄ 別メロ button) plays the former one instead. A station
+  // with only a former one (no current recording) plays that.
+  const SOUNDS = {
+    dep: "発車メロディ", bell: "発車ベル", buzzer: "発車ブザー", app: "接近メロディ", arr: "到着メロディ",
+    chime: "車内チャイム", door: "ドアチャイム", ann: "駅自動放送"
+  };
+  const has = (v) => typeof v === "string" || v === false;
+  // The platforms of station s used riding `dir`, and the one chosen (`plat`, its `no`; else the first).
+  const platsOf = (s, dir) => (s && s.plats || []).filter((p) => !p.dir || p.dir === (dir < 0 ? -1 : 1));
+  const platOf = (s, dir, plat) => { const ps = platsOf(s, dir); return ps.find((p) => String(p.no) === String(plat)) || ps[0] || null; };
+  function melodies(S, LINE = {}, OPS = {}) {
+    const op = (LINE && LINE.op && OPS && OPS[LINE.op]) || null;
+    const chain = (s, dir, plat) => [platOf(s, dir, plat), s, LINE, op].filter(Boolean);
+    // The level that holds the current (`cur`) or former (`old`) pair, and the file it gives riding `dir`.
+    const KEYS = { cur: ["mel", "back"], old: ["old", "oldBack"] };
+    const find = (s, dir, plat, which) => {
+      const [f, b] = KEYS[which];
+      for (const L of chain(s, dir, plat)) {
+        if (has(L[f]) || typeof L[b] === "string") return { L, m: (dir < 0 && L[b]) || L[f] || null, none: L[f] === false && !(dir < 0 && L[b]) };
+      }
+      return null;
+    };
+    const curOf = (s, dir = 1, plat) => { const r = find(s, dir, plat, "cur"); return r ? r.m : null; };
+    const oldOf = (s, dir = 1, plat) => { const r = find(s, dir, plat, "old"); return r ? r.m : null; };
+    const defOld = (s, dir = 1, plat) => !!oldOf(s, dir, plat) && !curOf(s, dir, plat);
+    const isOld = (s, swap, dir = 1, plat) => !!oldOf(s, dir, plat) && defOld(s, dir, plat) !== !!swap;
+    const pick = (s, dir = 1, swap, plat) => find(s, dir, plat, isOld(s, swap, dir, plat) ? "old" : "cur");
+    const melOf = (s, dir = 1, swap, plat) => { const r = pick(s, dir, swap, plat); return r ? r.m : null; };
+    // Does the station have a former melody either way (the ⇄ button is there for it)?
+    const hasOld = (s) => [1, -1].some((d) => [null, ...platsOf(s, d).map((p) => p.no)].some((p) => !!oldOf(s, d, p)));
+    // "ok" (a file plays), "none" (the station has no melody: `mel: false`) or "missing" (not recorded yet).
+    const stateOf = (s, dir = 1, swap, plat) => { const r = pick(s, dir, swap, plat); return r && r.m ? "ok" : r && r.none ? "none" : "missing"; };
+    // What kind of sound it is: the `sound` of the level that gave the file, else the station's, the line's, "dep".
+    // (LINE.sound is the whole line's: ゆいレール's station songs are all arrival chimes, LINE.sound "arr".)
+    const soundOf = (s, dir = 1, swap, plat) => { const r = pick(s, dir, swap, plat); return (r && r.L.sound) || s.sound || LINE.sound || "dep"; };
     const uses = {};
-    for (const s of S) for (const m of [s.mel, s.old]) if (m) uses[m] = (uses[m] || 0) + 1;
-    const defOld = (s) => !!s.old && !s.mel;
-    const isOld = (s, swap) => !!s.old && defOld(s) !== !!swap;
-    const melOf = (s, dir, swap) => (isOld(s, swap) ? (dir < 0 && s.oldBack) || s.old : (dir < 0 && s.back) || s.mel) || null;
-    return { uses, defOld, isOld, melOf };
+    for (const s of S) for (const m of new Set([curOf(s), oldOf(s)])) if (m) uses[m] = (uses[m] || 0) + 1;
+    return { uses, defOld, isOld, melOf, curOf, oldOf, hasOld, stateOf, soundOf, platsOf, platOf };
+  }
+  // Which of the eight systems a line's data follows (LINE.system, when set, wins). `shared`: melody ids other lines
+  // play too, to tell a network-wide pair (E) from a line's own (C / D) when the line doesn't name its operator.
+  function systemOf(S, LINE = {}, OPS = {}, shared) {
+    if (LINE.system) return LINE.system;
+    if (S.some((s) => s.plats && s.plats.length)) return "G";
+    const M = melodies(S, LINE, OPS);
+    const pair = (s) => [M.curOf(s, 1), M.curOf(s, -1)];
+    const own = (s) => has(s.mel) || typeof s.back === "string";
+    const op = !!(LINE.op && OPS[LINE.op]);
+    const lineWide = op || has(LINE.mel) || typeof LINE.back === "string";
+    const net = (p) => op || (shared && p.every((m) => m && shared.has(m)));
+    if (lineWide) {
+      if (S.some(own)) return S.some((s) => s.mel === false) && !LINE.back ? "H" : "F";
+      const p = pair(S[0] || {});
+      return net(p) ? "E" : p[0] === p[1] ? "D" : "C";
+    }
+    const rec = S.filter((s) => pair(s).some(Boolean));
+    if (!rec.length) return null;
+    const count = {};
+    for (const s of rec) { const k = pair(s).join("|"); count[k] = (count[k] || 0) + 1; }
+    const kinds = Object.entries(count).sort((a, b) => b[1] - a[1]);
+    if (kinds.length === 1 && rec.length === S.length) {
+      const p = kinds[0][0].split("|");
+      return net(p) ? "E" : p[0] === p[1] ? "D" : "C";
+    }
+    if (S.some((s) => s.mel === false) || rec.length * 2 < S.length) return "H";
+    if (kinds.length > 1 && kinds[0][1] >= 2 && kinds[0][1] * 2 >= rec.length) return "F";
+    return rec.some((s) => { const [a, b] = pair(s); return a !== b; }) ? "A" : "B";
   }
   const melFile = (m) => m ? `../audio/melodies/${m}.mp3` : "";
   // The announcement: audio/announcements/<line>/NN - <en>.mp3, <line> the page's folder (`page`, the way LINES names
@@ -243,7 +317,7 @@
   const SCALE_KM = [1, 2, 5, 10, 20, 50, 100, 200, 500];
   const scaleKm = (km, min = 30) => SCALE_KM.find((d) => d * km >= min) || SCALE_KM[SCALE_KM.length - 1];
 
-  const TrainCore = { route, rideStart, rideNext, chips, thru, numOf, melodies, melFile, annFile, pageOf, hereHash, parseHere, scaleKm };
+  const TrainCore = { route, rideStart, rideNext, chips, thru, numOf, melodies, systemOf, SOUNDS, melFile, annFile, pageOf, hereHash, parseHere, scaleKm };
   if (typeof window !== "undefined") window.TrainCore = TrainCore;
   if (typeof module === "object" && module && module.exports) module.exports = TrainCore;
 })();

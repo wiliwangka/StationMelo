@@ -823,3 +823,8 @@ for (const [k, page] of Object.entries({
 window.STATION_GROUPS.push(["戸越", "戸越銀座"]);
 // 京成押上線 is drawn on the 京成線 page (the branch from 青砥), so 浅草線's through-running tag at 押上 links there.
 window.LINES.KSOS.page = "../keisei-line/";
+
+// Melodies an operator uses on all its lines (system E, network-wide): a line with `op: "<key>"` in its LINE plays
+// these at every station that doesn't name its own. Same fields as a station: mel / back (current, ▶ / ◀),
+// old / oldBack (the generation before) and sound (see SOUNDS in core.js). Empty until a network is moved over.
+window.OPERATORS = window.OPERATORS || {};
