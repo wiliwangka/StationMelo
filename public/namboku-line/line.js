@@ -12,7 +12,7 @@ Object.assign(window.LINES, {
 
 // Display names for the departure-melody files in ../audio/melodies/ (nb- = 南北線, by スイッチ, since March 2015).
 window.MELODIES = {
-  "nb-ginnoshizuku": "銀のしずく", "nb-tsukanoma": "つかの間の", "nb-mintbell": "ミントベル",
+  "nb-ginnoshizuku": "銀のしずく", "nb-tsukanoma": "つかの間の",
   "nb-sazanami": "さざ波", "nb-pocoapoco": "poco a poco", "nb-ashitahenokaidan": "明日への階段",
   "nb-gogonohitotoki": "午後のひととき", "nb-akaruimizube": "明るい水辺", "nb-sakanoarumachi": "坂のある街",
   "nb-takemeout": "Take Me Out to the Ball Game", "nb-hanasakumanabiya": "花咲く学び舎", "nb-nextstep": "Next Step",
@@ -56,7 +56,7 @@ window.STATIONS = [
   { n: 7,  ja: "永田町",       en: "Nagatacho",         code: "",    lat: 35.6786, lon: 139.7404, mel: "nb-kibonoyoake", back: "nb-ashitahenokaidan", tr: ["Y", "Z", "G", "M"] },
   { n: 6,  ja: "溜池山王",     en: "Tameike-sanno",     code: "",    lat: 35.6735, lon: 139.7414, mel: "nb-tennensui", back: "nb-pocoapoco", tr: ["G", "M", "C"] },
   { n: 5,  ja: "六本木一丁目", en: "Roppongi-itchome",  code: "",    lat: 35.6655, lon: 139.7395, mel: "nb-hidamari", back: "nb-sazanami", tr: [] },
-  { n: 4,  ja: "麻布十番",     en: "Azabu-juban",       code: "",    lat: 35.6547, lon: 139.7370, mel: "nb-karinnomi", back: "nb-mintbell", tr: ["E"] },
+  { n: 4,  ja: "麻布十番",     en: "Azabu-juban",       code: "",    lat: 35.6547, lon: 139.7370, mel: "nb-karinnomi", back: false, tr: ["E"] },
   { n: 3,  ja: "白金高輪",     en: "Shirokane-takanawa", code: "",   lat: 35.6429, lon: 139.7343, mel: "nb-emeraldgreen", back: "nb-tsukanoma", plats: [{ no: "3", dir: 1, mel: "nb-emeraldgreen" }, { no: "4", dir: 1, mel: "nb-sutekinaomise" }, { no: "1", dir: -1, mel: "nb-tsukanoma" }, { no: "2", dir: -1, mel: "nb-yakudosurutokai" }], tr: ["I"] },
   { n: 2,  ja: "白金台",       en: "Shirokanedai",      code: "",    lat: 35.6378, lon: 139.7263, mel: "nb-terracotta", back: "nb-ginnoshizuku", tr: ["I"] },
   { n: 1,  ja: "目黒",         en: "Meguro",            code: ""   , lat: 35.6337, lon: 139.7158, mel: null, tr: ["JY", "I", "MG"], thru: ["MG"] }

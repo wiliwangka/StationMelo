@@ -336,12 +336,13 @@
   })();
   // What each station plays: "mel" (melody only), "both" (melody, then announcement) or "ann"
   // (announcement only), or "off" (no melody and no announcement: the sound is off). A listening preference, so it
-  // is shared by every line page. William, 2026-12-15: the site starts melody only, with the 車内放送 button hidden
-  // and 発車メロディ taking the whole row; the two-button row comes back once the mode includes the announcement.
-  // There is no separate 音 ON/OFF button: 音 OFF is the pill's last step.
+  // is shared by every line page. William, 2026-12-20: the site starts at メロ+放送 (both buttons), and the buttons
+  // follow the mode: melody only shows 発車メロディ alone across the row, announcement only shows 車内放送 alone,
+  // and 音 OFF hides the row so the transfer panel moves up into its space. There is no separate 音 ON/OFF button:
+  // 音 OFF is the pill's last step.
   const SND_MODES = ["mel", "both", "ann", "off"];
-  let sndMode = store.get("sndMode", "mel");
-  if (!SND_MODES.includes(sndMode)) sndMode = "mel";
+  let sndMode = store.get("sndMode", "both");
+  if (!SND_MODES.includes(sndMode)) sndMode = "both";
   soundOn = sndMode !== "off";
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
   // A station with both `mel` (current) and `old` (former) plays the current one; the #era button (⇄ 現行メロ / 旧メロ)
@@ -816,11 +817,19 @@
   };
   const SC_ICON = 28, SC_F = 11; // pictogram size and name size, map units
   const SC = window.SCENERY || {};
-  // LINE.map.zoomScene { max, gap } (opt-in, 中央線快速 for now; William, 2026-12-14): the zoomed phone map shows up to
+  // LINE.map.zoomScene { max, gap, icons?, areas? } (William, 2026-12-14, first on 中央線快速): the zoomed map shows up to
   // `max` landmarks along the whole line, rank 4 (zoomed phone only) included, at least `gap` map units apart, so the
-  // view stays calm: a few famous places, never a crowd
-  const ZS = MC.zoomScene;
-  const zoomPh = () => !!(ZS && ZK);
+  // view stays calm: a few famous places, never a crowd. Since 2026-12-20 (William: "the landmarks don't appear on the
+  // phone map, make them appear for other lines too") every line's zoomed PHONE map does this with ZS_DEFAULT (all of
+  // scenery.js near the line, no ward names); a line's own zoomScene also covers its zoomed desktop map, as before;
+  // zoomScene: false switches it off
+  // (rank: scenery ranks 1–3 and 4; gap: no two pictograms closer, in map units; total: see placeScene)
+  // near: only places within this many km (really, not as drawn) of one of the line's stations, so a squeezed schematic
+  // map never shows a place by the wrong station; nudge: how far (km) a pictogram may step off its real spot
+  const ZS_DEFAULT = { max: 200, gap: 60, rank: 3, near: 2.5, nudge: 1.5, total: 10 };
+  const ZS = MC.zoomScene === false ? null : MC.zoomScene || ZS_DEFAULT;
+  const deskQ = matchMedia("(min-width: 900px) and (orientation: landscape) and (min-height: 540px)"); // (= deskMQ)
+  const zoomPh = () => !!(ZS && ZK && (MC.zoomScene || !deskQ.matches));
   const scRank = () => (zoomPh() ? 4 : KM >= 12 ? 3 : KM >= 4 ? 2 : 1);
   // lat/lon → map units, moved with the stations nearby on schematic maps (inverse-distance weights, 4 nearest)
   function scProj() {
@@ -916,7 +925,8 @@
     const near = (p) => { let m = Infinity; for (const q of P) m = Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1])); return m; };
     // only near the line: famous places up to ~25 km away (or 45 units), others closer
     // (zoomed phone map with zoomScene: only places by the line, within ~3.5 km, even the famous ones)
-    const reach = (r) => zoomPh() ? 3.5 * KM : Math.max([0, 45, 40, 30, 30][r], [0, 25, 5, 2.5, 2][r] * KM);
+    // (every other line: at least ~90 units too, since evenly spaced schematic maps squeeze the km)
+    const reach = (r) => zoomPh() ? (MC.zoomScene ? 3.5 * KM : Math.max(3.5 * KM, 90)) : Math.max([0, 45, 40, 30, 30][r], [0, 25, 5, 2.5, 2][r] * KM);
     const visible = (bb) => !(bb[2] < -20 || bb[0] > W + 20 || bb[3] < -20 || bb[1] > H + 20);
     const nameSpots = (x, pts, bb) => { // where a lake's name can go
       const at = (x.at || []).map((q) => pj(q[0], q[1])).filter((p) => inView(p, -14));
@@ -947,9 +957,11 @@
     if (!coast) sea.shapes.length = 0;
     if (sea.shapes.length) cand.push({ ...sea, r: 0, o: 0, d: 0 });
     const icons = [...own.filter((x) => x.t === "icon").map((x) => [x.lat, x.lon, x.i, x.label, x.rank || 1]), ...(SC.icons || [])]
-      .filter((x) => x[4] <= R && ICONS[x[2]] && (!zoomPh() || !ZS.icons || ZS.icons.includes(x[3]))).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
+      .filter((x) => x[4] <= R && ICONS[x[2]] && (!zoomPh() || (ZS.icons ? ZS.icons.includes(x[3]) : !ZS.rank || x[4] <= ZS.rank || x[4] === 4))).map((x) => ({ x, p: pj(x[0], x[1]) })).filter((o) => inView(o.p, -8))
       .map((o) => ({ kind: "icon", x: o.x, p: o.p, r: o.x[4], o: 0, d: near(o.p) })).filter((o) => o.d <= reach(o.r));
-    cand.push(...icons);
+    // (ZS.near: within that many real km of a station on the line)
+    const kmTo = (la, lo) => Math.min(...S.map((st) => Math.hypot((st.lat - la) * 111, (st.lon - lo) * 111 * Math.cos(la * Math.PI / 180))));
+    cand.push(...(zoomPh() && ZS.near ? icons.filter((o) => kmTo(o.x[0], o.x[1]) <= ZS.near) : icons));
     // named lakes are items (parks and landmarks are just their pictogram: no area drawn round them)
     const areas = water.filter((x) => x.c.length && x.n).map((x) => ({ ...x, t: "water", r: 1 }));
     for (const x of areas) {
@@ -1049,7 +1061,7 @@
     const defs = el("defs", {}, top);
     // (zoomed phone map: a famous place right by a station is often just under the track or a name there, so its
     // pictogram may sit a step off its real spot, at most about two and a half kilometres, and never across the track)
-    const nudge = zoomPh() ? Array.from({ length: 21 }, (_, i) => i / 8 * KM).flatMap((d) => d ? Array.from({ length: 16 }, (_, k) => [Math.cos(k * Math.PI / 8) * d, Math.sin(k * Math.PI / 8) * d]) : [[0, 0]]) : [[0, 0]];
+    const nudge = zoomPh() ? Array.from({ length: (ZS.nudge || 2.5) * 8 + 1 }, (_, i) => i / 8 * KM).flatMap((d) => d ? Array.from({ length: 16 }, (_, k) => [Math.cos(k * Math.PI / 8) * d, Math.sin(k * Math.PI / 8) * d]) : [[0, 0]]) : [[0, 0]];
     const spots = []; // pictograms placed so far (zoomed phone map: kept ZS.gap apart)
     const tryIcon = ({ x, p }) => {
       if (placed.has(x[3])) return false;
@@ -1085,7 +1097,30 @@
       return true;
     };
     const spare = [...scPick.spare];
-    for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
+    if (zp && ZS.total) {
+      // (ZS.total, William 2026-12-20: "10 landmark" for the whole line, spread out, never more than 2 in any 3 stations
+      // in a row) the line is cut into `total` even stretches by station; each stretch gets its most famous place that
+      // fits, then any slots left go to the next best places where the 3-station rule still allows one
+      const all = [...scPick.icons, ...scPick.spare], at = new Map(), took = [];
+      const stn = (p) => { let k = 0; P.forEach((q, i) => { if (Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(P[k][0] - p[0], P[k][1] - p[1])) k = i; }); return k; };
+      for (const c of all) at.set(c, stn(c.p));
+      const win = (i) => { // the busiest run of 3 stations that a place by station i would join
+        let m = 0;
+        for (let a = i - 2; a <= i; a++) {
+          const lo = LINE.loop ? a : Math.max(0, a), n = took.filter((j) => { const d = LINE.loop ? ((j - lo) % N + N) % N : j - lo; return d >= 0 && d <= 2; }).length;
+          m = Math.max(m, n);
+        }
+        return m;
+      };
+      const best = (a, b) => a.r - b.r || a.d - b.d;
+      const tryAt = (c) => { const i = at.get(c); if (win(i) >= 2 || !tryIcon(c)) return false; took.push(i); return true; };
+      const T = Math.min(ZS.total, N);
+      for (let k = 0; k < T && took.length < ZS.total; k++) {
+        const lo = Math.floor(k * N / T), hi = Math.floor((k + 1) * N / T);
+        all.filter((c) => at.get(c) >= lo && at.get(c) < hi && !placed.has(c.x[3])).sort(best).find(tryAt);
+      }
+      for (const c of all.filter((c) => !placed.has(c.x[3])).sort(best)) { if (took.length >= ZS.total) break; tryAt(c); }
+    } else for (const ic of scPick.icons) if (!tryIcon(ic)) while (spare.length && !tryIcon(spare.shift()));
     // names of the sea, lakes and rivers
     // zoomed phone map with zoomScene.areas: faint ward and city names where they fit (quiet context, no icon)
     const pjA = zp && ZS.areas ? scProj() : null;
@@ -1352,9 +1387,9 @@
   const rows = [], cells = [];
   function buildList() {
     segBar.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
-    // (William, 2026-12-14) a station whose melody no other station on this line plays shows the melody's name
-    // after its own; JR's stock SH melodies don't count (the station name never shrinks for it; a long melody name is cut
-    // with …, and on phones the station number steps aside for it)
+    // (William, 2026-12-20) every station that has a melody shows its name after the station's own; a station
+    // with none (メロディなし) or not recorded yet stays blank (the station name never shrinks for it; a long melody
+    // name is cut with …, and on phones the station number steps aside for it)
     listEl.style.setProperty("--rows", Math.ceil(N / 2));
     S.forEach((s, i) => {
       const li = document.createElement("li");
@@ -1375,12 +1410,10 @@
     const key = `${swap}|${dir}`;
     if (key === melTagKey) return;
     melTagKey = key;
-    const own = Object.create(null);
-    for (const s of S) { const m = melOf(s); if (m) own[m] = (own[m] || 0) + 1; }
     S.forEach((s, i) => {
       const st = rows[i].st, m = melOf(s);
       let t = st.querySelector(".mel");
-      if (own[m] === 1 && !/^JR-SH/.test(window.MELODIES[m] || "")) {
+      if (m) {
         if (!t) { t = document.createElement("span"); t.className = "mel"; st.append(t); }
         t.textContent = window.MELODIES[m] || m;
       } else if (t) t.remove();
@@ -2032,10 +2065,13 @@
   sndBtn.id = "sndMode"; sndBtn.className = "pill"; sndBtn.type = "button";
   document.querySelector(".top .pills").appendChild(sndBtn);
   function renderSndMode() {
-    // Melody only: no 車内放送 button, and 発車メロディ fills the row (.audio.solo in styles.css).
-    const solo = sndMode === "mel" || sndMode === "off";
-    $("pAnn").closest(".audio").classList.toggle("solo", solo);
-    $("pAnn").hidden = solo;
+    // Only the buttons the mode plays are shown; one alone fills the row (.audio.solo), and at 音 OFF the whole row
+    // goes and the transfer panel takes its place (.audio[hidden] ~ .transfer in styles.css).
+    const row = $("pAnn").closest(".audio");
+    $("pMel").hidden = sndMode === "ann";
+    $("pAnn").hidden = sndMode === "mel" || sndMode === "off";
+    row.classList.toggle("solo", sndMode !== "both");
+    row.hidden = sndMode === "off";
     sndBtn.dataset.mode = sndMode;
     sndBtn.setAttribute("aria-pressed", soundOn);
     pillLabel(sndBtn, ...SND_LABEL[sndMode]);
@@ -2094,6 +2130,7 @@
     sndMode = m; soundOn = m !== "off";
     store.set("sndMode", sndMode); renderSndMode();
     if (!soundOn) stopAudio();
+    else if (part === "mel" && sndMode === "ann") stopAudio(); // its button has just gone
     // A melody still playing goes on to the announcement only in "both" mode.
     else if (part === "mel") chain = sndMode === "both";
     else if (part === "ann" && sndMode === "mel") stopAudio(); // its button has just gone
@@ -2563,8 +2600,29 @@
   // "fit" maps pick their orientation from the shape of the box they sit in.
   const wrap = map.parentElement;
   // Lines that zoom in keep the tall layout, so the line runs down the box like it does zoomed.
-  const wantOrient = () => MC.type !== "fit" ? "geo" : N >= ZOOM_MIN_N || (PHONE_ZOOM && phoneMQ.matches) ? "v"
-    : (wrap.clientWidth > wrap.clientHeight * 1.05 ? "h" : "v");
+  // The others (short lines, under ZOOM_MIN_N stations) take whichever of the two layouts comes out bigger in the
+  // box, on phones (William, 2026-12-21). Going by the box's shape alone, a short north–south line in a phone's wide box got
+  // the wide layout, which fills the width: the line came out several times taller than the box and the whole map
+  // was shrunk to a sliver with unreadable names (四つ橋線, 堺筋線, 今里筋線, 東京モノレール …).
+  const fitScale = (o) => {
+    layout(o);
+    return Math.min(wrap.clientWidth / W, wrap.clientHeight / H);
+  };
+  const wantOrient = () => {
+    if (MC.type !== "fit") return "geo";
+    if (N >= ZOOM_MIN_N || (PHONE_ZOOM && phoneMQ.matches)) return "v";
+    const byShape = wrap.clientWidth > wrap.clientHeight * 1.05 ? "h" : "v";
+    if (deskMQ.matches || !wrap.clientWidth || !wrap.clientHeight) return byShape;
+    const was = ORIENT, zk = ZK;
+    ZK = 0;
+    const h = fitScale("h"), v = fitScale("v");
+    ZK = zk;
+    if (was === "h" || was === "v") layout(was); // only trying: put the drawing's numbers back
+    // a little in favour of the layout already shown, so a box near the tie doesn't flip back and forth
+    const cur = was === "h" ? h : was === "v" ? v : 0;
+    if (cur && Math.max(h, v) < cur * 1.08) return was;
+    return h > v ? "h" : "v";
+  };
   buildMap(wantOrient());
   if (MC.type === "fit") {
     // the box changed shape (window, phone turned): draw the map again if it wants the other orientation

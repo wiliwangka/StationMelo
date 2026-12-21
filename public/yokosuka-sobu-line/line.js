@@ -12,7 +12,7 @@ window.MELODIES = {
   gotadelvient: "Gota del Vient", gotadelvientkyu: "Gota del Vient (旧更新Ver.)", watercrown: "Water Crown",
   kiginomezame: "木々の目覚め V1", komorebinosanpomichi: "木もれ日の散歩道", susukinokogen: "すすきの高原 V1",
   sf1043: "SF10-43", seseragikane: "せせらぎ (鐘強調Ver.)", ml24: "ML24", hidamariv1: "陽だまり V1",
-  twilight: "twilight", bellb: "ベル B", rakurakutetsudoryoko: "楽々鉄道旅行", holidayv2: "ホリデイ V2", shr83: "JR-SHR8-3"
+  twilight: "twilight", rakurakutetsudoryoko: "楽々鉄道旅行", holidayv2: "ホリデイ V2", shr83: "JR-SHR8-3"
 };
 
 // `mel` = file in ../audio/melodies/ (without .mp3). From William's melody list (発車メロディ集 video): where a station
@@ -40,8 +40,8 @@ window.STATIONS = [
   { n: 17, ja: "品川",       en: "Shinagawa",       code: "SGW", lat: 35.6285, lon: 139.7387, mel: "ml24", tr: ["SKT", "JY", "JK", "JT", "KK"] },
   { n: 18, ja: "新橋",       en: "Shimbashi",       code: "SMB", lat: 35.6663, lon: 139.7583, mel: "hidamariv1", tr: ["JY", "JK", "JT", "G", "A", "U"] },
   { n: 19, ja: "東京",       en: "Tokyo",           code: "TYO", lat: 35.6812, lon: 139.7671, mel: "twilight", tr: ["SKT", "SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JT", "JC", "JU", "JTK", "JE", "M"] },
-  { n: 20, ja: "新日本橋",   en: "Shin-Nihombashi", code: "",    lat: 35.6890, lon: 139.7735, mel: "bellb", tr: ["G", "Z"] },
-  { n: 21, ja: "馬喰町",     en: "Bakurocho",       code: "",    lat: 35.6938, lon: 139.7826, mel: "bellb", tr: ["A", "S"] },
+  { n: 20, ja: "新日本橋",   en: "Shin-Nihombashi", code: "",    lat: 35.6890, lon: 139.7735, mel: false, tr: ["G", "Z"] },
+  { n: 21, ja: "馬喰町",     en: "Bakurocho",       code: "",    lat: 35.6938, lon: 139.7826, mel: false, tr: ["A", "S"] },
   { n: 22, ja: "錦糸町",     en: "Kinshicho",       code: "KNC", lat: 35.6967, lon: 139.8145, mel: "gotadelvient", tr: ["JB", "Z"] },
   { n: 23, ja: "新小岩",     en: "Shin-Koiwa",      code: "",    lat: 35.7168, lon: 139.8580, side: "b", mel: "gotadelvient", tr: ["JB"] },
   { n: 24, ja: "市川",       en: "Ichikawa",        code: "",    lat: 35.7290, lon: 139.9087, side: "b", mel: "rakurakutetsudoryoko", tr: ["JB"] },

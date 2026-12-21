@@ -8,14 +8,13 @@ window.LINE = {
 
 // Display names for the melody files in ../audio/melodies/ (no recordings yet).
 window.MELODIES = {
-  "ik-dbc04d": "五反田 2番線 発車ベル",
-  "ik-f1a0be": "蒲田 1・2番線 発車ベル",};
+};
 
 // Announcements: William's final audio folder (2026-12-12), one for every station.
 // No melody recordings for this line yet, so every `mel` is null.
 // Announcements: "../audio/announcements/ikegami-line/NN - <en>.mp3", NN = position in riding order (01 五反田 … 15 蒲田).
 window.STATIONS = [
-  { n: 1,    ja: "五反田", en: "Gotanda", code: "", lat: 35.6260, lon: 139.7238, mel: "ik-dbc04d", tr: ["JY", "A"] },
+  { n: 1,    ja: "五反田", en: "Gotanda", code: "", lat: 35.6260, lon: 139.7238, mel: false, tr: ["JY", "A"] },
   { n: 2,    ja: "大崎広小路", en: "Osakihirokoji", code: "", lat: 35.6222, lon: 139.7223, mel: null, tr: [] },
   { n: 3,    ja: "戸越銀座", en: "Togoshi-ginza", code: "", lat: 35.6159, lon: 139.7149, mel: null, tr: ["A"] },
   { n: 4,    ja: "荏原中延", en: "Ebara-nakanobu", code: "", lat: 35.6101, lon: 139.7122, mel: null, tr: [] },
@@ -29,5 +28,5 @@ window.STATIONS = [
   { n: 12,   ja: "千鳥町", en: "Chidoricho", code: "", lat: 35.5730, lon: 139.6914, mel: null, tr: [] },
   { n: 13,   ja: "池上", en: "Ikegami", code: "", lat: 35.5720, lon: 139.7028, mel: null, tr: [] },
   { n: 14,   ja: "蓮沼", en: "Hasunuma", code: "", lat: 35.5642, lon: 139.7085, mel: null, tr: [] },
-  { n: 15,   ja: "蒲田", en: "Kamata", code: "", lat: 35.5625, lon: 139.7160, mel: "ik-f1a0be", tr: ["JK", "TM"] }
+  { n: 15,   ja: "蒲田", en: "Kamata", code: "", lat: 35.5625, lon: 139.7160, mel: false, tr: ["JK", "TM"] }
 ];

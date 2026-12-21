@@ -224,7 +224,8 @@
   //   F  standard + local      LINE.mel/back (or LINE.op) plus some stations with their own mel/back
   //   G  platform-specific     s.plats: [{ no: "1", dir: 1, mel, old, … }] (dir: 1 = ▶, -1 = ◀, left out = both)
   //   H  selected stations     a few stations with mel, the rest `mel: false` or a line-wide bell (LINE.mel, sound)
-  // `mel: false` says the station has no melody (a bell, a buzzer or nothing), and stops the lookup there; `mel`
+  // `mel: false` says the station has no melody (a bell, a buzzer or nothing: William, 2026-12-21, plain bells and
+  // buzzers are not played), and stops the lookup there; `back: false` does the same riding ◀ only; `mel`
   // left out or null says there is no recording here (yet), and the line's or operator's applies if there is one.
   // A station always plays its current melody; `swap` (the ⇄ 別メロ button) plays the former one instead. A station
   // with only a former one (no current recording) plays that.
@@ -244,7 +245,11 @@
     const find = (s, dir, plat, which) => {
       const [f, b] = KEYS[which];
       for (const L of chain(s, dir, plat)) {
-        if (has(L[f]) || typeof L[b] === "string") return { L, m: (dir < 0 && L[b]) || L[f] || null, none: L[f] === false && !(dir < 0 && L[b]) };
+        if (has(L[f]) || has(L[b])) {
+          // `back: false`: no melody riding ◀ even though ▶ has one (a bell was all there was).
+          if (dir < 0 && L[b] === false) return { L, m: null, none: true };
+          return { L, m: (dir < 0 && L[b]) || L[f] || null, none: L[f] === false && !(dir < 0 && L[b]) };
+        }
       }
       return null;
     };

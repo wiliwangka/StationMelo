@@ -259,13 +259,27 @@ window.SCENERY = {
     [26.2063, 127.6500, "plane", "那覇空港", 1],
     [26.2150, 127.6890, "city", "国際通り", 2],
     [26.2150, 127.6710, "torii", "波上宮", 3],
-    [26.2045, 127.6735, "stadium", "奥武山公園", 3]
-    // ── zoomed phone map only (rank 4, lines with LINE.map.zoomScene)
+    [26.2045, 127.6735, "stadium", "奥武山公園", 3],
+    // ── zoomed phone maps only (rank 4; every line's zoomed phone map, and lines with LINE.map.zoomScene)
     [35.6962, 139.5704, "city", "ジブリ美術館", 4],
     [35.7076, 139.6656, "city", "中野ブロードウェイ", 4],
     [35.6812, 139.7649, "train", "東京駅丸の内駅舎", 4],
     [35.7166, 139.5135, "city", "江戸東京たてもの園", 4],
     [35.6300, 139.2660, "mountain", "高尾山", 4], // (its foot by 高尾山口, so the zoomed end of the line can show it)
+    [35.6595, 139.7005, "city", "渋谷スクランブル交差点", 4],
+    [35.6424, 139.7135, "city", "恵比寿ガーデンプレイス", 4],
+    [35.6380, 139.7400, "temple", "泉岳寺", 4],
+    [35.6716, 139.7030, "city", "竹下通り", 4],
+    [35.6950, 139.7030, "city", "歌舞伎町", 4],
+    [35.7100, 139.7745, "city", "アメ横", 4],
+    [35.6995, 139.7710, "city", "秋葉原電気街", 4],
+    [35.6484, 139.6474, "temple", "豪徳寺", 4],
+    [35.6094, 139.5714, "city", "藤子・F・不二雄ミュージアム", 4],
+    [35.6250, 139.5170, "wheel", "よみうりランド", 4],
+    [34.8094, 135.5324, "park", "万博記念公園", 4],
+    [34.9840, 135.7090, "palace", "桂離宮", 4],
+    [35.7270, 139.9600, "stadium", "中山競馬場", 4],
+    [35.9030, 139.7175, "stadium", "埼玉スタジアム2002", 4],
   ],
 
   // sea: the real coast, built by tools/coast.py from Overture Maps / OpenStreetMap land (© OpenStreetMap contributors, ODbL).

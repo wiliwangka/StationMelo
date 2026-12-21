@@ -42,11 +42,11 @@ const OFF_PAGE = new Map(Object.entries({
 const isStr = (v) => typeof v === "string" && v.trim() === v && v.length > 0;
 const OPERATORS = site.shared.OPERATORS || {};
 // The melody fields of a station, a platform, a line or an operator (Core.melodies): each a file in audio/melodies/
-// with a display name; `mel: false` / `old: false` (none here, don't take the line's) are allowed, and `sound` is one of Core.SOUNDS.
+// with a display name; `mel: false` / `old: false` (none here, don't take the line's) and `back: false` (none riding ◀) are allowed, and `sound` is one of Core.SOUNDS.
 function checkMel(o, at, dir, MELODIES) {
   for (const f of ["mel", "old", "back", "oldBack"]) {
     const m = o[f];
-    if (m === undefined || m === null || (m === false && (f === "mel" || f === "old"))) continue; // false: none here
+    if (m === undefined || m === null || (m === false && f !== "oldBack")) continue; // false: none here
     assert.ok(isStr(m), `${at}: ${f}`);
     const file = fromPage(dir, Core.melFile(m));
     assert.ok(site.exists(file), `${at}: ${f} "${m}": ${file} is missing`);

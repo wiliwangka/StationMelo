@@ -10,7 +10,7 @@ window.LINE = {
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
   sh1: "JR-SH1-1", sh51: "JR-SH5-1", sh41: "JR-SH4-1", sf3: "教会の見える駅 (SF-3)", harutrem: "春 トレモロVer",
-  mellowtime: "Mellow Time", beyondtheline: "線路の彼方", bellb: "ベル", springbox: "スプリングボックス",
+  mellowtime: "Mellow Time", beyondtheline: "線路の彼方", springbox: "スプリングボックス",
   flowershop: "フラワーショップ", railroadsongb: "鉄道唱歌 (旧)", watercrown: "Water Crown",
   kibounomachi: "希望のまち09", keeponrising: "KEEP ON RISING", jupiterb: "ジュピター B", vivaldiharujk: "四季「春」第一楽章",
   kamata: "蒲田行進曲", senrohatsuzuku: "線路は続くよどこまでも", atsukihoshi: "熱き星たちよ"
@@ -38,7 +38,7 @@ window.STATIONS = [
   { n: 33, ja: "西日暮里",         en: "Nishi-Nippori",      code: "", side: "l",    lat: 35.7320, lon: 139.7668, mel: "sf3",           tr: ["JY", "C", "NT"] },
   { n: 32, ja: "日暮里",           en: "Nippori",            code: "NPR", lat: 35.7281, lon: 139.7707, mel: "sf3",           tr: ["JY", "JJ", "KS", "NT"] },
   { n: 31, ja: "鶯谷",             en: "Uguisudani",         code: "", side: "l",    lat: 35.7215, lon: 139.7780, mel: "sf3",           tr: ["JY"] },
-  { n: 30, ja: "上野",             en: "Ueno",               code: "UEN", lat: 35.7138, lon: 139.7773, mel: "bellb",         tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JU", "JTK", "JJ", "G", "H", "KS"] },
+  { n: 30, ja: "上野",             en: "Ueno",               code: "UEN", lat: 35.7138, lon: 139.7773, mel: false,         tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JU", "JTK", "JJ", "G", "H", "KS"] },
   { n: 29, ja: "御徒町",           en: "Okachimachi",        code: "",    lat: 35.7075, lon: 139.7748, mel: "sf3",           tr: ["JY", "G", "H", "E"] },
   { n: 28, ja: "秋葉原",           en: "Akihabara",          code: "AKB", lat: 35.6984, lon: 139.7731, mel: "beyondtheline", tr: ["JY", "JB", "H", "S", "TX"] },
   { n: 27, ja: "神田",             en: "Kanda",              code: "KND", lat: 35.6918, lon: 139.7709, mel: "sf3",           tr: ["JY", "JC", "G"] },
