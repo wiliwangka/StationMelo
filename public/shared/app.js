@@ -2563,8 +2563,29 @@
   // "fit" maps pick their orientation from the shape of the box they sit in.
   const wrap = map.parentElement;
   // Lines that zoom in keep the tall layout, so the line runs down the box like it does zoomed.
-  const wantOrient = () => MC.type !== "fit" ? "geo" : N >= ZOOM_MIN_N || (PHONE_ZOOM && phoneMQ.matches) ? "v"
-    : (wrap.clientWidth > wrap.clientHeight * 1.05 ? "h" : "v");
+  // The others (short lines, under ZOOM_MIN_N stations) take whichever of the two layouts comes out bigger in the
+  // box, on phones (William, 2026-12-21). Going by the box's shape alone, a short north–south line in a phone's wide box got
+  // the wide layout, which fills the width: the line came out several times taller than the box and the whole map
+  // was shrunk to a sliver with unreadable names (四つ橋線, 堺筋線, 今里筋線, 東京モノレール …).
+  const fitScale = (o) => {
+    layout(o);
+    return Math.min(wrap.clientWidth / W, wrap.clientHeight / H);
+  };
+  const wantOrient = () => {
+    if (MC.type !== "fit") return "geo";
+    if (N >= ZOOM_MIN_N || (PHONE_ZOOM && phoneMQ.matches)) return "v";
+    const byShape = wrap.clientWidth > wrap.clientHeight * 1.05 ? "h" : "v";
+    if (deskMQ.matches || !wrap.clientWidth || !wrap.clientHeight) return byShape;
+    const was = ORIENT, zk = ZK;
+    ZK = 0;
+    const h = fitScale("h"), v = fitScale("v");
+    ZK = zk;
+    if (was === "h" || was === "v") layout(was); // only trying: put the drawing's numbers back
+    // a little in favour of the layout already shown, so a box near the tie doesn't flip back and forth
+    const cur = was === "h" ? h : was === "v" ? v : 0;
+    if (cur && Math.max(h, v) < cur * 1.08) return was;
+    return h > v ? "h" : "v";
+  };
   buildMap(wantOrient());
   if (MC.type === "fit") {
     // the box changed shape (window, phone turned): draw the map again if it wants the other orientation
