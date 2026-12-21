@@ -242,8 +242,13 @@ describe("pages in a browser", { skip: SKIP }, () => {
       const both = await look();
       assert.match(both.mode, /メロ\+放送/);
       assert.ok(both.mel > 0.4 && both.mel < 0.55 && both.ann > 0.4 && both.ann < 0.55, `both buttons share the row: ${both.mel} ${both.ann}`);
+      await page.click("#sndMode"); // William, 2026-12-21: メロ+放送 → メロのみ → 放送のみ → 音 OFF
+      const mel = await look();
+      assert.match(mel.mode, /メロのみ/);
+      assert.ok(mel.ann === 0 && mel.mel > 0.99, `メロのみ: 発車メロディ fills the row: ${mel.mel} ${mel.ann}`);
       await page.click("#sndMode");
       const ann = await look();
+      assert.match(ann.mode, /放送のみ/);
       assert.ok(ann.mel === 0 && ann.ann > 0.99, `放送のみ: 車内放送 fills the row: ${ann.mel} ${ann.ann}`);
       await page.click("#pAnn"); // playing, then 音 OFF: it stops with its button
       await page.click("#sndMode");
@@ -254,15 +259,31 @@ describe("pages in a browser", { skip: SKIP }, () => {
       assert.equal(await page.evaluate(() => !!document.querySelector(".playing")), false, "the announcement stopped");
       assert.equal(await page.locator("#sound").count(), 0, "no separate 音 ON/OFF button");
       await page.click("#sndMode");
-      const mel = await look();
-      assert.match(mel.mode, /メロのみ/);
-      assert.ok(mel.ann === 0 && mel.mel > 0.99, `メロのみ: 発車メロディ fills the row: ${mel.mel} ${mel.ann}`);
-      await page.click("#sndMode");
-      assert.ok((await look()).ann > 0.4, "and round to both");
+      assert.match((await look()).mode, /メロ\+放送/, "and round to both");
       assert.deepEqual(page.errors, []);
       await ctx.close();
     });
   }
+
+  // William, 2026-12-21: ⇄ is lit while it shows 現行メロ and grey once it shows 旧メロ.
+  test("the ⇄ 現行メロ button is lit, 旧メロ is grey", async () => {
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.goto(url(`yamanote-line/#at=${encodeURIComponent("秋葉原")}`), { waitUntil: "load" });
+    const look = () => page.evaluate(() => {
+      const e = document.getElementById("era"), snd = document.getElementById("sndMode");
+      return { text: e.textContent, color: getComputedStyle(e).color, lit: getComputedStyle(snd).color };
+    });
+    const now = await look();
+    assert.match(now.text, /現行メロ/);
+    assert.equal(now.color, now.lit, "現行メロ has the lit colour of the sound pill");
+    await page.click("#era");
+    const old = await look();
+    assert.match(old.text, /旧メロ/);
+    assert.notEqual(old.color, old.lit, "旧メロ is grey");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
 
   // William, 2026-12-15: the transfer gate's ピッ plays even at 音 OFF.
   test("the transfer walk beeps at the gate even with the sound off", async () => {
