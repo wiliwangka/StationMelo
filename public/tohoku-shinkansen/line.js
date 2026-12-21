@@ -9,7 +9,6 @@ window.LINE = {
 
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
-  rombellhigh: "ROMベル 高音", rombelllow: "ROMベル 低音", uenobell: "上野ベル",
   ikst101xx: "JRE-IKST-101-XX", ikst10101: "JRE-IKST-101-01", ikst10102: "JRE-IKST-101-02",
   ikst10101low: "JRE-IKST-101-01 微低音", ikst10102low: "JRE-IKST-101-02 微低音",
   kiseki: "キセキ", eikanwakiminikagayaku: "栄冠は君に輝く",
@@ -23,11 +22,12 @@ window.MELODIES = {
 
 // The 2026 departure sounds. `mel` = file in ../audio/melodies/ (without .mp3). Stations with two sounds (one per
 // platform or direction) put the second in `back`, played riding ◀ (⇄ 別メロ is only for current / former).
-// Most stations use the JR East standard melody JRE-IKST-101; 東京 and 古川 the ROM bell.
+// Most stations use the JR East standard melody JRE-IKST-101; 東京, 上野 and 古川 only had a bell, so they
+// are メロディなし (`mel: false`): bells are not played (William, 2026-12-21).
 // Announcements: "../audio/announcements/tohoku-shinkansen/NN - <en>.mp3", the onboard arrival announcement for each station (下り).
 window.STATIONS = [
-  { n: 1,  ja: "東京",         en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: "rombellhigh", back: "rombelllow",  tr: ["SKT", "SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JC", "JT", "JO", "JE", "M", "JU", "JTK"] },
-  { n: 2,  ja: "上野",         en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "uenobell",            tr: ["SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JU", "JTK", "JJ", "G", "H", "KS"] },
+  { n: 1,  ja: "東京",         en: "Tokyo",            code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", mel: false, tr: ["SKT", "SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JC", "JT", "JO", "JE", "M", "JU", "JTK"] },
+  { n: 2,  ja: "上野",         en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: false,            tr: ["SKY", "SKA", "SKJ", "SKR", "JY", "JK", "JU", "JTK", "JJ", "G", "H", "KS"] },
   { n: 3,  ja: "大宮",         en: "Omiya",            code: "OMY", lat: 35.9063, lon: 139.6238, mel: "ikst101xx",            tr: ["SKY", "SKA", "SKJ", "SKR", "JK", "JU", "JTK", "JA", "KWG", "JS", "TD", "NS"] },
   { n: 4,  ja: "小山",         en: "Oyama",            code: "OYM", lat: 36.3132, lon: 139.8063, mel: "ikst10101", back: "ikst10102",            tr: ["JU", "MTL", "RML"] },
   { n: 5,  ja: "宇都宮",       en: "Utsunomiya",       code: "UTM", lat: 36.5590, lon: 139.8984, mel: "ikst10101", back: "ikst10102",            tr: ["SKY", "JU", "NKL", "ULR"] },
@@ -37,7 +37,7 @@ window.STATIONS = [
   { n: 9,  ja: "福島",         en: "Fukushima",        code: "FKS", lat: 37.7542, lon: 140.4596, mel: "eikanwakiminikagayaku", tr: ["SKY", "THL", "OUL", "AB", "FKE"] },
   { n: 10, ja: "白石蔵王",     en: "Shiroishi-Zao",    code: "SRZ", lat: 37.9961, lon: 140.6346, mel: "shiroishishiminka", back: "shiroishiondo",            tr: [] },
   { n: 11, ja: "仙台",         en: "Sendai",           code: "SND", lat: 38.2601, lon: 140.8822, mel: "aobajokoiuta",      tr: ["SKA", "THL", "SSL", "SZL", "SAA", "SDN", "SDT"] },
-  { n: 12, ja: "古川",         en: "Furukawa",         code: "FRK", lat: 38.5713, lon: 140.9681, mel: "rombellhigh", back: "rombelllow",            tr: ["RTL"] },
+  { n: 12, ja: "古川",         en: "Furukawa",         code: "FRK", lat: 38.5713, lon: 140.9681, mel: false, tr: ["RTL"] },
   { n: 13, ja: "くりこま高原", en: "Kurikoma-Kogen",   code: "KKG", lat: 38.7488, lon: 141.0712, mel: "ikst10101", back: "ikst10102",        tr: [] },
   { n: 14, ja: "一ノ関",       en: "Ichinoseki",       code: "ICS", lat: 38.9258, lon: 141.1352, mel: "yuguredoki",        tr: ["THL", "OFL"] },
   { n: 15, ja: "水沢江刺",     en: "Mizusawa-Esashi",  code: "MZE", lat: 39.1440, lon: 141.1871, mel: "kimiwatennenshoku", back: "kimiwatennenshokusabi",      tr: [] },

@@ -524,6 +524,13 @@ describe("audio", () => {
       assert.equal(sys([{}, {}]), null, "no melodies at all");
     });
 
+    test("`back: false`: a melody riding ▶, none riding ◀ (the line's doesn't fill in)", () => {
+      const s = { mel: "a", back: false }, M = Core.melodies([s], { mel: "std", back: "stdb" });
+      assert.equal(M.melOf(s, 1), "a");
+      assert.equal(M.melOf(s, -1), null);
+      assert.equal(M.stateOf(s, -1), "none");
+    });
+
     test("sound kind: from the level that gave the file, then the station, the line, 発車メロディ", () => {
       const L = { sound: "arr" }, S = [{ mel: "a" }, { mel: "b", sound: "app" }, { plats: [{ no: 1, mel: "c", sound: "bell" }] }];
       const M = Core.melodies(S, L);

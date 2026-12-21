@@ -10,8 +10,6 @@ window.LINE = {
 // plays the full piece: "A Day in the Metro" toward 西船橋 (A線) and "Beyond the Metropolis" toward 中野 (B線).
 // Each station's phrase is its own file: tozaiNNa (西船橋方面) / tozaiNNb (中野方面).
 window.MELODIES = {
-  "t-109ec8": "営団ブザー",
-  eidanbuzzer: "営団ブザー",
   tamanegi: "大きな玉ねぎの下で",
   oedonihonbashif: "お江戸日本橋 Ver.F", oedonihonbashie: "お江戸日本橋 Ver.E"
 };
@@ -70,5 +68,5 @@ window.STATIONS = [
   { n: 4,  ja: "早稲田",     en: "Waseda",          code: "", lat: 35.7058, lon: 139.7214, mel: "tozai04b", back: "tozai04a", tr: [] },
   { n: 3,  ja: "高田馬場",   en: "Takadanobaba",    code: "", lat: 35.7128, lon: 139.7038, mel: "tozai03b", back: "tozai03a", tr: ["JY", "SS"] },
   { n: 2,  ja: "落合",       en: "Ochiai",          code: "", lat: 35.7109, lon: 139.6869, mel: "tozai02b", back: "tozai02a", tr: [] },
-  { n: 1,  ja: "中野",       en: "Nakano",          code: "", lat: 35.7056, lon: 139.6657, mel: "t-109ec8", tr: ["JC", "JB"], thru: ["JB"] }
+  { n: 1,  ja: "中野",       en: "Nakano",          code: "", lat: 35.7056, lon: 139.6657, mel: false, tr: ["JC", "JB"], thru: ["JB"] }
 ];

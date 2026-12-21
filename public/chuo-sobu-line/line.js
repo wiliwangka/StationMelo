@@ -34,7 +34,7 @@ window.MELODIES = {
   harunew: "春 New Ver.", sf3: "教会の見える駅", tokonkometea: "闘魂こめて Ver.A", tokonkometeb: "闘魂こめて Ver.B",
   beyondtheline: "線路の彼方", springbox: "スプリングボックス", sh1: "JR-SH1-1", sh23: "JR-SH2-3", sh21: "JR-SH2-1",
   gotadelvient: "Gota del Vient", cieloestrelladolow: "Cielo Estrellado", melody: "メロディー", airly: "Airly",
-  furuiorgel: "古いオルゴール", kogen: "高原", unipexlow: "ユニペックス ベル (低)", unipexhigh: "ユニペックス ベル (高)",
+  furuiorgel: "古いオルゴール", kogen: "高原",
   sh51: "JR-SH5-1", sh13: "JR-SH1-3", sh6: "JR-SH6-1", sh93: "JR-SH9-3", yumenowaltz: "夢のワルツ", harudayori: "春だより",
   watercrown: "Water Crown", asatsuyu: "朝つゆ", morinoyosei: "森の妖精", verderayobass: "Verde Rayo",
   kofukunoginrail: "幸福の銀レール", jupitere: "ジュピターE", happygirl: "ハッピーガール", asanodebussy: "朝のドヴィッシー"
@@ -60,7 +60,7 @@ window.STATIONS = [
   { n: 9,  ja: "大久保",     en: "Okubo",            code: "",    lat: 35.7008, lon: 139.6973, old: "mel-21db6aa4", oldBack: "jb-f61662", tr: ["JY"] },
   { n: 10, ja: "新宿",       en: "Shinjuku", side: "t",         code: "SJK", lat: 35.6896, lon: 139.7006, mel: "ikst00302", old: "melody", tr: ["JC", "JY", "JA", "JS", "M", "S", "E", "KO", "OH", "SS"] },
   { n: 11, ja: "代々木",     en: "Yoyogi", side: "l",           code: "YYG", lat: 35.6831, lon: 139.7020, old: "jb-38cc0e", tr: ["JY", "E"] },
-  { n: 12, ja: "千駄ケ谷",   en: "Sendagaya", side: "l",        code: "",    lat: 35.6812, lon: 139.7113, old: "unipexlow", tr: ["E"] },
+  { n: 12, ja: "千駄ケ谷",   en: "Sendagaya", side: "l",        code: "",    lat: 35.6812, lon: 139.7113, tr: ["E"] },
   { n: 13, ja: "信濃町",     en: "Shinanomachi", side: "l",     code: "",    lat: 35.6800, lon: 139.7203, old: "jb-6fcd86", oldBack: "jb-09f736", tr: [] },
   { n: 14, ja: "四ツ谷",     en: "Yotsuya", side: "b",        code: "YTY", lat: 35.6860, lon: 139.7302, old: "mel-21db6aa4", oldBack: "jb-f61662", tr: ["JC", "M", "N"] },
   { n: 15, ja: "市ケ谷",     en: "Ichigaya", side: "t",       code: "",    lat: 35.6911, lon: 139.7357, mel: "harunew", back: "sf3", tr: ["Y", "N", "S"] },
