@@ -15,13 +15,13 @@
 (() => {
   const east = ["tohoku-hokkaido", "east", "yamagata", "akita", "joetsu", "hokuriku"], west = ["kyushu", "nishi-kyushu", "sanyo"];
   const line = new URLSearchParams(location.search).get("line");
-  const to = line === "hokkaido" ? "../hokkaido-shinkansen/" : east.includes(line) ? "../tohoku-shinkansen/" : west.includes(line) ? "../sanyo-shinkansen/" : "../tokaido-shinkansen/";
+  const to = east.includes(line) ? "../tohoku-shinkansen/" : west.includes(line) ? "../sanyo-shinkansen/" : "../tokaido-shinkansen/";
   location.replace(to + location.hash);
 })();
 </script>
 <style>body { background: #070704; color: #eee; font-family: sans-serif; padding: 24px; } a { color: #8cf; }</style>
 </head>
 <body>
-<p>新幹線: <a href="../tokaido-shinkansen/">東海道新幹線</a> · <a href="../sanyo-shinkansen/">山陽新幹線</a> · <a href="../tohoku-shinkansen/">東北新幹線</a> · <a href="../hokkaido-shinkansen/">北海道新幹線</a></p>
+<p>新幹線: <a href="../tokaido-shinkansen/">東海道新幹線</a> · <a href="../sanyo-shinkansen/">山陽新幹線</a> · <a href="../tohoku-shinkansen/">東北新幹線</a></p>
 </body>
 </html>
