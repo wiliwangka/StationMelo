@@ -340,7 +340,7 @@
   // follow the mode: melody only shows 発車メロディ alone across the row, announcement only shows 車内放送 alone,
   // and 音 OFF hides the row so the transfer panel moves up into its space. There is no separate 音 ON/OFF button:
   // 音 OFF is the pill's last step.
-  const SND_MODES = ["mel", "both", "ann", "off"];
+  const SND_MODES = ["both", "mel", "ann", "off"]; // the pill steps through them in this order (William, 2026-12-21)
   let sndMode = store.get("sndMode", "both");
   if (!SND_MODES.includes(sndMode)) sndMode = "both";
   soundOn = sndMode !== "off";
@@ -2056,10 +2056,10 @@
   // Sound mode button, built here so every line page gets it in the title bar's .pills box.
   const SND_LABEL = { mel: ["♪", "メロのみ"], both: ["♫", "メロ+放送"], ann: ["◉", "放送のみ"], off: [ICON.mute, "音 OFF"] };
   const SND_TITLE = {
-    both: "発車メロディと車内放送を両方再生  Plays melody + announcement (tap to change)",
-    mel: "発車メロディのみ再生  Plays melody only (tap to include the announcement)",
+    both: "発車メロディと車内放送を両方再生  Plays melody + announcement (tap for melody only)",
+    mel: "発車メロディのみ再生  Plays melody only (tap for announcement only)",
     ann: "車内放送のみ再生  Plays announcement only (tap to turn the sound off)",
-    off: "音 OFF: メロディも放送も鳴らさない  Sound off (tap for melody only)"
+    off: "音 OFF: メロディも放送も鳴らさない  Sound off (tap for melody + announcement)"
   };
   const sndBtn = document.createElement("button");
   sndBtn.id = "sndMode"; sndBtn.className = "pill"; sndBtn.type = "button";
@@ -2154,7 +2154,7 @@
         pillLabel(era, "⇄", on.ja || `${on.no}番線`);
         return;
       }
-      era.dataset.mode = "era"; era.setAttribute("aria-pressed", swap);
+      era.dataset.mode = "era"; era.setAttribute("aria-pressed", !swap); // lit at 現行メロ, grey at 旧メロ (William, 2026-12-21)
       era.title = "現行メロディ / 旧メロディ（ひとつ前の世代）を切替  Switch between the current and the former melodies";
       pillLabel(era, "⇄", swap ? "旧メロ" : "現行メロ");
       if (!anyOld) { era.classList.add("idle"); era.setAttribute("aria-hidden", "true"); era.tabIndex = -1; }
