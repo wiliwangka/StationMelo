@@ -474,7 +474,8 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await page.locator('.viewtog [data-v="ride"]').click();
     assert.equal(await page.locator(".ride").isVisible(), true);
     const names = await page.locator(".rd-row .rd-nm b").allTextContents();
-    assert.deepEqual(names.slice(0, 3), ["東京", "神田", "秋葉原"], `rows: ${names.join(" ")}`);
+    // the phone's stage, scaled up: the station you're at and 3 ahead, so the band bends as on a phone (William)
+    assert.deepEqual(names, ["東京", "神田", "秋葉原", "御徒町"], `rows: ${names.join(" ")}`);
     assert.equal(await page.locator("#map").evaluate((m) => getComputedStyle(m).visibility), "hidden");
     await page.reload({ waitUntil: "load" });
     assert.equal(await page.locator(".ride").isVisible(), true, "the desktop's choice is kept");

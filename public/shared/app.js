@@ -2290,8 +2290,22 @@
     if (!b || b.dataset.v === view) return;
     view = b.dataset.v; store.set(viewKey()[0], view); applyView();
   });
+  // On desktop the ride view is drawn on a phone-sized stage (William's phone, about 360 × 290: the station you're at
+  // and 3 ahead) and scaled up to the map box's width, centred in it, so the band bends at the same angle as on a
+  // phone (William, 2026-12-21). Drawn at the desktop box's own tall shape it showed 8 stations on a steep arc.
+  const RIDE_STAGE = [360, 290];
+  function fitRideStage() {
+    const st = rideBox.style;
+    if (phoneMQ.matches) { st.inset = st.width = st.height = st.transform = st.transformOrigin = ""; return; }
+    const box = map.parentElement, Wm = box.clientWidth, Hm = box.clientHeight, [VW, VH] = RIDE_STAGE;
+    if (!Wm || !Hm) return;
+    const k = Math.min(Wm / VW, Hm / VH);
+    Object.assign(st, { inset: "auto", left: "0px", top: "0px", width: `${VW}px`, height: `${VH}px`, transformOrigin: "0 0",
+      transform: `translate(${((Wm - VW * k) / 2).toFixed(1)}px, ${((Hm - VH * k) / 2).toFixed(1)}px) scale(${k.toFixed(4)})` });
+  }
   function applyView() {
     view = readView(); // the screen may have changed between phone and desktop layouts
+    fitRideStage();
     const on = rideOn();
     map.parentElement.classList.toggle("riding", on);
     rideBox.hidden = !on;
@@ -2600,6 +2614,7 @@
     if (wait > 0) rideRedo = setTimeout(() => { if (rideOn()) renderRide(); }, wait + 20);
     else if (rideOn()) renderRide();
   }).observe(rideBox);
+  new ResizeObserver(fitRideStage).observe(map.parentElement);
   deskMQ.addEventListener("change", applyView);
 
   // "fit" maps pick their orientation from the shape of the box they sit in.
