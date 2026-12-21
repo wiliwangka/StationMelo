@@ -12,7 +12,6 @@ window.LINE = {
 
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
-  jrcbell: "JR東海 新幹線 発車ベル",
   hikarichime: "旧ひかりチャイム (接近)",
   ginga999a: "銀河鉄道999 Aメロ (下り)",
   ginga999sabi: "銀河鉄道999 サビ (上り)",
@@ -20,8 +19,8 @@ window.MELODIES = {
 };
 
 // What each station plays, following "use the more unique sound":
-// - 東海道新幹線 (東京–新大阪): JR東海 uses the same departure bell everywhere and no melodies, so every station
-//   has the bell (jrcbell).
+// - 東海道新幹線 (東京–新大阪): JR東海 uses the same departure bell everywhere and no melodies. Bells are not
+//   played (William, 2026-12-21), so every station is メロディなし (`mel: false`), 新大阪 on the 山陽 page too.
 // - 山陽新幹線: 銀河鉄道999 (ゴダイゴ) is the departure melody at 新神戸, 姫路, 岡山, 福山, 広島, 新山口, 小倉 and 博多
 //   (2016 onwards; 姫路 2020, 福山 2021, 新山口 2020). 下り platforms play the A melody, 上り the chorus, so `back`
 //   (riding ◀) plays the chorus. 博多 13・14番 alone plays the B melody, so 博多 uses that.
@@ -29,9 +28,9 @@ window.MELODIES = {
 //   onboard chime (旧ひかりチャイム), played at every 山陽 station except 新大阪 since 2015.
 // Sources: takumick.com/sanyoshinkansen-melody (2020) and 7-pref.com/gotochi_sanyo_shinkansen.htm.
 {
-const B = "jrcbell", H = "hikarichime", G = { mel: "ginga999a", back: "ginga999sabi" };
+const H = "hikarichime", G = { mel: "ginga999a", back: "ginga999sabi" };
 window.STATIONS = [
-  { n: 1,  ja: "新大阪",   en: "Shin-Osaka",      code: "SOS", lat: 34.7334, lon: 135.5002, mel: B, tr: ["SKT", "JWA", "JWF", "OMM"], thru: ["SKT"] },
+  { n: 1,  ja: "新大阪",   en: "Shin-Osaka",      code: "SOS", lat: 34.7334, lon: 135.5002, mel: false, tr: ["SKT", "JWA", "JWF", "OMM"], thru: ["SKT"] },
   { n: 2,  ja: "新神戸",   en: "Shin-Kobe",       code: "SKB", lat: 34.7066, lon: 135.1955, ...G, tr: ["KBS"] },
   { n: 3,  ja: "西明石",   en: "Nishi-Akashi",    code: "",    lat: 34.6669, lon: 134.9601, tr: ["JWA"] },
   { n: 4,  ja: "姫路",     en: "Himeji",          code: "HMJ", lat: 34.8268, lon: 134.6907, side: "l", ...G, tr: ["JWA", "BTN", "KSN", "SYE"] },

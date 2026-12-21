@@ -15,7 +15,7 @@ window.MELODIES = {
   "c-040c46": "ショウが始まるよ",
   "godzilla-305ec4": "ゴジラのテーマ B",
   "godzilla-e1c872": "ゴジラのテーマ C",
-  eidanbuzzer: "営団ブザー", wakabanosanpomichi: "若葉の散歩道", cattleya: "カトレアの花束", mittsunonegai: "三つの願い",
+  wakabanosanpomichi: "若葉の散歩道", cattleya: "カトレアの花束", mittsunonegai: "三つの願い",
   kiminonahakibo: "君の名は希望 サビVer.", kittomataaeru: "きっと、また会える", peppermint: "ペパーミント",
   odayakanagogo: "穏やかな午後を", sneaker: "スニーカー", mizunowaltz: "水のワルツ", anatatoisshonara: "あなたと一緒なら",
   subarashikideai: "すばらしき出会い", midorinoskip: "緑のスキップ", hottohitoiki: "ほっと一息",

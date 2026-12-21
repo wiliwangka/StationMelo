@@ -3,7 +3,7 @@
 // Shinkansen stations have no station numbers, so `n` is just the ride order. Coordinates are approximate.
 // Transfers are a first draft: please check.
 window.LINE = {
-  mel: "jrcbell", // standard melodies (▶ / ◀ / ⇄); stations list only their own
+  mel: false, // standard melodies (▶ / ◀ / ⇄); stations list only their own
   code: "", ja: "東海道新幹線", key: "skt", loop: false, done: "全駅制覇！",
   // Announcements: "../audio/announcements/tokaido-shinkansen/NN - <en>.mp3", NN = n: the onboard arrival announcement for each station.
   map: { type: "fit", even: 0.92, H: 1000, padT: 40, padB: 60, padX: 150, hW: 600, hPadX: 40, hLabel: 80, hGap: 34 }
@@ -11,7 +11,6 @@ window.LINE = {
 
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
-  jrcbell: "JR東海 新幹線 発車ベル",
   hikarichime: "旧ひかりチャイム (接近)",
   ginga999a: "銀河鉄道999 Aメロ (下り)",
   ginga999sabi: "銀河鉄道999 サビ (上り)",
@@ -19,8 +18,8 @@ window.MELODIES = {
 };
 
 // What each station plays, following "use the more unique sound":
-// - 東海道新幹線 (東京–新大阪): JR東海 uses the same departure bell everywhere and no melodies, so every station
-//   has the bell (jrcbell).
+// - 東海道新幹線 (東京–新大阪): JR東海 uses the same departure bell everywhere and no melodies. Bells are not
+//   played (William, 2026-12-21), so every station is メロディなし (`mel: false`), 新大阪 on the 山陽 page too.
 // - 山陽新幹線: 銀河鉄道999 (ゴダイゴ) is the departure melody at 新神戸, 姫路, 岡山, 福山, 広島, 新山口, 小倉 and 博多
 //   (2016 onwards; 姫路 2020, 福山 2021, 新山口 2020). 下り platforms play the A melody, 上り the chorus, so `back`
 //   (riding ◀) plays the chorus. 博多 13・14番 alone plays the B melody, so 博多 uses that.
@@ -28,7 +27,7 @@ window.MELODIES = {
 //   onboard chime (旧ひかりチャイム), played at every 山陽 station except 新大阪 since 2015.
 // Sources: takumick.com/sanyoshinkansen-melody (2020) and 7-pref.com/gotochi_sanyo_shinkansen.htm.
 {
-const B = "jrcbell", H = "hikarichime", G = { mel: "ginga999a", back: "ginga999sabi" };
+const H = "hikarichime", G = { mel: "ginga999a", back: "ginga999sabi" };
 window.STATIONS = [
   { n: 1,  ja: "東京",     en: "Tokyo",           code: "TYO", lat: 35.6812, lon: 139.7671, side: "l", tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JY", "JK", "JC", "JT", "JE", "JO", "M", "JU", "JTK"] },
   { n: 2,  ja: "品川",     en: "Shinagawa",       code: "SGW", lat: 35.6285, lon: 139.7387, tr: ["JY", "JK", "JT", "JO", "KK"] },

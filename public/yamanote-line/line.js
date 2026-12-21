@@ -13,9 +13,7 @@ window.LINE = {
 
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
-  "rombelllow": "ROMベル 低音",
   "springbox": "スプリングボックス",
-  "rombellhigh": "ROMベル 高音",
   "watercrown-a79182": "Water Crown (低い)",
   "jb-9e4057": "JR-SH2-3",
   "cieloestrellado-dc2b3b": "Cielo Estrellado (半音低い)",
@@ -52,7 +50,7 @@ window.MELODIES = {
   "jy-05b067": "Glorious Gateway A",
   "jy-ddb5ab": "Glorious Gateway B",
   sh3: "JR-SH3", sh21: "JR-SH2-1", sh23: "JR-SH2-3", seseragi: "せせらぎ", ogawav1: "小川 V1",
-  harutrem: "春 トレモロVer", haru: "春", bellb: "ベル B", sakurab: "さくらさくら B", melody: "Melody",
+  harutrem: "春 トレモロVer", haru: "春", sakurab: "さくらさくら B", melody: "Melody",
   astrob: "鉄腕アトム B", aratana: "新たな季節", harajukua: "原宿 A", hananohorokobi: "花のほころび",
   thirdman: "第三の男", watercrown: "Water Crown", uminoeki: "海の駅", sweetcall: "スイートコール",
   gotadelvient: "Gota del Vient"
@@ -65,7 +63,7 @@ window.STATIONS = [
   { n: 2,  ja: "神田",           en: "Kanda",            code: "KND", lat: 35.6918, lon: 139.7709, mel: "jy-cb9485", back: "jy-3e23ac", old: "jy-425298",       tr: ["JC", "JK", "G"] },
   { n: 3,  ja: "秋葉原",         en: "Akihabara",        code: "AKB", lat: 35.6984, lon: 139.7731, mel: "jy-13fd50", back: "jy-a37ec9", old: "jy-fb100a", oldBack: "jy-5652c1",        tr: ["JK", "JB", "H", "S", "TX"] },
   { n: 4,  ja: "御徒町",         en: "Okachimachi",      code: "",    lat: 35.7075, lon: 139.7748, mel: "jy-fb100a", back: "jy-5652c1", old: "jy-f816d2", oldBack: "jy-425298",       tr: ["JK", "G", "H", "E"] },
-  { n: 5,  ja: "上野",           en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "jy-fb100a", back: "jy-5652c1", old: "rombelllow",          tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JTK", "JJ", "G", "H", "KS"] },
+  { n: 5,  ja: "上野",           en: "Ueno",             code: "UEN", lat: 35.7138, lon: 139.7773, mel: "jy-fb100a", back: "jy-5652c1", tr: ["SKH", "SKJ", "SKR", "SKY", "SKA", "JK", "JU", "JTK", "JJ", "G", "H", "KS"] },
   { n: 6,  ja: "鶯谷",           en: "Uguisudani",       code: "",    lat: 35.7215, lon: 139.7780, mel: "jy-f816d2", back: "jy-425298",       tr: ["JK"] },
   { n: 7,  ja: "日暮里",         en: "Nippori",          code: "NPR", lat: 35.7281, lon: 139.7707, mel: "jy-fb100a", back: "jy-425298", old: "jy-f816d2",       tr: ["JK", "JJ", "KS", "NT"] },
   { n: 8,  ja: "西日暮里",       en: "Nishi-Nippori",    code: "",    lat: 35.7320, lon: 139.7668, mel: "jy-fb100a", back: "jy-5652c1", old: "jy-f816d2", oldBack: "jy-425298",       tr: ["JK", "C", "NT"] },
@@ -76,7 +74,7 @@ window.STATIONS = [
   { n: 13, ja: "池袋",           en: "Ikebukuro",        code: "IKB", lat: 35.7295, lon: 139.7109, mel: "jy-5e4998", back: "jy-ee120a", old: "melody", oldBack: "springbox",         tr: ["JA", "JS", "TJ", "SI", "M", "Y", "F"] },
   { n: 14, ja: "目白",           en: "Mejiro",           code: "",    lat: 35.7212, lon: 139.7066, mel: "jy-fb100a", back: "jy-5652c1", old: "haru", oldBack: "jy-425298",           tr: [] },
   { n: 15, ja: "高田馬場",       en: "Takadanobaba",     code: "",    lat: 35.7126, lon: 139.7038, mel: "jy-14e8b7", back: "jy-3321b8",         tr: ["SS", "T"] },
-  { n: 16, ja: "新大久保",       en: "Shin-Okubo",       code: "",    lat: 35.7013, lon: 139.7002, mel: "jy-fb100a", back: "jy-5652c1", old: "rombelllow", oldBack: "rombellhigh",          tr: [] },
+  { n: 16, ja: "新大久保",       en: "Shin-Okubo",       code: "",    lat: 35.7013, lon: 139.7002, mel: "jy-fb100a", back: "jy-5652c1", tr: [] },
   { n: 17, ja: "新宿",           en: "Shinjuku",         code: "SJK", lat: 35.6896, lon: 139.7006, mel: "jy-13fd50", back: "jy-a37ec9", old: "jy-fb100a", oldBack: "jy-5652c1",        tr: ["JC", "JB", "JA", "JS", "OH", "KO", "M", "S", "E"] },
   { n: 18, ja: "代々木",         en: "Yoyogi",           code: "",    lat: 35.6830, lon: 139.7020, mel: "jy-fb100a", back: "jy-5652c1", old: "jy-ed514a", oldBack: "jy-425298",           tr: ["JB", "E"] },
   { n: 19, ja: "原宿",           en: "Harajuku",         code: "",    lat: 35.6702, lon: 139.7027, mel: "jy-fb100a", back: "jy-5652c1", old: "jy-f0d44f", oldBack: "jy-80d8ba",      tr: ["C", "F"] },

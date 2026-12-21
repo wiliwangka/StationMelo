@@ -12,7 +12,7 @@ window.LINE = {
 // Display names for melody files in ../audio/melodies/. None yet: the audio folder has no melody for this line,
 // so every `mel` is null.
 window.MELODIES = {
-  "fkk-b08b77": "福岡市地下鉄 発車ベル",};
+};
 
 // Transfer lines only the three 福岡市地下鉄 pages use (all three pages define them, added only where missing).
 // The subway lines themselves (FKK, FKH, FKN) are in ../shared/lines.js.
@@ -32,12 +32,12 @@ window.STATIONS = [
   { n: 5,  ja: "唐人町",     en: "Tojinmachi",      code: "", lat: 33.5865, lon: 130.3727, mel: null, tr: [] },
   { n: 6,  ja: "大濠公園",   en: "Ohorikoen",       code: "", lat: 33.5881, lon: 130.3810, mel: null, tr: [] },
   { n: 7,  ja: "赤坂",       en: "Akasaka",         code: "", lat: 33.5896, lon: 130.3918, mel: null, tr: [] },
-  { n: 8,  ja: "天神",       en: "Tenjin",          code: "", lat: 33.5913, lon: 130.3988, mel: "fkk-b08b77", tr: ["FKN", "NNT"] },
-  { n: 9,  ja: "中洲川端",   en: "Nakasu-Kawabata", code: "", lat: 33.5947, lon: 130.4057, mel: "fkk-b08b77", tr: [] },
+  { n: 8,  ja: "天神",       en: "Tenjin",          code: "", lat: 33.5913, lon: 130.3988, mel: false, tr: ["FKN", "NNT"] },
+  { n: 9,  ja: "中洲川端",   en: "Nakasu-Kawabata", code: "", lat: 33.5947, lon: 130.4057, mel: false, tr: [] },
   { n: 10, side: "l", ja: "祇園",       en: "Gion",            code: "", lat: 33.5925, lon: 130.4147, mel: null, tr: [] },
-  { n: 11, side: "l", ja: "博多",       en: "Hakata",          code: "", lat: 33.5897, lon: 130.4207, mel: "fkk-b08b77", tr: ["SKS", "SKK", "KGS", "FKY", "FKN"] },
+  { n: 11, side: "l", ja: "博多",       en: "Hakata",          code: "", lat: 33.5897, lon: 130.4207, mel: false, tr: ["SKS", "SKK", "KGS", "FKY", "FKN"] },
   { n: 12, side: "l", ja: "東比恵",     en: "Higashi-Hie",     code: "", lat: 33.5859, lon: 130.4318, mel: null, tr: [] },
-  { n: 13, side: "l", ja: "福岡空港",   en: "Fukuokakuko",     code: "", lat: 33.5856, lon: 130.4505, mel: "fkk-b08b77", tr: [] },
+  { n: 13, side: "l", ja: "福岡空港",   en: "Fukuokakuko",     code: "", lat: 33.5856, lon: 130.4505, mel: false, tr: [] },
   // 箱崎線, riding out from 中洲川端
   { n: 2, from: 8, leg: "箱崎線", pre: "H", ja: "呉服町",         en: "Gofukumachi",            code: "", lat: 33.5967, lon: 130.4116, mel: null, tr: [] },
   { n: 3, pre: "H", ja: "千代県庁口",     en: "Chiyo-Kenchoguchi",      code: "", lat: 33.6030, lon: 130.4182, mel: null, tr: [] },

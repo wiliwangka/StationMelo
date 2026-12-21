@@ -17,14 +17,12 @@ Object.assign(window.LINES, {
 
 // Display names for the departure-melody files in ../audio/melodies/.
 window.MELODIES = {
-  "m-89f4f6": "営団ブザー 2番線",
-  "m-0e2536": "営団ブザー 1番線",
   heartbatake: "ハート畑", yumeikistep: "夢行きステップ", heartstyle: "ハートスタイル", ekinithankyou: "駅にサンキュー",
   sweetmoon: "スイートムーン", kadowomagareba: "角を曲がれば", pianoman: "ピアノマン", kiramekuogawa: "きらめく小川",
   hitoyasumi: "ひとやすみ", ekimemory: "駅メモリー", cieloazur: "cielo azur (碧空)", healingdensha: "ヒーリング電車",
   rainshower: "レインシャワー", tokyotabisugata: "東京旅姿", smiledensha: "スマイル電車", kotorinokoshin: "小鳥の行進",
   yumegokochi: "夢心地", uruoidensha: "潤い電車", ekisweet: "駅スイート", gentletrain: "ジェントルトレイン",
-  sunnysidestation: "サニーサイドステーション", circlegame: "サークルゲーム", eidanbuzzer: "営団ブザー",
+  sunnysidestation: "サニーサイドステーション", circlegame: "サークルゲーム",
   dreameki: "ドリーム駅", kiraritrain: "キラリトレイン",
   ochibanohodo: "落ち葉の舗道", stylebook: "スタイルブック", specialguest: "スペシャルゲスト"
 };
@@ -32,7 +30,7 @@ window.MELODIES = {
 Object.assign(window.MELODIES, {
   hoshinookurimono: "星の贈りもの", hikarinohansha: "ひかりの反射", bluesky: "Blue Sky", hanewohirogete: "羽根をひろげて",
   comicaltrain: "Comical Train", beryl: "べリル", luckyboy: "ラッキーボーイ", endlesstrip: "Endless Trip", luckycard: "ラッキーカード",
-  mitsubachinokyodai: "ミツバチの兄弟", stationbell: "ステーションベル", rainbowdensha: "レインボウ電車", trainlight: "トレインライト",
+  mitsubachinokyodai: "ミツバチの兄弟", rainbowdensha: "レインボウ電車", trainlight: "トレインライト",
   cieloazur: "Cielo Azur (碧空)", ekiwalking: "駅ウォーキング", metrotown: "メトロタウン", randomshot: "ランダムショット",
   tokyoline: "Tokyo Line", ashitanotobira: "明日の扉", rakurakujoko: "らくらく乗降", kaitekijoko: "快適乗降", safety: "Safety",
   heartrail: "ハートレール", sutekiniheart: "素敵にハート", mountain: "マウンテン", mousugutobira: "もうすぐ扉が閉まります", francois: "フランソワ",
@@ -60,7 +58,7 @@ window.STATIONS = [
   { n: 6,  ja: "中野坂上",     en: "Nakano-Sakaue",     code: "", lat: 35.6972, lon: 139.6826, mel: "kadowomagareba", back: "endlesstrip", plats: [{ no: "3", dir: 1, mel: "kadowomagareba" }, { no: "2", dir: 1, mel: "luckyboy" }, { no: "1", dir: -1, mel: "endlesstrip" }, { no: "2", dir: -1, mel: "beryl" }], tr: ["MB", "E"] },
   { n: 7,  ja: "西新宿",       en: "Nishi-Shinjuku",    code: "", lat: 35.6943, lon: 139.6928, mel: "pianoman", back: "luckycard", tr: [] },
   { n: 8,  ja: "新宿",         en: "Shinjuku",          code: "", lat: 35.6922, lon: 139.7006, mel: "kiramekuogawa", back: "mitsubachinokyodai", tr: ["JY", "JC", "JB", "JA", "JS", "KO", "OH", "S", "E", "SS"] },
-  { n: 9,  ja: "新宿三丁目",   en: "Shinjuku-Sanchome", code: "", lat: 35.6909, lon: 139.7046, mel: "hitoyasumi", back: "stationbell", tr: ["F", "S"] },
+  { n: 9,  ja: "新宿三丁目",   en: "Shinjuku-Sanchome", code: "", lat: 35.6909, lon: 139.7046, mel: "hitoyasumi", back: false, tr: ["F", "S"] },
   { n: 10, ja: "新宿御苑前",   en: "Shinjuku-Gyoemmae", code: "", lat: 35.6884, lon: 139.7107, mel: "ekimemory", back: "rainbowdensha", tr: [] },
   { n: 11, ja: "四谷三丁目",   en: "Yotsuya-Sanchome",  code: "", lat: 35.6880, lon: 139.7203, mel: "cieloazur", back: "trainlight", tr: [] },
   { n: 12, ja: "四ツ谷",       en: "Yotsuya",           code: "", lat: 35.6847, lon: 139.7303, mel: "healingdensha", back: "ekiwalking", tr: ["JC", "JB", "N"] },
@@ -74,7 +72,7 @@ window.STATIONS = [
   { n: 20, ja: "御茶ノ水",     en: "Ochanomizu",        code: "", lat: 35.7010, lon: 139.7645, mel: "gentletrain", back: "heartrail", tr: ["JC", "JB", "C"] },
   { n: 21, ja: "本郷三丁目",   en: "Hongo-Sanchome",    code: "", lat: 35.7071, lon: 139.7604, mel: "sunnysidestation", back: "sutekiniheart", tr: ["E"] },
   { n: 22, ja: "後楽園",       en: "Korakuen",          code: "", lat: 35.7076, lon: 139.7518, mel: "circlegame", back: "mountain", tr: ["N", "I", "E"] },
-  { n: 23, ja: "茗荷谷",       en: "Myogadani",         code: "", lat: 35.7174, lon: 139.7377, mel: "m-89f4f6", back: "m-0e2536", tr: [] },
+  { n: 23, ja: "茗荷谷",       en: "Myogadani",         code: "", lat: 35.7174, lon: 139.7377, mel: false, tr: [] },
   { n: 24, ja: "新大塚",       en: "Shin-Otsuka",       code: "", lat: 35.7253, lon: 139.7300, mel: "dreameki", back: "mousugutobira", tr: [] },
   { n: 25, ja: "池袋",         en: "Ikebukuro",         code: "", lat: 35.7301, lon: 139.7110, mel: "kiraritrain", plats: [{ no: "2", mel: "kiraritrain" }, { no: "1", mel: "francois" }], tr: ["JY", "JA", "JS", "Y", "F", "TJ", "SI"] },
   // 方南町支線
