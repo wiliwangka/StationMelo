@@ -131,7 +131,8 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 
 /* ── audio row ───────────────────────────── */
 .audio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.audio.solo { grid-template-columns: 1fr; } /* melody only: 発車メロディ takes the whole row */
+.audio.solo { grid-template-columns: 1fr; } /* melody only or announcement only: that one button takes the whole row */
+.audio[hidden] { display: none; } /* 音 OFF: no row, the transfer panel moves up */
 /* ⇄ on a line without former melodies, at a station with one platform: keeps its place in the title bar, blank */
 .pill.idle { visibility: hidden; }
 .audio button[hidden] { display: none; }
@@ -428,6 +429,10 @@ li.cur .nm { color: var(--g); }
   .audio { grid-area: audio; margin: 0; max-width: none; }
   .audio button { height: clamp(44px, 6.4vh, 60px); }
   .transfer { grid-area: transfer; margin: 0; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .audio[hidden] { display: grid; visibility: hidden; } /* 音 OFF: keeps its row's height for the transfer panel */
+  /* 音 OFF: the panel grows up by the audio row (button + row gap) and its bottom edge stays put, so nothing
+     below it moves */
+  .audio[hidden] ~ .transfer { --up: calc(clamp(44px, 6.4vh, 60px) + clamp(8px, 1.4vh, 16px)); margin-top: calc(-1 * var(--up)); padding-bottom: var(--up); }
   .lines { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.2vh, 14px) 12px; padding: clamp(10px, 1.6vh, 18px); }
   .ic { width: clamp(30px, 4.4vh, 40px); height: clamp(30px, 4.4vh, 40px); font-size: clamp(12px, 1.7vh, 16px); border-width: 3px; }
   .ic.ring { border-width: 4px; }

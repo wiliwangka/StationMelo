@@ -222,37 +222,43 @@ describe("pages in a browser", { skip: SKIP }, () => {
     });
   }
 
-  // William, 2026-12-15: the site starts melody only. 発車メロディ fills the row where 車内放送 was, and the
-  // two-button row comes back once the sound mode includes the announcement (メロ+放送, then 放送のみ). Its last
-  // step, 音 OFF, replaced the separate 音 ON/OFF button.
+  // William, 2026-12-20: the site starts at メロ+放送 with both buttons. The buttons follow the sound mode: melody
+  // only and announcement only each show that one button across the whole row, and 音 OFF hides the row so the
+  // transfer panel moves up into its space. 音 OFF replaced the separate 音 ON/OFF button.
   for (const [label, opts] of [["desktop", DESK], ["phone", PHONE]]) {
-    test(`melody only by default: 発車メロディ takes the whole row until the announcement is included, ${label}`, async () => {
+    test(`the sound buttons follow the sound mode, both by default, ${label}`, async () => {
       const ctx = await browser.newContext(opts);
       const page = await openPage(ctx);
       await page.goto(url("yamanote-line/"), { waitUntil: "load" });
       const look = () => page.evaluate(() => {
-        const row = document.querySelector(".audio").getBoundingClientRect(), m = document.getElementById("pMel"), a = document.getElementById("pAnn");
-        return { mel: m.getBoundingClientRect().width / row.width, ann: a.getClientRects().length > 0,
+        const sec = document.querySelector(".audio"), r = sec.getBoundingClientRect(), w = (id) => {
+          const e = document.getElementById(id);
+          return e.checkVisibility({ visibilityProperty: true }) ? e.getBoundingClientRect().width / r.width : 0;
+        };
+        return { row: sec.checkVisibility({ visibilityProperty: true }), mel: w("pMel"), ann: w("pAnn"),
+          xfer: document.querySelector(".transfer").getBoundingClientRect().top,
           mode: document.getElementById("sndMode").textContent };
       });
-      const solo = await look();
-      assert.ok(!solo.ann, "車内放送 is hidden");
-      assert.ok(solo.mel > 0.99, `発車メロディ fills the row: ${solo.mel}`);
-      await page.click("#sndMode");
       const both = await look();
-      assert.ok(both.ann, "メロ+放送 shows 車内放送");
-      assert.ok(both.mel < 0.55, `the row is split in two: ${both.mel}`);
+      assert.match(both.mode, /メロ\+放送/);
+      assert.ok(both.mel > 0.4 && both.mel < 0.55 && both.ann > 0.4 && both.ann < 0.55, `both buttons share the row: ${both.mel} ${both.ann}`);
       await page.click("#sndMode");
-      assert.ok((await look()).ann, "放送のみ shows 車内放送");
+      const ann = await look();
+      assert.ok(ann.mel === 0 && ann.ann > 0.99, `放送のみ: 車内放送 fills the row: ${ann.mel} ${ann.ann}`);
       await page.click("#pAnn"); // playing, then 音 OFF: it stops with its button
       await page.click("#sndMode");
       const off = await look();
-      assert.ok(!off.ann && off.mel > 0.99, "音 OFF has the melody button alone");
+      assert.ok(!off.row, "音 OFF hides both buttons");
+      assert.ok(off.xfer < both.xfer - 20, `the transfer panel moves up: ${both.xfer} → ${off.xfer}`);
       assert.match(off.mode, /音 OFF/);
       assert.equal(await page.evaluate(() => !!document.querySelector(".playing")), false, "the announcement stopped");
       assert.equal(await page.locator("#sound").count(), 0, "no separate 音 ON/OFF button");
       await page.click("#sndMode");
-      assert.match((await look()).mode, /メロのみ/, "and round to melody only");
+      const mel = await look();
+      assert.match(mel.mode, /メロのみ/);
+      assert.ok(mel.ann === 0 && mel.mel > 0.99, `メロのみ: 発車メロディ fills the row: ${mel.mel} ${mel.ann}`);
+      await page.click("#sndMode");
+      assert.ok((await look()).ann > 0.4, "and round to both");
       assert.deepEqual(page.errors, []);
       await ctx.close();
     });

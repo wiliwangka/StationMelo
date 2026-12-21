@@ -336,12 +336,13 @@
   })();
   // What each station plays: "mel" (melody only), "both" (melody, then announcement) or "ann"
   // (announcement only), or "off" (no melody and no announcement: the sound is off). A listening preference, so it
-  // is shared by every line page. William, 2026-12-15: the site starts melody only, with the 車内放送 button hidden
-  // and 発車メロディ taking the whole row; the two-button row comes back once the mode includes the announcement.
-  // There is no separate 音 ON/OFF button: 音 OFF is the pill's last step.
+  // is shared by every line page. William, 2026-12-20: the site starts at メロ+放送 (both buttons), and the buttons
+  // follow the mode: melody only shows 発車メロディ alone across the row, announcement only shows 車内放送 alone,
+  // and 音 OFF hides the row so the transfer panel moves up into its space. There is no separate 音 ON/OFF button:
+  // 音 OFF is the pill's last step.
   const SND_MODES = ["mel", "both", "ann", "off"];
-  let sndMode = store.get("sndMode", "mel");
-  if (!SND_MODES.includes(sndMode)) sndMode = "mel";
+  let sndMode = store.get("sndMode", "both");
+  if (!SND_MODES.includes(sndMode)) sndMode = "both";
   soundOn = sndMode !== "off";
   let fast = store.get(K_("fast"), false); // 2x speed in auto mode
   // A station with both `mel` (current) and `old` (former) plays the current one; the #era button (⇄ 現行メロ / 旧メロ)
@@ -2032,10 +2033,13 @@
   sndBtn.id = "sndMode"; sndBtn.className = "pill"; sndBtn.type = "button";
   document.querySelector(".top .pills").appendChild(sndBtn);
   function renderSndMode() {
-    // Melody only: no 車内放送 button, and 発車メロディ fills the row (.audio.solo in styles.css).
-    const solo = sndMode === "mel" || sndMode === "off";
-    $("pAnn").closest(".audio").classList.toggle("solo", solo);
-    $("pAnn").hidden = solo;
+    // Only the buttons the mode plays are shown; one alone fills the row (.audio.solo), and at 音 OFF the whole row
+    // goes and the transfer panel takes its place (.audio[hidden] ~ .transfer in styles.css).
+    const row = $("pAnn").closest(".audio");
+    $("pMel").hidden = sndMode === "ann";
+    $("pAnn").hidden = sndMode === "mel" || sndMode === "off";
+    row.classList.toggle("solo", sndMode !== "both");
+    row.hidden = sndMode === "off";
     sndBtn.dataset.mode = sndMode;
     sndBtn.setAttribute("aria-pressed", soundOn);
     pillLabel(sndBtn, ...SND_LABEL[sndMode]);
@@ -2094,6 +2098,7 @@
     sndMode = m; soundOn = m !== "off";
     store.set("sndMode", sndMode); renderSndMode();
     if (!soundOn) stopAudio();
+    else if (part === "mel" && sndMode === "ann") stopAudio(); // its button has just gone
     // A melody still playing goes on to the announcement only in "both" mode.
     else if (part === "mel") chain = sndMode === "both";
     else if (part === "ann" && sndMode === "mel") stopAudio(); // its button has just gone
