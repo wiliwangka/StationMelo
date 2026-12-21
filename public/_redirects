@@ -49,3 +49,14 @@
 /nagoya-meiko-line /nagoya-meijo-line/ 301
 /nagoya-kamiiida-line/* /nagoya-meijo-line/ 301
 /nagoya-kamiiida-line /nagoya-meijo-line/ 301
+
+# 東急多摩川線, こどもの国線, 新横浜線 and 北海道新幹線 archived off the site (kept in archive/pages/):
+# send old links to the line they meet
+/tokyu-tamagawa-line/* /ikegami-line/ 301
+/tokyu-tamagawa-line /ikegami-line/ 301
+/kodomonokuni-line/* /den-en-toshi-line/ 301
+/kodomonokuni-line /den-en-toshi-line/ 301
+/shin-yokohama-line/* /meguro-line/ 301
+/shin-yokohama-line /meguro-line/ 301
+/hokkaido-shinkansen/* /tohoku-shinkansen/ 301
+/hokkaido-shinkansen /tohoku-shinkansen/ 301

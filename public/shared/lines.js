@@ -802,7 +802,6 @@ window.LINES.SKHK = { kind: "sk", code: "", color: "#00a95f", ja: "北海道新�
 window.LINES.SKT.page = "../tokaido-shinkansen/";
 window.LINES.SKS.page = "../sanyo-shinkansen/";
 window.LINES.SKH.page = "../tohoku-shinkansen/";
-window.LINES.SKHK.page = "../hokkaido-shinkansen/";
 for (const k of ["SKY", "SKA", "SKJ", "SKR", "SKK", "SKN"]) if (window.LINES[k]) delete window.LINES[k].page;
 
 // Through-running (直通) past a line's end: a station's `thru: [keys]` draws a dotted line past that end of the
@@ -813,11 +812,11 @@ Object.assign(window.LINES, {
   NGS: { kind: "jr", code: "JK", color: "#00b2e5", ja: "根岸線",     en: "Negishi Line" }
 });
 
-// Pages added back (or new) for lines William has announcement recordings for: 阪急京都線 / 宝塚線, 東急池上線 /
-// 多摩川線 / こどもの国線 / 新横浜線 and ゆいレール.
+// Pages added back (or new) for lines William has announcement recordings for: 阪急京都線 / 宝塚線, 東急池上線 and
+// ゆいレール. 東急多摩川線 (TM), こどもの国線 (KD), 新横浜線 (TSH) and 北海道新幹線 (SKHK) were archived off the site
+// by request (2026-12-21, kept in archive/pages/): their keys have no page.
 for (const [k, page] of Object.entries({
-  HKK: "hankyu-kyoto-line", HKT: "hankyu-takarazuka-line", IK: "ikegami-line", TM: "tokyu-tamagawa-line",
-  KD: "kodomonokuni-line", TSH: "shin-yokohama-line", YUI: "yui-rail"
+  HKK: "hankyu-kyoto-line", HKT: "hankyu-takarazuka-line", IK: "ikegami-line", YUI: "yui-rail"
 })) window.LINES[k].page = `../${page}/`;
 // 浅草線 戸越 and 東急池上線 戸越銀座 are an official transfer (a short walk).
 window.STATION_GROUPS.push(["戸越", "戸越銀座"]);
