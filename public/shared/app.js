@@ -2271,7 +2271,7 @@
   // up a curved band, the one you're at on the bottom, the next above it, and so on, each with its number, name, how
   // many stops and km away, and its transfers. A big row is easy to read and to tap on a small screen, where the
   // whole-line map has to shrink every name. A switch on the map's corner flips between it and the map (kept for
-  // the tab); desktop always shows the map. ⇄ turns the direction round.
+  // the tab); desktop has the switch too but opens on the map. ⇄ turns the direction round.
   // Only lines with LINE.ride (山手線, 大阪環状線: William, 2026-12-14) have it; every other line shows the map, with
   // no switch.
   const rideBox = document.createElement("div");
@@ -2280,19 +2280,38 @@
   viewTog.className = "viewtog"; viewTog.setAttribute("role", "group"); viewTog.setAttribute("aria-label", "表示 View");
   viewTog.innerHTML = `<button type="button" data-v="ride"><b>車内</b><small>RIDE</small></button><button type="button" data-v="map"><b>路線図</b><small>MAP</small></button>`;
   map.parentElement.append(rideBox, viewTog);
-  let view = store.get("view", "ride") === "map" ? "map" : "ride";
+  // Desktop has the switch too (William, 2026-12-21), but opens on the map: phones and desktop each keep their own
+  // choice ("view" opens on RIDE, "viewDesk" on MAP), so picking RIDE on a phone doesn't change what a desktop opens on.
+  const viewKey = () => phoneMQ.matches ? ["view", "ride"] : ["viewDesk", "map"];
+  const readView = () => { const [k, d] = viewKey(), v = store.get(k, d); return v === "map" || v === "ride" ? v : d; };
+  let view = readView();
   const RIDE = !!LINE.ride;
-  const rideOn = () => RIDE && phoneMQ.matches && view === "ride";
+  const rideOn = () => RIDE && view === "ride";
   viewTog.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.dataset.v === view) return;
-    view = b.dataset.v; store.set("view", view); applyView();
+    view = b.dataset.v; store.set(viewKey()[0], view); applyView();
   });
+  // On desktop the ride view is drawn on a phone-sized stage (William's phone, about 360 × 290: the station you're at
+  // and 3 ahead) and scaled up to the map box's width, centred in it, so the band bends at the same angle as on a
+  // phone (William, 2026-12-21). Drawn at the desktop box's own tall shape it showed 8 stations on a steep arc.
+  const RIDE_STAGE = [360, 290];
+  function fitRideStage() {
+    const st = rideBox.style;
+    if (phoneMQ.matches) { st.inset = st.width = st.height = st.transform = st.transformOrigin = ""; return; }
+    const box = map.parentElement, Wm = box.clientWidth, Hm = box.clientHeight, [VW, VH] = RIDE_STAGE;
+    if (!Wm || !Hm) return;
+    const k = Math.min(Wm / VW, Hm / VH);
+    Object.assign(st, { inset: "auto", left: "0px", top: "0px", width: `${VW}px`, height: `${VH}px`, transformOrigin: "0 0",
+      transform: `translate(${((Wm - VW * k) / 2).toFixed(1)}px, ${((Hm - VH * k) / 2).toFixed(1)}px) scale(${k.toFixed(4)})` });
+  }
   function applyView() {
+    view = readView(); // the screen may have changed between phone and desktop layouts
+    fitRideStage();
     const on = rideOn();
     map.parentElement.classList.toggle("riding", on);
     rideBox.hidden = !on;
-    viewTog.hidden = !(RIDE && phoneMQ.matches);
+    viewTog.hidden = !RIDE;
     for (const b of viewTog.children) b.setAttribute("aria-pressed", String(b.dataset.v === view));
     if (on) renderRide(); else { placeMarker(P[cur], true); zoomRefit(); zoomFollow(true); }
   }
@@ -2597,6 +2616,7 @@
     if (wait > 0) rideRedo = setTimeout(() => { if (rideOn()) renderRide(); }, wait + 20);
     else if (rideOn()) renderRide();
   }).observe(rideBox);
+  new ResizeObserver(fitRideStage).observe(map.parentElement);
   deskMQ.addEventListener("change", applyView);
 
   // "fit" maps pick their orientation from the shape of the box they sit in.

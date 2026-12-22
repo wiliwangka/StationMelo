@@ -462,6 +462,31 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
+  test("desktop ride view: opens on the map, 車内 switches to the ride view and is kept, apart from the phone's choice", async () => {
+    // William (2026-12-21): desktop can show the ride view too, but the map stays its default
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.goto(url(`yamanote-line/#at=${encodeURIComponent("東京")}`), { waitUntil: "load" });
+    await soundOff(page);
+    assert.equal(await page.locator(".viewtog").isVisible(), true, "the RIDE / MAP switch shows on desktop");
+    assert.equal(await page.locator(".ride").isHidden(), true, "desktop opens on the map");
+    assert.equal(await page.locator("#map").evaluate((m) => getComputedStyle(m).visibility), "visible");
+    await page.locator('.viewtog [data-v="ride"]').click();
+    assert.equal(await page.locator(".ride").isVisible(), true);
+    const names = await page.locator(".rd-row .rd-nm b").allTextContents();
+    // the phone's stage, scaled up: the station you're at and 3 ahead, so the band bends as on a phone (William)
+    assert.deepEqual(names, ["東京", "神田", "秋葉原", "御徒町"], `rows: ${names.join(" ")}`);
+    assert.equal(await page.locator("#map").evaluate((m) => getComputedStyle(m).visibility), "hidden");
+    await page.reload({ waitUntil: "load" });
+    assert.equal(await page.locator(".ride").isVisible(), true, "the desktop's choice is kept");
+    await page.locator('.viewtog [data-v="map"]').click();
+    assert.equal(await page.locator(".ride").isHidden(), true);
+    // a line without the ride view has no switch on desktop either
+    await page.goto(url(`marunouchi-line/#at=${encodeURIComponent("中野坂上")}`), { waitUntil: "load" });
+    assert.equal(await page.locator(".viewtog").isHidden(), true);
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
   // Station names never wrap: the longest names on the site (by Japanese and by romaji length, plus 京都市役所前,
   // whose romaji once broke onto a second line) each stay on one line in the sign, and the station list shows every
   // name whole, on a desktop, a phone and a small phone.
