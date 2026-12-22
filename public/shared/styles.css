@@ -217,18 +217,18 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .scene symbol .f { fill: currentColor; fill-opacity: .32; stroke: none; }
 .sc-t { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; pointer-events: none; }
 .sc-t.water { fill: rgba(115, 175, 225, .6); }
-.sc-t.ic { fill: rgba(var(--g-rgb), .6); font-size: 11px; }
+.sc-t.ic { fill: rgba(var(--g-rgb), .6); font-size: calc(11px * var(--is, 1)); }
 .palace { fill: var(--t-1c3314); }
 .palace-t, .chuo-t { fill: var(--t-6f8a62); font-size: 13px; font-weight: 700; }
 .chuo { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 5; opacity: .8; }
 .chuo-t { fill: #a8826d; }
-.track { fill: none; stroke: var(--g-dim); stroke-width: 7; stroke-linejoin: round; }
-.seg { fill: none; stroke: var(--g); stroke-width: 7; stroke-linecap: round; opacity: 0; transition: opacity .35s; filter: drop-shadow(0 0 5px rgba(var(--g-rgb), .8)); }
+.track { fill: none; stroke: var(--g-dim); stroke-width: calc(7px * var(--ms, 1)); stroke-linejoin: round; }
+.seg { fill: none; stroke: var(--g); stroke-width: calc(7px * var(--ms, 1)); stroke-linecap: round; opacity: 0; transition: opacity .35s; filter: drop-shadow(0 0 5px rgba(var(--g-rgb), .8)); }
 .seg.v { opacity: 1; }
-.dot { fill: var(--t-0a1007); stroke: var(--t-5d8c38); stroke-width: 2.5; transition: fill .25s, stroke .25s; }
+.dot { fill: var(--t-0a1007); stroke: var(--t-5d8c38); stroke-width: calc(2.5px * var(--ms, 1)); transition: fill .25s, stroke .25s; }
 .dot.v { fill: var(--g); stroke: var(--t-d8f7ae); }
 .dot.mi { display: none; }
-.lb { fill: var(--muted); font-size: 17px; font-weight: 700; pointer-events: none; transition: fill .25s; }
+.lb { fill: var(--muted); font-size: calc(17px * var(--ls, 1)); font-weight: 700; pointer-events: none; transition: fill .25s; }
 .lb.v { fill: var(--t-cfe9b6); }
 .lb.cur { fill: #fff; }
 .lb.minor { display: none; }
@@ -758,104 +758,103 @@ body.xf-cover .app, body.xf-cover .app *, body.xf-cover .app *::before, body.xf-
 
 @media (prefers-reduced-motion: reduce) { .xfer { display: none; } }
 
-/* ── ride view (phones; app.js renderRide): the stations ahead stacked up a curved band, like the screen over a
+/* ── ride view (app.js renderRide): the stations ahead stacked up a curved band, like the screen over a
    train door, with a 車内 / 路線図 switch on the map's corner ── */
 .ride, .viewtog { display: none; }
-@media not all and (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
-  .viewtog:not([hidden]) {
-    display: flex; position: absolute; top: 0; right: 0; z-index: 3; padding: 2px; gap: 2px;
-    background: var(--t-0e160b); border: 1px solid var(--t-2c4520); border-radius: 9px;
-  }
-  .viewtog button { display: flex; flex-direction: column; align-items: center; line-height: 1.05; padding: 3px 9px; border-radius: 7px; color: var(--muted); }
-  .viewtog b { font-size: 11.5px; font-weight: 900; letter-spacing: .06em; }
-  .viewtog small { font-size: 7.5px; font-weight: 700; letter-spacing: .18em; }
-  .viewtog button[aria-pressed="true"] { background: var(--g); color: var(--t-0a1405); box-shadow: 0 0 10px rgba(var(--g-rgb), .45); }
-  /* the ride view hides everything the map draws: the map, its marker, the zoom's fading copies and ⤢ 全体 */
-  .mapwrap.riding #map, .mapwrap.riding .mk, .mapwrap.riding .zm-ghost, .mapwrap.riding .zm-btn { visibility: hidden; }
-  .ride:not([hidden]) { display: block; position: absolute; inset: 0; overflow: hidden; }
-
-  .rd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .rd-back { fill: none; stroke: var(--g-dim); stroke-width: 26; stroke-linecap: butt; opacity: .7; }
-  .rd-glow { fill: none; stroke: rgba(var(--g-rgb), .16); stroke-width: 44; stroke-linecap: round; }
-  .rd-band { fill: none; stroke: var(--g); stroke-width: 28; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(var(--g-rgb), .55)); }
-  .rd-stop { will-change: transform; } /* slides along the band (app.js slideRows) on the compositor */
-  .rd-stop circle { fill: var(--t-0a1007); stroke: var(--t-0a1405); stroke-width: 2.5; }
-  .rd-stop.v circle { fill: var(--t-eaffd0); }
-
-  .rd-here { position: absolute; left: 0; top: 0; pointer-events: none; }
-  .rd-here b, .rd-here i { position: absolute; box-sizing: border-box; }
-  .rd-here b { left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 9px; background: var(--t-eaffd0); border: 4px solid var(--t-0a1405); box-shadow: 0 0 0 3px var(--g), 0 0 14px rgba(var(--g-rgb), 1); }
-  .rd-here i { left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--t-eaffd0); animation: pulse 1.8s ease-out infinite; }
-
-  .rd-head { position: absolute; top: 0; left: 0; right: 108px; height: 34px; display: flex; align-items: center; gap: 8px; z-index: 2; }
-  .rd-dir {
-    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-size: 13px; font-weight: 900; color: var(--g); letter-spacing: .06em;
-  }
-  .rd-flip {
-    flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 7px;
-    border: 1px solid var(--t-36502a); color: var(--t-cfe9b6); font-size: 14px; font-weight: 900; line-height: 1.2;
-  }
-  .rd-flip small { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; }
-
-  .rd-rows { position: absolute; inset: 0; }
-  .rd-row {
-    position: absolute; right: 8px; transform: translateY(-50%); display: flex; align-items: center; gap: 8px;
-    text-align: left; padding: 3px 0; min-height: 44px;
-  }
-  .rd-no {
-    flex: none; width: 34px; height: 34px; background: #fff; color: #111; border: 3.5px solid var(--g); border-radius: 7px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .95;
-  }
-  .rd-no.ring { border-radius: 50%; }
-  .rd-no b { font-size: 8.5px; font-weight: 700; }
-  .rd-no strong { font-size: 14px; font-weight: 900; }
-  .rd-no.big { width: 44px; height: 44px; border-width: 4.5px; border-radius: 9px; }
-  .rd-no.big.ring { border-radius: 50%; }
-  .rd-no.big b { font-size: 10px; }
-  .rd-no.big strong { font-size: 18px; }
-  .rd-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.12; }
-  /* sizes come from app.js (renderRide), measured so each line fits: names are never cut with "…" */
-  .rd-nm b { font-size: var(--f, 20px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; overflow: visible; letter-spacing: .02em; }
-  .rd-nm small { font-size: var(--sf, 10px); font-weight: 700; color: var(--muted); white-space: nowrap; overflow: visible; margin-top: 1px; }
-  .rd-tags:empty { display: none; }
-  .rd-tags i { font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--g); margin-right: 6px; }
-  .rd-tags i.end { color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 0 4px; }
-  .rd-row { transform-origin: 0 50%; }
-  .rd-row.gone { pointer-events: none; }
-  .rd-row.v .rd-nm b { color: var(--t-cfe9b6); }
-  .rd-row.cur .rd-nm b { color: #fff; text-shadow: 0 0 14px rgba(var(--g-rgb), .45); }
-  .rd-row.cur .rd-nm small { color: var(--t-e4ecdc); }
-  .rd-tr { flex: none; display: flex; align-items: center; gap: 3px; align-self: flex-end; margin-bottom: 4px; }
-  .rd-tr .ic { width: 18px; height: 18px; font-size: 7.5px; border-width: 2.5px; letter-spacing: -.04em; }
-  .rd-tr .ic.jr, .rd-tr .ic.fill, .rd-tr .ic.sk { border-radius: 4px; }
-  .rd-tr .ic.ring { border-width: 3px; }
-  .rd-tr .ic.sk svg { width: 13px; height: 13px; }
-  .rd-tr em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); }
-  .rd-row.cur .rd-tr { display: none; } /* the transfer panel above already lists them */
-  .rd-buffer { fill: none; stroke: var(--g); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(var(--g-rgb), .7)); }
-  .rd-way {
-    position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: 7px; text-align: left;
-    padding: 4px 10px 4px 5px; border: 1px solid var(--t-36502a); border-radius: 9px; background: rgba(0, 0, 0, .55);
-    max-width: calc(100% - 8px);
-  }
-  .rd-way:active { border-color: var(--g); }
-  .rd-way > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-  .rd-way b { font-size: var(--wf, 14px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; }
-  .rd-way small { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rd-way .rd-no { width: 28px; height: 28px; border-width: 3px; }
-  .rd-way .rd-no b { font-size: 7.5px; color: #111; }
-  .rd-way .rd-no strong { font-size: 12px; }
-  .rd-fork.half .rd-way { max-width: calc(50% - 12px) !important; }
-  .rd-fork.half .rd-way.main { left: 8px !important; }
-  .rd-fork.half .rd-way small { display: none; }
-  .rd-fork.half .rd-way.side { right: 8px; }
-  /* the stop counter, inside the label when the two ways sit side by side */
-  .rd-cnt { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--t-0a1007); border: 2px solid var(--t-0a1405); box-shadow: 0 0 0 1.5px var(--g); }
-  .rd-end { position: absolute; right: 8px; font-size: 12px; font-weight: 900; color: var(--t-cfe9b6); line-height: 1.6; }
-  .rd-end i { font-style: normal; font-size: 10px; color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 1px 5px; letter-spacing: .1em; margin-right: 6px; }
-  .rd-end small { display: block; font-size: 10.5px; color: var(--muted); }
+/* on desktop too since Dec 2026 (William): the switch is there, but the map is what a desktop opens on (app.js) */
+.viewtog:not([hidden]) {
+  display: flex; position: absolute; top: 0; right: 0; z-index: 3; padding: 2px; gap: 2px;
+  background: var(--t-0e160b); border: 1px solid var(--t-2c4520); border-radius: 9px;
 }
+.viewtog button { display: flex; flex-direction: column; align-items: center; line-height: 1.05; padding: 3px 9px; border-radius: 7px; color: var(--muted); }
+.viewtog b { font-size: 11.5px; font-weight: 900; letter-spacing: .06em; }
+.viewtog small { font-size: 7.5px; font-weight: 700; letter-spacing: .18em; }
+.viewtog button[aria-pressed="true"] { background: var(--g); color: var(--t-0a1405); box-shadow: 0 0 10px rgba(var(--g-rgb), .45); }
+/* the ride view hides everything the map draws: the map, its marker, the zoom's fading copies and ⤢ 全体 */
+.mapwrap.riding #map, .mapwrap.riding .mk, .mapwrap.riding .zm-ghost, .mapwrap.riding .zm-btn { visibility: hidden; }
+.ride:not([hidden]) { display: block; position: absolute; inset: 0; overflow: hidden; }
+
+.rd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rd-back { fill: none; stroke: var(--g-dim); stroke-width: 26; stroke-linecap: butt; opacity: .7; }
+.rd-glow { fill: none; stroke: rgba(var(--g-rgb), .16); stroke-width: 44; stroke-linecap: round; }
+.rd-band { fill: none; stroke: var(--g); stroke-width: 28; stroke-linecap: round; filter: drop-shadow(0 0 8px rgba(var(--g-rgb), .55)); }
+.rd-stop { will-change: transform; } /* slides along the band (app.js slideRows) on the compositor */
+.rd-stop circle { fill: var(--t-0a1007); stroke: var(--t-0a1405); stroke-width: 2.5; }
+.rd-stop.v circle { fill: var(--t-eaffd0); }
+
+.rd-here { position: absolute; left: 0; top: 0; pointer-events: none; }
+.rd-here b, .rd-here i { position: absolute; box-sizing: border-box; }
+.rd-here b { left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 9px; background: var(--t-eaffd0); border: 4px solid var(--t-0a1405); box-shadow: 0 0 0 3px var(--g), 0 0 14px rgba(var(--g-rgb), 1); }
+.rd-here i { left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--t-eaffd0); animation: pulse 1.8s ease-out infinite; }
+
+.rd-head { position: absolute; top: 0; left: 0; right: 108px; height: 34px; display: flex; align-items: center; gap: 8px; z-index: 2; }
+.rd-dir {
+  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 13px; font-weight: 900; color: var(--g); letter-spacing: .06em;
+}
+.rd-flip {
+  flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 7px;
+  border: 1px solid var(--t-36502a); color: var(--t-cfe9b6); font-size: 14px; font-weight: 900; line-height: 1.2;
+}
+.rd-flip small { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; }
+
+.rd-rows { position: absolute; inset: 0; }
+.rd-row {
+  position: absolute; right: 8px; transform: translateY(-50%); display: flex; align-items: center; gap: 8px;
+  text-align: left; padding: 3px 0; min-height: 44px;
+}
+.rd-no {
+  flex: none; width: 34px; height: 34px; background: #fff; color: #111; border: 3.5px solid var(--g); border-radius: 7px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .95;
+}
+.rd-no.ring { border-radius: 50%; }
+.rd-no b { font-size: 8.5px; font-weight: 700; }
+.rd-no strong { font-size: 14px; font-weight: 900; }
+.rd-no.big { width: 44px; height: 44px; border-width: 4.5px; border-radius: 9px; }
+.rd-no.big.ring { border-radius: 50%; }
+.rd-no.big b { font-size: 10px; }
+.rd-no.big strong { font-size: 18px; }
+.rd-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.12; }
+/* sizes come from app.js (renderRide), measured so each line fits: names are never cut with "…" */
+.rd-nm b { font-size: var(--f, 20px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; overflow: visible; letter-spacing: .02em; }
+.rd-nm small { font-size: var(--sf, 10px); font-weight: 700; color: var(--muted); white-space: nowrap; overflow: visible; margin-top: 1px; }
+.rd-tags:empty { display: none; }
+.rd-tags i { font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--g); margin-right: 6px; }
+.rd-tags i.end { color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 0 4px; }
+.rd-row { transform-origin: 0 50%; }
+.rd-row.gone { pointer-events: none; }
+.rd-row.v .rd-nm b { color: var(--t-cfe9b6); }
+.rd-row.cur .rd-nm b { color: #fff; text-shadow: 0 0 14px rgba(var(--g-rgb), .45); }
+.rd-row.cur .rd-nm small { color: var(--t-e4ecdc); }
+.rd-tr { flex: none; display: flex; align-items: center; gap: 3px; align-self: flex-end; margin-bottom: 4px; }
+.rd-tr .ic { width: 18px; height: 18px; font-size: 7.5px; border-width: 2.5px; letter-spacing: -.04em; }
+.rd-tr .ic.jr, .rd-tr .ic.fill, .rd-tr .ic.sk { border-radius: 4px; }
+.rd-tr .ic.ring { border-width: 3px; }
+.rd-tr .ic.sk svg { width: 13px; height: 13px; }
+.rd-tr em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); }
+.rd-row.cur .rd-tr { display: none; } /* the transfer panel above already lists them */
+.rd-buffer { fill: none; stroke: var(--g); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(var(--g-rgb), .7)); }
+.rd-way {
+  position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: 7px; text-align: left;
+  padding: 4px 10px 4px 5px; border: 1px solid var(--t-36502a); border-radius: 9px; background: rgba(0, 0, 0, .55);
+  max-width: calc(100% - 8px);
+}
+.rd-way:active { border-color: var(--g); }
+.rd-way > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.rd-way b { font-size: var(--wf, 14px); font-weight: 900; color: var(--t-dfe8d8); white-space: nowrap; }
+.rd-way small { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-way .rd-no { width: 28px; height: 28px; border-width: 3px; }
+.rd-way .rd-no b { font-size: 7.5px; color: #111; }
+.rd-way .rd-no strong { font-size: 12px; }
+.rd-fork.half .rd-way { max-width: calc(50% - 12px) !important; }
+.rd-fork.half .rd-way.main { left: 8px !important; }
+.rd-fork.half .rd-way small { display: none; }
+.rd-fork.half .rd-way.side { right: 8px; }
+/* the stop counter, inside the label when the two ways sit side by side */
+.rd-cnt { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--t-0a1007); border: 2px solid var(--t-0a1405); box-shadow: 0 0 0 1.5px var(--g); }
+.rd-end { position: absolute; right: 8px; font-size: 12px; font-weight: 900; color: var(--t-cfe9b6); line-height: 1.6; }
+.rd-end i { font-style: normal; font-size: 10px; color: var(--t-0a1405); background: var(--g); border-radius: 3px; padding: 1px 5px; letter-spacing: .1em; margin-right: 6px; }
+.rd-end small { display: block; font-size: 10.5px; color: var(--muted); }
 
 /* ── title-bar buttons (app.js fitPills): icon + words, or icon only when the bar is too narrow ── */
 .pill .pi + .pl { margin-left: .35em; }
@@ -948,3 +947,26 @@ a.pill.coffee-pill { display: inline-flex; align-items: center; text-decoration:
 a.pill.coffee-pill.io { justify-content: center; }
 a.pill.coffee-pill:hover, a.pill.coffee-pill:focus-visible { color: #ffdd00; border-color: #ffdd00; }
 button.pill { cursor: pointer; }
+/* icon-only pills (email, coffee): centre the drawing in the box (William, 2026-12-16: it sat low and to one side).
+   The empty tail span and the text-baseline nudge on .ico pushed it off; a flex box centres it exactly. */
+.pill:has(.pi .ico) { display: inline-flex; align-items: center; justify-content: center; }
+.pill:has(.pi .ico) .ps:empty { display: none; }
+.pill .pi:has(.ico) { display: inline-flex; }
+.pill .pi .ico { display: block; }
+
+/* ?debug size sliders (app.js debugSizes) */
+.dbg-sz { position: fixed; right: 10px; bottom: 10px; z-index: 1000; width: min(300px, calc(100vw - 20px)); padding: 10px 12px; border-radius: 12px;
+  background: rgba(8, 10, 6, .94); border: 1.5px solid var(--g); color: #f3f7ee; font: 700 12px/1.3 var(--font, system-ui, sans-serif);
+  display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.dbg-sz b { color: var(--g); letter-spacing: .1em; font-size: 11px; }
+.dbg-sz label { display: grid; grid-template-columns: 1fr 3.4em; grid-template-rows: auto auto; column-gap: 8px; }
+.dbg-sz label span { grid-column: 1 / -1; color: #aab8a2; font-weight: 700; }
+.dbg-sz input { width: 100%; accent-color: var(--g); margin: 0; }
+.dbg-sz output { text-align: right; font-variant-numeric: tabular-nums; }
+.dbg-row { display: flex; align-items: center; gap: 8px; }
+.dbg-row button { flex: none; border: 1px solid var(--g); background: none; color: var(--g); border-radius: 8px; padding: 5px 8px; font: inherit; cursor: pointer; }
+.dbg-row code { font-size: 10.5px; color: #aab8a2; }
+.dbg-sz b { cursor: pointer; }
+.dbg-sz.fold > :not(b) { display: none; }
+@media (max-width: 899px) { .dbg-sz { top: 8px; bottom: auto; } }
+.dbg-sz i { font-style: normal; font-size: 11px; color: #f3f7ee; opacity: .85; }

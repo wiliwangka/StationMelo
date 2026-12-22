@@ -462,6 +462,31 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.deepEqual(page.errors, []);
     await ctx.close();
   });
+  test("desktop ride view: opens on the map, 車内 switches to the ride view and is kept, apart from the phone's choice", async () => {
+    // William (2026-12-21): desktop can show the ride view too, but the map stays its default
+    const ctx = await browser.newContext(DESK);
+    const page = await openPage(ctx);
+    await page.goto(url(`yamanote-line/#at=${encodeURIComponent("東京")}`), { waitUntil: "load" });
+    await soundOff(page);
+    assert.equal(await page.locator(".viewtog").isVisible(), true, "the RIDE / MAP switch shows on desktop");
+    assert.equal(await page.locator(".ride").isHidden(), true, "desktop opens on the map");
+    assert.equal(await page.locator("#map").evaluate((m) => getComputedStyle(m).visibility), "visible");
+    await page.locator('.viewtog [data-v="ride"]').click();
+    assert.equal(await page.locator(".ride").isVisible(), true);
+    const names = await page.locator(".rd-row .rd-nm b").allTextContents();
+    // the phone's stage, scaled up: the station you're at and 3 ahead, so the band bends as on a phone (William)
+    assert.deepEqual(names, ["東京", "神田", "秋葉原", "御徒町"], `rows: ${names.join(" ")}`);
+    assert.equal(await page.locator("#map").evaluate((m) => getComputedStyle(m).visibility), "hidden");
+    await page.reload({ waitUntil: "load" });
+    assert.equal(await page.locator(".ride").isVisible(), true, "the desktop's choice is kept");
+    await page.locator('.viewtog [data-v="map"]').click();
+    assert.equal(await page.locator(".ride").isHidden(), true);
+    // a line without the ride view has no switch on desktop either
+    await page.goto(url(`marunouchi-line/#at=${encodeURIComponent("中野坂上")}`), { waitUntil: "load" });
+    assert.equal(await page.locator(".viewtog").isHidden(), true);
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
   // Station names never wrap: the longest names on the site (by Japanese and by romaji length, plus 京都市役所前,
   // whose romaji once broke onto a second line) each stay on one line in the sign, and the station list shows every
   // name whole, on a desktop, a phone and a small phone.
@@ -558,8 +583,8 @@ describe("pages in a browser", { skip: SKIP }, () => {
     await ctx.close();
   });
 
-  // William (2026-12-15): ✉ 連絡 replaced 共有. It opens a form for an issue (sent with the line and station) or a line
-  // request; keys typed in it don't move the train, and it posts to Web3Forms.
+  // William (2026-12-15): ✉ 連絡 replaced 共有. It opens a form for an issue (sent with the line and station) or another
+  // message (the line request kind was removed 2026-12-16); keys typed in it don't move the train, and it posts to Web3Forms.
   test("contact panel: opens from the title bar, keeps typing to itself, and sends the station with an issue", async () => {
     const ctx = await browser.newContext(PHONE);
     const page = await openPage(ctx);
@@ -634,7 +659,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
     assert.ok(Math.abs(c.mk[0] - 0.5) < 0.05 && Math.abs(c.mk[1] - 0.5) < 0.05, `mid-line: the station in the middle, at ${c.mk}`);
     assert.deepEqual(c.boxes, a.boxes, "no panel moved");
     assert.match(c.t, /^matrix\(1, 0, 0, 1, /, "zoomed: moved, not scaled");
-    assert.ok(c.fs > 12 && c.fs < 19, `names at a normal size, ${c.fs}px`);
+    assert.ok(c.fs > 12 && c.fs < 24, `names at a normal size (bigger since 2026-12-16, ZOOM_FONT_PX × MAP_LS), ${c.fs}px`);
     const k = (await state(page)).cur, ang = (d) => Math.atan2(d[k + 1][1] - d[k - 1][1], d[k + 1][0] - d[k - 1][0]) * 180 / Math.PI;
     assert.ok(Math.abs(ang(c.ds) - ang(a.ds)) < 3, `zoomed, the map keeps the whole map's angle: ${ang(a.ds)}° → ${ang(c.ds)}°`);
     await page.click(".zm-btn"); await settle();
@@ -794,9 +819,9 @@ describe("pages in a browser", { skip: SKIP }, () => {
         await page.clock.install();
         await page.goto(url(`${dir}/`), { waitUntil: "load" });
         await soundOff(page);
-        // the page starts at station 0 with nothing visited; a tap on `start` visits it (arriving from 0 if next to it)
+        // the page starts at station 0, already visited; a tap on `start` visits it (arriving from 0 if next to it)
         let cur = 0, came = null;
-        const visited = new Set();
+        const visited = new Set([0]);
         if (start) {
           const i = S.findIndex((s) => s.ja === start);
           await page.locator(".list .st").nth(i).click();
@@ -824,7 +849,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
         const want = [cur];
         for (let step; (step = Core.rideNext(R, r, cur, visited));) { cur = step.to; visited.add(cur); want.push(cur); }
         assert.deepEqual(got.map((i) => S[i].ja), want.map((i) => S[i].ja));
-        assert.equal(s.visited, new Set(want).size, "stations visited");
+        assert.equal(s.visited, visited.size, "stations visited");
         if (R.BR || R.LOOP) assert.equal(s.visited, N, "every station visited");
         assert.deepEqual(page.errors, []);
         await ctx.close();
