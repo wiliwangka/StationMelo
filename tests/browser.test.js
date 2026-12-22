@@ -819,9 +819,9 @@ describe("pages in a browser", { skip: SKIP }, () => {
         await page.clock.install();
         await page.goto(url(`${dir}/`), { waitUntil: "load" });
         await soundOff(page);
-        // the page starts at station 0 with nothing visited; a tap on `start` visits it (arriving from 0 if next to it)
+        // the page starts at station 0, already visited; a tap on `start` visits it (arriving from 0 if next to it)
         let cur = 0, came = null;
-        const visited = new Set();
+        const visited = new Set([0]);
         if (start) {
           const i = S.findIndex((s) => s.ja === start);
           await page.locator(".list .st").nth(i).click();
@@ -849,7 +849,7 @@ describe("pages in a browser", { skip: SKIP }, () => {
         const want = [cur];
         for (let step; (step = Core.rideNext(R, r, cur, visited));) { cur = step.to; visited.add(cur); want.push(cur); }
         assert.deepEqual(got.map((i) => S[i].ja), want.map((i) => S[i].ja));
-        assert.equal(s.visited, new Set(want).size, "stations visited");
+        assert.equal(s.visited, visited.size, "stations visited");
         if (R.BR || R.LOOP) assert.equal(s.visited, N, "every station visited");
         assert.deepEqual(page.errors, []);
         await ctx.close();
