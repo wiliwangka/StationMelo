@@ -689,8 +689,9 @@
   <p class="empty" id="empty" hidden>該当なし · No lines match.</p>
 
   <details class="group" id="tokyo-jr" open>
-    <summary><span class="gt"><b>東京 · JR</b><small>Tokyo · JR East</small></span><span class="n">12</span></summary>
+    <summary><span class="gt"><b>東京 · JR</b><small>Tokyo · JR East</small></span><span class="n">13</span></summary>
     <ul>
+      <li><a class="line" href="yamanote-line/" style="--c:#9be04a;--f:#111"><span class="tag">JY</span><span class="tx"><b>山手線</b><small>Yamanote Line</small><span class="meta">30 stations · Tokyo's loop line</span></span></a></li>
       <li><a class="line" href="chuo-line/" style="--c:#f15a22;--f:#111"><span class="tag">JC</span><span class="tx"><b>中央線快速</b><small>Chūō Line Rapid</small><span class="meta">24 stations · Tokyo–Takao</span></span></a></li>
       <li><a class="line" href="chuo-sobu-line/" style="--c:#ffd400;--f:#111"><span class="tag">JB</span><span class="tx"><b>中央・総武線各駅停車</b><small>Chūō-Sōbu Line</small><span class="meta">39 stations · Mitaka–Chiba</span></span></a></li>
       <li><a class="line" href="keihin-tohoku-line/" style="--c:#00b2e5;--f:#111"><span class="tag">JK</span><span class="tx"><b>京浜東北線</b><small>Keihin-Tōhoku Line</small><span class="meta">47 stations · Ōmiya–Ōfuna</span></span></a></li>
@@ -864,7 +865,7 @@
 </script>
 <script>
 // Search: filter every row by its text (Japanese name, English name, line code, route); open groups that match.
-// The Start here card (山手線, in no group) is searched too.
+// The Start here card (山手線, also listed under 東京 · JR) is searched too.
 (() => {
   const q = document.getElementById("q"), groups = [...document.querySelectorAll(".group")], empty = document.getElementById("empty");
   const norm = (s) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");

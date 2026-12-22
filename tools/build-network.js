@@ -34,12 +34,12 @@ function sandbox() {
 
 function build() {
   // The home page's line list, in its order: <a class="line" href="dir/" style="--c:..;--f:.."><span class="tag">..</span>
-  // <b>ja</b><small>en</small>. The Start here card is not in the list (its line is listed again below it).
+  // <b>ja</b><small>en</small>. The Start here card is not in the list (its line, 山手線, is also a row under 東京 · JR).
   const home = read("index.html");
   const rows = [];
   const re = /<a class="line" href="([^"/]+)\/" style="--c:([^;"]+);--f:([^;"]+)"><span class="tag">([^<]*)<\/span><span class="tx"><b>([^<]*)<\/b><small>([^<]*)<\/small>/g;
   for (let m; (m = re.exec(home));) rows.push({ dir: m[1], c: m[2], f: m[3], tag: unesc(m[4]), ja: unesc(m[5]), en: unesc(m[6]) });
-  // A line page the list leaves out (山手線 is only on the Start here card) comes after, named as its transfer chip.
+  // A line page the list leaves out comes after, named as its transfer chip.
   const shared = sandbox().win.LINES;
   for (const dir of fs.readdirSync(ROOT).filter((d) => fs.existsSync(path.join(ROOT, d, "line.js"))).sort()) {
     if (rows.some((r) => r.dir === dir)) continue;
