@@ -315,7 +315,7 @@
     document.body.appendChild(ov);
     // The walk covers the whole page, so the page stops drawing underneath it: the transfer strip stops sliding
     // and, once the walk has faded in, the page is hidden (its map would otherwise keep redrawing unseen).
-    mq.on = false; cancelAnimationFrame(mq.raf); mq.raf = 0;
+    mqOff();
     ov.addEventListener("animationend", (e) => { if (e.target === ov) document.body.classList.add("xf-cover"); });
     xfBeep(500); // always, even at 音 OFF
     let gone = false;
@@ -1599,33 +1599,50 @@
   const SPEED = 38; // px per second
   const RESUME_MS = 2500; // auto slide waits this long after the last touch / swipe
   // marquee state: three identical copies, the view stays inside the middle one, and moving by exactly one
-  // copy's width (setW) shows the same pixels, so the jump back is invisible in both directions
-  const mq = { on: false, setW: 0, pos: 0, set: 0, held: false, idleAt: 0, last: 0, raf: 0 };
-  function mqPut(box, x) { box.scrollLeft = x; mq.pos = x; mq.set = box.scrollLeft; }
+  // copy's width (setW) shows the same pixels, so the jump back is invisible in both directions.
+  // The auto slide is a transform animation on the track, which the GPU runs at the screen's own frame rate in
+  // sub-pixel steps (a scrollLeft per frame moved in whole pixels, 0 or 1 a frame at this speed, and judders).
+  // A touch turns the slide's offset back into scrollLeft, so the strip scrolls natively under the finger.
+  const mq = { on: false, setW: 0, set: 0, held: false, anim: null, wait: 0 };
+  function mqPut(box, x) { box.scrollLeft = x; mq.set = box.scrollLeft; }
   function mqWrap(box) {
     let x = box.scrollLeft;
     while (x >= 2 * mq.setW) x -= mq.setW;
     while (x < mq.setW) x += mq.setW;
     mqPut(box, x);
   }
-  function mqFrame(t) {
-    mq.raf = 0;
-    if (!mq.on) return;
-    const box = $("lines"), dt = mq.last ? Math.min(100, t - mq.last) : 0;
-    mq.last = t;
-    if (mq.held || t < mq.idleAt) { mq.raf = requestAnimationFrame(mqFrame); return; }
-    if (mq.idleAt) { mq.idleAt = 0; mqWrap(box); } // just resumed: carry on from where the swipe left it
-    let x = mq.pos + SPEED * dt / 1000;
-    if (x >= 2 * mq.setW) x -= mq.setW;
-    mqPut(box, x);
-    mq.raf = requestAnimationFrame(mqFrame);
+  function mqRun(box) { // slide on from wherever the strip is now
+    if (!mq.on || mq.held || mq.anim) return;
+    mqWrap(box);
+    const off = box.scrollLeft - mq.setW, ms = (mq.setW / SPEED) * 1000;
+    mqPut(box, mq.setW);
+    mq.anim = box.firstElementChild.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-mq.setW}px)` }],
+      { duration: ms, iterations: Infinity });
+    mq.anim.currentTime = (off / SPEED) * 1000;
   }
-  function mqHold() { if (mq.on) { mq.held = true; mq.idleAt = Infinity; } }
-  function mqRelease() { if (mq.on) { mq.held = false; mq.idleAt = performance.now() + RESUME_MS; } }
+  function mqStop(box) { // freeze the slide where it is on screen, as a scroll position
+    clearTimeout(mq.wait); mq.wait = 0;
+    if (!mq.anim) return;
+    const off = ((mq.anim.currentTime || 0) * SPEED / 1000) % mq.setW;
+    mq.anim.cancel(); mq.anim = null;
+    if (mq.on) mqPut(box, mq.setW + off);
+  }
+  function mqLater(box) { // pick up again a few seconds after the last touch / swipe
+    if (!mq.on) return;
+    mqStop(box);
+    mq.wait = setTimeout(() => { mq.wait = 0; mqRun(box); }, RESUME_MS);
+  }
+  function mqHold() { if (mq.on) { mq.held = true; mqStop($("lines")); } }
+  function mqRelease() { if (mq.on) { mq.held = false; mqLater($("lines")); } }
+  function mqOff() { // the walk to another line: stop sliding, leave the strip as it looks
+    mq.on = false; clearTimeout(mq.wait); mq.wait = 0;
+    if (mq.anim) mq.anim.pause();
+  }
   function renderLines() {
     const box = $("lines"), s = S[cur];
     box.classList.remove("marquee");
-    mq.on = false; mq.held = false; mq.idleAt = 0; mq.last = 0;
+    mq.on = false; mq.held = false; clearTimeout(mq.wait); mq.wait = 0;
+    if (mq.anim) { mq.anim.cancel(); mq.anim = null; }
     // desktop: the box's height doesn't depend on the station (see fixLinesHeight), so a new station measures nothing
     if (!phoneMQ.matches) { box.innerHTML = linesHTML(s); if (!lastLinesW) fixLinesHeight(); return; }
     box.style.minHeight = ""; lastLinesW = 0;
@@ -1641,24 +1658,24 @@
     mq.setW = box.firstElementChild.scrollWidth / 3; // the copies lose the first one's left padding
     mq.on = true;
     mqPut(box, mq.setW);
-    if (!mq.raf) mq.raf = requestAnimationFrame(mqFrame);
+    mqRun(box);
   }
   {
     const box = $("lines");
     // a scroll that isn't the one this code just made is the person swiping (or its momentum): wait for it
     box.addEventListener("scroll", () => {
-      if (mq.on && Math.abs(box.scrollLeft - mq.set) > 1 && !mq.held) mq.idleAt = performance.now() + RESUME_MS;
+      if (mq.on && Math.abs(box.scrollLeft - mq.set) > 1 && !mq.held) { mq.set = box.scrollLeft; mqLater(box); }
     }, { passive: true });
     box.addEventListener("touchstart", mqHold, { passive: true });
     box.addEventListener("touchend", mqRelease, { passive: true });
     box.addEventListener("touchcancel", mqRelease, { passive: true });
-    box.addEventListener("wheel", () => { if (mq.on) mq.idleAt = performance.now() + RESUME_MS; }, { passive: true });
+    box.addEventListener("wheel", () => mqLater(box), { passive: true });
     // mouse: drag the strip; a drag doesn't count as a click on the chip it started on
     let drag = null;
     box.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "mouse" || e.button !== 0 || !mq.on) return;
+      mqHold(); // first, so the slide's offset is a scroll position to drag from
       drag = { x: e.clientX, left: box.scrollLeft, moved: false, id: e.pointerId };
-      mqHold();
     });
     box.addEventListener("pointermove", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
