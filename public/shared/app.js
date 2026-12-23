@@ -2478,23 +2478,28 @@
       const w = measure.measureText(text).width / 100;
       return w ? Math.max(min, Math.min(max, (room * 0.97) / w)) : max;
     };
-    list.forEach((i, j) => {
-      const s = S[i], y = yOf(j), x = xAt(y), v = visited.has(i);
-      if (j) km += hasGeo ? kmBetween(list[j - 1], i) : 0;
-      // a plain dot on the band beside each station ahead (no number: William, 2026-12-14); placed with a CSS
-      // transform so a station change can slide it along the band with its row
-      if (j) stops += `<g class="rd-stop${v ? " v" : ""}" data-i="${i}" style="transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)"><circle r="8"/></g>`;
-      const left = x + (j ? 22 : 30), avail = W - left - 10;
-      const tag = j === 0 ? "<i>停車中 NOW</i>" : j === 1 ? "<i>次は NEXT</i>" : "";
-      const end = lineEnds && j === list.length - 1 && j > 0 ? "<i class=\"end\">終点</i>" : "";
+    // station i's row at place j (0 = the station you're at); km: how far it is, null for a row that is only passing
+    const rowHTML = (i, j, tags, km) => {
+      const s = S[i], y = yOf(j), v = visited.has(i);
+      const left = xAt(y) + (j ? 22 : 30), avail = W - left - 10;
       // the name gets what the badge and (on rows ahead) the transfer icons leave, shrinking to fit
       const nc = Math.min(j ? 3 : 0, chips(s).length), trW = nc ? nc * 21 + (chips(s).length > nc ? 22 : 0) + 8 : 0;
       const nameW = avail - (j ? 42 : 52) - trW;
       const nameF = fitPx(s.ja, 900, j ? 21 : 30, nameW / 1.02, 9);
-      const sub = `${s.en}${j && hasGeo ? ` · ${km.toFixed(1)} km` : ""}`;
+      const sub = `${s.en}${j && hasGeo && km != null ? ` · ${km.toFixed(1)} km` : ""}`;
       const subF = fitPx(sub, 700, j ? 10 : 11, nameW);
-      rowsHTML += `<button type="button" class="rd-row${j ? "" : " cur"}${v ? " v" : ""}" data-i="${i}" style="left:${left.toFixed(1)}px;top:${y.toFixed(1)}px;--f:${nameF.toFixed(1)}px;--sf:${subF.toFixed(1)}px" aria-label="${s.ja} ${s.en}${j ? `、${j}駅先` : "（停車中）"}">` +
-        `${rideBadge(s, !j)}<span class="rd-nm"><span class="rd-tags">${tag}${end}</span><b>${s.ja}</b><small>${sub}</small></span>${rideChips(s, j ? 3 : 4)}</button>`;
+      return `<button type="button" class="rd-row${j ? "" : " cur"}${v ? " v" : ""}" data-i="${i}" style="left:${left.toFixed(1)}px;top:${y.toFixed(1)}px;--f:${nameF.toFixed(1)}px;--sf:${subF.toFixed(1)}px" aria-label="${s.ja} ${s.en}${j ? `、${j}駅先` : "（停車中）"}">` +
+        `${rideBadge(s, !j)}<span class="rd-nm"><span class="rd-tags">${tags}</span><b>${s.ja}</b><small>${sub}</small></span>${rideChips(s, j ? 3 : 4)}</button>`;
+    };
+    list.forEach((i, j) => {
+      const y = yOf(j);
+      if (j) km += hasGeo ? kmBetween(list[j - 1], i) : 0;
+      // a plain dot on the band beside each station ahead (no number: William, 2026-12-14); placed with a CSS
+      // transform so a station change can slide it along the band with its row
+      if (j) stops += `<g class="rd-stop${visited.has(i) ? " v" : ""}" data-i="${i}" style="transform:translate(${xAt(y).toFixed(1)}px,${y.toFixed(1)}px)"><circle r="8"/></g>`;
+      const tag = j === 0 ? "<i>停車中 NOW</i>" : j === 1 ? "<i>次は NEXT</i>" : "";
+      const end = lineEnds && j === list.length - 1 && j > 0 ? "<i class=\"end\">終点</i>" : "";
+      rowsHTML += rowHTML(i, j, tag + end, km);
     });
     if (fork) {
       // the band forks at the junction: the way that keeps to the line's main track runs on up the curve (top left),
@@ -2544,9 +2549,14 @@
     // where each row sits (from what was just written, not read back from the page), for the next change to start from
     const pos = new Map();
     list.forEach((i, j) => { const y = yOf(j), left = xAt(y) + (j ? 22 : 30); pos.set(i, { y, off: left - xAt(y), f: +rideBox.querySelector(`.rd-row[data-i="${i}"]`).style.getPropertyValue("--f").replace("px", "") }); });
-    if (was && was.W === W && Math.abs(was.H - H) < 30 && was.cur !== cur && !calmMQ.matches) slideRows(oldRows, oldDots, rideNow(was.pos), pos, xAt);
-    else rideAnim = null;
-    rideLast = { cur, W, H, pos };
+    if (was && was.W === W && (Math.abs(was.H - H) < 30 || scrolling()) && was.cur !== cur && !calmMQ.matches) {
+      // a jump past every row on screen (or any move while such a jump is still scrolling) scrolls the whole way
+      const far = PLAIN_LOOP && was.dir === dir && (scrolling() || !list.some((i) => was.pos.has(i)));
+      if (far) scrollRows(oldRows, was, k, yOf, xAt, (i) => rowHTML(i, 1, "", null));
+      // turned round (◀) in the middle of a long scroll: the rows run the other way now, so it fades
+      else slideRows(oldRows, oldDots, scrolling() ? new Map() : rideNow(was.pos), pos, xAt);
+    } else rideAnim = null;
+    rideLast = { cur, W, H, pos, dir };
   }
   // A station change: every row still on screen glides along the band from where it was to its new place (and grows
   // or shrinks to its new size), the station left behind slides on off the band and fades, and a new one fades in.
@@ -2577,6 +2587,93 @@
       out.set(i, { y: mix("y"), off: mix("off"), f: mix("f"), o: mix("o", 1) });
     }
     return out;
+  }
+  // A long jump on a loop (William, 2026-12-23): no row is on screen both before and after, so the stations in between
+  // are drawn too, for as long as it takes, and the whole band scrolls past them in one go, the short way round.
+  // Every row and dot is placed by one number, its place on the band j (0 = the station you're at, 1 = the next …),
+  // and they all share one duration and one curve, so it speeds up once and slows down once. The stations passed
+  // are only pictures: never selected, marked visited or played.
+  const SCROLL_EASE = [0.45, 0, 0.2, 1], SCROLL_MS_MAX = 1500;
+  const scrollMs = (n, moving) => Math.min(SCROLL_MS_MAX, moving ? RIDE_MS_QUICK + 100 * Math.max(0, n - 1) : RIDE_MS + 120 * Math.max(0, n - 3));
+  const scrolling = () => !!rideAnim && !!rideAnim.scroll && performance.now() < rideAnim.t0 + rideAnim.ms;
+  // was: rideLast before the change; k: rows ahead of the current one; passRow(i): the HTML of a row passing by
+  function scrollRows(oldRows, was, k, yOf, xAt, passRow) {
+    const rows = rideBox.querySelector(".rd-rows"), svg = rideBox.querySelector(".rd-svg");
+    const now = performance.now(), y0 = yOf(0), y1 = yOf(1), moving = !!rideAnim && now < rideAnim.t0 + rideAnim.ms;
+    // Places along the loop, counted in stations from the last one chosen in the direction of travel. d0: where the
+    // band is now (part way, if a slide or a scroll is still going); d1: where it has to get to.
+    let d0 = 0;
+    if (scrolling()) {
+      const a = rideAnim, pr = a.an && a.an.playState === "running" ? a.an.effect.getComputedTiming().progress : null;
+      d0 = -a.dist * (1 - (pr ?? bezier(a.ease)((now - a.t0) / a.ms)));
+    } else if (moving) {
+      const y = rideNow(was.pos).get(was.cur).y;
+      d0 = -(y > y1 ? (y0 - y) / (y0 - y1) : 1 + (y1 - y) / (yOf(1) - yOf(2)));
+    }
+    const mod = (x) => ((x % N) + N) % N, fwd = mod((cur - was.cur) * dir - d0);
+    const d1 = Math.round(d0 + (fwd > N / 2 ? fwd - N : fwd)), dist = d1 - d0;
+    if (Math.abs(dist) < 0.01) { rideAnim = null; return; } // already there
+    const ms = scrollMs(Math.abs(dist), moving), ease = moving ? RIDE_EASE_QUICK : SCROLL_EASE;
+    const opt = { duration: ms, easing: `cubic-bezier(${ease.join(", ")})`, fill: "backwards" };
+    rideSlideEnd = now + ms;
+    rideAnim = { scroll: true, dist, t0: now, ms, ease };
+    // the point on the band at place j, between the rows' own places and one step past either end
+    const top = [k, k - 1, k - 2].map((j) => ({ x: xAt(yOf(j)), y: yOf(j) }));
+    const point = (j) => {
+      if (j > k && k >= 2) { // off the top: the curve through the top three rows, carried on (as in slideRows)
+        const u = j - k, [A, B, C] = top, a = (u + 1) * (u + 2) / 2, b = -u * (u + 2), c = u * (u + 1) / 2;
+        return { x: a * A.x + b * B.x + c * C.x, y: a * A.y + b * B.y + c * C.y };
+      }
+      const y = j < 1 ? y0 + (y1 - y0) * j : y1 - (y1 - yOf(2)) * (j - 1);
+      return { x: xAt(y), y };
+    };
+    const off = (j) => 30 - 8 * Math.min(1, Math.max(0, j)); // from the band to the row's left edge
+    const topFade = (j) => Math.min(1, Math.max(0, (k + 1 - j) * 1.6));
+    const rowFade = (j) => j < 0 ? Math.max(0, 1 + j * 1.7) : topFade(j);
+    const dotFade = (j) => Math.min(Math.max(0, j / 0.4), topFade(j)); // into the current-station square
+    // keyframes for the station at place d along the loop: one for each quarter of a row while it is in view
+    const frames = (d, draw) => {
+      const js = [d - d0], end = d - d1, step = dist > 0 ? -0.25 : 0.25;
+      for (let j = (dist > 0 ? Math.ceil(js[0] * 4) - 1 : Math.floor(js[0] * 4) + 1) / 4; (j - end) * step < 0; j += step) if (j >= -1 && j <= k + 1) js.push(j);
+      js.push(end);
+      return js.map((j) => ({ offset: Math.min(1, Math.max(0, (d - j - d0) / dist)), ...draw(Math.min(k + 1, Math.max(-1, j))) }));
+    };
+    const rowEls = new Map([...rows.querySelectorAll(".rd-row")].map((r) => [+r.dataset.i, r]));
+    const dotEls = new Map([...svg.querySelectorAll(".rd-stop[data-i]")].map((g) => [+g.dataset.i, g]));
+    const oldEls = new Map(oldRows ? [...oldRows.querySelectorAll(".rd-row")].map((r) => [+r.dataset.i, r]) : []);
+    const firstDot = svg.querySelector(".rd-stop"), tpl = document.createElement("template");
+    const passing = (el, an) => { an.onfinish = an.oncancel = () => el.remove(); };
+    for (let d = Math.floor(Math.min(d0, d1)); d <= Math.ceil(Math.max(d0, d1)) + k; d++) {
+      const i = R.fix(mod(was.cur + dir * d)), stays = d >= d1 && d <= d1 + k;
+      let r = stays ? rowEls.get(i) : oldEls.get(i);
+      if (!stays) {
+        // the rows on screen until now go on as they were; the ones in between are new
+        if (r) oldEls.delete(i); else { tpl.innerHTML = passRow(i); r = tpl.content.firstChild; }
+        r.classList.add("gone"); r.tabIndex = -1; r.setAttribute("aria-hidden", "true");
+        rows.appendChild(r);
+      }
+      const x0 = parseFloat(r.style.left), top0 = parseFloat(r.style.top);
+      // a current station's row is drawn big: it is a normal row's size until its last step in (or after its first out)
+      const small = r.classList.contains("cur") ? Math.min(1, 21 / parseFloat(r.style.getPropertyValue("--f"))) : 1;
+      const an = r.animate(frames(d, (j) => {
+        const p = point(j), sc = 1 + (small - 1) * Math.min(1, Math.max(0, j));
+        return { transform: `translate(${(p.x + off(j) - x0).toFixed(1)}px, ${(p.y - top0).toFixed(1)}px) translateY(-50%) scale(${sc.toFixed(3)})`, opacity: rowFade(j) };
+      }), opt);
+      if (stays) rideAnim.an = an; else passing(r, an);
+      let g = d > d1 && stays ? dotEls.get(i) : null;
+      const own = !!g;
+      if (!g) {
+        g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", `rd-stop${visited.has(i) ? " v" : ""}`);
+        g.innerHTML = '<circle r="8"/>';
+        svg.insertBefore(g, firstDot);
+      }
+      const dn = g.animate(frames(d, (j) => {
+        const p = point(j);
+        return { transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`, opacity: dotFade(j) };
+      }), opt);
+      if (!own) passing(g, dn);
+    }
   }
   function slideRows(oldRows, oldDots, from, to, xAt) {
     const rows = rideBox.querySelector(".rd-rows");
