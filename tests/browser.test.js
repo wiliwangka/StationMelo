@@ -527,6 +527,120 @@ describe("pages in a browser", { skip: SKIP }, () => {
   // William (2026-12-14): moving between stations must never shift the layout, whatever the station has (a long
   // name, many transfers or none, missing audio). Every panel of the phone's first screen keeps its box at every
   // station of every page.
+  // William (2026-12-23): a jump past every station on screen used to fade; now the band scrolls the whole way in one go.
+  const RIDE4 = { ...PHONE, viewport: { width: 390, height: 664 } }; // a phone with the browser's bars showing: 4 stations or so
+  test("ride view: a long jump is one scroll past the stations between, which are never selected or played", async () => {
+    for (const [dir, from, to, passes, way] of [
+      ["yamanote-line", 15, 21, [16, 17, 18, 19, 20], 1], // JY15 → JY21, William's example
+      ["yamanote-line", 21, 15, [20, 19, 18, 17, 16], -1],
+      ["yamanote-line", 27, 3, [28, 29, 30, 1, 2], 1], // round the join of the loop
+      ["yamanote-line", 3, 27, [2, 1, 30, 29, 28], -1],
+      ["yamanote-line", 1, 16, [2, 8, 15], 1], // half the loop: the longest there is
+      ["jr-osaka-loop-line", 2, 9, [3, 5, 8], 1]
+    ]) {
+      const ctx = await browser.newContext(RIDE4);
+      const page = await openPage(ctx);
+      const S = site.loadLine(dir).STATIONS, N = S.length, name = `${dir} ${from} → ${to}`;
+      // stations by their number (JY15); a line without numbers in its data goes by its order
+      const num = (s) => +String(s.n ?? "").replace(/\D/g, ""), at = (n) => S.some((s) => num(s) === n) ? S.findIndex((s) => num(s) === n) : n - 1;
+      await page.goto(url(`${dir}/#at=${encodeURIComponent(S[at(from)].ja)}`), { waitUntil: "load" });
+      const mp3 = [];
+      page.on("request", (r) => { if (/\.mp3/.test(r.url())) mp3.push(r.url()); });
+      const before = (await state(page)).visited;
+      const r = await page.evaluate(async ([i, a]) => {
+        document.querySelectorAll(".list .st")[i].click();
+        const box = document.querySelector(".ride"), ans = box.getAnimations({ subtree: true }).filter((x) => x.effect.target.matches(".rd-row, .rd-stop"));
+        const t = ans.map((x) => x.effect.getTiming()), ms = t[0].duration;
+        const out = { ms, oneTiming: t.every((x) => x.duration === ms && x.easing === t[0].easing), seen: [], ys: [], least: 9 };
+        const seen = new Set(), old = box.querySelector(`.rd-row.gone[data-i="${a}"]`);
+        const prog = [];
+        for (const x of ans) x.pause();
+        for (let n = 0; n <= 60; n++) {
+          for (const x of ans) x.currentTime = Math.min(ms - 0.01, ms * n / 60);
+          let shown = 0;
+          for (const row of box.querySelectorAll(".rd-row")) if (+getComputedStyle(row).opacity > 0.5) { shown++; seen.add(+row.dataset.i); }
+          out.least = Math.min(out.least, shown);
+          prog.push(ans[0].effect.getComputedTiming().progress);
+          out.ys.push([...box.querySelectorAll(".rd-row")].map((row) => { const s = getComputedStyle(row); return [+row.dataset.i, +s.opacity, row.offsetTop + new DOMMatrix(s.transform).f]; }));
+        }
+        out.steps = prog.slice(1).map((p, n) => p - prog[n]);
+        out.seen = [...seen];
+        out.old = !!old;
+        for (const x of ans) x.play();
+        await Promise.all(ans.map((x) => x.finished.catch(() => 0)));
+        await new Promise((r) => setTimeout(r, 60));
+        out.rows = box.querySelectorAll(".rd-row").length; out.gone = box.querySelectorAll(".rd-row.gone").length; out.dots = box.querySelectorAll(".rd-stop").length;
+        return out;
+      }, [at(to), at(from)]);
+      assert.ok(r.old && r.oneTiming, `${name}: every row and dot shares one duration and curve`);
+      assert.ok(r.ms > 680 && r.ms <= 1500, `${name}: ${r.ms} ms`);
+      for (const n of passes) assert.ok(r.seen.includes(at(n)), `${name}: ${n} is seen going by`);
+      assert.ok(r.least >= 2, `${name}: the band is never empty (${r.least} rows at the least)`);
+      // one start, one stop: the speed rises to a single peak and falls from it
+      const peak = r.steps.indexOf(Math.max(...r.steps));
+      assert.ok(r.steps.every((v, n) => n === 0 || (n <= peak ? v >= r.steps[n - 1] - 1e-4 : v <= r.steps[n - 1] + 1e-4)), `${name}: one peak in speed`);
+      assert.ok(r.steps[0] < r.steps[peak] / 8 && r.steps.at(-1) < r.steps[peak] / 8, `${name}: starts and ends slowly`);
+      // every row in view keeps going the same way, with no jump
+      for (let n = 1; n < r.ys.length; n++) r.ys[n].forEach(([i, o, y], x) => {
+        const [, o0, y0] = r.ys[n - 1][x];
+        if (o > 0 && o0 > 0) assert.ok((y - y0) * way > -1, `${name}: ${S[i].ja} went back (${y0} → ${y})`);
+      });
+      assert.equal(r.gone, 0, `${name}: the passing rows are removed`);
+      assert.equal(r.dots, r.rows - 1, `${name}: the passing dots are removed`);
+      const s = await state(page);
+      assert.equal(s.cur, at(to), name);
+      assert.equal(s.visited, before + 1, `${name}: only the destination is marked visited`);
+      const others = mp3.map(decodeURI).filter((u) => passes.some((n) => u.includes(`- ${S[at(n)].en}.mp3`)));
+      assert.deepEqual(others, [], `${name}: no passing station is played`);
+      assert.ok(N > 0); assert.deepEqual(page.errors, []);
+      await ctx.close();
+    }
+  });
+  test("ride view: a tap during a long jump carries on from where the band is", async () => {
+    const ctx = await browser.newContext(RIDE4);
+    const page = await openPage(ctx);
+    const S = site.loadLine("yamanote-line").STATIONS, at = (ja) => S.findIndex((s) => s.ja === ja);
+    await page.goto(url(`yamanote-line/#at=${encodeURIComponent("東京")}`), { waitUntil: "load" });
+    await soundOff(page);
+    await page.evaluate((i) => document.querySelectorAll(".list .st")[i].click(), at("田町")); // the map box settles
+    await page.waitForTimeout(1700);
+    for (const wait of [0, 200, 450]) {
+      const r = await page.evaluate(async ([i, wait]) => {
+        const st = document.querySelectorAll(".list .st"), N = st.length;
+        const places = () => new Map([...document.querySelectorAll(".rd-row")].filter((r) => +getComputedStyle(r).opacity > 0.3)
+          .map((r) => [r.dataset.i, r.offsetTop + new DOMMatrix(getComputedStyle(r).transform).f]));
+        st[i].click(); await new Promise((r) => setTimeout(r, wait));
+        const a = places(); document.getElementById("next").click(); const b = places();
+        const jumps = [...b].filter(([k, y]) => a.has(k) && Math.abs(a.get(k) - y) > 6).map(([k, y]) => `${k}: ${a.get(k)} → ${y}`);
+        const both = [...b.keys()].filter((k) => a.has(k)).length;
+        await new Promise((r) => setTimeout(r, 1700));
+        const out = { jumps, both, cur: +document.querySelector(".rd-row.cur").dataset.i, gone: document.querySelectorAll(".rd-row.gone").length };
+        st[(i + N - 10) % N].click(); await new Promise((r) => setTimeout(r, 1700));
+        return out;
+      }, [at("新宿"), wait]);
+      assert.deepEqual(r.jumps, [], `after ${wait} ms`);
+      assert.ok(r.both > 0, `after ${wait} ms: rows carry over`);
+      assert.equal(r.cur, (at("新宿") + 1) % S.length); assert.equal(r.gone, 0);
+    }
+    // choosing a station never turns the train (so its melody stays the one for that way), far or near, either way
+    const heading = () => page.locator(".rd-dir").textContent();
+    for (const btn of ["#next", "#prev"]) {
+      await page.locator(btn).click();
+      const h = await heading();
+      for (const ja of ["渋谷", "上野", "恵比寿", "東京"]) {
+        await page.evaluate((i) => document.querySelectorAll(".list .st")[i].click(), at(ja));
+        assert.equal(await heading(), h, `${ja}: still heading ${h}`);
+      }
+    }
+    // ▶ turns it round in the middle of a long jump: it goes there all the same
+    await page.evaluate((i) => document.querySelectorAll(".list .st")[i].click(), at("新宿"));
+    await page.waitForTimeout(150);
+    await page.locator("#next").click();
+    assert.equal(await page.locator(".rd-row.cur:not(.gone) .rd-nm b").textContent(), "代々木");
+    assert.deepEqual(page.errors, []);
+    await ctx.close();
+  });
+
   // William (2026-12-14): tapping 次の駅 fast made the slide jerk. A tap while the rows are still sliding starts the
   // next slide from where they are on screen, so going on, no row ever steps back up the band, and the transfer strip
   // and sound catch up once the taps stop.
