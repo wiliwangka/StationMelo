@@ -1598,6 +1598,9 @@
   const calmMQ = matchMedia("(prefers-reduced-motion: reduce)");
   const SPEED = 38; // px per second
   const RESUME_MS = 2500; // auto slide waits this long after the last touch / swipe
+  // William (2026-12-23): the strip starts with its first card this much of a card in from the left edge, so it can
+  // be read before it drifts off (0 = at the edge, 0.5 = half a card in, 1 = a whole card in)
+  const LEAD = 0.5;
   // marquee state: three identical copies, the view stays inside the middle one, and moving by exactly one
   // copy's width (setW) shows the same pixels, so the jump back is invisible in both directions.
   // The auto slide is a transform animation on the track, which the GPU runs at the screen's own frame rate in
@@ -1657,7 +1660,8 @@
     box.classList.add("marquee");
     mq.setW = box.firstElementChild.scrollWidth / 3; // the copies lose the first one's left padding
     mq.on = true;
-    mqPut(box, mq.setW);
+    const first = box.firstElementChild.querySelector(":scope > .line"); // the real copy's first card
+    mqPut(box, mq.setW - LEAD * (first.offsetWidth + parseFloat(getComputedStyle(first).marginRight)));
     mqRun(box);
   }
   {
