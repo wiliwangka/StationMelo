@@ -855,7 +855,7 @@
   const open = (kind) => {
     js = js || new Promise((ok, no) => {
       const sc = document.createElement("script");
-      sc.src = "shared/contact.js?v=159"; sc.onload = ok; sc.onerror = () => { js = null; no(); };
+      sc.src = "shared/contact.js?v=160"; sc.onload = ok; sc.onerror = () => { js = null; no(); };
       document.head.appendChild(sc);
     });
     js.then(() => window.TrainContact.open({ url: location.href, kind })).catch(() => {});
@@ -913,7 +913,7 @@
   function load() {
     if (loading) return loading;
     const add = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-    loading = Promise.all([add("shared/network.js?v=159"), add("shared/route.js?v=159")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
+    loading = Promise.all([add("shared/network.js?v=160"), add("shared/route.js?v=160")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
     return loading;
   }
 
