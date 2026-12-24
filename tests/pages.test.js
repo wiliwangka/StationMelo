@@ -4,6 +4,8 @@
 // the line data.
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
 const vm = require("vm");
 const site = require("./lib/site");
 const Core = require("../public/shared/core.js");
@@ -29,6 +31,21 @@ describe("shared scripts and styles", () => {
       const m = css.match(new RegExp(`@property\\s+${p}\\s*\\{([^}]*)\\}`));
       assert.ok(m, `styles.css has no @property ${p}`);
       assert.match(m[1], /inherits:\s*false/, `@property ${p} must have inherits: false`);
+    }
+  });
+});
+
+describe("site icon", () => {
+  const icons = ["favicon.ico", "favicon.svg", "apple-touch-icon.png"];
+
+  test("the icon files are there", () => {
+    for (const f of icons) assert.ok(fs.statSync(path.join(__dirname, "../public", f)).size > 0, f);
+  });
+
+  test("every page links to them", () => {
+    for (const page of ["index.html", "404.html", ...dirs.map((d) => `${d}/index.html`)]) {
+      const html = site.read(page);
+      for (const f of icons) assert.ok(html.includes(`href="/${f}"`), `${page} has no link to /${f}`);
     }
   });
 });

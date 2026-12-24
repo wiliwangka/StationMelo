@@ -6,6 +6,8 @@ Hosted on Cloudflare Pages at **https://stationmelo.pages.dev/**. No build step:
 archive/              <- NOT served: line pages taken off the site but kept to bring back (see archive/README.md)
 public/
   index.html          <- https://stationmelo.pages.dev/  (list of lines)
+  favicon.svg         <- the site icon (browser tabs, link lists). favicon.ico and apple-touch-icon.png are made from
+                         it, so remake both if the drawing changes. Every page links all three in its <head>
   shared/             <- code and data every line uses
     app.js, styles.css
     core.js           <- the rules app.js follows that don't touch the page (the track, auto mode, chips, numbers,
