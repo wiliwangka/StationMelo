@@ -65,6 +65,18 @@ describe("line settings (window.LINE)", () => {
       for (const { dir, MELODIES } of users) checkMel(o, `OPERATORS.${k} (on ${dir})`, dir, MELODIES);
     }
   });
+  // William, 2026-12-24: 旧メロ on the 山手線 prefers a tune no other station there has. These ten only ever had せせらぎ / 春.
+  test("Yamanote former melodies: one station each, and never the station's current one", () => {
+    const COMMON = new Set(["神田", "御徒町", "日暮里", "西日暮里", "田端", "巣鴨", "大塚", "目白", "田町", "浜松町"]);
+    const l = lines.find((x) => x.dir === "yamanote-line"), S = l.STATIONS, M = Core.melodies(S, l.LINE, OPERATORS);
+    const now = (s) => [M.curOf(s, 1), M.curOf(s, -1)], old = (s) => [M.oldOf(s, 1), M.oldOf(s, -1)].filter(Boolean);
+    for (const s of S) for (const m of old(s)) {
+      assert.ok(!now(s).includes(m) || COMMON.has(s.ja), `${s.ja}: ${m} is also its current melody`);
+      if (COMMON.has(s.ja)) continue;
+      const also = S.filter((o) => o !== s && [...now(o), ...old(o)].includes(m)).map((o) => o.ja);
+      assert.equal(also.join(" "), "", `${s.ja}: ${m} is played at other stations too`);
+    }
+  });
   // William, 2026-12-20: Toei plays one tune per direction (素直な心 / メロディー) on all four lines, so a station in
   // the middle of each line plays one riding ▶ and the other riding ◀.
   test("Toei lines play a different tune each way", () => {

@@ -7,6 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#040704">
 <meta name="darkreader-lock">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="google-site-verification" content="v8qqtcXU1dmcfAleVZ7CFrJRKwIc1siZywJEEMDIi0k" />
 <title>Japanese Train Station Melodies &amp; Announcements | Train Explorer</title>
 <meta name="description" content="Listen to Japanese departure melodies (発車メロディ), bells and onboard announcements across 76 lines. Explore station maps from the Yamanote Line to the Shinkansen.">
@@ -855,7 +858,7 @@
   const open = (kind) => {
     js = js || new Promise((ok, no) => {
       const sc = document.createElement("script");
-      sc.src = "shared/contact.js?v=160"; sc.onload = ok; sc.onerror = () => { js = null; no(); };
+      sc.src = "shared/contact.js?v=161"; sc.onload = ok; sc.onerror = () => { js = null; no(); };
       document.head.appendChild(sc);
     });
     js.then(() => window.TrainContact.open({ url: location.href, kind })).catch(() => {});
@@ -913,7 +916,7 @@
   function load() {
     if (loading) return loading;
     const add = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-    loading = Promise.all([add("shared/network.js?v=160"), add("shared/route.js?v=160")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
+    loading = Promise.all([add("shared/network.js?v=161"), add("shared/route.js?v=161")]).then(() => { NET = window.NETWORK; R = window.TrainRoute; });
     return loading;
   }
 
