@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- a train's front with a melody in the windscreen; favicon.ico and apple-touch-icon.png are made from this drawing -->
+  <rect width="64" height="64" rx="14" fill="#9be04a"/>
+  <path d="M20 51l-5 6M44 51l5 6" stroke="#071004" stroke-width="5" stroke-linecap="round"/>
+  <rect x="10" y="6" width="44" height="46" rx="10" fill="#071004"/>
+  <rect x="15" y="11" width="34" height="26" rx="5" fill="#fff"/>
+  <path d="M31.500 13.500h4c0 5 6 5 6 11.500-1.500-2.500-3.500-3-6-3v6.500a5.500 4.800 0 1 1-4-4.600z" fill="#071004"/>
+  <circle cx="19.500" cy="44.500" r="3.700" fill="#9be04a"/>
+  <circle cx="44.500" cy="44.500" r="3.700" fill="#9be04a"/>
+</svg>
