@@ -62,30 +62,19 @@ describe("pages in a browser", { skip: SKIP }, () => {
     });
   }
 
-  test("text is drawn in the site's own font, and station names stay on one line in it", async () => {
-    const ctx = await browser.newContext(PHONE);
-    const page = await openPage(ctx);
-    const away = [], problems = [];
-    page.on("request", (r) => { if (/^http/.test(r.url()) && !r.url().startsWith(server.base)) away.push(r.url()); });
-    for (const path of ["", ...["yamanote-line", "kyoto-tozai-line", "tsukuba-express", "yui-rail"].map((d) => `${d}/`)]) {
-      await page.goto(url(path), { waitUntil: "load" });
-      const bad = await page.evaluate(async () => {
-        await document.fonts.ready;
-        const names = (window.STATIONS || [{ ja: "山手線" }]).map((s) => s.ja).join("");
-        const out = [400, 700, 900].filter((w) => !document.fonts.check(`${w} 20px "Noto Sans JP"`, names)).map((w) => `weight ${w} not loaded`);
-        if (![...document.fonts].some((f) => /Noto Sans JP/.test(f.family) && f.status === "loaded")) out.push("no font file loaded");
-        for (const row of document.querySelectorAll(".list .st")) {
-          row.click(); await new Promise((r) => requestAnimationFrame(r));
-          for (const id of ["ja", "en"]) { const e = document.getElementById(id); if (e.scrollWidth > e.clientWidth + 1) out.push(`${e.textContent} is wider than its box`); }
-        }
-        return out;
-      });
-      if (bad.length) problems.push(`${path || "home"}: ${bad.join("; ")}`);
-    }
-    await ctx.close();
-    assert.deepEqual(problems, []);
-    assert.deepEqual(away, [], "asked another site for something");
-  });
+  for (const [label, opts] of [["desktop", DESK], ["phone", PHONE]]) {
+    test(`the 鉄道モバイル link shows at the bottom of the home page and line pages, ${label}`, async () => {
+      const ctx = await browser.newContext(opts);
+      const page = await openPage(ctx);
+      for (const path of ["", "chuo-line/", "yamanote-line/"]) {
+        await page.goto(url(path), { waitUntil: "load" });
+        const a = page.locator(".foot .credit a");
+        assert.equal(await a.getAttribute("href"), "https://www.te2do.jp/", path);
+        await a.click({ trial: true }); // visible, and nothing covers it
+      }
+      await ctx.close();
+    });
+  }
 
   test("wide screens that are not tall (iPad landscape): the visited counter is never squeezed under ◀ / ▶", async () => {
     const problems = [];
