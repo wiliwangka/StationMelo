@@ -2229,6 +2229,13 @@
       foot.append(document.createElement("br"), a);
     }
   }
+
+  // 鉄道モバイル link in the footer (William, 2026-12-26): beside the coffee link on phones, alone in the bottom margin
+  // on the one-screen desktop layout. The home page has the same link in its own footer.
+  const footEl = document.querySelector(".foot");
+  if (footEl) footEl.insertAdjacentHTML("beforeend",
+    ' <span class="credit">鉄道モバイル: <a href="https://www.te2do.jp/" target="_blank" rel="noopener">te2do.jp</a></span>');
+
   function setSndMode(m) {
     const was = soundOn;
     sndMode = m; soundOn = m !== "off";
