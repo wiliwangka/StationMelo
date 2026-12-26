@@ -50,6 +50,43 @@ describe("site icon", () => {
   });
 });
 
+// The text font comes with the site (tools/build-fonts.py), so it looks the same on every device.
+describe("fonts", () => {
+  const css = site.read("shared/fonts.css");
+  const faces = [...css.matchAll(/font-family:"([^"]+)".*?url\((fonts\/[^)]+)\).*?unicode-range:([^}]+)\}/g)]
+    .map(([, family, file, r]) => ({ family, file, ranges: r.split(",").map((x) => x.slice(2).split("-").map((h) => parseInt(h, 16))) }));
+  const jp = faces.filter((f) => f.family === "Noto Sans JP");
+  const has = (list, c) => list.some((f) => f.ranges.some(([a, b = a]) => c >= a && c <= b));
+
+  test("fonts.css and the font files match", () => {
+    const listed = faces.map((f) => path.basename(f.file)).sort();
+    const there = fs.readdirSync(path.join(__dirname, "../public/shared/fonts")).filter((f) => f.endsWith(".woff2")).sort();
+    assert.deepEqual(listed, there, "run python3 tools/build-fonts.py");
+  });
+
+  test("every page uses them, and no font from another site", () => {
+    const base = faces.find((f) => f.file.startsWith("fonts/base.")).file;
+    for (const page of ["index.html", "404.html", ...dirs.map((d) => `${d}/index.html`)]) {
+      const html = site.read(page);
+      assert.match(html, /<link rel="stylesheet" href="[./]*shared\/fonts\.css\?v=\d+">/, `${page} doesn't load shared/fonts.css`);
+      assert.ok(html.includes(`shared/${base}" as="font"`), `${page} preloads another file than shared/${base}: copy the line from public/index.html, or run tools/build-fonts.py`);
+      assert.doesNotMatch(html, /fonts\.googleapis\.com/, `${page} still asks Google for a font`);
+    }
+  });
+
+  test("the font has every character of every station, line and melody name", (t) => {
+    const small = jp.filter((f) => !f.file.startsWith("fonts/all-"));
+    const slow = new Set(), missing = new Set();
+    const lines = dirs.map((dir) => { const { STATIONS, LINE, MELODIES } = site.loadLine(dir); return [STATIONS, LINE, MELODIES]; });
+    for (const c of new Set(JSON.stringify([lines, site.shared.LINES]))) {
+      const cp = c.codePointAt(0);
+      if (!has(jp, cp)) missing.add(c); else if (!has(small, cp)) slow.add(c);
+    }
+    assert.deepEqual([...missing], [], "not in Noto Sans JP");
+    if (slow.size) t.diagnostic(`${[...slow].join("")} load from the big backup files: python3 tools/build-fonts.py makes them quick`);
+  });
+});
+
 describe("line pages", () => {
   const need = [...new Set([...app.matchAll(/\$\("([\w-]+)"\)/g)].map((m) => m[1]))];
   const optional = new Set(["era"]); // app.js checks for these before using them
@@ -77,7 +114,7 @@ describe("line pages", () => {
       const js = attrs(html, /<script src="([^"]+)"/g);
       const v = (css[0] || "").split("?v=")[1];
       assert.match(v || "", /^\d+$/, "styles.css has a ?v= version");
-      assert.deepEqual(css, [`../shared/styles.css?v=${v}`], "stylesheets");
+      assert.deepEqual(css, [`../shared/fonts.css?v=${v}`, `../shared/styles.css?v=${v}`], "stylesheets");
       assert.deepEqual(js, ["lines.js", "line.js", "core.js", "scenery.js", "app.js"].map((f) => `${f === "line.js" ? "" : "../shared/"}${f}?v=${v}`), "scripts");
       versions.set(dir, v);
 

@@ -187,7 +187,7 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .lines .none { color: var(--muted); font-size: 14px; grid-column: 1 / -1; line-height: 50px; }
 .ic {
   flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: #fff; color: #111;
-  font: 900 14px/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.02em; border: 4px solid var(--c);
+  font: 900 14px/1 Arimo, "Noto Sans JP", Arial, sans-serif; letter-spacing: -.02em; border: 4px solid var(--c);
 }
 .ic.jr { border-radius: 7px; }
 .ic.ring { border-radius: 50%; border-width: 5px; }
@@ -236,7 +236,7 @@ h1 { font-size: clamp(20px, 5.2vw, 30px); font-weight: 900; letter-spacing: .06e
 .hit { fill: transparent; cursor: pointer; }
 /* through-running (直通) past a line's end: dotted line + tag in the other line's colour (app.js thruLine / thruTag) */
 .thru { stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.1 9; opacity: .9; }
-.thru-t text { font-weight: 800; pointer-events: none; }
+.thru-t text { font-weight: 900; pointer-events: none; }
 .thru-t.link { cursor: pointer; }
 .thru-t.link:hover rect { filter: brightness(1.2); }
 /* marker: sizes in map units (the .marker box is scaled by the map's px per unit): a 18×18 square (rx 5) with a
@@ -343,6 +343,10 @@ li.cur .nm { color: var(--g); }
 }
 .coffee:hover, .coffee:focus-visible { color: #ffdd00; border-color: #ffdd00; }
 .coffee-foot { margin-top: 10px; }
+.credit { white-space: nowrap; }
+.coffee-foot + .credit { margin-left: 10px; vertical-align: 5px; }
+.credit a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.credit a:hover, .credit a:focus-visible { color: var(--g); }
 
 /* ── desktop ─────────────────────────────── */
 @media (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
@@ -382,7 +386,7 @@ li.cur .nm { color: var(--g); }
   html, body { height: 100%; overflow: hidden; }
   .app {
     max-width: 1880px; height: 100vh; height: 100dvh;
-    padding: clamp(10px, 1.8vh, 22px) clamp(16px, 2vw, 36px);
+    padding: clamp(10px, 1.8vh, 22px) clamp(16px, 2vw, 36px) clamp(18px, 1.8vh, 22px);
     display: grid;
     /* the visited counter's row (the 6th) never gets less than its contents: a long transfer list scrolls instead
        of squeezing the counter under ◀ / ▶ on shorter screens (iPad landscape) */
@@ -400,7 +404,9 @@ li.cur .nm { color: var(--g); }
     gap: clamp(8px, 1.4vh, 16px) clamp(16px, 2vw, 32px);
   }
   .page { display: contents; }
-  .foot { display: none; }
+  /* of the footer only the 鉄道モバイル link shows, in the page's bottom margin, so nothing above it moves */
+  .foot { visibility: hidden; position: fixed; height: 0; margin: 0; }
+  .foot .credit { visibility: visible; position: fixed; left: 0; right: 0; bottom: 2px; margin: 0; width: max-content; margin-inline: auto; font-size: 11px; line-height: 14px; }
 
   /* title bar */
   .top { grid-area: top; align-items: center; }
@@ -599,7 +605,7 @@ a.line.link:hover { border-color: var(--g); }
 .line.off .ic { color: #c9cccd; background: transparent; }
 .line.off .ic.fill, .line.off .ic.sk { background: #3a3d3f; border-color: #3a3d3f; color: #c9cccd; }
 .line.off .ic.sk svg { fill: #c9cccd; }
-.line.off .tx b { color: var(--muted); font-weight: 600; }
+.line.off .tx b { color: var(--muted); font-weight: 700; }
 .line.off .tx small { color: var(--muted); opacity: .75; }
 
 /* header buttons (former-melody toggle + sound mode + sound). On narrow screens they wrap onto
@@ -677,7 +683,7 @@ body.xf-cover .app, body.xf-cover .app *, body.xf-cover .app *::before, body.xf-
 .xf-gate .b .rd { fill: #1d4f93; stroke: #4b9bff; stroke-width: 2.5; filter: drop-shadow(0 0 6px #3d8bf0); }
 .xf-gate .a .rd { fill: #0f4529; stroke: #3fcf78; stroke-width: 2; filter: drop-shadow(0 0 5px rgba(47, 224, 122, .45)); } /* once lit, the reader is just its green face */
 .xf-gate .mark rect { fill: none; stroke: #cfe3dc; stroke-width: 1.6; }
-.xf-gate .mark text { fill: #cfe3dc; font: 900 7.5px Arial, sans-serif; }
+.xf-gate .mark text { fill: #cfe3dc; font: 900 7.5px Arimo, Arial, sans-serif; }
 .xf-gate .mark path { fill: none; stroke: #cfe3dc; stroke-width: 1.6; stroke-linecap: round; }
 /* in the panel's units: the ring hugs the reader (72 140, 132 × 108), clipped to the panel between the rims */
 .xf-card .rings { left: calc(32 * var(--u)); top: 0; width: calc(192 * var(--u)); height: 100%; overflow: hidden; }
@@ -707,8 +713,8 @@ body.xf-cover .app, body.xf-cover .app *, body.xf-cover .app *::before, body.xf-
 .xf-card .cchip { fill: #d6ebe3; }
 .xf-card .cw { fill: none; stroke: #d6ebe3; stroke-width: 2.4; stroke-linecap: round; }
 .xf-card .cline { fill: none; stroke: #0b5e55; stroke-width: 1.5; }
-.xf-card .ct { fill: #168a6e; font: 900 12px Arial, sans-serif; }
-.xf-card .cn { fill: #0b4b45; font: 900 8.5px Arial, sans-serif; letter-spacing: .08em; }
+.xf-card .ct { fill: #168a6e; font: 900 12px Arimo, Arial, sans-serif; }
+.xf-card .cn { fill: #0b4b45; font: 900 8.5px Arimo, Arial, sans-serif; letter-spacing: .08em; }
 
 /* the new line's colour sweeps in from the right (where the arrow points) */
 .xf-wipe { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }

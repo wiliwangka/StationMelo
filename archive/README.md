@@ -21,4 +21,6 @@ Each page's announcements are in `audio/announcements/<page>/`. Their melodies s
 3. Remove its lines from `public/_redirects`.
 4. Give its key a page again in `public/shared/lines.js` (TM, KD, TSH in the "Pages added back" list; `SKHK.page`).
    For 北海道新幹線 also put it back in `public/shinkansen/index.html`.
-5. `node tools/build-network.js`, `python3 tools/bump.py`, then run the tests.
+5. In its `index.html`, replace the three Google Fonts `<link>`s with the two font lines of any page in `public/` (the
+   `base` preload and `fonts.css`).
+6. `node tools/build-network.js`, `python3 tools/build-fonts.py`, `python3 tools/bump.py`, then run the tests.

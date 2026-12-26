@@ -62,6 +62,20 @@ describe("pages in a browser", { skip: SKIP }, () => {
     });
   }
 
+  for (const [label, opts] of [["desktop", DESK], ["phone", PHONE]]) {
+    test(`the 鉄道モバイル link shows at the bottom of the home page and line pages, ${label}`, async () => {
+      const ctx = await browser.newContext(opts);
+      const page = await openPage(ctx);
+      for (const path of ["", "chuo-line/", "yamanote-line/"]) {
+        await page.goto(url(path), { waitUntil: "load" });
+        const a = page.locator(".foot .credit a");
+        assert.equal(await a.getAttribute("href"), "https://www.te2do.jp/", path);
+        await a.click({ trial: true }); // visible, and nothing covers it
+      }
+      await ctx.close();
+    });
+  }
+
   test("wide screens that are not tall (iPad landscape): the visited counter is never squeezed under ◀ / ▶", async () => {
     const problems = [];
     for (const viewport of [{ width: 1180, height: 540 }, { width: 1180, height: 640 }, { width: 960, height: 540 }]) {
