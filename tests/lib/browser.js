@@ -13,7 +13,8 @@ const SKIP = playwright ? false : "Playwright is not installed: run `npm ci` and
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
-  ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".mp3": "audio/mpeg"
+  ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".mp3": "audio/mpeg",
+  ".woff2": "font/woff2"
 };
 
 function serve() {
@@ -45,7 +46,7 @@ const launch = () => playwright.chromium.launch();
 const DESK = { viewport: { width: 1440, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
-// A page that keeps the tests offline and quiet: no web fonts, every mp3 answered with "not found" (the page then
+// A page that keeps the tests offline and quiet: every mp3 answered with "not found" (the page then
 // moves on as when a recording is missing), and the errors it throws collected in page.errors.
 async function openPage(context) {
   const page = await context.newPage();
@@ -53,10 +54,9 @@ async function openPage(context) {
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => {
-    if (m.type() === "error" && !/Failed to load resource|net::ERR_FAILED|fonts\.g/.test(m.text())) page.errors.push(`console: ${m.text()}`);
+    if (m.type() === "error" && !/Failed to load resource|net::ERR_FAILED/.test(m.text())) page.errors.push(`console: ${m.text()}`);
   });
   page.on("dialog", (d) => d.accept());
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.route(/\.mp3(\?|$)/, (r) => r.fulfill({ status: 404, body: "" }));
   return page;
 }
